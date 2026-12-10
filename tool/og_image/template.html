@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(../../site/fonts/inter-500.d8c7e62b.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;src:url(../../site/fonts/inter-600.16d60a7f.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:800;src:url(../../site/fonts/inter-800.ad01331a.woff2) format("woff2")}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0A0A0A}
+body{position:relative;font-family:Inter,sans-serif;color:#F5F5F5;-webkit-font-smoothing:antialiased}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(200,255,61,.14) 1.2px,transparent 1.6px);background-size:26px 26px;-webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,0) 70%)}
+.copy{position:absolute;left:80px;top:0;bottom:0;width:700px;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:56px;height:56px;border-radius:23%}
+.brand span{font-size:34px;font-weight:800;letter-spacing:-0.02em}
+h1{margin:40px 0 0;font-weight:800;letter-spacing:-0.05em;line-height:.98}
+h1 span{display:block;width:max-content;white-space:nowrap}
+h1 .hl{color:#C8FF3D}
+.sub{margin:30px 0 0;font-size:27px;font-weight:500;line-height:1.35;color:#D6D6D6;letter-spacing:-0.01em}
+.url{margin:34px 0 0;font-size:26px;font-weight:600;color:#C8FF3D}
+.art{position:absolute;left:800px;top:0;width:400px;height:630px}
+.halo{position:absolute;left:50%;top:50%;width:560px;height:500px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,61,.30) 0%,rgba(200,255,61,.10) 45%,rgba(200,255,61,0) 100%)}
+.icon{position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%);border-radius:23%;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 30px 60px -16px rgba(0,0,0,.7)}
+.em{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+</style>
+</head>
+<body>
+<div class="dots"></div>
+<div class="copy">
+  <div class="brand"><img src="../../site/assets/onset-icon-288.webp" alt=""><span>ONSET</span></div>
+  <h1 id="h1"><span id="l1"></span><span class="hl" id="l2"></span></h1>
+  <p class="sub" id="sub"></p>
+  <p class="url">onsetapp.app</p>
+</div>
+<div class="art">
+  <div class="halo"></div>
+  <img class="em" src="../../site/assets/emotes/bttv-feelsgoodman.webp" alt="" style="left:26%;top:19%;width:80px;--r:-8deg">
+  <img class="em" src="../../site/assets/emotes/bttv-lul.webp" alt="" style="left:79%;top:22%;width:68px;--r:7deg">
+  <img class="em" src="../../site/assets/emotes/ffz-catbag.webp" alt="" style="left:84%;top:79%;width:82px;--r:6deg">
+  <img class="em" src="../../site/assets/emotes/bttv-monkas.webp" alt="" style="left:22%;top:80%;width:72px;--r:-6deg">
+  <img class="em" src="../../site/assets/emotes/bttv-kappacool.webp" alt="" style="left:8%;top:50%;width:56px;--r:5deg">
+  <img class="icon" src="../../site/assets/onset-icon-288.webp" alt="">
+</div>
+<script>
+const copy = {
+  en: { l1: 'Twitch on Android,', l2: 'close to live', sub: 'Free, open-source Twitch client for Android', lang: 'en' },
+  fr: { l1: 'Twitch sur Android,', l2: 'au plus près du direct', sub: 'Client Twitch gratuit et open source pour Android', lang: 'fr' },
+};
+window.setup = async lang => {
+  const c = copy[lang];
+  document.documentElement.lang = c.lang;
+  document.getElementById('l1').textContent = c.l1;
+  document.getElementById('l2').textContent = c.l2;
+  document.getElementById('sub').textContent = c.sub;
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode()));
+  if (!document.fonts.check('800 40px Inter')) throw new Error('Inter 800 not loaded');
+  const h1 = document.getElementById('h1');
+  const max = 700;
+  let size = 96;
+  h1.style.fontSize = size + 'px';
+  while (size > 40 && [...h1.children].some(s => s.getBoundingClientRect().width > max)) {
+    size -= 1;
+    h1.style.fontSize = size + 'px';
+  }
+  return size;
+};
+</script>
+</body>
+</html>

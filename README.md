@@ -25,7 +25,7 @@ account system of its own. Website: <a href="https://onsetapp.app/">onsetapp.app
 <p>
   <a href="../../releases/latest"><img alt="Download for Android" height="36" src="https://img.shields.io/badge/Download_for-Android-C8FF3D?style=for-the-badge&labelColor=0A0A0A&logo=android&logoColor=C8FF3D"></a>
   &nbsp;
-  <a href="https://github.com/JLmehdi92/onset/issues/1"><img alt="iOS: join the waitlist" height="36" src="https://img.shields.io/badge/iOS-Join_the_waitlist-5C5C5C?style=for-the-badge&labelColor=0A0A0A&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/JLmehdi92/ONSET/issues/1"><img alt="iOS: join the waitlist" height="36" src="https://img.shields.io/badge/iOS-Join_the_waitlist-5C5C5C?style=for-the-badge&labelColor=0A0A0A&logo=apple&logoColor=white"></a>
 </p>
 
 </div>
@@ -35,8 +35,9 @@ account system of its own. Website: <a href="https://onsetapp.app/">onsetapp.app
 ## Install on Android
 
 1. **Download** `onset-arm64.apk` from the
-   [latest release](../../releases/latest) (under *Assets*). It is for 64-bit
-   Android phones and tablets running Android 7.0 or later.
+   [latest release](../../releases/latest) (under *Assets*). It is for Android
+   phones and tablets with a 64-bit ARM (arm64) processor, running Android 7.0
+   or later.
 2. **Open the file.** If Android asks, allow installing apps from this
    source (your browser or file manager), then tap **Install**.
 3. **Open ONSET**, tap **Next**, then **Connect with Twitch** to log in with
@@ -59,7 +60,7 @@ live edge.
 - **Native player by default.** On Android, live channels open in the IVS
   player. It speeds up slightly or jumps ahead (your choice) when it falls
   behind, and reloads if it drifts too far.
-- **A fallback that always plays.** The Twitch web player stays one switch
+- **The web player as a fallback.** The Twitch web player stays one switch
   away in *Settings › Video*. If the native player cannot get the stream or
   fails, the channel switches to the web player on its own, so a change on
   Twitch's side does not leave you without video.
@@ -171,7 +172,7 @@ repository's GitHub releases.
 **Is there an iPhone version?**
 Not yet. An iOS version is planned; how it will be distributed is not
 decided yet. To be counted, add a 👍 to the
-[iOS waitlist issue](https://github.com/JLmehdi92/onset/issues/1) and subscribe to it to hear when it
+[iOS waitlist issue](https://github.com/JLmehdi92/ONSET/issues/1) and subscribe to it to hear when it
 ships.
 
 **Found a bug or have an idea?**
@@ -279,7 +280,7 @@ lib/
 android/       host app and the native IVS player bridge (Kotlin)
 packages/      simple_pip_mode (vendored)
 test/          mirrors lib/
-tool/          developer scripts (the mark's bitmaps, README media)
+tool/          developer scripts (the mark's bitmaps, README and site media)
 docs/          architecture and update setup
 ```
 
@@ -307,8 +308,9 @@ dart run build_runner build --delete-conflicting-outputs   # after changing a st
   rebuilds the animated vector logo and the static PNG from the app icon
   (`assets/icons/icon_onset.png`), `bash tool/readme_logo_anim/render.sh`
   renders the logo reveal the README shows, as transparent animated WebP
-  for the light and dark themes (Playwright Chromium and ffmpeg), and `python3 tool/readme_shots/render.py` renders the
-  screenshots.
+  for the light and dark themes (Playwright Chromium and ffmpeg), `python3 tool/readme_shots/render.py` renders the
+  screenshots, and `node tool/og_image/render.js` renders the website's
+  share images (`site/assets/og.png` and `og-fr.png`).
 
 ### Contributing
 
@@ -330,7 +332,7 @@ sends is described in the [privacy policy](PRIVACY.md)
 
 ## License
 
-ONSET — Copyright (C) 2026 ONSET contributors. It is distributed under the
+Copyright (C) 2026 ONSET contributors. ONSET is distributed under the
 [AGPL-3.0-or-later](LICENSE); see also [NOTICE](NOTICE).
 ONSET is based on [Frosty](https://github.com/tommyxchow/frosty), an
 open-source Twitch client by the Frosty authors, also licensed under the
