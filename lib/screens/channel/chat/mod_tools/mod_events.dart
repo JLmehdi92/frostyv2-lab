@@ -6,7 +6,9 @@ class ModActionEntry {
     required this.action,
     required this.moderatorName,
     required this.at,
+    this.moderatorId,
     this.userId,
+    this.userLogin,
     this.userName,
     this.messageId,
     this.reason = '',
@@ -16,7 +18,9 @@ class ModActionEntry {
   final String action;
   final String moderatorName;
   final DateTime at;
+  final String? moderatorId;
   final String? userId;
+  final String? userLogin;
   final String? userName;
   final String? messageId;
   final String reason;
@@ -140,7 +144,9 @@ ModActionEntry? parseModerateEvent(
     action: action,
     moderatorName: moderator,
     at: now,
+    moderatorId: _string(event['moderator_user_id']),
     userId: _string(target?['user_id']),
+    userLogin: _string(target?['user_login']),
     userName: userName,
     messageId: _string(target?['message_id']),
     reason:

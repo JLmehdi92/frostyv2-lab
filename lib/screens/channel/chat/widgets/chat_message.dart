@@ -334,6 +334,7 @@ class ChatMessage extends StatelessWidget {
       () => chatStore.moderate(
         TimeoutCommand(login, duration, ''),
         userId: userId,
+        messageId: ircMessage.tags['id'],
         sayInChat: false,
       ),
     );
@@ -390,6 +391,7 @@ class ChatMessage extends StatelessWidget {
     final outcome = await chatStore.moderate(
       BanCommand(ircMessage.user!, reason),
       userId: ircMessage.tags['user-id'],
+      messageId: ircMessage.tags['id'],
     );
     if (outcome != null && !outcome.ok) {
       _showOutcome(messenger, outcome.message);

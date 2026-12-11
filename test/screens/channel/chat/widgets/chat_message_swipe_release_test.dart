@@ -44,6 +44,7 @@ void main() {
       () => rows.moderate(
         any(),
         userId: any(named: 'userId'),
+        messageId: any(named: 'messageId'),
         sayInChat: any(named: 'sayInChat'),
       ),
     ).thenAnswer((_) async => (ok: true, message: 'Message deleted.'));

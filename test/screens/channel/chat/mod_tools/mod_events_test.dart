@@ -11,6 +11,7 @@ void main() {
     Map<String, Object?>? target,
   ]) => {
     'action': action,
+    'moderator_user_id': '77',
     'moderator_user_login': 'mira',
     'moderator_user_name': 'Mira',
     _objectOf(action): ?target,
@@ -29,6 +30,8 @@ void main() {
         now: now,
       )!;
       expect(entry.userId, '33');
+      expect(entry.userLogin, 'ana');
+      expect(entry.moderatorId, '77');
       expect(entry.timeoutLength, const Duration(minutes: 10));
       expect(
         modActionLine(L10n.english, entry),

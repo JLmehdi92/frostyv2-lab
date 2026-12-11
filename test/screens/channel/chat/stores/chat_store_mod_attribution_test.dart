@@ -4,8 +4,10 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobx/mobx.dart' show ObservableList;
 import 'package:mocktail/mocktail.dart';
+import 'package:onset/apis/base_api_client.dart';
 import 'package:onset/models/irc.dart';
 import 'package:onset/models/user.dart';
+import 'package:onset/screens/channel/chat/chat_commands.dart';
 import 'package:onset/screens/channel/chat/mod_tools/mod_features.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
@@ -107,16 +109,35 @@ Map<String, Object?> _ban({String reason = ''}) => {
   },
 };
 
+Map<String, Object?> _own(String action, {String moderatorId = '12345'}) => {
+  'action': action,
+  'moderator_user_id': moderatorId,
+  'moderator_user_name': 'Channel',
+  action: {
+    'user_id': '33',
+    'user_login': 'ana',
+    'user_name': 'Ana',
+    'reason': '',
+    if (action == 'timeout')
+      'expires_at': DateTime.now()
+          .toUtc()
+          .add(const Duration(minutes: 10))
+          .toIso8601String(),
+  },
+};
+
 void main() {
   late List<FakeSocket> sockets;
   late SettingsStore settings;
   late Map<String, StreamController<EventSubTopicEvent>> topics;
+  late Future<void> Function() helix;
 
   setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
 
   setUp(() {
     sockets = [];
     topics = {};
+    helix = () async {};
     settings = SettingsStore.fromJson({})
       ..showRecentMessages = false
       ..autoSyncChatDelay = false
@@ -146,6 +167,50 @@ void main() {
     when(
       () => api.getTokenScopes(),
     ).thenAnswer((_) async => ModFeature.allScopes);
+    when(
+      () => api.banUser(
+        broadcasterId: any(named: 'broadcasterId'),
+        moderatorId: any(named: 'moderatorId'),
+        userId: any(named: 'userId'),
+        duration: any(named: 'duration'),
+        reason: any(named: 'reason'),
+      ),
+    ).thenAnswer((_) => helix());
+    when(
+      () => api.unbanUser(
+        broadcasterId: any(named: 'broadcasterId'),
+        moderatorId: any(named: 'moderatorId'),
+        userId: any(named: 'userId'),
+      ),
+    ).thenAnswer((_) => helix());
+    when(
+      () => api.warnUser(
+        broadcasterId: any(named: 'broadcasterId'),
+        moderatorId: any(named: 'moderatorId'),
+        userId: any(named: 'userId'),
+        reason: any(named: 'reason'),
+      ),
+    ).thenAnswer((_) => helix());
+    when(
+      () => api.deleteChatMessages(
+        broadcasterId: any(named: 'broadcasterId'),
+        moderatorId: any(named: 'moderatorId'),
+        messageId: any(named: 'messageId'),
+      ),
+    ).thenAnswer((_) => helix());
+    when(
+      () => api.updateChatSettings(
+        broadcasterId: any(named: 'broadcasterId'),
+        moderatorId: any(named: 'moderatorId'),
+        emoteMode: any(named: 'emoteMode'),
+        followerMode: any(named: 'followerMode'),
+        followerModeDuration: any(named: 'followerModeDuration'),
+        slowMode: any(named: 'slowMode'),
+        slowModeWaitTime: any(named: 'slowModeWaitTime'),
+        subscriberMode: any(named: 'subscriberMode'),
+        uniqueChatMode: any(named: 'uniqueChatMode'),
+      ),
+    ).thenAnswer((_) => helix());
     final store = createTestChatStore(
       settings: settings,
       sockets: sockets,
@@ -426,11 +491,12 @@ void main() {
           arrive(async, _clearchat(seconds: 600));
           for (final id in ['msg-1', 'msg-2']) {
             expect(line(store, id).command, Command.clearChat);
-            expect(line(store, id).restrictedBy, (
-              moderator: 'Mira',
-              reason: '',
-            ));
           }
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          expect(line(store, 'msg-2').restrictedBy, (
+            moderator: 'Mira',
+            reason: '',
+          ));
           async.elapse(const Duration(seconds: 30));
           expect(aboutAna(store), isEmpty);
           expect(naming(store), isEmpty);
@@ -600,17 +666,16 @@ void main() {
         });
       });
 
-      test('the reason shows on the newest named line only', () {
+      test('a ban names the moderator and the reason on the newest line '
+          'only', () {
         fakeAsync((async) {
           final store = moderatorChat(async);
           arrive(async, _privmsg('msg-1'));
           arrive(async, _privmsg('msg-2'));
           emit(async, _ban(reason: 'spam'));
           arrive(async, _clearchat());
-          expect(line(store, 'msg-1').restrictedBy, (
-            moderator: 'Mira',
-            reason: '',
-          ));
+          expect(line(store, 'msg-1').command, Command.clearChat);
+          expect(line(store, 'msg-1').restrictedBy, isNull);
           expect(line(store, 'msg-2').restrictedBy, (
             moderator: 'Mira',
             reason: 'spam',
@@ -906,6 +971,603 @@ void main() {
       async.elapse(const Duration(seconds: 30));
       expect(store.heldModAttributions, 0);
       finish(store, async);
+    });
+  });
+
+  void act(
+    FakeAsync async,
+    ChatStore store,
+    ModerationCommand command, {
+    String? messageId,
+    bool sayInChat = true,
+  }) {
+    unawaited(
+      store.moderate(
+        command,
+        userId: '33',
+        messageId: messageId,
+        sayInChat: sayInChat,
+      ),
+    );
+    async.flushMicrotasks();
+  }
+
+  final ownActions = <String, ModerationCommand>{
+    'untimeout': const UnbanCommand('ana', timeout: true),
+    'unban': const UnbanCommand('ana'),
+    'warn': const WarnCommand('ana', 'be nice'),
+  };
+
+  group('the viewer\'s own action', () {
+    for (final MapEntry(key: action, value: command) in ownActions.entries) {
+      for (final feedFirst in [true, false]) {
+        test('$action from the user card shows the feed\'s line only '
+            '(feed ${feedFirst ? 'before' : 'after'} Helix answers)', () {
+          fakeAsync((async) {
+            final store = moderatorChat(async);
+            final answer = Completer<void>();
+            helix = () => answer.future;
+            act(async, store, command);
+            if (feedFirst) emit(async, _own(action));
+            answer.complete();
+            async.elapse(const Duration(seconds: 1));
+            if (!feedFirst) {
+              expect(aboutAna(store), isEmpty);
+              emit(async, _own(action));
+            }
+            async.elapse(const Duration(seconds: 30));
+            expect(aboutAna(store), hasLength(1));
+            expect(aboutAna(store).single, startsWith('Channel '));
+            expect(store.heldModAttributions, 0);
+            finish(store, async);
+          });
+        });
+      }
+
+      test('$action with mod actions off in chat keeps its own line', () {
+        fakeAsync((async) {
+          settings.showModActionsInChat = false;
+          final store = moderatorChat(async);
+          act(async, store, command);
+          async.elapse(const Duration(seconds: 1));
+          expect(aboutAna(store), hasLength(1));
+          expect(aboutAna(store).single, startsWith('You '));
+          emit(async, _own(action));
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), hasLength(1));
+          expect(aboutAna(store).single, startsWith('You '));
+          finish(store, async);
+        });
+      });
+
+      test('$action whose feed line never comes says so after the '
+          'window', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          act(async, store, command);
+          async.elapse(const Duration(seconds: 10));
+          expect(aboutAna(store), isEmpty);
+          async.elapse(const Duration(seconds: 10));
+          expect(aboutAna(store), hasLength(1));
+          expect(aboutAna(store).single, startsWith('You '));
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), hasLength(1));
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+
+      test('$action refused says so at once, once', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          helix = () async => throw const ApiException('Forbidden', 403);
+          act(async, store, command);
+          async.elapse(const Duration(seconds: 1));
+          expect(aboutAna(store), isEmpty);
+          final refusals = notices(
+            store,
+          ).where((t) => t.startsWith('Couldn’t')).toList();
+          expect(refusals, hasLength(1));
+          async.elapse(const Duration(seconds: 30));
+          expect(
+            notices(store).where((t) => t.startsWith('Couldn’t')),
+            refusals,
+          );
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+    }
+
+    test('another moderator\'s line does not stand for ours', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        act(async, store, const UnbanCommand('ana', timeout: true));
+        async.elapse(const Duration(seconds: 1));
+        emit(async, _own('untimeout', moderatorId: '999'));
+        async.elapse(const Duration(seconds: 30));
+        expect(aboutAna(store), hasLength(2));
+        expect(aboutAna(store).last, startsWith('You '));
+        finish(store, async);
+      });
+    });
+
+    test('a ban from the user card names its line, with no line of its '
+        'own', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        arrive(async, _privmsg('msg-1'));
+        act(async, store, const BanCommand('ana', ''));
+        async.elapse(const Duration(seconds: 1));
+        emit(async, _own('ban'));
+        arrive(async, _clearchat());
+        async.elapse(const Duration(seconds: 30));
+        expect(line(store, 'msg-1').restrictedBy?.moderator, 'Channel');
+        expect(aboutAna(store), isEmpty);
+        expect(store.heldModAttributions, 0);
+        finish(store, async);
+      });
+    });
+  });
+
+  group('one line names the moderator', () {
+    for (final feedFirst in [true, false]) {
+      final order = 'feed ${feedFirst ? 'first' : 'second'}';
+
+      test('a swiped timeout names the swiped line only ($order)', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _privmsg('msg-2'));
+          act(
+            async,
+            store,
+            const TimeoutCommand('ana', Duration(minutes: 10), ''),
+            messageId: 'msg-1',
+            sayInChat: false,
+          );
+          async.elapse(const Duration(seconds: 1));
+          if (feedFirst) emit(async, _own('timeout'));
+          arrive(async, _clearchat(seconds: 600));
+          if (!feedFirst) emit(async, _own('timeout'));
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Channel');
+          expect(line(store, 'msg-2').command, Command.clearChat);
+          expect(line(store, 'msg-2').tags['ban-duration'], '600');
+          expect(line(store, 'msg-2').restrictedBy, isNull);
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), isEmpty);
+          finish(store, async);
+        });
+      });
+
+      test('a ban from the menu names its line, with the reason ($order)', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _privmsg('msg-2'));
+          act(
+            async,
+            store,
+            const BanCommand('ana', 'spam'),
+            messageId: 'msg-1',
+          );
+          async.elapse(const Duration(seconds: 1));
+          final ban = _own('ban');
+          (ban['ban']! as Map<String, Object?>)['reason'] = 'spam';
+          if (feedFirst) emit(async, ban);
+          arrive(async, _clearchat());
+          if (!feedFirst) emit(async, ban);
+          expect(line(store, 'msg-1').restrictedBy, (
+            moderator: 'Channel',
+            reason: 'spam',
+          ));
+          expect(line(store, 'msg-2').restrictedBy, isNull);
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), isEmpty);
+          finish(store, async);
+        });
+      });
+
+      test('another moderator\'s timeout names the newest line only '
+          '($order)', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _privmsg('msg-2'));
+          if (feedFirst) emit(async, _timeout());
+          arrive(async, _clearchat(seconds: 600));
+          if (!feedFirst) emit(async, _timeout());
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          expect(line(store, 'msg-2').restrictedBy?.moderator, 'Mira');
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), isEmpty);
+          finish(store, async);
+        });
+      });
+    }
+
+    test('a deleted line that was not acted on keeps its deleter only', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        arrive(async, _privmsg('msg-1'));
+        emit(async, _delete('msg-1'));
+        arrive(async, _clearmsg('msg-1'));
+        arrive(async, _privmsg('msg-2'));
+        emit(async, _timeoutBy('Kai', const Duration(minutes: 10)));
+        arrive(async, _clearchat(seconds: 600));
+        expect(line(store, 'msg-1').command, Command.clearChat);
+        expect(line(store, 'msg-1').moderator, 'Mira');
+        expect(line(store, 'msg-1').restrictedBy, isNull);
+        expect(line(store, 'msg-2').restrictedBy?.moderator, 'Kai');
+        finish(store, async);
+      });
+    });
+
+    test('a named line out of sight keeps Twitch\'s line, even when a newer '
+        'one shows', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        arrive(async, _privmsg('msg-1'));
+        arrive(
+          async,
+          [for (var i = 0; i < 150; i++) _other('o$i')].join('\r\n'),
+        );
+        arrive(async, _privmsg('msg-2'));
+        store.addMessages();
+        act(
+          async,
+          store,
+          const TimeoutCommand('ana', Duration(minutes: 10), ''),
+          messageId: 'msg-1',
+          sayInChat: false,
+        );
+        async.elapse(const Duration(seconds: 1));
+        emit(async, _own('timeout'));
+        arrive(async, _clearchat(seconds: 600, sentAt: 9));
+        async.elapse(const Duration(seconds: 30));
+        expect(line(store, 'msg-1').restrictedBy?.moderator, 'Channel');
+        expect(line(store, 'msg-2').restrictedBy, isNull);
+        expect(aboutAna(store), ['Channel timed out Ana for 10 minutes.']);
+        finish(store, async);
+      });
+    });
+
+    test('a refused timeout leaves the newest line to the next one', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        arrive(async, _privmsg('msg-1'));
+        arrive(async, _privmsg('msg-2'));
+        helix = () async => throw const ApiException('Forbidden', 403);
+        act(
+          async,
+          store,
+          const TimeoutCommand('ana', Duration(minutes: 10), ''),
+          messageId: 'msg-1',
+          sayInChat: false,
+        );
+        async.elapse(const Duration(seconds: 1));
+        emit(async, _timeout());
+        arrive(async, _clearchat(seconds: 600));
+        expect(line(store, 'msg-1').restrictedBy, isNull);
+        expect(line(store, 'msg-2').restrictedBy?.moderator, 'Mira');
+        finish(store, async);
+      });
+    });
+  });
+
+  group('a call in flight', () {
+    test('a slow answer whose feed line never comes still says so', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        helix = () => Future<void>.delayed(const Duration(seconds: 20));
+        act(async, store, const WarnCommand('ana', 'x'));
+        async.elapse(const Duration(seconds: 21));
+        expect(aboutAna(store), isEmpty);
+        async.elapse(const Duration(seconds: 30));
+        expect(aboutAna(store), ['You warned ana.']);
+        expect(store.heldModAttributions, 0);
+        finish(store, async);
+      });
+    });
+
+    test('a slow answer survives a flood of held lines', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        helix = () => Future<void>.delayed(const Duration(seconds: 3));
+        act(async, store, const WarnCommand('ana', 'x'));
+        sockets.single.receive(
+          [
+            for (var i = 0; i < 300; i++)
+              _clearchat(userId: '${1000 + i}', login: 'user$i'),
+          ].join('\r\n'),
+        );
+        async.elapse(const Duration(seconds: 40));
+        expect(aboutAna(store), ['You warned ana.']);
+        finish(store, async);
+      });
+    });
+
+    test('a slow answer whose feed line came meanwhile says nothing more', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        helix = () => Future<void>.delayed(const Duration(seconds: 20));
+        act(async, store, const WarnCommand('ana', 'x'));
+        async.elapse(const Duration(seconds: 5));
+        emit(async, _own('warn'));
+        async.elapse(const Duration(seconds: 60));
+        expect(aboutAna(store), hasLength(1));
+        expect(aboutAna(store).single, startsWith('Channel '));
+        expect(store.heldModAttributions, 0);
+        finish(store, async);
+      });
+    });
+
+    test('a refusal does not take the line of an earlier success', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        act(async, store, const WarnCommand('ana', 'x'));
+        async.elapse(const Duration(seconds: 1));
+        helix = () async => throw const ApiException('Forbidden', 403);
+        act(async, store, const WarnCommand('ana', 'y'));
+        async.elapse(const Duration(seconds: 60));
+        expect(aboutAna(store), ['You warned ana.']);
+        expect(
+          notices(store).where((t) => t.startsWith('Couldn’t')),
+          hasLength(1),
+        );
+        expect(store.heldModAttributions, 0);
+        finish(store, async);
+      });
+    });
+
+    test('two timeouts in flight keep their own lengths', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        final first = Completer<void>();
+        final second = Completer<void>();
+        helix = () => first.future;
+        act(
+          async,
+          store,
+          const TimeoutCommand('ana', Duration(minutes: 10), ''),
+        );
+        helix = () => second.future;
+        act(async, store, const TimeoutCommand('ana', Duration(hours: 1), ''));
+        emit(async, _own('timeout'));
+        first.complete();
+        async.flushMicrotasks();
+        second.complete();
+        async.elapse(const Duration(seconds: 60));
+        expect(aboutAna(store), [
+          'Channel timed out Ana for 10 minutes.',
+          'You timed out ana for 1 hour.',
+        ]);
+        finish(store, async);
+      });
+    });
+
+    test('a held success waits a fixed window, whatever the chat delay', () {
+      fakeAsync((async) {
+        settings.chatDelay = 10;
+        final store = moderatorChat(async);
+        act(async, store, const WarnCommand('ana', 'x'));
+        async.elapse(const Duration(seconds: 7));
+        store.addMessages();
+        async.elapse(const Duration(seconds: 10));
+        expect(aboutAna(store), ['You warned ana.']);
+        finish(store, async);
+      });
+    });
+  });
+
+  group('a stale acted-on line', () {
+    void swipeAndLose(FakeAsync async, ChatStore store) {
+      arrive(async, _privmsg('msg-1'));
+      act(
+        async,
+        store,
+        const TimeoutCommand('ana', Duration(minutes: 10), ''),
+        messageId: 'msg-1',
+        sayInChat: false,
+      );
+      async.elapse(const Duration(seconds: 60));
+      arrive(async, _privmsg('msg-2'));
+    }
+
+    test('does not capture a later CLEARCHAT from another moderator', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        swipeAndLose(async, store);
+        emit(async, _timeout());
+        arrive(async, _clearchat(seconds: 600));
+        expect(line(store, 'msg-1').restrictedBy, isNull);
+        expect(line(store, 'msg-2').restrictedBy?.moderator, 'Mira');
+        finish(store, async);
+      });
+    });
+
+    test('does not capture a later timeout of the viewer\'s own', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        swipeAndLose(async, store);
+        act(
+          async,
+          store,
+          const TimeoutCommand('ana', Duration(minutes: 10), ''),
+        );
+        async.elapse(const Duration(seconds: 1));
+        emit(async, _own('timeout'));
+        arrive(async, _clearchat(seconds: 600));
+        expect(line(store, 'msg-1').restrictedBy, isNull);
+        expect(line(store, 'msg-2').restrictedBy?.moderator, 'Channel');
+        finish(store, async);
+      });
+    });
+  });
+
+  group('no ghost line', () {
+    const roomState =
+        '@emote-only=0;followers-only=-1;r9k=0;room-id=12345;slow=30;'
+        'subs-only=0 :tmi.twitch.tv ROOMSTATE #channel';
+
+    Iterable<String> modeLines(ChatStore store) =>
+        notices(store).where((text) => text.toLowerCase().contains('mode'));
+
+    final unchanged = <String, ChatModeCommand>{
+      'slow at the same wait': const ChatModeCommand(
+        ChatMode.slow,
+        on: true,
+        duration: Duration(seconds: 30),
+      ),
+      'followers off': const ChatModeCommand(ChatMode.followers, on: false),
+      'subscribers off': const ChatModeCommand(ChatMode.subscribers, on: false),
+      'emote only off': const ChatModeCommand(ChatMode.emoteOnly, on: false),
+      'unique chat off': const ChatModeCommand(ChatMode.uniqueChat, on: false),
+    };
+
+    for (final MapEntry(key: name, value: command) in unchanged.entries) {
+      test('a mode asked as it already is ($name) says so at once', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, roomState);
+          act(async, store, command);
+          async.elapse(const Duration(seconds: 1));
+          expect(modeLines(store), hasLength(1));
+          async.elapse(const Duration(seconds: 30));
+          expect(modeLines(store), hasLength(1));
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+    }
+
+    test('a mode that changes the room waits for the feed', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        arrive(async, roomState);
+        act(
+          async,
+          store,
+          const ChatModeCommand(
+            ChatMode.slow,
+            on: true,
+            duration: Duration(seconds: 60),
+          ),
+        );
+        async.elapse(const Duration(seconds: 1));
+        expect(modeLines(store), isEmpty);
+        emit(async, {
+          'action': 'slow',
+          'moderator_user_id': '12345',
+          'moderator_user_name': 'Channel',
+          'slow': {'wait_time_seconds': 60},
+        });
+        async.elapse(const Duration(seconds: 30));
+        expect(modeLines(store), hasLength(1));
+        expect(modeLines(store).single, startsWith('Channel '));
+        finish(store, async);
+      });
+    });
+
+    for (final seconds in [null, 600]) {
+      final kind = seconds == null ? 'ban' : 'timeout';
+      test('a $kind whose feed line never comes leaves Twitch\'s notice '
+          'alone', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          act(
+            async,
+            store,
+            seconds == null
+                ? const BanCommand('ana', '')
+                : const TimeoutCommand('ana', Duration(minutes: 10), ''),
+          );
+          async.elapse(const Duration(seconds: 1));
+          arrive(async, _clearchat(seconds: seconds));
+          async.elapse(const Duration(seconds: 60));
+          expect(aboutAna(store), hasLength(1));
+          expect(aboutAna(store).single, startsWith('Ana has been'));
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+    }
+
+    test('a delete whose feed line never comes leaves the deleted line '
+        'alone', () {
+      fakeAsync((async) {
+        final store = moderatorChat(async);
+        arrive(async, _privmsg('msg-1'));
+        act(async, store, const DeleteMessageCommand('msg-1'));
+        async.elapse(const Duration(seconds: 1));
+        arrive(async, _clearmsg('msg-1'));
+        async.elapse(const Duration(seconds: 60));
+        expect(line(store, 'msg-1').command, Command.clearMessage);
+        expect(notices(store), isNot(contains('Message deleted.')));
+        expect(store.heldModAttributions, 0);
+        finish(store, async);
+      });
+    });
+
+    group('with the feed off', () {
+      setUp(() => settings.showModActionsInChat = false);
+
+      for (final command in [
+        const BanCommand('ana', ''),
+        const TimeoutCommand('ana', Duration(minutes: 10), ''),
+      ]) {
+        final kind = command is BanCommand ? 'ban' : 'timeout';
+
+        test('a $kind leaves the line to Twitch\'s notice', () {
+          fakeAsync((async) {
+            final store = moderatorChat(async);
+            arrive(async, _privmsg('msg-1'));
+            var ok = false;
+            unawaited(
+              store
+                  .moderate(command, userId: '33')
+                  .then((outcome) => ok = outcome?.ok ?? false),
+            );
+            async.flushMicrotasks();
+            arrive(
+              async,
+              _clearchat(seconds: command is BanCommand ? null : 600),
+            );
+            async.elapse(const Duration(seconds: 30));
+            expect(aboutAna(store), hasLength(1));
+            expect(aboutAna(store).single, startsWith('Ana has been'));
+            expect(ok, isTrue);
+            finish(store, async);
+          });
+        });
+
+        test('a $kind keeps its line with Twitch\'s notices off', () {
+          fakeAsync((async) {
+            settings.showModerationNotices = false;
+            final store = moderatorChat(async);
+            act(async, store, command);
+            async.elapse(const Duration(seconds: 1));
+            expect(aboutAna(store), hasLength(1));
+            expect(aboutAna(store).single, startsWith('You '));
+            finish(store, async);
+          });
+        });
+
+        test('a refused $kind says so at once', () {
+          fakeAsync((async) {
+            final store = moderatorChat(async);
+            helix = () async => throw const ApiException('Forbidden', 403);
+            act(async, store, command);
+            async.elapse(const Duration(seconds: 1));
+            expect(
+              notices(store).where((t) => t.startsWith('Couldn’t')),
+              hasLength(1),
+            );
+            finish(store, async);
+          });
+        });
+      }
     });
   });
 }

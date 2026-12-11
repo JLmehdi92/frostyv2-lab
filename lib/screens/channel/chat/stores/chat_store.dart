@@ -543,9 +543,18 @@ abstract class ChatStoreBase with Store {
 
   static const _modAttributionMargin = Duration(seconds: 15);
 
-  late final _modAttributions = ModAttributions(onUnmatched: _addModActionLine);
+  Duration get _modAttributionWindow =>
+      (_hasActiveChatDelay ? _chatDelay : Duration.zero) +
+      _modAttributionMargin;
+
+  late final _modAttributions = ModAttributions(
+    onUnmatched: _addModActionLine,
+    onUnconfirmed: _addModLine,
+  );
 
   final removedLineIds = <String>{};
+
+  final _actedMessageIds = <String, ({String messageId, DateTime? at})>{};
 
   @visibleForTesting
   int get heldModAttributions => _modAttributions.length;
@@ -562,6 +571,9 @@ abstract class ChatStoreBase with Store {
   }
 
   bool _attributeModAction(ModActionEntry action) {
+    if (action.moderatorId case final id? when id == auth.user.details?.id) {
+      _modAttributions.confirm(ModAttributions.confirmationKeyOf(action));
+    }
     if (!_attributesModActions) return false;
     if (action.action == 'untimeout' || action.action == 'unban') {
       if (action.userId case final id?) {
@@ -601,10 +613,17 @@ abstract class ChatStoreBase with Store {
 
   void _nameModerator(List<IRCMessage> lines, ModActionEntry action) {
     if (lines.isEmpty) return _addModActionLine(action);
-    final rows = [
+    final still = [
       for (final line in lines)
         if (line.command != Command.notice && _isStill(line, action)) line,
     ];
+    final acted = _takeActedMessageId(action);
+    final row =
+        still
+            .where((line) => acted != null && line.tags['id'] == acted)
+            .lastOrNull ??
+        still.lastOrNull;
+    final rows = [?row];
     for (final row in rows) {
       if (action.action == 'delete') {
         row.moderator = action.moderatorName;
@@ -662,6 +681,23 @@ abstract class ChatStoreBase with Store {
     if (removedLineIds.length > ModAttributions.maxEntries) {
       removedLineIds.remove(removedLineIds.first);
     }
+  }
+
+  String? _takeActedMessageId(ModActionEntry action) {
+    final userId = action.userId;
+    if (userId == null ||
+        (action.action != 'ban' && action.action != 'timeout') ||
+        action.moderatorId == null ||
+        action.moderatorId != auth.user.details?.id) {
+      return null;
+    }
+    final acted = _actedMessageIds.remove(userId);
+    final at = acted?.at;
+    if (at != null &&
+        !at.isAfter(clock.now().subtract(_modAttributionWindow))) {
+      return null;
+    }
+    return acted?.messageId;
   }
 
   List<IRCMessage> _restrictedLines(String login) => [
@@ -987,18 +1023,35 @@ abstract class ChatStoreBase with Store {
   }
 
   /// Runs [command] in this chat as the viewer and says the outcome in
-  /// chat (a viewer who is not a moderator hears it from Twitch). [userId] is the target's id when already known. Null when the
-  /// chat closed before it ended.
+  /// chat (a viewer who is not a moderator hears it from Twitch). With the
+  /// mod action feed on, a success is said only when neither the feed's line
+  /// nor Twitch's notice came within [ModAttributions.confirmationWindow]
+  /// of the answer; a failure is said at once. [userId] is the target's id
+  /// when already known. Null when the chat closed before it ended.
   Future<ModerationOutcome?> moderate(
     ModerationCommand command, {
     String? userId,
+    String? messageId,
     bool sayInChat = true,
   }) async {
     final me = auth.user.details?.id;
+    final said = sayInChat && _attributesModActions && !_roomAlreadyIs(command)
+        ? ModAttributions.confirmationKeyFor(command)
+        : null;
     final ModerationOutcome outcome;
+    var reported = false;
     if (me == null) {
       outcome = (ok: false, message: L10n.current.chatLogInToModerate);
     } else {
+      final call = said == null ? null : _modAttributions.startCall(said);
+      final actedOn =
+          messageId != null &&
+              (command is TimeoutCommand || command is BanCommand)
+          ? userId
+          : null;
+      if (actedOn != null && messageId != null) {
+        _actedMessageIds[actedOn] = (messageId: messageId, at: null);
+      }
       // Helix decides: USERSTATE (behind [canModerate]) comes after joining
       // and misses someone modded meanwhile.
       outcome = await ChatModeration(
@@ -1007,12 +1060,18 @@ abstract class ChatStoreBase with Store {
         moderatorId: me,
         setLeadModerator: _leadModeratorSetter,
       ).run(command, userId: userId);
+      if (call != null) reported = _modAttributions.endCall(call);
+      if (actedOn != null) _settleActed(actedOn, ok: outcome.ok);
       if (_shouldDisconnect) return null;
     }
     if (outcome.ok) _noteModerated(command, userId);
-    if (!sayInChat || (outcome.ok && command is ClearChatCommand)) {
+    if (outcome.ok && said != null) {
+      if (!reported) {
+        _modAttributions.holdConfirmation(said, outcome.message, clock.now());
+      }
       return outcome;
     }
+    if (!sayInChat || (outcome.ok && _twitchSays(command))) return outcome;
     final l = L10n.current;
     final listedRole = command is RoleListCommand && outcome.ok
         ? command.role
@@ -1031,6 +1090,38 @@ abstract class ChatStoreBase with Store {
       ),
     );
     return outcome;
+  }
+
+  void _settleActed(String userId, {required bool ok}) {
+    if (!ok) {
+      _actedMessageIds.remove(userId);
+    } else if (_actedMessageIds[userId] case (:final messageId, at: null)) {
+      _actedMessageIds[userId] = (messageId: messageId, at: clock.now());
+    }
+  }
+
+  bool _twitchSays(ModerationCommand command) =>
+      command is ClearChatCommand ||
+      (settings.showModerationNotices &&
+          (command is BanCommand || command is TimeoutCommand));
+
+  bool _roomAlreadyIs(ModerationCommand command) {
+    if (command is! ChatModeCommand) return false;
+    final room = chatDetailsStore.roomState;
+    final on = command.on;
+    final followers = int.tryParse(room.followersOnly) ?? -1;
+    return switch (command.mode) {
+      ChatMode.slow =>
+        (int.tryParse(room.slowMode) ?? 0) ==
+            (on ? (command.duration ?? defaultSlowWait).inSeconds : 0),
+      ChatMode.followers =>
+        on
+            ? followers == (command.duration ?? Duration.zero).inMinutes
+            : followers < 0,
+      ChatMode.subscribers => room.subMode == (on ? '1' : '0'),
+      ChatMode.emoteOnly => room.emoteOnly == (on ? '1' : '0'),
+      ChatMode.uniqueChat => room.r9k == (on ? '1' : '0'),
+    };
   }
 
   LeadModeratorSetter? get _leadModeratorSetter {
@@ -1625,8 +1716,14 @@ abstract class ChatStoreBase with Store {
             if (_fromThisRoom(parsedIRCMessage)) {
               if (parsedIRCMessage.message case final login?) {
                 final duration = parsedIRCMessage.tags['ban-duration'];
+                final action = duration == null ? 'ban' : 'timeout';
+                if (notice != null) {
+                  _modAttributions.confirm(
+                    ModAttributions.confirmationKey(action, login),
+                  );
+                }
                 _attributeContent(
-                  duration == null ? 'ban' : 'timeout',
+                  action,
                   parsedIRCMessage.tags['target-user-id'],
                   [..._restrictedLines(login), ?notice],
                   seconds: int.tryParse(duration ?? ''),
@@ -1655,9 +1752,17 @@ abstract class ChatStoreBase with Store {
             )) {
               _linesMarkedInPlace = true;
             }
-            if (_attributesModActions && _fromThisRoom(parsedIRCMessage)) {
+            if (_fromThisRoom(parsedIRCMessage)) {
               final id = parsedIRCMessage.tags['target-msg-id'];
-              _attributeContent('delete', id, [?_deletedLine(id)]);
+              final deleted = _deletedLine(id);
+              if (id != null && deleted != null) {
+                _modAttributions.confirm(
+                  ModAttributions.confirmationKey('delete', id),
+                );
+              }
+              if (_attributesModActions) {
+                _attributeContent('delete', id, [?deleted]);
+              }
             }
             if (ownDeletedMessageNotice(
                   parsedIRCMessage,
@@ -2441,11 +2546,12 @@ abstract class ChatStoreBase with Store {
   @action
   void addMessages() {
     _flushDueDelayedCallbacks();
-    _modAttributions.expire(
-      clock.now().subtract(
-        (_hasActiveChatDelay ? _chatDelay : Duration.zero) +
-            _modAttributionMargin,
-      ),
+    final now = clock.now();
+    final window = _modAttributionWindow;
+    _modAttributions.expire(now, window);
+    final cutoff = now.subtract(window);
+    _actedMessageIds.removeWhere(
+      (_, acted) => acted.at != null && !acted.at!.isAfter(cutoff),
     );
 
     final marked = _linesMarkedInPlace;

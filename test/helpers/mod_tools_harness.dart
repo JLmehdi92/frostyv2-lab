@@ -98,6 +98,7 @@ Future<ModToolsHarness> modToolsHarness({
     () => chat.moderate(
       any(),
       userId: any(named: 'userId'),
+      messageId: any(named: 'messageId'),
       sayInChat: any(named: 'sayInChat'),
     ),
   ).thenAnswer((invocation) async {

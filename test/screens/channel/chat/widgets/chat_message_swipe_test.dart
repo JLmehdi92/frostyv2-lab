@@ -44,6 +44,7 @@ void main() {
 
   late List<ModerationCommand> commands;
   late List<String?> userIds;
+  late List<String?> messageIds;
   late List<bool> holds;
   late List<bool> said;
 
@@ -54,6 +55,7 @@ void main() {
   }) {
     commands = [];
     userIds = [];
+    messageIds = [];
     holds = [];
     said = [];
     final store = fakeChatStore(settings: settings);
@@ -62,6 +64,7 @@ void main() {
       () => store.moderate(
         any(),
         userId: any(named: 'userId'),
+        messageId: any(named: 'messageId'),
         sayInChat: any(named: 'sayInChat'),
       ),
     ).thenAnswer((invocation) async {
@@ -69,6 +72,7 @@ void main() {
           invocation.positionalArguments.single as ModerationCommand;
       commands.add(command);
       userIds.add(invocation.namedArguments[#userId] as String?);
+      messageIds.add(invocation.namedArguments[#messageId] as String?);
       said.add(invocation.namedArguments[#sayInChat] as bool);
       return await outcome?.call(command) ??
           (ok: true, message: _said(command));
@@ -229,6 +233,7 @@ void main() {
     expect(command.login, 'ana');
     expect(command.duration, const Duration(hours: 1));
     expect(userIds.single, '55555');
+    expect(messageIds.single, 'msg-1');
     expect(find.text('You timed out ana for 3600 s.'), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
     expect(
@@ -566,6 +571,7 @@ void main() {
     expect(undo.login, 'ana');
     expect(undo.timeout, isTrue);
     expect(userIds.last, '55555');
+    expect(messageIds.last, isNull);
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -768,6 +774,7 @@ void main() {
         (commands.single as TimeoutCommand).duration,
         const Duration(minutes: 1),
       );
+      expect(messageIds.single, 'msg-1');
       expect(find.text('You timed out ana for 60 s.'), findsOneWidget);
       await settleSnackBar(tester);
 
@@ -781,6 +788,7 @@ void main() {
       final ban2 = commands.last as BanCommand;
       expect(ban2.login, 'ana');
       expect(userIds.last, '55555');
+      expect(messageIds.last, 'msg-1');
       expect(find.byType(SnackBar), findsNothing);
     },
   );

@@ -36,6 +36,7 @@ void main() {
       () => store.moderate(
         any(),
         userId: any(named: 'userId'),
+        messageId: any(named: 'messageId'),
         sayInChat: any(named: 'sayInChat'),
       ),
     ).thenAnswer((_) async => (ok: true, message: 'Message deleted.'));
@@ -74,6 +75,7 @@ void main() {
       () => store.moderate(
         captureAny(),
         userId: any(named: 'userId'),
+        messageId: any(named: 'messageId'),
         sayInChat: captureAny(named: 'sayInChat'),
       ),
     ).captured;

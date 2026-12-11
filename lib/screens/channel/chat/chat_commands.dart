@@ -460,7 +460,7 @@ final _digit = RegExp(r'^\d');
 
 const _timeoutDefault = Duration(minutes: 10);
 const _timeoutMax = Duration(days: 14);
-const _slowDefault = Duration(seconds: 30);
+const defaultSlowWait = Duration(seconds: 30);
 const _slowMin = Duration(seconds: 3);
 const _slowMax = Duration(seconds: 120);
 const _followAgeMax = Duration(days: 90);
@@ -625,7 +625,7 @@ ChatCommand _parseModeration(String name, List<String> args) {
     case 'slow':
       if (args.length > 1) return _usage('slow');
       final wait = args.isEmpty
-          ? _slowDefault
+          ? defaultSlowWait
           : parseCommandLength(args.single, unit: const Duration(seconds: 1));
       if (wait == null || wait < _slowMin || wait > _slowMax) {
         return const UnsupportedCommand(RangeProblem(ChatMode.slow));
