@@ -12,7 +12,9 @@
 
 ## Hard constraints
 
-- **Platform:** Android-first (developer is on Windows; iOS needs a Mac to build). Keep all code iOS-compatible — do not use Android-only APIs without a guard.
+- **Platform:** Android-first (developer is on Windows). Keep all code iOS-compatible — do not use Android-only APIs without a guard.
+- **iOS = the finished Android app, identical (owner's rule):** every feature, screen, animation and behaviour of the perfected Android version must exist and work the same on iOS; only what Apple forbids (installing APK updates) changes, replaced by its iOS equivalent.
+- **iOS plan (owner's decision, Dec 2026):** finish the Android app first, then ship iOS on TestFlight (public link), App Store later. The owner already has an Apple Developer account; iOS builds go through GitHub Actions macOS runners (no Mac needed). Every new feature must be written so it works on both Android and iOS: shared Dart code, platform-specific parts behind a guard with an iOS path or a graceful fallback, no Android-only dependency without one. The iOS work will be: a Swift bridge for the Amazon IVS player so iOS gets the same low latency as Android, with IVS as the default engine and the Twitch web player only as the automatic fallback when IVS fails (exactly as on Android; the owner wants this from the first iOS release), PiP and background audio the iOS way, no in-app APK updater (TestFlight/App Store instead).
 - **Personal use** build; not published. Twitch ToS concerns (raw HLS / ad handling) are acceptable to the user but must be isolated so a WebView fallback always works.
 - The native player and Twitch-token logic must degrade gracefully: if Twitch GQL/usher changes, the app must still run via the WebView engine.
 
