@@ -1,32 +1,32 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/onset-logo-light.webp">
-  <img src=".github/assets/onset-logo-dark.webp" width="400" alt="ONSET logo reveal: lime streaks gather, a capsule lands and turns into the ON tile, rays burst out, the ONSET wordmark slides in and everything lights up lime">
-</picture>
+<img src=".github/assets/onset-logo.png" width="120" alt="The ONSET app icon: a black ON on a lime tile">
 
 <h1>ONSET</h1>
 
-<p><strong>A Twitch client for Android, close to the live edge.</strong><br>
-A native low-latency player and a full-featured chat.</p>
+<p><strong>A Twitch client for Android that plays close to live.</strong></p>
 
-<p>ONSET is a free, open-source (AGPL-3.0-or-later) third-party Twitch app for
-Android phones and tablets. Live channels play in the Amazon IVS player instead
-of the embedded Twitch web player, the measured delay to the broadcaster shows
-in the player, and the chat comes with 7TV, BTTV and FFZ emotes. It shows no ads of its own and has no
-account system of its own. Website: <a href="https://onsetapp.app/">onsetapp.app</a>.</p>
+<p>Live channels play in a native low-latency player that shows your delay to
+the streamer, next to a chat with 7TV, BTTV and FFZ emotes.</p>
 
 <p>
-  <img alt="Flutter 3.38.4" src="https://img.shields.io/badge/Flutter-3.38.4-C8FF3D?style=flat-square&labelColor=0A0A0A&logo=flutter&logoColor=white">
-  <img alt="Platform: Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-C8FF3D?style=flat-square&labelColor=0A0A0A&logo=android&logoColor=white">
+  <a href="https://github.com/JLmehdi92/ONSET/releases/latest"><img alt="Download for Android" height="52" src="https://img.shields.io/badge/Download_for-Android-C8FF3D?style=for-the-badge&labelColor=0A0A0A&logo=android&logoColor=C8FF3D"></a>
+  &nbsp;
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JLmehdi92/ONSET"><img alt="Get it on Obtainium" height="52" src=".github/assets/badge_obtainium.png"></a>
+</p>
+
+<p>
+  <img alt="Android 7.0+ arm64" src="https://img.shields.io/badge/Android-7.0%2B_arm64-C8FF3D?style=flat-square&labelColor=0A0A0A&logo=android&logoColor=white">
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-C8FF3D?style=flat-square&labelColor=0A0A0A"></a>
 </p>
 
 <p>
-  <a href="../../releases/latest"><img alt="Download for Android" height="36" src="https://img.shields.io/badge/Download_for-Android-C8FF3D?style=for-the-badge&labelColor=0A0A0A&logo=android&logoColor=C8FF3D"></a>
+  <img src=".github/assets/screenshots/player-phone.webp" width="150" alt="A live channel playing with the latency pill reading 1.5 seconds, and a chat full of 7TV emotes">
   &nbsp;
-  <a href="https://github.com/JLmehdi92/ONSET/issues/1"><img alt="iOS: join the waitlist" height="36" src="https://img.shields.io/badge/iOS-Join_the_waitlist-5C5C5C?style=for-the-badge&labelColor=0A0A0A&logo=apple&logoColor=white"></a>
+  <img src=".github/assets/screenshots/landscape-phone.webp" width="631" alt="A phone in landscape with the chat beside the video and the video stats showing a 1.5 second latency at 1080p60">
 </p>
+
+<p><sub>Free and open source. Website: <a href="https://onsetapp.app/">onsetapp.app</a>. On iPhone? <a href="https://github.com/JLmehdi92/ONSET/issues/1">Join the iOS waitlist</a>.</sub></p>
 
 </div>
 
@@ -35,13 +35,13 @@ account system of its own. Website: <a href="https://onsetapp.app/">onsetapp.app
 ## Install on Android
 
 1. **Download** `onset-arm64.apk` from the
-   [latest release](../../releases/latest) (under *Assets*). It is for Android
+   [latest release](https://github.com/JLmehdi92/ONSET/releases/latest) (under *Assets*). It is for Android
    phones and tablets with a 64-bit ARM (arm64) processor, running Android 7.0
    or later.
 2. **Open the file.** If Android asks, allow installing apps from this
    source (your browser or file manager), then tap **Install**.
-3. **Open ONSET**, tap **Next**, then **Connect with Twitch** to log in with
-   your Twitch account. You can also tap **Skip** and log in later from
+3. **Open ONSET**, tap **Next**, then **Log in with Twitch** to use your
+   Twitch account. You can also tap **Skip** and log in later from
    Profile.
 
 Updates then arrive inside the app (see
@@ -69,6 +69,25 @@ live edge.
   follow that delay, so messages line up with the picture.
 - **A head start.** The stream's playback token is requested as soon as you
   press a stream card, before the channel screen opens.
+
+## ONSET and Frosty
+
+ONSET started as a fork of [Frosty](https://github.com/tommyxchow/frosty), an
+open-source Twitch client, and keeps its chat features: 7TV, BTTV and FFZ
+emotes and badges, the emote menu, autocomplete and the chatter list. On
+Android, the main differences are:
+
+- **The Amazon IVS player**, with an automatic switch to the Twitch web player
+  when it cannot get the stream or fails.
+- **The delay measured by that player** shows in the player, and the chat can
+  follow it.
+- **Layouts for phones and for tablets**, such as Settings with the sections
+  beside the page.
+- **English and French.**
+- **In-app updates** from this repository's releases.
+
+Frosty is available on iOS (App Store) and on Android (Google Play). ONSET is
+Android only for now and is published through this repository's releases.
 
 ## Features
 
@@ -120,27 +139,20 @@ live edge.
 
 <table>
 <tr>
-<td width="25%" align="center" valign="top">
+<td width="33%" align="center" valign="top">
 <img src=".github/assets/screenshots/home-phone.webp" alt="The Following feed on a phone: Continue watching, the live channels and the navigation bar"><br>
 <sub>Following</sub>
 </td>
-<td width="25%" align="center" valign="top">
-<img src=".github/assets/screenshots/player-phone.webp" alt="A live channel playing with the latency pill reading 1.5 seconds, and a chat full of 7TV emotes"><br>
-<sub>Player and chat</sub>
-</td>
-<td width="25%" align="center" valign="top">
+<td width="33%" align="center" valign="top">
 <img src=".github/assets/screenshots/chat-phone.webp" alt="The emote menu open on the 7TV tab, with Twitch, BTTV, FFZ and GIF tabs"><br>
 <sub>Emote menu</sub>
 </td>
-<td width="25%" align="center" valign="top">
+<td width="33%" align="center" valign="top">
 <img src=".github/assets/screenshots/settings-phone.webp" alt="The settings: General, Video, Chat, Notifications and updates"><br>
 <sub>Settings</sub>
 </td>
 </tr>
 </table>
-
-<img src=".github/assets/screenshots/landscape-phone.webp" alt="A phone in landscape with the chat beside the video and the video stats showing a 1.5 second latency at 1080p60">
-<p align="center"><sub>Landscape with video stats</sub></p>
 
 <table>
 <tr>
@@ -187,6 +199,23 @@ that build for 24 hours. A download that does not match its checksum is
 deleted and never installed. You can also check by hand with **Check for updates** in the
 Updates section of Settings.
 
+**Do I need a Twitch account?**
+No. Tap **Skip** at the log in step and you can watch live channels, read
+the chat, browse and search. Log in with your Twitch account to chat, see the
+channels you follow and use the moderation tools. You can log in later from
+Profile.
+
+**Which phones are supported?**
+Phones and tablets running Android 7.0 or later with a 64-bit ARM (arm64)
+processor. The APK has no 32-bit build, so 32-bit ARM devices are not
+supported.
+
+**Can I get updates through Obtainium?**
+Yes. Add `https://github.com/JLmehdi92/ONSET` in
+[Obtainium](https://github.com/ImranR98/Obtainium), or tap the *Get it on
+Obtainium* badge at the top of this page. ONSET's built-in updater keeps
+working either way.
+
 **Why isn't it on the Play Store?**
 ONSET is an independent open-source client. It is distributed through this
 repository's GitHub releases.
@@ -198,7 +227,7 @@ decided yet. To be counted, add a 👍 to the
 ships.
 
 **Found a bug or have an idea?**
-[Open an issue](../../issues/new/choose) and pick *Bug report* or *Feature
+[Open an issue](https://github.com/JLmehdi92/ONSET/issues/new/choose) and pick *Bug report* or *Feature
 request*. For a bug, say which device and Android version you use and what
 you did just before it happened.
 
@@ -207,6 +236,8 @@ No. It is an independent project, not affiliated with, endorsed by or
 sponsored by Twitch.
 
 ## For developers
+
+<img alt="Flutter 3.38.4" src="https://img.shields.io/badge/Flutter-3.38.4-C8FF3D?style=flat-square&labelColor=0A0A0A&logo=flutter&logoColor=white">
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -329,10 +360,14 @@ dart run build_runner build --delete-conflicting-outputs   # after changing a st
 - README media live in `.github/assets/`. `python3 tool/readme_logo.py`
   rebuilds the animated vector logo and the static PNG from the app icon
   (`assets/icons/icon_onset.png`), `bash tool/readme_logo_anim/render.sh`
-  renders the logo reveal the README shows, as transparent animated WebP
-  for the light and dark themes (Playwright Chromium and ffmpeg), `python3 tool/readme_shots/render.py` renders
+  renders the animated logo reveal (`onset-logo-light.webp` and
+  `onset-logo-dark.webp`), as transparent animated WebP for the light and
+  dark themes (Playwright Chromium and ffmpeg), `python3 tool/readme_shots/render.py` renders
   sample-channel screenshots from the app's widgets, and `node tool/og_image/render.js` renders the website's
-  share images (`site/assets/og.png` and `og-fr.png`).
+  share images (`site/assets/og.png` and `og-fr.png`) and the 1280x640
+  GitHub social preview (`.github/assets/social-preview.png`). Pass an
+  output name, such as `node tool/og_image/render.js social-preview`, to
+  render only that image.
 
 ### Contributing
 
@@ -344,6 +379,15 @@ code layout and the conventions.
 
 </details>
 
+## Support the project
+
+- **Star the repository.** Stars help other Android users find ONSET.
+- **Report bugs and share ideas** through
+  [the issue templates](https://github.com/JLmehdi92/ONSET/issues/new/choose).
+- **Translations.** ONSET is in English and French.
+  [Open an issue](https://github.com/JLmehdi92/ONSET/issues/new/choose) if you
+  would like to add a language.
+
 ## Privacy
 
 ONSET has no account system of its own. The builds published here include
@@ -351,6 +395,18 @@ Firebase, but send no crash reports, analytics or performance data unless you
 turn on "Share crash logs and analytics" (off by default). What the app stores and
 sends is described in the [privacy policy](PRIVACY.md)
 ([version française](PRIVACY.fr.md)).
+
+## Credits
+
+- [Frosty](https://github.com/tommyxchow/frosty), the open-source Twitch
+  client ONSET is based on.
+- [7TV](https://7tv.app/), [BetterTTV](https://betterttv.com/) and
+  [FrankerFaceZ](https://www.frankerfacez.com/) for the emotes and badges in
+  the chat.
+- The [Amazon IVS Player SDK](https://aws.amazon.com/ivs/) for Android
+  (`com.amazonaws:ivs-player` 1.57.0), which plays live channels. It is
+  proprietary and closed source, distributed under Amazon's own license terms;
+  it is not covered by ONSET's license.
 
 ## License
 
