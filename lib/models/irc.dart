@@ -77,6 +77,7 @@ class IRCMessage {
   List<String>? split;
   bool? action;
   bool? mention;
+  String? moderator;
   final VoidCallback? actionCallback;
   final String? actionLabel;
 

@@ -10,6 +10,7 @@ import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/settings/stores/user_store.dart';
 import 'package:onset/services/notifications/mention_alerts.dart';
+import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class MockTwitchApi extends Mock implements TwitchApi {}
@@ -95,6 +96,7 @@ ChatStore createTestChatStore({
   String? webToken,
   UserStore? user,
   MentionAlerts? mentionAlerts,
+  EventSubHandle Function(EventSubTopic topic)? listenEvents,
 }) {
   final twitchApi = api ?? MockTwitchApi();
   final auth = MockAuthStore();
@@ -137,6 +139,7 @@ ChatStore createTestChatStore({
     displayName: 'Channel',
     chatHistory: chatHistory,
     mentionAlerts: mentionAlerts,
+    listenEvents: listenEvents,
     connectSocket: (uri) {
       final socket = FakeSocket(uri);
       sockets.add(socket);

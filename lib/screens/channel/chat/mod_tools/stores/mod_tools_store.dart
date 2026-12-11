@@ -57,6 +57,7 @@ abstract class ModToolsBase with Store {
     required this.broadcasterId,
     required this.onChatLine,
     this.listenEvents,
+    this.attribute,
     bool Function()? showActionsInChat,
     DateTime Function()? clock,
   }) : _showActionsInChat = showActionsInChat ?? (() => true),
@@ -66,6 +67,7 @@ abstract class ModToolsBase with Store {
   final String broadcasterId;
   final ModChatLine onChatLine;
   final EventSubHandle Function(EventSubTopic topic)? listenEvents;
+  final bool Function(ModActionEntry entry)? attribute;
   final bool Function() _showActionsInChat;
   final DateTime Function() _clock;
 
@@ -224,7 +226,7 @@ abstract class ModToolsBase with Store {
     actions.insert(0, entry);
     if (actions.length > maxActions) actions.removeLast();
     _noteAction(entry);
-    if (_showActionsInChat()) {
+    if (_showActionsInChat() && !(attribute?.call(entry) ?? false)) {
       onChatLine(modActionLine(L10n.current, entry));
     }
   }

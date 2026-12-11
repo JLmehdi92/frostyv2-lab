@@ -36,6 +36,28 @@ void main() {
       );
     });
 
+    test('a delete keeps the id of the deleted message', () {
+      final entry = parseModerateEvent(
+        moderate('delete', {
+          'user_id': '33',
+          'user_login': 'ana',
+          'user_name': 'Ana',
+          'message_id': 'msg-1',
+          'message_body': 'hello',
+        }),
+        now: now,
+      )!;
+      expect(entry.messageId, 'msg-1');
+      expect(entry.userId, '33');
+      expect(
+        parseModerateEvent(
+          moderate('ban', {'user_id': '33', 'user_name': 'Ana'}),
+          now: now,
+        )!.messageId,
+        isNull,
+      );
+    });
+
     test('a timeout a few milliseconds short still reads as whole minutes', () {
       expect(
         roundedTimeoutSeconds(const Duration(minutes: 9, seconds: 59)),

@@ -13,6 +13,7 @@ import 'package:onset/screens/channel/chat/mod_tools/widgets/mod_queue_sheets.da
 import 'package:onset/screens/channel/chat/mod_tools/widgets/mod_tools_sheet.dart';
 import 'package:onset/screens/channel/chat/mod_tools/widgets/shield_mode_indicator.dart';
 import 'package:onset/screens/channel/chat/mod_tools/widgets/user_card_mod_panel.dart';
+import 'package:onset/widgets/sheet/onset_sheet.dart';
 
 import '../../../../helpers/l10n.dart';
 import '../../../../helpers/mod_tools_harness.dart';
@@ -42,6 +43,46 @@ void main() {
       expect(find.text('Polls'), findsNothing);
       expect(find.text('Moderators'), findsNothing);
       expect(find.text('Permitted terms'), findsNothing);
+    });
+
+    testWidgets('swipe to moderate is on, its timeout length picked here', (
+      tester,
+    ) async {
+      final h = await modToolsHarness();
+      await pump(tester, ModToolsSheet(chatStore: h.chat));
+      final settings = h.chat.settings;
+      await tester.scrollUntilVisible(find.text('Swipe to moderate'), 200);
+      expect(
+        find.text('Swipe left to delete, right to time out the author.'),
+        findsOneWidget,
+      );
+      expect(find.text('Timeout length for a right swipe'), findsOneWidget);
+      expect(
+        tester
+            .widget<SheetChoicePill>(
+              find.byKey(const ValueKey('swipe-timeout-1')),
+            )
+            .label,
+        '1 second (purge)',
+      );
+      expect(
+        tester
+            .widget<SheetChoicePill>(
+              find.byKey(const ValueKey('swipe-timeout-1209600')),
+            )
+            .label,
+        '2 weeks',
+      );
+      final tenMinutes = find.byKey(const ValueKey('swipe-timeout-600'));
+      expect(tester.widget<SheetChoicePill>(tenMinutes).selected, isTrue);
+      await tester.tap(find.byKey(const ValueKey('swipe-timeout-3600')));
+      await tester.pumpAndSettle();
+      expect(settings.swipeTimeoutSeconds, 3600);
+      expect(tester.widget<SheetChoicePill>(tenMinutes).selected, isFalse);
+      await tester.tap(find.text('Swipe to moderate'));
+      await tester.pumpAndSettle();
+      expect(settings.swipeToModerate, isFalse);
+      expect(find.text('Timeout length for a right swipe'), findsNothing);
     });
 
     testWidgets('the owner sees the channel tools', (tester) async {
@@ -90,6 +131,7 @@ void main() {
       await tester.tap(find.text('Shield mode'));
       await tester.pumpAndSettle();
       expect(h.tools.shieldActive, isTrue);
+      await tester.scrollUntilVisible(find.text('Shield mode is on.'), 200);
       expect(find.text('Shield mode is on.'), findsOneWidget);
     });
 

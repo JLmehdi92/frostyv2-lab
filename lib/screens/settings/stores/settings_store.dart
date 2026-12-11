@@ -479,6 +479,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultShowLinkPreviews = true;
   static const defaultShowChatMessageDividers = false;
   static const defaultTimestampType = TimestampType.disabled;
+  static const defaultShowUserCardTimes = true;
   static const defaultReadableNameColors = true;
   static const defaultIncreaseChatContrast = false;
 
@@ -516,6 +517,8 @@ abstract class _SettingsStoreBase with Store {
   static const defaultFullScreenChatOverlayOpacity = 0.5;
   static const defaultTapToCloseOverlayChat = false;
   static const defaultShowModActionsInChat = true;
+  static const defaultSwipeToModerate = true;
+  static const defaultSwipeTimeoutSeconds = 600;
   static const defaultLandscapeChatModes = [
     LandscapeChatMode.overlay,
     LandscapeChatMode.column,
@@ -628,6 +631,10 @@ abstract class _SettingsStoreBase with Store {
   )
   @observable
   var timestampType = defaultTimestampType;
+
+  @JsonKey(defaultValue: defaultShowUserCardTimes)
+  @observable
+  var showUserCardTimes = defaultShowUserCardTimes;
 
   @JsonKey(defaultValue: defaultReadableNameColors)
   @observable
@@ -784,6 +791,18 @@ abstract class _SettingsStoreBase with Store {
   @JsonKey(defaultValue: defaultShowModActionsInChat)
   @observable
   var showModActionsInChat = defaultShowModActionsInChat;
+
+  @JsonKey(defaultValue: defaultSwipeToModerate)
+  @observable
+  var swipeToModerate = defaultSwipeToModerate;
+
+  @JsonKey(defaultValue: defaultSwipeTimeoutSeconds)
+  @observable
+  var swipeTimeoutSeconds = defaultSwipeTimeoutSeconds;
+
+  @JsonKey(defaultValue: false)
+  @observable
+  var swipeIntroSeen = false;
 
   @JsonKey(fromJson: landscapeChatModesFromJson)
   @observable
@@ -947,6 +966,7 @@ abstract class _SettingsStoreBase with Store {
     showLinkPreviews = defaultShowLinkPreviews;
     showChatMessageDividers = defaultShowChatMessageDividers;
     timestampType = defaultTimestampType;
+    showUserCardTimes = defaultShowUserCardTimes;
     readableNameColors = defaultReadableNameColors;
     increaseChatContrast = defaultIncreaseChatContrast;
 
@@ -978,6 +998,9 @@ abstract class _SettingsStoreBase with Store {
     fullScreenChatOverlayOpacity = defaultFullScreenChatOverlayOpacity;
     tapToCloseOverlayChat = defaultTapToCloseOverlayChat;
     showModActionsInChat = defaultShowModActionsInChat;
+    swipeToModerate = defaultSwipeToModerate;
+    swipeTimeoutSeconds = defaultSwipeTimeoutSeconds;
+    swipeIntroSeen = false;
     landscapeChatModes = defaultLandscapeChatModes;
 
     mutedWords = defaultMutedWords;

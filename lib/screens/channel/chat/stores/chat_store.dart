@@ -31,7 +31,10 @@ import 'package:onset/screens/channel/chat/emote_entitlements.dart';
 import 'package:onset/screens/channel/chat/gift_bomb_tracker.dart';
 import 'package:onset/screens/channel/chat/held_messages.dart';
 import 'package:onset/screens/channel/chat/incoming_raid.dart';
+import 'package:onset/screens/channel/chat/mod_tools/mod_action_text.dart';
+import 'package:onset/screens/channel/chat/mod_tools/mod_attributions.dart';
 import 'package:onset/screens/channel/chat/mod_tools/mod_events.dart';
+import 'package:onset/screens/channel/chat/mod_tools/mod_features.dart';
 import 'package:onset/screens/channel/chat/mod_tools/stores/mod_tools_store.dart';
 import 'package:onset/screens/channel/chat/moderation.dart';
 import 'package:onset/screens/channel/chat/moderation_notice.dart';
@@ -497,7 +500,10 @@ abstract class ChatStoreBase with Store {
 
   /// Adds Twitch's "X has been timed out / banned" line for a targeted
   /// CLEARCHAT, at the time Twitch sent it.
-  void _addModerationNotice(IRCMessage clearChat, List<IRCMessage> buffer) {
+  IRCMessage? _addModerationNotice(
+    IRCMessage clearChat,
+    List<IRCMessage> buffer,
+  ) {
     // Blocked people stay out of chat, notices included (moderators and the
     // channel owner see them, as they see their messages).
     final notice = moderationNoticeLine(
@@ -508,6 +514,7 @@ abstract class ChatStoreBase with Store {
       newestFirst: buffer.reversed.followedBy(_messages.reversed),
     );
     if (notice != null) buffer.add(notice);
+    return notice;
   }
 
   void _wordServerNotice(IRCMessage notice) {
@@ -530,8 +537,95 @@ abstract class ChatStoreBase with Store {
     broadcasterId: channelId,
     listenEvents: listenEvents,
     showActionsInChat: () => settings.showModActionsInChat,
+    attribute: _attributeModAction,
     onChatLine: _addModLine,
   );
+
+  static const _modAttributionMargin = Duration(seconds: 15);
+
+  late final _modAttributions = ModAttributions(onUnmatched: _addModActionLine);
+
+  @visibleForTesting
+  int get heldModAttributions => _modAttributions.length;
+
+  bool get _attributesModActions =>
+      settings.showModActionsInChat &&
+      canModerate &&
+      modTools.canUse(ModFeature.actionFeed);
+
+  void _addModActionLine(ModActionEntry action) {
+    if (settings.showModActionsInChat) {
+      _addModLine(modActionLine(L10n.current, action));
+    }
+  }
+
+  bool _attributeModAction(ModActionEntry action) {
+    if (!_attributesModActions) return false;
+    if (action.action == 'untimeout' || action.action == 'unban') {
+      if (action.userId case final id?) {
+        _modAttributions.flush({
+          ModAttributions.keyFor('timeout', id),
+          ModAttributions.keyFor('ban', id),
+        });
+      }
+      return false;
+    }
+    final key = ModAttributions.keyOf(action);
+    if (key == null) return false;
+    switch (_modAttributions.takeContent(key, action)) {
+      case null:
+        _modAttributions.holdAction(key, action, clock.now());
+      case (content: final content?, action: final timed):
+        _nameModerator(content, timed);
+      case (content: null, action: final timed):
+        _addModActionLine(timed);
+    }
+    return true;
+  }
+
+  void _attributeContent(
+    String action,
+    String? id,
+    IRCMessage? content, {
+    int? seconds,
+  }) {
+    if (id == null || !_attributesModActions) return;
+    final key = ModAttributions.keyFor(action, id);
+    final held = _modAttributions.takeAction(key, seconds: seconds);
+    if (held == null) {
+      _modAttributions.holdContent(key, content, clock.now(), seconds: seconds);
+    } else if (content == null) {
+      _addModActionLine(held);
+    } else {
+      _nameModerator(content, held);
+    }
+  }
+
+  void _nameModerator(IRCMessage content, ModActionEntry action) {
+    content.moderator = action.moderatorName;
+    if (content.command == Command.notice) {
+      content.message = modActionLine(L10n.current, action);
+    }
+    _linesMarkedInPlace = true;
+  }
+
+  static bool _fromThisRoom(IRCMessage message) {
+    final source = message.tags['source-room-id'];
+    return source == null || source == message.tags['room-id'];
+  }
+
+  IRCMessage? _deletedLine(String? id) {
+    if (id == null) return null;
+    for (final line in messageBuffer.reversed.followedBy(_messages.reversed)) {
+      if (line.tags['id'] != id) continue;
+      final notice = line.notice;
+      final shown =
+          line.command == Command.clearMessage &&
+          (notice == null || notice.kind == UserNoticeKind.announcement);
+      return shown ? line : null;
+    }
+    return null;
+  }
 
   Stream<ModToolsView> get modToolsRequests => modTools.requests;
 
@@ -834,6 +928,7 @@ abstract class ChatStoreBase with Store {
   Future<ModerationOutcome?> moderate(
     ModerationCommand command, {
     String? userId,
+    bool sayInChat = true,
   }) async {
     final me = auth.user.details?.id;
     final ModerationOutcome outcome;
@@ -851,6 +946,7 @@ abstract class ChatStoreBase with Store {
       if (_shouldDisconnect) return null;
     }
     if (outcome.ok) _noteModerated(command, userId);
+    if (!sayInChat) return outcome;
     final l = L10n.current;
     final listedRole = command is RoleListCommand && outcome.ok
         ? command.role
@@ -1454,8 +1550,18 @@ abstract class ChatStoreBase with Store {
                 int.tryParse(parsedIRCMessage.tags['ban-duration'] ?? ''),
               );
             }
-            if (settings.showModerationNotices) {
-              _addModerationNotice(parsedIRCMessage, messageBuffer);
+            final notice = settings.showModerationNotices
+                ? _addModerationNotice(parsedIRCMessage, messageBuffer)
+                : null;
+            if (parsedIRCMessage.message != null &&
+                _fromThisRoom(parsedIRCMessage)) {
+              final duration = parsedIRCMessage.tags['ban-duration'];
+              _attributeContent(
+                duration == null ? 'ban' : 'timeout',
+                parsedIRCMessage.tags['target-user-id'],
+                notice,
+                seconds: int.tryParse(duration ?? ''),
+              );
             }
             final own = ownClearChat(
               parsedIRCMessage,
@@ -1476,6 +1582,10 @@ abstract class ChatStoreBase with Store {
               ircMessage: parsedIRCMessage,
             )) {
               _linesMarkedInPlace = true;
+            }
+            if (_attributesModActions && _fromThisRoom(parsedIRCMessage)) {
+              final id = parsedIRCMessage.tags['target-msg-id'];
+              _attributeContent('delete', id, _deletedLine(id));
             }
             if (ownDeletedMessageNotice(
                   parsedIRCMessage,
@@ -1660,6 +1770,18 @@ abstract class ChatStoreBase with Store {
     } else {
       await baseAssets;
     }
+  }
+
+  var _scrollHolds = 0;
+
+  void holdScroll(bool hold) {
+    if (hold) {
+      _scrollHolds++;
+      return;
+    }
+    if (_scrollHolds == 0) return;
+    _scrollHolds--;
+    if (_scrollHolds == 0) addMessages();
   }
 
   /// Re-enables [_autoScroll] and jumps to the latest message.
@@ -2247,11 +2369,17 @@ abstract class ChatStoreBase with Store {
   @action
   void addMessages() {
     _flushDueDelayedCallbacks();
+    _modAttributions.expire(
+      clock.now().subtract(
+        (_hasActiveChatDelay ? _chatDelay : Duration.zero) +
+            _modAttributionMargin,
+      ),
+    );
 
     final marked = _linesMarkedInPlace;
     _linesMarkedInPlace = false;
 
-    if (!_autoScroll || messageBuffer.isEmpty) {
+    if (!_autoScroll || _scrollHolds > 0 || messageBuffer.isEmpty) {
       // Lines marked in place, and no new line to report the change.
       if (marked) _messages = ObservableList.of(_messages);
       return;
@@ -2835,6 +2963,7 @@ abstract class ChatStoreBase with Store {
 
     _heldMessages?.dispose();
     modTools.dispose();
+    _modAttributions.clear();
     chatRules?.dispose();
 
     // Cancel WebSocket subscriptions

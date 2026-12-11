@@ -12,7 +12,9 @@ import 'package:onset/screens/channel/chat/mod_tools/widgets/mod_list_sheets.dar
 import 'package:onset/screens/channel/chat/mod_tools/widgets/mod_queue_sheets.dart';
 import 'package:onset/screens/channel/chat/mod_tools/widgets/mod_sheet_parts.dart';
 import 'package:onset/screens/channel/chat/moderation.dart';
+import 'package:onset/screens/channel/chat/moderation_notice.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
+import 'package:onset/screens/channel/chat/widgets/chat_moderation_bar.dart';
 import 'package:onset/utils/twitch_report.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
@@ -247,6 +249,50 @@ class _ModToolsSheetState extends State<ModToolsSheet>
                 write: (value) => _chat.settings.showModActionsInChat = value,
               ),
             SheetSectionLabel(l.modToolsSectionChat),
+            ChatPreferenceSwitch(
+              glyph: SheetGlyphKind.timer,
+              label: l.modToolsSwipeToModerate,
+              detail: () => l.modToolsSwipeToModerateDetail,
+              read: () => _chat.settings.swipeToModerate,
+              write: (value) => _chat.settings.swipeToModerate = value,
+            ),
+            if (_chat.settings.swipeToModerate)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      l.modToolsSwipeTimeoutLength,
+                      style: SheetText.rowDetail.copyWith(
+                        color: SheetColors.of(context).secondary,
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final duration in kTimeoutPresets)
+                          SheetChoicePill(
+                            key: ValueKey(
+                              'swipe-timeout-${duration.inSeconds}',
+                            ),
+                            label: duration.inSeconds == 1
+                                ? l.chatModBarPurge
+                                : timeoutLength(duration.inSeconds, l),
+                            selected:
+                                _chat.settings.swipeTimeoutSeconds ==
+                                duration.inSeconds,
+                            onSelected: () =>
+                                _chat.settings.swipeTimeoutSeconds =
+                                    duration.inSeconds,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             SheetRow(
               glyph: SheetGlyphKind.unique,
               label: l.chatDetailsModes,

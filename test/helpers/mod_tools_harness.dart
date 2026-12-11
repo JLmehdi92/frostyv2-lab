@@ -94,9 +94,13 @@ Future<ModToolsHarness> modToolsHarness({
   when(() => chat.modTools).thenReturn(tools);
   when(() => chat.shieldModeActive).thenAnswer((_) => tools.shieldActive);
   final commands = <ModerationCommand>[];
-  when(() => chat.moderate(any(), userId: any(named: 'userId'))).thenAnswer((
-    invocation,
-  ) async {
+  when(
+    () => chat.moderate(
+      any(),
+      userId: any(named: 'userId'),
+      sayInChat: any(named: 'sayInChat'),
+    ),
+  ).thenAnswer((invocation) async {
     commands.add(invocation.positionalArguments.first as ModerationCommand);
     return (ok: true, message: 'Done.');
   });

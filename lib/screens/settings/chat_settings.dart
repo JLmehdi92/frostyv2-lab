@@ -192,6 +192,13 @@ class _ChatSettingsState extends State<ChatSettings> {
                   onChanged: (type) => settingsStore.timestampType = type,
                 ),
                 SettingsListSwitch(
+                  title: l.settingsUserCardTimes,
+                  subtitle: Text(l.settingsUserCardTimesDetail),
+                  value: settingsStore.showUserCardTimes,
+                  onChanged: (newValue) =>
+                      settingsStore.showUserCardTimes = newValue,
+                ),
+                SettingsListSwitch(
                   title: l.settingsReadableNameColors,
                   subtitle: Text(
                     settingsStore.increaseChatContrast

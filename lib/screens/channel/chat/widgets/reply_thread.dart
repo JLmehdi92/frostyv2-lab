@@ -55,7 +55,11 @@ class ReplyThread extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   ),
                   if (replyParent != null)
-                    ChatMessage(ircMessage: replyParent, chatStore: chatStore)
+                    ChatMessage(
+                      ircMessage: replyParent,
+                      chatStore: chatStore,
+                      isInReplyThread: true,
+                    )
                   else
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),

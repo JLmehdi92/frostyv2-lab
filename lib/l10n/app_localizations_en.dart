@@ -1162,6 +1162,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTimestamps => 'Message timestamps';
 
   @override
+  String get settingsUserCardTimes => 'Times on the user card';
+
+  @override
+  String get settingsUserCardTimesDetail =>
+      'Shows the time and date of each message on a viewer’s card.';
+
+  @override
   String get settingsReadableNameColors => 'Readable name colors';
 
   @override
@@ -7003,6 +7010,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatMessageDeleted => 'Message deleted';
 
   @override
+  String chatMessageDeletedBy({required String moderator}) {
+    return 'Deleted by $moderator';
+  }
+
+  @override
   String get chatPermanentlyBanned => 'Permanently banned';
 
   @override
@@ -7441,6 +7453,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatUserFollowingSince({required String date}) {
     return 'Following since $date';
   }
+
+  @override
+  String get chatUserMessageHistory => 'Message history';
+
+  @override
+  String get chatUserNoMessageHistory => 'No messages in this channel';
+
+  @override
+  String get chatUserMessageHistoryEnd => 'No older messages';
+
+  @override
+  String get chatUserMessageHistoryLoading => 'Loading older messages';
 
   @override
   String get chatFilteredTitle => 'Message hidden';
@@ -10716,4 +10740,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String pointsBonusCollected({required String points}) {
     return 'Bonus collected: +$points';
   }
+
+  @override
+  String get chatSwipeDelete => 'Delete';
+
+  @override
+  String chatSwipeMinutes({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+      one: '$count min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatSwipeHours({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count h',
+      one: '$count h',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatSwipeDays({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatSwipeTimeoutAction({required String duration}) {
+    return 'Time out for $duration';
+  }
+
+  @override
+  String chatSwipeUndoBanned({required String name}) {
+    return '$name is banned now. Nothing to undo.';
+  }
+
+  @override
+  String get chatSwipeTip =>
+      'Tip: swipe a message left to delete it, or right to time out its author.';
+
+  @override
+  String chatBanUser({required String name}) {
+    return 'Ban $name';
+  }
+
+  @override
+  String get modToolsSwipeToModerate => 'Swipe to moderate';
+
+  @override
+  String get modToolsSwipeToModerateDetail =>
+      'Swipe left to delete, right to time out the author.';
+
+  @override
+  String get modToolsSwipeTimeoutLength => 'Timeout length for a right swipe';
 }

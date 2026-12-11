@@ -26,6 +26,7 @@ import 'package:onset/apis/twitch_community_service.dart';
 import 'package:onset/apis/twitch_directory_service.dart';
 import 'package:onset/apis/twitch_followed_categories_service.dart';
 import 'package:onset/apis/twitch_hype_train_service.dart';
+import 'package:onset/apis/twitch_mod_logs_service.dart';
 import 'package:onset/apis/twitch_points_service.dart';
 import 'package:onset/apis/twitch_report_service.dart';
 import 'package:onset/apis/twitch_social_service.dart';
@@ -212,6 +213,7 @@ void main() async {
   // Chat history on joining: the web token is added per request, to GQL
   // only.
   final twitchChatHistoryService = TwitchChatHistoryService(anonymousGqlDio);
+  final twitchModLogsService = TwitchModLogsService(anonymousGqlDio);
   // Followed categories: the web token is added per request, to GQL only.
   final twitchFollowedCategoriesService = TwitchFollowedCategoriesService(
     anonymousGqlDio,
@@ -429,6 +431,7 @@ void main() async {
         Provider<TwitchChatHistoryService>.value(
           value: twitchChatHistoryService,
         ),
+        Provider<TwitchModLogsService>.value(value: twitchModLogsService),
         Provider<TwitchFollowedCategoriesService>.value(
           value: twitchFollowedCategoriesService,
         ),

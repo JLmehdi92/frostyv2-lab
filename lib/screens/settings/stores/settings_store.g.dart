@@ -172,6 +172,7 @@ SettingsStore _$SettingsStoreFromJson(
         unknownValue: TimestampType.disabled,
       ) ??
       TimestampType.disabled
+  ..showUserCardTimes = json['showUserCardTimes'] as bool? ?? true
   ..readableNameColors = json['readableNameColors'] as bool? ?? true
   ..increaseChatContrast = json['increaseChatContrast'] as bool? ?? false
   ..autoSyncChatDelay = json['autoSyncChatDelay'] as bool? ?? true
@@ -226,6 +227,9 @@ SettingsStore _$SettingsStoreFromJson(
       (json['fullScreenChatOverlayOpacity'] as num?)?.toDouble() ?? 0.5
   ..tapToCloseOverlayChat = json['tapToCloseOverlayChat'] as bool? ?? false
   ..showModActionsInChat = json['showModActionsInChat'] as bool? ?? true
+  ..swipeToModerate = json['swipeToModerate'] as bool? ?? true
+  ..swipeTimeoutSeconds = (json['swipeTimeoutSeconds'] as num?)?.toInt() ?? 600
+  ..swipeIntroSeen = json['swipeIntroSeen'] as bool? ?? false
   ..landscapeChatModes = landscapeChatModesFromJson(
     json['landscapeChatModes'] as List?,
   )
@@ -347,6 +351,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'showModerationNotices': instance.showModerationNotices,
   'showChatMessageDividers': instance.showChatMessageDividers,
   'timestampType': _$TimestampTypeEnumMap[instance.timestampType]!,
+  'showUserCardTimes': instance.showUserCardTimes,
   'readableNameColors': instance.readableNameColors,
   'increaseChatContrast': instance.increaseChatContrast,
   'autoSyncChatDelay': instance.autoSyncChatDelay,
@@ -376,6 +381,9 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'fullScreenChatOverlayOpacity': instance.fullScreenChatOverlayOpacity,
   'tapToCloseOverlayChat': instance.tapToCloseOverlayChat,
   'showModActionsInChat': instance.showModActionsInChat,
+  'swipeToModerate': instance.swipeToModerate,
+  'swipeTimeoutSeconds': instance.swipeTimeoutSeconds,
+  'swipeIntroSeen': instance.swipeIntroSeen,
   'landscapeChatModes': instance.landscapeChatModes
       .map((e) => _$LandscapeChatModeEnumMap[e]!)
       .toList(),
@@ -1748,6 +1756,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     });
   }
 
+  late final _$showUserCardTimesAtom = Atom(
+    name: '_SettingsStoreBase.showUserCardTimes',
+    context: context,
+  );
+
+  @override
+  bool get showUserCardTimes {
+    _$showUserCardTimesAtom.reportRead();
+    return super.showUserCardTimes;
+  }
+
+  @override
+  set showUserCardTimes(bool value) {
+    _$showUserCardTimesAtom.reportWrite(value, super.showUserCardTimes, () {
+      super.showUserCardTimes = value;
+    });
+  }
+
   late final _$readableNameColorsAtom = Atom(
     name: '_SettingsStoreBase.readableNameColors',
     context: context,
@@ -2290,6 +2316,60 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
         super.showModActionsInChat = value;
       },
     );
+  }
+
+  late final _$swipeToModerateAtom = Atom(
+    name: '_SettingsStoreBase.swipeToModerate',
+    context: context,
+  );
+
+  @override
+  bool get swipeToModerate {
+    _$swipeToModerateAtom.reportRead();
+    return super.swipeToModerate;
+  }
+
+  @override
+  set swipeToModerate(bool value) {
+    _$swipeToModerateAtom.reportWrite(value, super.swipeToModerate, () {
+      super.swipeToModerate = value;
+    });
+  }
+
+  late final _$swipeTimeoutSecondsAtom = Atom(
+    name: '_SettingsStoreBase.swipeTimeoutSeconds',
+    context: context,
+  );
+
+  @override
+  int get swipeTimeoutSeconds {
+    _$swipeTimeoutSecondsAtom.reportRead();
+    return super.swipeTimeoutSeconds;
+  }
+
+  @override
+  set swipeTimeoutSeconds(int value) {
+    _$swipeTimeoutSecondsAtom.reportWrite(value, super.swipeTimeoutSeconds, () {
+      super.swipeTimeoutSeconds = value;
+    });
+  }
+
+  late final _$swipeIntroSeenAtom = Atom(
+    name: '_SettingsStoreBase.swipeIntroSeen',
+    context: context,
+  );
+
+  @override
+  bool get swipeIntroSeen {
+    _$swipeIntroSeenAtom.reportRead();
+    return super.swipeIntroSeen;
+  }
+
+  @override
+  set swipeIntroSeen(bool value) {
+    _$swipeIntroSeenAtom.reportWrite(value, super.swipeIntroSeen, () {
+      super.swipeIntroSeen = value;
+    });
   }
 
   late final _$landscapeChatModesAtom = Atom(
@@ -3132,6 +3212,7 @@ showLinkPreviews: ${showLinkPreviews},
 showModerationNotices: ${showModerationNotices},
 showChatMessageDividers: ${showChatMessageDividers},
 timestampType: ${timestampType},
+showUserCardTimes: ${showUserCardTimes},
 readableNameColors: ${readableNameColors},
 increaseChatContrast: ${increaseChatContrast},
 autoSyncChatDelay: ${autoSyncChatDelay},
@@ -3160,6 +3241,9 @@ overlayChatHeight: ${overlayChatHeight},
 fullScreenChatOverlayOpacity: ${fullScreenChatOverlayOpacity},
 tapToCloseOverlayChat: ${tapToCloseOverlayChat},
 showModActionsInChat: ${showModActionsInChat},
+swipeToModerate: ${swipeToModerate},
+swipeTimeoutSeconds: ${swipeTimeoutSeconds},
+swipeIntroSeen: ${swipeIntroSeen},
 landscapeChatModes: ${landscapeChatModes},
 autocomplete: ${autocomplete},
 showTwitchEmotes: ${showTwitchEmotes},

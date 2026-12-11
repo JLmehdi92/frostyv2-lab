@@ -8,6 +8,7 @@ class ModActionEntry {
     required this.at,
     this.userId,
     this.userName,
+    this.messageId,
     this.reason = '',
     this.timeoutEndsAt,
   });
@@ -17,6 +18,7 @@ class ModActionEntry {
   final DateTime at;
   final String? userId;
   final String? userName;
+  final String? messageId;
   final String reason;
   final DateTime? timeoutEndsAt;
 
@@ -140,6 +142,7 @@ ModActionEntry? parseModerateEvent(
     at: now,
     userId: _string(target?['user_id']),
     userName: userName,
+    messageId: _string(target?['message_id']),
     reason:
         _string(target?['reason']) ??
         _string(target?['moderator_message']) ??

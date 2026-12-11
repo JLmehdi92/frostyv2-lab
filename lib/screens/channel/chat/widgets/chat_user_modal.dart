@@ -1,13 +1,21 @@
 import 'package:collection/collection.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:intl/intl.dart';
+import 'package:onset/apis/twitch_mod_logs_service.dart';
 import 'package:onset/l10n/l10n.dart';
+import 'package:onset/models/irc.dart';
+import 'package:onset/screens/channel/chat/mod_tools/stores/mod_message_history_store.dart';
 import 'package:onset/screens/channel/chat/mod_tools/widgets/user_card_mod_panel.dart';
+import 'package:onset/screens/channel/chat/muted_words.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/chat/widgets/chat_message.dart';
 import 'package:onset/screens/channel/chat/widgets/chat_moderation_bar.dart';
 import 'package:onset/screens/channel/chat/widgets/user_card_info.dart';
 import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
+import 'package:onset/screens/settings/stores/settings_store.dart';
+import 'package:onset/screens/settings/stores/twitch_tv_session_store.dart';
 import 'package:onset/screens/whispers/whisper_conversation.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
@@ -18,6 +26,7 @@ import 'package:onset/widgets/sheet/onset_panel.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
 import 'package:onset/widgets/user_actions_modal.dart';
+import 'package:provider/provider.dart';
 
 /// Opens someone's user card: a sheet on a
 /// phone (under the video), a panel beside the chat on a tablet when
@@ -68,6 +77,60 @@ class ChatUserModal extends StatefulWidget {
 }
 
 class _ChatUserModalState extends State<ChatUserModal> {
+  ModMessageHistoryStore? _history;
+  final _historyScroll = ScrollController();
+  final _historyCancel = CancelToken();
+
+  @override
+  void initState() {
+    super.initState();
+    _history = _historyStore()?..loadMore();
+  }
+
+  @override
+  void dispose() {
+    _history?.dispose();
+    _historyCancel.cancel();
+    _historyScroll.dispose();
+    super.dispose();
+  }
+
+  ModMessageHistoryStore? _historyStore() {
+    final service = context.read<TwitchModLogsService?>();
+    final session = context.read<TwitchTvSessionStore?>();
+    final store = widget.chatStore;
+    if (service == null ||
+        session == null ||
+        session.credentials == null ||
+        !store.canModerate) {
+      return null;
+    }
+    return ModMessageHistoryStore(
+      load: (cursor) async {
+        final credentials = session.credentials;
+        if (credentials == null) return null;
+        return service.messagesBySender(
+          channelId: store.channelId,
+          senderId: widget.userId,
+          credentials: credentials,
+          cursor: cursor,
+          cancelToken: _historyCancel,
+          onRejected: session.markRejected,
+        );
+      },
+      channelId: store.channelId,
+      channelLogin: store.channelName,
+      viewerLogin: store.auth.user.details?.login,
+      muted: (text) => isMuted(
+        text,
+        store.settings.mutedWords,
+        wholeWord: store.settings.matchWholeWord,
+      ),
+    );
+  }
+
+  bool get _showsHistory => !(_history?.failed ?? true);
+
   Widget _action({
     required String tooltip,
     required SheetGlyphKind glyph,
@@ -274,46 +337,168 @@ class _ChatUserModalState extends State<ChatUserModal> {
       color: colors.hairline,
     );
 
+    Widget scaled(Widget child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(widget.chatStore.settings.messageScale),
+      ),
+      child: DefaultTextStyle(
+        style: DefaultTextStyle.of(
+          context,
+        ).style.copyWith(fontSize: widget.chatStore.settings.fontSize),
+        child: child,
+      ),
+    );
+
+    DateTime? sentAt(IRCMessage line) =>
+        switch (int.tryParse(line.tags['tmi-sent-ts'] ?? '')) {
+          final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
+          null => null,
+        };
+
+    Widget hairline() => Expanded(
+      child: Container(
+        height: OnsetTokens.hairlineWidth,
+        color: colors.hairline,
+      ),
+    );
+
+    final small = SheetText.status.copyWith(
+      fontSize: 11.5,
+      color: colors.tertiary,
+    );
+
     Widget messages({required bool shrinkWrap}) => Observer(
       builder: (context) {
-        final userMessages = widget.chatStore.messages.reversed
+        final history = _history;
+        final showsHistory = history != null && !history.failed;
+        final live = widget.chatStore.messages.reversed
             .where((message) => message.user == widget.username)
             .toList();
-
-        if (userMessages.isEmpty) {
+        final liveIds = {for (final line in live) ?line.tags['id']};
+        final rows = [
+          ...live,
+          if (showsHistory)
+            ...history.lines.where(
+              (line) => !liveIds.contains(line.tags['id']),
+            ),
+        ];
+        if (showsHistory) {
+          final slots = [
+            for (final (index, line) in rows.indexed)
+              if (sentAt(line) != null) index,
+          ];
+          final timed = [for (final index in slots) rows[index]];
+          mergeSort(timed, compare: (a, b) => sentAt(b)!.compareTo(sentAt(a)!));
+          for (final (position, index) in slots.indexed) {
+            rows[index] = timed[position];
+          }
+        }
+        final settings = widget.chatStore.settings;
+        final showsTimes = settings.showUserCardTimes;
+        final rowTimes =
+            showsTimes && settings.timestampType == TimestampType.disabled;
+        final hasMore = showsHistory && history.hasMore;
+        if (rows.isEmpty && !hasMore) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: AlertMessage(message: context.l10n.chatUserNoRecentMessages),
+            child: AlertMessage(
+              message: showsHistory
+                  ? context.l10n.chatUserNoMessageHistory
+                  : context.l10n.chatUserNoRecentMessages,
+            ),
           );
         }
-
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(
-              widget.chatStore.settings.messageScale,
-            ),
-          ),
-          child: DefaultTextStyle(
-            style: DefaultTextStyle.of(
-              context,
-            ).style.copyWith(fontSize: widget.chatStore.settings.fontSize),
-            child: OnsetScrollbar(
-              child: ListView.builder(
-                reverse: true,
-                primary: false,
-                shrinkWrap: shrinkWrap,
-                padding: EdgeInsets.fromLTRB(4, dense ? 10 : 8, 4, 14),
-                itemCount: userMessages.length,
-                itemBuilder: (context, index) => ChatMessage(
-                  ircMessage: userMessages[index],
-                  chatStore: widget.chatStore,
-                  isModal: true,
-                ),
-              ),
+        final reachedStart = showsHistory && history.reachedStart;
+        final locale = dateLocaleOf(context.l10n);
+        final days = DateFormat.yMMMd(locale);
+        final times = DateFormat.jm(locale);
+        return scaled(
+          OnsetScrollbar(
+            controller: _historyScroll,
+            child: ListView.builder(
+              controller: _historyScroll,
+              reverse: true,
+              shrinkWrap: shrinkWrap,
+              padding: EdgeInsets.fromLTRB(4, dense ? 10 : 8, 4, 14),
+              itemCount: rows.length + 1,
+              itemBuilder: (context, index) {
+                if (index == rows.length) {
+                  if (hasMore) {
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => history.loadMore(),
+                    );
+                    return Semantics(
+                      label: context.l10n.chatUserMessageHistoryLoading,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: colors.secondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  if (!reachedStart) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                    child: Text(
+                      context.l10n.chatUserMessageHistoryEnd,
+                      textAlign: TextAlign.center,
+                      style: SheetText.status.copyWith(color: colors.tertiary),
+                    ),
+                  );
+                }
+                final line = rows[index];
+                final sent = sentAt(line);
+                final older = index + 1 < rows.length
+                    ? sentAt(rows[index + 1])
+                    : null;
+                return Column(
+                  key: ValueKey(line.tags['id'] ?? index),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (showsTimes &&
+                        sent != null &&
+                        (older == null || !DateUtils.isSameDay(sent, older)))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            hairline(),
+                            Text(days.format(sent), style: small),
+                            hairline(),
+                          ],
+                        ),
+                      ),
+                    if (sent != null && rowTimes)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                        child: Text(times.format(sent), style: small),
+                      ),
+                    ChatMessage(
+                      ircMessage: line,
+                      chatStore: widget.chatStore,
+                      isModal: true,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         );
       },
+    );
+
+    Widget label(String text) => SheetSectionLabel(
+      text,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
     );
 
     final top = [
@@ -322,9 +507,13 @@ class _ChatUserModalState extends State<ChatUserModal> {
       moderation,
       divider,
       if (!dense)
-        SheetSectionLabel(
-          context.l10n.chatUserRecentMessages,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        Observer(
+          warnWhenNoObservables: false,
+          builder: (context) => label(
+            _showsHistory
+                ? context.l10n.chatUserMessageHistory
+                : context.l10n.chatUserRecentMessages,
+          ),
         ),
     ];
 

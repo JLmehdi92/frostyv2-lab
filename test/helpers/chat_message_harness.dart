@@ -11,7 +11,9 @@ import 'package:onset/screens/channel/chat/mod_tools/stores/mod_tools_store.dart
 import 'package:onset/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/chat/widgets/chat_message.dart';
+import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
+import 'package:onset/screens/settings/stores/user_store.dart';
 import 'package:onset/theme.dart';
 
 class MockChatStore extends Mock implements ChatStore {}
@@ -19,6 +21,10 @@ class MockChatStore extends Mock implements ChatStore {}
 class MockChatAssetsStore extends Mock implements ChatAssetsStore {}
 
 class _HarnessTwitchApi extends Mock implements TwitchApi {}
+
+class _HarnessAuthStore extends Mock implements AuthStore {}
+
+class _HarnessUserStore extends Mock implements UserStore {}
 
 /// A chat store with no emotes or badges, for drawing a [ChatMessage] of the
 /// channel `channel` (id 12345, display name `Channel`).
@@ -40,8 +46,17 @@ MockChatStore fakeChatStore({
     channelProfiles ?? ObservableMap.of(channelIdToUserTwitch ?? {}),
   );
 
+  final user = _HarnessUserStore();
+  when(
+    () => user.details,
+  ).thenReturn(const UserTwitch('99999', 'me', 'Me', ''));
+  final auth = _HarnessAuthStore();
+  when(() => auth.isLoggedIn).thenReturn(true);
+  when(() => auth.user).thenReturn(user);
+
   final store = MockChatStore();
   final revealed = ObservableSet<String>();
+  when(() => store.auth).thenReturn(auth);
   when(() => store.settings).thenReturn(settings ?? SettingsStore.fromJson({}));
   when(() => store.assetsStore).thenReturn(assets);
   when(() => store.channelId).thenReturn('12345');

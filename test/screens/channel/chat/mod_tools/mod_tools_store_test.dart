@@ -25,6 +25,8 @@ void main() {
   late List<EventSubTopic> listened;
   late List<_Line> lines;
   late bool showActions;
+  late List<ModActionEntry> attributed;
+  late bool Function(ModActionEntry entry) takes;
 
   ModToolsStore store() => ModToolsStore(
     twitchApi: api,
@@ -38,6 +40,10 @@ void main() {
       return EventSubHandle.forTesting(topic, controller.stream, () {});
     },
     showActionsInChat: () => showActions,
+    attribute: (entry) {
+      attributed.add(entry);
+      return takes(entry);
+    },
     clock: () => DateTime.utc(2026, 11, 7, 10),
     onChatLine: (text, {actionLabel, onAction}) =>
         lines.add((text: text, action: actionLabel, onAction: onAction)),
@@ -55,6 +61,8 @@ void main() {
     listened = [];
     lines = [];
     showActions = true;
+    attributed = [];
+    takes = (_) => false;
     when(() => api.moderation).thenReturn(mod);
     when(
       () => api.getTokenScopes(),
@@ -146,6 +154,37 @@ void main() {
     expect(lines, hasLength(1), reason: 'the setting is off');
     expect(tools.actions, hasLength(2));
     expect(tools.statusOf('33').banned, isTrue);
+  });
+
+  test('an action the chat attributes on its content adds no line', () async {
+    takes = (entry) => entry.action == 'ban';
+    final tools = store();
+    await tools.start('22');
+    emit('channel.moderate', {
+      'action': 'ban',
+      'moderator_user_name': 'Mira',
+      'ban': {'user_id': '33', 'user_name': 'Ana'},
+    });
+    emit('channel.moderate', {
+      'action': 'slow',
+      'moderator_user_name': 'Mira',
+      'slow': {'wait_time_seconds': 10},
+    });
+    await pumpEventQueue();
+    expect([for (final e in attributed) e.action], ['ban', 'slow']);
+    expect([for (final l in lines) l.text], ['Mira turned slow mode on.']);
+    expect(tools.actions, hasLength(2));
+    expect(tools.statusOf('33').banned, isTrue);
+
+    showActions = false;
+    emit('channel.moderate', {
+      'action': 'ban',
+      'moderator_user_name': 'Mira',
+      'ban': {'user_id': '34', 'user_name': 'Kai'},
+    });
+    await pumpEventQueue();
+    expect(attributed, hasLength(2), reason: 'no names with the setting off');
+    expect(lines, hasLength(1));
   });
 
   test('a malformed event costs that event only', () async {

@@ -1509,6 +1509,14 @@
   "@settingsTimestamps": {
     "description": "Settings › Chat › Message appearance: the timestamp options."
   },
+  "settingsUserCardTimes": "Times on the user card",
+  "@settingsUserCardTimes": {
+    "description": "Settings › Chat › Message appearance: a switch, on by default, for the time above each message and the date between days in the message list of a viewer’s user card (the sheet that opens on a name in chat). The times show only while the chat's own message timestamps are off."
+  },
+  "settingsUserCardTimesDetail": "Shows the time and date of each message on a viewer’s card.",
+  "@settingsUserCardTimesDetail": {
+    "description": "Settings › Chat › Message appearance: under “Times on the user card”."
+  },
   "settingsReadableNameColors": "Readable name colors",
   "@settingsReadableNameColors": {
     "description": "Settings › Chat › Message appearance, and the chat menu: a switch that adjusts viewers’ name colors that are hard to read on the background. On by default."
@@ -8853,6 +8861,16 @@
   "@chatMessageDeleted": {
     "description": "Above a message a moderator deleted."
   },
+  "chatMessageDeletedBy": "Deleted by {moderator}",
+  "@chatMessageDeletedBy": {
+    "description": "Above a message a moderator deleted, shown instead of chatMessageDeleted to moderators and the broadcaster when Twitch’s moderation feed says who deleted it. moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).",
+    "placeholders": {
+      "moderator": {
+        "type": "String",
+        "example": "Mira"
+      }
+    }
+  },
   "chatPermanentlyBanned": "Permanently banned",
   "@chatPermanentlyBanned": {
     "description": "Above the messages of someone banned."
@@ -9415,6 +9433,22 @@
         "example": "Nov 1, 2026"
       }
     }
+  },
+  "chatUserMessageHistory": "Message history",
+  "@chatUserMessageHistory": {
+    "description": "For a moderator, the heading of the user card's list of all that user's messages in the channel, loaded from Twitch page by page (in place of « Recent messages »)."
+  },
+  "chatUserNoMessageHistory": "No messages in this channel",
+  "@chatUserNoMessageHistory": {
+    "description": "For a moderator, the user card when Twitch has no message from that user in the channel."
+  },
+  "chatUserMessageHistoryEnd": "No older messages",
+  "@chatUserMessageHistoryEnd": {
+    "description": "A quiet line at the top of the moderator's message history on the user card, once the user's first message in the channel is shown."
+  },
+  "chatUserMessageHistoryLoading": "Loading older messages",
+  "@chatUserMessageHistoryLoading": {
+    "description": "Screen-reader label of the small spinner shown while older messages of the user's history load on the user card."
   },
   "chatFilteredTitle": "Message hidden",
   "@chatFilteredTitle": {
@@ -13545,5 +13579,85 @@
         "example": "50"
       }
     }
+  },
+  "chatSwipeDelete": "Delete",
+  "@chatSwipeDelete": {
+    "description": "Short label shown with a trash icon behind a chat message a moderator swipes left (to delete it). One or two words; beside the icon in a 240 dp wide chat it may end in an ellipsis."
+  },
+  "chatSwipeMinutes": "{count, plural, one{{count} min} other{{count} min}}",
+  "@chatSwipeMinutes": {
+    "description": "The timeout length shown next to a timer icon behind a chat message a moderator swipes right (to time out its author), in minutes, as short as possible: it must fit beside the icon in a 240 dp wide chat.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "chatSwipeHours": "{count, plural, one{{count} h} other{{count} h}}",
+  "@chatSwipeHours": {
+    "description": "The timeout length shown next to a timer icon behind a chat message a moderator swipes right (to time out its author), in hours, as short as possible: it must fit beside the icon in a 240 dp wide chat.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "chatSwipeDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "@chatSwipeDays": {
+    "description": "The timeout length shown next to a timer icon behind a chat message a moderator swipes right (to time out its author), in days (a week reads 7 days), as short as possible: it must fit beside the icon in a 240 dp wide chat.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "chatSwipeTimeoutAction": "Time out for {duration}",
+  "@chatSwipeTimeoutAction": {
+    "description": "What a screen reader offers as an action on a chat message a moderator can time out, and the timeout pills of the message's long-press menu. duration is the timeout length, worded like the timeout notices (it may read “1 second (purge)”).",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "10 minutes"
+      }
+    }
+  },
+  "chatSwipeUndoBanned": "{name} is banned now. Nothing to undo.",
+  "@chatSwipeUndoBanned": {
+    "description": "Snack bar when a moderator taps Undo after timing someone out, but that person was banned in the meantime: the ban stays and nothing is lifted. name is the person's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana"
+      }
+    }
+  },
+  "chatSwipeTip": "Tip: swipe a message left to delete it, or right to time out its author.",
+  "@chatSwipeTip": {
+    "description": "A quiet line shown once at the top of a chat message's long-press menu to a moderator while swiping to moderate is on, until their first swipe. It wraps in a 360 dp sheet."
+  },
+  "chatBanUser": "Ban {name}",
+  "@chatBanUser": {
+    "description": "The row of a chat message's long-press menu that bans its author (after a confirmation). name is the author's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana"
+      }
+    }
+  },
+  "modToolsSwipeToModerate": "Swipe to moderate",
+  "@modToolsSwipeToModerate": {
+    "description": "Switch in the mod tools: swiping a chat message deletes it (left) or times out its author (right)."
+  },
+  "modToolsSwipeToModerateDetail": "Swipe left to delete, right to time out the author.",
+  "@modToolsSwipeToModerateDetail": {
+    "description": "Second line under the “Swipe to moderate” switch of the mod tools: what each direction does. A full sentence of two lines at most in a 360 dp sheet."
+  },
+  "modToolsSwipeTimeoutLength": "Timeout length for a right swipe",
+  "@modToolsSwipeTimeoutLength": {
+    "description": "Caption above the timeout lengths a moderator picks for the right swipe on a chat message, in the mod tools."
   }
 }

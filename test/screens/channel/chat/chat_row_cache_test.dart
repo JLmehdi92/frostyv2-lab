@@ -141,6 +141,24 @@ void main() {
     expect(find.text('Message deleted'), findsOneWidget);
   });
 
+  testWidgets('a moderator named on a deleted line redraws that row only', (
+    tester,
+  ) async {
+    final first = _line(1)..command = Command.clearMessage;
+    final second = _line(2);
+    messages.addAll([first, second]);
+    await pump(tester);
+    final before = row(tester, first);
+    final other = row(tester, second);
+
+    first.moderator = 'Mira';
+    await addLine(tester, 3);
+
+    expect(row(tester, first), isNot(same(before)));
+    expect(row(tester, second), same(other));
+    expect(find.text('Deleted by Mira'), findsOneWidget);
+  });
+
   testWidgets('a ban, then a longer timeout, each redraw the row', (
     tester,
   ) async {
