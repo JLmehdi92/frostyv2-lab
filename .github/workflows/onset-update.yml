@@ -42,6 +42,7 @@ jobs:
       contents: read
     outputs:
       build: ${{ steps.build.outputs.build }}
+      version: ${{ steps.notes.outputs.version }}
       # "true" when the APK carries UPDATE_TOKEN.
       token: ${{ steps.visibility.outputs.private }}
     steps:
@@ -192,11 +193,24 @@ jobs:
           mkdir -p onset-update
           cp build/app/outputs/flutter-apk/app-release.apk onset-update/onset-arm64.apk
           (cd onset-update && sha256sum onset-arm64.apk | cut -d ' ' -f 1 > onset-arm64.apk.sha256)
-          git log -1 --format=%s > onset-update/notes.txt
 
       - name: Remove the signing key
         if: always()
         run: rm -f android/app/onset-release.jks android/key.properties
+
+      - name: Write the release notes
+        id: notes
+        run: |
+          version="$(sed -n 's/^version: *\([0-9]\+\.[0-9]\+\.[0-9]\+\)+[0-9]\+\r\?$/\1/p' pubspec.yaml | head -n 1)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          subject="$(git log -1 --format=%s)"
+          if ! python3 tool/release_notes/release_body.py \
+            --version="$version" \
+            --repo="$GITHUB_REPOSITORY" \
+            --sha256="$(cat onset-update/onset-arm64.apk.sha256)" \
+            --fallback="$subject" > onset-update/notes.txt; then
+            printf '%s\n' "$subject" > onset-update/notes.txt
+          fi
 
       - name: Keep the APK for the publish job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -245,11 +259,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ needs.build.outputs.build }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
           cd onset-update
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            title="ONSET $VERSION (build $BUILD)"
+          else
+            title="ONSET build $BUILD"
+          fi
           gh release create "build-$BUILD" onset-arm64.apk onset-arm64.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" \
-            --title "ONSET build $BUILD" \
+            --title "$title" \
             --notes-file notes.txt \
             --target "$GITHUB_SHA" \
             --latest

@@ -75,7 +75,10 @@ void main() {
     );
   }
 
-  Future<void> pumpOffer(WidgetTester tester) async {
+  Future<void> pumpOffer(
+    WidgetTester tester, {
+    OnsetRelease release = _release,
+  }) async {
     // Made inside the test: a future from setUp completes outside fake async.
     resumed = Completer<void>();
     await tester.pumpWidget(
@@ -86,7 +89,7 @@ void main() {
               onPressed: () => offerUpdate(
                 context,
                 updater,
-                const UpdateAvailable(_release, 2020),
+                UpdateAvailable(release, 2020),
                 waitForResume: () => resumed.future,
               ),
               child: const Text('offer'),
@@ -107,6 +110,28 @@ void main() {
     expect(find.text('Faster chat\nFix PiP'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
     expect(find.text('Update'), findsOneWidget);
+  });
+
+  testWidgets('the popup shows the first paragraph of Markdown notes', (
+    tester,
+  ) async {
+    await pumpOffer(
+      tester,
+      release: const OnsetRelease(
+        build: 2045,
+        tag: 'build-2045',
+        notes:
+            'Moderating from chat is quicker.\r\n\r\n### New\r\n\r\n'
+            '- **Swipe to moderate:** swipe a message.\r\n',
+        apkAssetId: 1,
+        shaAssetId: 2,
+        apkSize: 10 * _mb,
+      ),
+    );
+
+    expect(find.text('Moderating from chat is quicker.'), findsOneWidget);
+    expect(find.textContaining('### New'), findsNothing);
+    expect(find.textContaining('Swipe to moderate'), findsNothing);
   });
 
   testWidgets('"Later" postpones the build', (tester) async {

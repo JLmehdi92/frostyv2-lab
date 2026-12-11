@@ -174,7 +174,12 @@ build verbeux affiche ses `--dart-define`, donc les secrets, dans les journaux.
 
 1. Onglet **Actions** → **ONSET update** → **Run workflow** (branche `main` ; sur
    une autre branche, rien n'est publié).
-2. Une fois terminé, la release **ONSET build N** apparaît dans **Releases**.
+2. Une fois terminé, la release **ONSET X.Y.Z (build N)** apparaît dans
+   **Releases** (X.Y.Z est la version de `pubspec.yaml`). Son texte vient de
+   la section `## vX.Y.Z` de `assets/release-notes.md`, avec la version
+   française de `assets/release-notes.fr.md` repliée dessous, l'installation
+   et le SHA-256 de l'APK (`tool/release_notes/release_body.py`). Sans section
+   pour cette version, le texte est le titre du commit.
 3. Si une appli ONSET signée avec **une autre clé** est installée,
    désinstallez-la. Si elle est signée avec la même clé (étape 1), ne
    désinstallez rien : le nouvel APK s'installe par-dessus.
@@ -188,8 +193,9 @@ une release que l'appli propose d'elle-même.
 
 ## 5. Ce que l'on voit sur l'appareil
 
-1. Popup **Update available** : « ONSET build N is ready. » et le titre du
-   commit. **Later** la fait taire 24 h pour ce build (un build plus récent
+1. Popup **Update available** : « ONSET build N is ready. » et le premier
+   paragraphe des notes de la release (le résumé de la version, ou le titre
+   du commit). **Later** la fait taire 24 h pour ce build (un build plus récent
    reprend la main) ; **Update** lance la mise à jour.
 2. La première fois seulement : Android demande d'autoriser ONSET à installer
    des applis → **Open settings** → activer *Autoriser cette source* → revenir

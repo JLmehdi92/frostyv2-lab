@@ -1,5 +1,33 @@
 <!-- Notes de version d’ONSET en français : la traduction de release-notes.md, version pour version (mêmes versions, sections, points et étiquettes [Android]/[iOS]). -->
 
+## v1.3.0
+
+11 décembre 2026
+
+Modérer depuis le chat va plus vite : glissez un message pour agir, voyez quel modérateur a fait quoi, et parcourez l’historique d’un utilisateur sur la chaîne.
+
+### Nouveautés
+
+- **Glisser pour modérer :** en tant que modérateur, glissez un message vers la gauche pour le supprimer, ou vers la droite pour TO son auteur.
+  - Choisissez la durée du TO dans les outils de modération, ou désactivez le glissement au même endroit.
+  - Après un TO, appuyez sur « Annuler » pour le lever.
+  - Le chat reste immobile pendant que vous glissez, et le message ne bouge pas sous votre doigt.
+  - Une astuce dans le menu d’un message (appui long) présente les deux gestes jusqu’à votre premier glissement.
+- Le menu d’un message (appui long) permet désormais aux modérateurs de bannir son auteur, avec un motif facultatif, ou de l’exclure temporairement pour la durée de leur choix.
+- **Noms des modérateurs :** au-dessus d’un message modéré, les modérateurs voient qui a agi, par exemple « Supprimé par Mira », « TO 10 min par Mira » ou « Ban par Mira », avec le motif quand il y en a un.
+- **Historique d’un utilisateur :** sur son profil, les modérateurs peuvent remonter les messages qu’il a envoyés sur cette chaîne, et voir son nombre de messages, de bans et de TO.
+  - Il utilise la session Twitch de `Paramètres › Compte`.
+- **Heures sur le profil** dans `Paramètres › Chat` : les messages du profil d’un utilisateur indiquent leur heure d’envoi, avec la date entre deux jours.
+
+### Améliorations
+
+- Quand un modérateur exclut temporairement ou bannit quelqu’un dont un message est encore dans le chat, le nom du modérateur, au-dessus de ce message, remplace la ligne à part de Twitch.
+- Effacer le chat n’affiche plus qu’une ligne, qui nomme le modérateur.
+
+### Corrections
+
+- Une action de modération que vous faites ne s’affiche plus deux ou trois fois dans le chat.
+
 ## v1.2.0
 
 28 novembre 2026

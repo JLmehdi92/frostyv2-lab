@@ -16,6 +16,7 @@ the streamer, next to a chat with 7TV, BTTV and FFZ emotes.</p>
 </p>
 
 <p>
+  <a href="https://github.com/JLmehdi92/ONSET/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/JLmehdi92/ONSET?style=flat-square&labelColor=0A0A0A&color=C8FF3D&label=release&display_name=release"></a>
   <img alt="Android 7.0+ arm64" src="https://img.shields.io/badge/Android-7.0%2B_arm64-C8FF3D?style=flat-square&labelColor=0A0A0A&logo=android&logoColor=white">
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-C8FF3D?style=flat-square&labelColor=0A0A0A"></a>
 </p>

@@ -1,5 +1,33 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
+## v1.3.0
+
+December 11, 2026
+
+Moderating from chat is quicker: swipe a message to act on it, see which moderator did what, and read a viewer’s history in the channel.
+
+### New
+
+- **Swipe to moderate:** as a moderator, swipe a message left to delete it, or right to time out its author.
+  - Pick the timeout length in the mod tools, or turn swiping off there.
+  - After a timeout, tap “Undo” to lift it.
+  - Chat holds still while you swipe, so the message stays under your finger.
+  - A tip in the message’s long-press menu shows both swipes until your first one.
+- The long-press menu of a message now lets moderators ban its author, with an optional reason, or time them out for the length they pick.
+- **Moderator names:** above a moderated message, moderators see who acted on it, like “Deleted by Mira”, “Timed out for 10 min by Mira”, or “Banned by Mira”, with the reason when one was given.
+- **Viewer history:** on a viewer’s card, moderators can scroll back through the messages they sent in this channel, and see how many messages, timeouts, and bans they have there.
+  - It uses the Twitch session from `Settings › Account`.
+- **Times on the user card** in `Settings › Chat`: messages on a viewer’s card show when they were sent, with the date between days.
+
+### Improvements
+
+- When a moderator times out or bans someone whose message is still in chat, the name above that message replaces Twitch’s separate line.
+- Clearing the chat shows one line that names the moderator.
+
+### Fixes
+
+- A moderator action you take no longer shows up two or three times in chat.
+
 ## v1.2.0
 
 November 28, 2026

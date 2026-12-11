@@ -202,7 +202,7 @@ class UpdateAvailableDialog extends StatelessWidget {
     final colors = SettingsColors.of(context);
     final accent = SettingsColors.accentOf(context);
     final l = context.l10n;
-    final notes = release.notes.trim();
+    final notes = release.notes.trim().split(RegExp(r'\n\s*\n')).first.trim();
     final installed = [
       if (currentBuild case final build?) l.updateInstalledBuild(build: build),
       if (release.apkSize > 0)
