@@ -120,30 +120,52 @@ live edge.
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top">
-<img src=".github/assets/screenshots/home-phone.png" alt="The Following feed on a phone: Continue watching, the live channels and the navigation bar"><br>
+<td width="25%" align="center" valign="top">
+<img src=".github/assets/screenshots/home-phone.webp" alt="The Following feed on a phone: Continue watching, the live channels and the navigation bar"><br>
 <sub>Following</sub>
 </td>
-<td width="34%" align="center" valign="top">
-<img src=".github/assets/screenshots/player-phone.png" alt="The player overlay with the latency pill reading 1.8 seconds"><br>
-<img src=".github/assets/screenshots/chat-phone.png" alt="Chat with a deleted message, a timeout notice and a highlighted mention"><br>
-<sub>Player overlay and chat</sub>
+<td width="25%" align="center" valign="top">
+<img src=".github/assets/screenshots/player-phone.webp" alt="A live channel playing with the latency pill reading 1.5 seconds, and a chat full of 7TV emotes"><br>
+<sub>Player and chat</sub>
 </td>
-<td width="33%" align="center" valign="top">
-<img src=".github/assets/screenshots/settings-phone.png" alt="The profile tab with the settings sections"><br>
-<sub>Profile and settings</sub>
+<td width="25%" align="center" valign="top">
+<img src=".github/assets/screenshots/chat-phone.webp" alt="The emote menu open on the 7TV tab, with Twitch, BTTV, FFZ and GIF tabs"><br>
+<sub>Emote menu</sub>
+</td>
+<td width="25%" align="center" valign="top">
+<img src=".github/assets/screenshots/settings-phone.webp" alt="The settings: General, Video, Chat, Notifications and updates"><br>
+<sub>Settings</sub>
 </td>
 </tr>
 </table>
 
-<img src=".github/assets/screenshots/home-tablet.png" alt="The Following feed on a tablet: the hero stream, Continue watching, followed categories and a grid of live channels">
-<p align="center"><sub>Following on a tablet</sub></p>
+<img src=".github/assets/screenshots/landscape-phone.webp" alt="A phone in landscape with the chat beside the video and the video stats showing a 1.5 second latency at 1080p60">
+<p align="center"><sub>Landscape with video stats</sub></p>
 
-<img src=".github/assets/screenshots/settings-tablet.png" alt="Settings on a tablet, with the sections beside the General page">
-<p align="center"><sub>Settings on a tablet</sub></p>
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<img src=".github/assets/screenshots/home-tablet.webp" alt="The Following feed on a tablet: a live stream in large, Continue watching and the live channels"><br>
+<sub>Following on a tablet</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<img src=".github/assets/screenshots/player-tablet.webp" alt="The player on a tablet with its controls, the latency pill and the chat side by side"><br>
+<sub>Player on a tablet</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<img src=".github/assets/screenshots/browse-tablet.webp" alt="Browse on a tablet: the category grid and the Just Chatting category"><br>
+<sub>Browse on a tablet</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<img src=".github/assets/screenshots/settings-tablet.webp" alt="Settings on a tablet, with the sections beside the General page"><br>
+<sub>Settings on a tablet</sub>
+</td>
+</tr>
+</table>
 
-<sub>Rendered from the app's own widgets with sample channels; stream previews
-and avatars are placeholder art.</sub>
+<sub>Real screenshots of ONSET on Android, taken on live channels.</sub>
 
 ## FAQ
 
@@ -308,8 +330,8 @@ dart run build_runner build --delete-conflicting-outputs   # after changing a st
   rebuilds the animated vector logo and the static PNG from the app icon
   (`assets/icons/icon_onset.png`), `bash tool/readme_logo_anim/render.sh`
   renders the logo reveal the README shows, as transparent animated WebP
-  for the light and dark themes (Playwright Chromium and ffmpeg), `python3 tool/readme_shots/render.py` renders the
-  screenshots, and `node tool/og_image/render.js` renders the website's
+  for the light and dark themes (Playwright Chromium and ffmpeg), `python3 tool/readme_shots/render.py` renders
+  sample-channel screenshots from the app's widgets, and `node tool/og_image/render.js` renders the website's
   share images (`site/assets/og.png` and `og-fr.png`).
 
 ### Contributing
