@@ -23,6 +23,11 @@ String _privmsg(String id) =>
     'id=$id;room-id=12345;tmi-sent-ts=1;user-id=33 '
     ':ana!ana@ana.tmi.twitch.tv PRIVMSG #channel :hello $id';
 
+String _other(String id) =>
+    '@badge-info=;badges=;color=#00FF00;display-name=Kim;emotes=;'
+    'id=$id;room-id=12345;tmi-sent-ts=1;user-id=77 '
+    ':kim!kim@kim.tmi.twitch.tv PRIVMSG #channel :hi $id';
+
 String _clearmsg(String id) =>
     '@login=ana;room-id=12345;target-msg-id=$id;tmi-sent-ts=2 '
     ':tmi.twitch.tv CLEARMSG #channel :hello $id';
@@ -38,6 +43,9 @@ String _clearchat({
     '${sourceRoomId == null ? '' : 'source-room-id=$sourceRoomId;'}'
     'target-user-id=$userId;tmi-sent-ts=$sentAt '
     ':tmi.twitch.tv CLEARCHAT #channel :$login';
+
+const _clearAll =
+    '@room-id=12345;tmi-sent-ts=8 :tmi.twitch.tv CLEARCHAT #channel';
 
 Map<String, Object?> _delete(String id) => {
   'action': 'delete',
@@ -391,6 +399,7 @@ void main() {
           arrive(async, _clearchat(seconds: 600));
           expect(line(store, 'msg-1').command, Command.clearChat);
           expect(line(store, 'msg-1').moderator, 'Mira');
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Kai');
 
           arrive(async, _privmsg('msg-2'));
           emit(async, _timeoutBy('Kai', const Duration(minutes: 10)));
@@ -399,8 +408,288 @@ void main() {
           arrive(async, _clearmsg('msg-2'));
           expect(line(store, 'msg-2').tags['ban-duration'], '600');
           expect(line(store, 'msg-2').moderator, 'Mira');
+          expect(line(store, 'msg-2').restrictedBy?.moderator, 'Kai');
           async.elapse(const Duration(seconds: 30));
           expect(naming(store), isEmpty);
+          expect(aboutAna(store), isEmpty, reason: 'no separate line');
+          finish(store, async);
+        });
+      });
+
+      test('a timed-out user\'s lines name the moderator instead of a '
+          'separate line, EventSub first', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _privmsg('msg-2'));
+          emit(async, _timeout());
+          arrive(async, _clearchat(seconds: 600));
+          for (final id in ['msg-1', 'msg-2']) {
+            expect(line(store, id).command, Command.clearChat);
+            expect(line(store, id).restrictedBy, (
+              moderator: 'Mira',
+              reason: '',
+            ));
+          }
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), isEmpty);
+          expect(naming(store), isEmpty);
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+
+      test('a timed-out user\'s lines name the moderator and Twitch\'s '
+          'line goes, EventSub second', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _clearchat(seconds: 600));
+          expect(aboutAna(store), [
+            'Ana has been timed out for 10 minutes.',
+          ], reason: 'Twitch\'s line until the moderator is known');
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          emit(async, _timeout());
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Mira');
+          expect(aboutAna(store), isEmpty);
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), isEmpty);
+          expect(naming(store), isEmpty);
+          finish(store, async);
+        });
+      });
+
+      test('a banned user\'s lines name the moderator and the reason, '
+          'both orders', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          emit(async, _ban(reason: 'spam'));
+          arrive(async, _clearchat());
+          expect(line(store, 'msg-1').restrictedBy, (
+            moderator: 'Mira',
+            reason: 'spam',
+          ));
+
+          arrive(
+            async,
+            _privmsg('msg-2')
+                .replaceAll('user-id=33', 'user-id=44')
+                .replaceAll(':ana!ana@ana', ':kai!kai@kai'),
+          );
+          arrive(async, _clearchat(userId: '44', login: 'kai', sentAt: 9));
+          emit(async, {
+            'action': 'ban',
+            'moderator_user_name': 'Mira',
+            'ban': {'user_id': '44', 'user_name': 'Kai', 'reason': ''},
+          });
+          expect(line(store, 'msg-2').restrictedBy, (
+            moderator: 'Mira',
+            reason: '',
+          ));
+          async.elapse(const Duration(seconds: 30));
+          expect(
+            notices(
+              store,
+            ).where((t) => t.contains('banned') || t.contains('Mira')),
+            isEmpty,
+          );
+          finish(store, async);
+        });
+      });
+
+      test('a ban after a timeout drops the timeout\'s length and '
+          'moderator', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          emit(async, _timeoutBy('Kai', const Duration(minutes: 10)));
+          arrive(async, _clearchat(seconds: 600));
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Kai');
+          arrive(async, _clearchat(sentAt: 9));
+          expect(line(store, 'msg-1').tags['ban-duration'], isNull);
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          emit(async, _ban());
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Mira');
+          finish(store, async);
+        });
+      });
+
+      for (final eventSubFirst in [true, false]) {
+        test(
+          'a timeout whose lines are all out of sight keeps a line naming '
+          'the moderator (EventSub ${eventSubFirst ? 'first' : 'second'})',
+          () {
+            fakeAsync((async) {
+              final store = moderatorChat(async);
+              arrive(async, _privmsg('msg-1'));
+              arrive(
+                async,
+                [for (var i = 0; i < 150; i++) _other('o$i')].join('\r\n'),
+              );
+              store.addMessages();
+              if (eventSubFirst) emit(async, _timeout());
+              arrive(async, _clearchat(seconds: 600, sentAt: 9));
+              if (!eventSubFirst) emit(async, _timeout());
+              async.elapse(const Duration(seconds: 30));
+              expect(line(store, 'msg-1').restrictedBy?.moderator, 'Mira');
+              expect(
+                store.renderMessages.map((m) => m.message),
+                contains('Mira timed out Ana for 10 minutes.'),
+              );
+              expect(aboutAna(store), ['Mira timed out Ana for 10 minutes.']);
+              finish(store, async);
+            });
+          },
+        );
+      }
+
+      test('a timeout then a ban, both before the feed, label each line by '
+          'what it is now', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _clearchat(seconds: 600));
+          arrive(async, _clearchat(sentAt: 9));
+          emit(async, _timeoutBy('Kai', const Duration(minutes: 10)));
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          emit(async, _ban(reason: 'spam'));
+          async.elapse(const Duration(seconds: 30));
+          expect(line(store, 'msg-1').tags['ban-duration'], isNull);
+          expect(line(store, 'msg-1').restrictedBy, (
+            moderator: 'Mira',
+            reason: 'spam',
+          ));
+          expect(aboutAna(store), ['Kai timed out Ana for 10 minutes.']);
+          finish(store, async);
+        });
+      });
+
+      test('a timeout and a purge before the feed label the lines with the '
+          'purge only', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _clearchat(seconds: 600));
+          arrive(async, _clearchat(seconds: 1, sentAt: 9));
+          emit(async, _timeoutBy('Mira', const Duration(minutes: 10)));
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          emit(async, _timeoutBy('Kai', const Duration(seconds: 1)));
+          async.elapse(const Duration(seconds: 30));
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Kai');
+          expect(aboutAna(store), ['Mira timed out Ana for 10 minutes.']);
+          finish(store, async);
+        });
+      });
+
+      test('a held scroll keeps Twitch\'s line, reworded with the '
+          'moderator', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          store.holdScroll(true);
+          arrive(async, _clearchat(seconds: 600));
+          emit(async, _timeout());
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Mira');
+          expect(aboutAna(store), ['Mira timed out Ana for 10 minutes.']);
+          store.holdScroll(false);
+          async.elapse(const Duration(seconds: 30));
+          expect(aboutAna(store), ['Mira timed out Ana for 10 minutes.']);
+          expect(store.removedLineIds, isEmpty);
+          finish(store, async);
+        });
+      });
+
+      test('the reason shows on the newest named line only', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _privmsg('msg-2'));
+          emit(async, _ban(reason: 'spam'));
+          arrive(async, _clearchat());
+          expect(line(store, 'msg-1').restrictedBy, (
+            moderator: 'Mira',
+            reason: '',
+          ));
+          expect(line(store, 'msg-2').restrictedBy, (
+            moderator: 'Mira',
+            reason: 'spam',
+          ));
+          finish(store, async);
+        });
+      });
+
+      test('a removed line is remembered by its id', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _clearchat(seconds: 600, sentAt: 9));
+          emit(async, _timeout());
+          expect(aboutAna(store), isEmpty);
+          expect(store.removedLineIds, ['clearchat-33-9']);
+          finish(store, async);
+        });
+      });
+
+      test('a timeout no feed names keeps Twitch\'s line and generic rows', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          emit(async, _timeoutBy('Kai', const Duration(minutes: 10)));
+          arrive(async, _clearchat(seconds: 600));
+          expect(line(store, 'msg-1').restrictedBy?.moderator, 'Kai');
+          arrive(async, _clearchat(seconds: 1, sentAt: 9));
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          async.elapse(const Duration(seconds: 30));
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          expect(aboutAna(store), ['Ana has been timed out for 1 second.']);
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+
+      test('a shared chat partner\'s timeout leaves the lines unnamed', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          emit(async, _timeoutBy('Mira', const Duration(minutes: 10)));
+          arrive(
+            async,
+            _clearchat(seconds: 600, sentAt: 4, sourceRoomId: '999'),
+          );
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          expect(aboutAna(store), ['Ana has been timed out for 10 minutes.']);
+          async.elapse(const Duration(seconds: 30));
+          expect(line(store, 'msg-1').restrictedBy, isNull);
+          finish(store, async);
+        });
+      });
+
+      test('a cleared chat shows one line naming its moderator, '
+          'EventSub first', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          emit(async, {'action': 'clear', 'moderator_user_name': 'Mira'});
+          expect(naming(store), isEmpty);
+          arrive(async, _clearAll);
+          async.elapse(const Duration(seconds: 30));
+          expect(notices(store), ['Mira cleared the chat.']);
+          expect(store.heldModAttributions, 0);
+          finish(store, async);
+        });
+      });
+
+      test('a cleared chat shows one line naming its moderator, '
+          'EventSub second', () {
+        fakeAsync((async) {
+          final store = moderatorChat(async);
+          arrive(async, _privmsg('msg-1'));
+          arrive(async, _clearAll);
+          expect(notices(store), ['Chat was cleared by a moderator.']);
+          emit(async, {'action': 'clear', 'moderator_user_name': 'Mira'});
+          async.elapse(const Duration(seconds: 30));
+          expect(notices(store), ['Mira cleared the chat.']);
           finish(store, async);
         });
       });
@@ -548,6 +837,35 @@ void main() {
     });
   });
 
+  test('with mod actions off in chat, a timeout and a clear stay '
+      'generic', () {
+    fakeAsync((async) {
+      settings.showModActionsInChat = false;
+      final store = moderatorChat(async);
+      arrive(async, _privmsg('msg-1'));
+      emit(async, _timeout());
+      arrive(async, _clearchat(seconds: 600));
+      expect(line(store, 'msg-1').restrictedBy, isNull);
+      expect(aboutAna(store), ['Ana has been timed out for 10 minutes.']);
+      emit(async, {'action': 'clear', 'moderator_user_name': 'Mira'});
+      arrive(async, _clearAll);
+      async.elapse(const Duration(seconds: 30));
+      expect(notices(store), ['Chat was cleared by a moderator.']);
+      finish(store, async);
+    });
+  });
+
+  test('a clear that never meets its CLEARCHAT falls back to a line', () {
+    fakeAsync((async) {
+      final store = moderatorChat(async);
+      emit(async, {'action': 'clear', 'moderator_user_name': 'Mira'});
+      async.elapse(const Duration(seconds: 30));
+      expect(naming(store), ['Mira cleared the chat.']);
+      expect(store.heldModAttributions, 0);
+      finish(store, async);
+    });
+  });
+
   test('a regular viewer sees Twitch\'s notices and holds nothing', () {
     fakeAsync((async) {
       final store = createTestChatStore(
@@ -562,10 +880,13 @@ void main() {
       arrive(async, _clearmsg('msg-1'));
       arrive(async, _clearchat(seconds: 600));
       expect(line(store, 'msg-1').moderator, isNull);
+      expect(line(store, 'msg-1').restrictedBy, isNull);
       expect(
         notices(store),
         contains('Ana has been timed out for 10 minutes.'),
       );
+      arrive(async, _clearAll);
+      expect(notices(store), ['Chat was cleared by a moderator.']);
       expect(store.heldModAttributions, 0);
       finish(store, async);
     });

@@ -78,19 +78,23 @@ class ChatUserModal extends StatefulWidget {
 
 class _ChatUserModalState extends State<ChatUserModal> {
   ModMessageHistoryStore? _history;
+  Future<ModLogCounts?>? _counts;
   final _historyScroll = ScrollController();
   final _historyCancel = CancelToken();
+  final _countsCancel = CancelToken();
 
   @override
   void initState() {
     super.initState();
     _history = _historyStore()?..loadMore();
+    _counts = _countsRequest();
   }
 
   @override
   void dispose() {
     _history?.dispose();
     _historyCancel.cancel();
+    _countsCancel.cancel();
     _historyScroll.dispose();
     super.dispose();
   }
@@ -126,6 +130,26 @@ class _ChatUserModalState extends State<ChatUserModal> {
         store.settings.mutedWords,
         wholeWord: store.settings.matchWholeWord,
       ),
+    );
+  }
+
+  Future<ModLogCounts?>? _countsRequest() {
+    final service = context.read<TwitchModLogsService?>();
+    final session = context.read<TwitchTvSessionStore?>();
+    final credentials = session?.credentials;
+    final store = widget.chatStore;
+    if (service == null ||
+        session == null ||
+        credentials == null ||
+        !store.canModerate) {
+      return null;
+    }
+    return service.counts(
+      channelId: store.channelId,
+      targetId: widget.userId,
+      credentials: credentials,
+      cancelToken: _countsCancel,
+      onRejected: session.markRejected,
     );
   }
 
@@ -501,6 +525,44 @@ class _ChatUserModalState extends State<ChatUserModal> {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
     );
 
+    final counts = FutureBuilder<ModLogCounts?>(
+      future: _counts,
+      builder: (context, snapshot) {
+        final counts = snapshot.data;
+        final loading = snapshot.connectionState != ConnectionState.done;
+        if (_counts == null || (counts == null && !loading)) {
+          return const SizedBox.shrink();
+        }
+        final l = context.l10n;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(16, dense ? 6 : 2, 16, 0),
+          child: Text(
+            counts == null
+                ? ''
+                : [
+                    if (counts.moreMessages)
+                      l.chatUserMessageCountMore(count: counts.messages)
+                    else
+                      l.chatUserMessageCount(count: counts.messages),
+                    if (counts.timeouts case final timeouts? when timeouts > 0)
+                      counts.moreTimeouts
+                          ? l.chatUserTimeoutCountMore(count: timeouts)
+                          : l.chatUserTimeoutCount(count: timeouts),
+                    if (counts.bans case final bans? when bans > 0)
+                      counts.moreBans
+                          ? l.chatUserBanCountMore(count: bans)
+                          : l.chatUserBanCount(count: bans),
+                  ].reduce(
+                    (start, next) =>
+                        l.chatUserCardCounts(start: start, next: next),
+                  ),
+            style: small,
+            strutStyle: StrutStyle.fromTextStyle(small, forceStrutHeight: true),
+          ),
+        );
+      },
+    );
+
     final top = [
       header,
       info,
@@ -515,6 +577,7 @@ class _ChatUserModalState extends State<ChatUserModal> {
                 : context.l10n.chatUserRecentMessages,
           ),
         ),
+      counts,
     ];
 
     return SizedBox(

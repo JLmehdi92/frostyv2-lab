@@ -261,4 +261,148 @@ void main() {
       expect(await load(), isNull);
     });
   });
+
+  group('counts', () {
+    Future<ModLogCounts?> counts({
+      String channelId = '12345',
+      String targetId = '33',
+      void Function(String rejectedToken)? onRejected,
+    }) => service.counts(
+      channelId: channelId,
+      targetId: targetId,
+      credentials: _credentials,
+      onRejected: onRejected,
+    );
+
+    test('a raw count query of the messages, timeouts and bans, with the TV '
+        'session', () async {
+      reply(modLogsCounts());
+
+      await counts();
+
+      final request = requests.single;
+      expect(request.uri.toString(), _gql);
+      expect(request.headers['Authorization'], 'OAuth tv-token');
+      expect(request.headers['Client-Id'], kTwitchTvClientId);
+      final data = request.data as Map;
+      expect(data['operationName'], 'ViewerCardModLogsCounts');
+      final query = data['query'] as String;
+      expect(query, startsWith('query ViewerCardModLogsCounts('));
+      for (final field in [
+        'viewerCardModLogs(channelID: \$channelID, targetID: \$targetID)',
+        'messages(first: ${TwitchModLogsService.countLimit}, '
+            'excludeModActions: true)',
+        '... on ViewerCardModLogsMessagesConnection { count '
+            'pageInfo { hasNextPage } }',
+        'timeouts: targetedActions('
+            'first: ${TwitchModLogsService.actionCountLimit}, type: TIMEOUT)',
+        'bans: targetedActions('
+            'first: ${TwitchModLogsService.actionCountLimit}, type: BAN)',
+        '... on ModLogsTargetedActionsConnection { count '
+            'pageInfo { hasNextPage } }',
+      ]) {
+        expect(query, contains(field));
+      }
+      expect(query, isNot(contains('edges')));
+      expect(data['variables'], {'channelID': '12345', 'targetID': '33'});
+      expect(TwitchTvSessionInterceptor.isUserMutation(request), isFalse);
+    });
+
+    test('the counts are parsed', () async {
+      reply(modLogsCounts());
+      final parsed = await counts();
+      expect(parsed?.messages, 1284);
+      expect(parsed?.moreMessages, isFalse);
+      expect(parsed?.timeouts, 3);
+      expect(parsed?.bans, 1);
+    });
+
+    test('a full first thousand says there are more', () {
+      final parsed = TwitchModLogsService.parseCounts(
+        modLogsCounts(messages: 1000, hasNextPage: true),
+      );
+      expect(parsed?.messages, 1000);
+      expect(parsed?.moreMessages, isTrue);
+    });
+
+    for (final (name, messages, hasNextPage) in [
+      ('a count above the thousand asked', 1284, true),
+      ('a full thousand with no next page', 1000, false),
+      ('a count under the thousand with a next page', 12, true),
+    ]) {
+      test('$name is exact', () {
+        final parsed = TwitchModLogsService.parseCounts(
+          modLogsCounts(messages: messages, hasNextPage: hasNextPage),
+        );
+        expect(parsed?.messages, messages);
+        expect(parsed?.moreMessages, isFalse);
+      });
+    }
+
+    test('full action counts with a next page say there are more', () {
+      final parsed = TwitchModLogsService.parseCounts(
+        modLogsCounts(
+          timeouts: 99,
+          moreTimeouts: true,
+          bans: 99,
+          moreBans: true,
+        ),
+      );
+      expect(parsed?.timeouts, 99);
+      expect(parsed?.moreTimeouts, isTrue);
+      expect(parsed?.bans, 99);
+      expect(parsed?.moreBans, isTrue);
+    });
+
+    test('action counts under the cap are exact', () {
+      final parsed = TwitchModLogsService.parseCounts(
+        modLogsCounts(timeouts: 12, moreTimeouts: true, bans: 99),
+      );
+      expect(parsed?.moreTimeouts, isFalse);
+      expect(parsed?.moreBans, isFalse);
+    });
+
+    test('missing action counts are null, the message count stays', () {
+      final parsed = TwitchModLogsService.parseCounts(
+        modLogsCounts(timeouts: null, bans: 'two'),
+      );
+      expect(parsed?.messages, 1284);
+      expect(parsed?.timeouts, isNull);
+      expect(parsed?.bans, isNull);
+    });
+
+    for (final (name, body) in [
+      ('a missing message count', modLogsCounts(messages: null)),
+      ('a message count that is not a number', modLogsCounts(messages: '9')),
+      ('a negative count', modLogsCounts(messages: -1)),
+      ('not a moderator (null logs)', modLogsNotModerator),
+      ('the error branch of the union', modLogsErrorUnion),
+      ('a GQL error', modLogsGqlError),
+      ('a string', 'garbled'),
+    ]) {
+      test('$name is null', () async {
+        reply(body);
+        expect(await counts(), isNull);
+      });
+    }
+
+    test('nothing is sent for ids that are not Twitch ones', () async {
+      reply(modLogsCounts());
+      expect(await counts(channelId: 'abc'), isNull);
+      expect(await counts(targetId: '33; drop'), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('a 401 tells the TV session its token was rejected', () async {
+      reply({'error': 'Unauthorized'}, status: 401);
+      final rejected = <String>[];
+      expect(await counts(onRejected: rejected.add), isNull);
+      expect(rejected, ['tv-token']);
+    });
+
+    test('no answer in time is null', () async {
+      reply(modLogsCounts(), delay: const Duration(seconds: 2));
+      expect(await counts(), isNull);
+    });
+  });
 }

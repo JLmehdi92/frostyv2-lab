@@ -8871,6 +8871,50 @@
       }
     }
   },
+  "chatMessageTimedOutBy": "Timed out for {duration} by {moderator}",
+  "@chatMessageTimedOutBy": {
+    "description": "Above the messages of someone timed out, shown instead of chatTimedOutForLength to moderators and the broadcaster when Twitch’s moderation feed says who timed them out (Twitch’s own chat line then goes while one of these messages is on screen). duration is the timeout’s length as short as the swipe labels (chatSwipeMinutes, chatSwipeHours, chatSwipeDays, or a length in seconds); a 1-second timeout shows chatMessagePurgedBy instead. moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "10 min"
+      },
+      "moderator": {
+        "type": "String",
+        "example": "Mira"
+      }
+    }
+  },
+  "chatMessagePurgedBy": "Purged by {moderator}",
+  "@chatMessagePurgedBy": {
+    "description": "Like chatMessageTimedOutBy for a 1-second timeout (a purge: it only hides the person’s messages). moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).",
+    "placeholders": {
+      "moderator": {
+        "type": "String",
+        "example": "Mira"
+      }
+    }
+  },
+  "chatMessageBannedBy": "Banned by {moderator}",
+  "@chatMessageBannedBy": {
+    "description": "Above the messages of someone banned, shown instead of chatPermanentlyBanned to moderators and the broadcaster when Twitch’s moderation feed says who banned them (Twitch’s own chat line then goes while one of these messages is on screen). moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).",
+    "placeholders": {
+      "moderator": {
+        "type": "String",
+        "example": "Mira"
+      }
+    }
+  },
+  "chatMessageModReason": "Reason: “{reason}”",
+  "@chatMessageModReason": {
+    "description": "Under chatMessageTimedOutBy, chatMessagePurgedBy or chatMessageBannedBy (and under chatMessageDeletedBy when the message was deleted too), right above the message, when the moderator typed a reason; only on that person’s newest message. reason is their own words, quoted as written. Wraps in a narrow chat (240 dp side chat).",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "spam"
+      }
+    }
+  },
   "chatPermanentlyBanned": "Permanently banned",
   "@chatPermanentlyBanned": {
     "description": "Above the messages of someone banned."
@@ -9437,6 +9481,82 @@
   "chatUserMessageHistory": "Message history",
   "@chatUserMessageHistory": {
     "description": "For a moderator, the heading of the user card's list of all that user's messages in the channel, loaded from Twitch page by page (in place of « Recent messages »)."
+  },
+  "chatUserMessageCount": "{count, plural, one{{count} message in this channel} other{{count} messages in this channel}}",
+  "@chatUserMessageCount": {
+    "description": "For a moderator, under the user card's « Message history » heading: how many messages that user has sent in the channel, as Twitch's moderation logs count them.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "1284"
+      }
+    }
+  },
+  "chatUserMessageCountMore": "{count, plural, one{More than {count} message in this channel} other{More than {count} messages in this channel}}",
+  "@chatUserMessageCountMore": {
+    "description": "Like chatUserMessageCount when Twitch counts only up to count (1,000) and the user has sent more.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "1000"
+      }
+    }
+  },
+  "chatUserTimeoutCount": "{count, plural, one{{count} timeout} other{{count} timeouts}}",
+  "@chatUserTimeoutCount": {
+    "description": "For a moderator, after the user card's message count (only when not zero): how many times that user was timed out in the channel, as Twitch's moderation logs count them. As short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "chatUserTimeoutCountMore": "{count}+ timeouts",
+  "@chatUserTimeoutCountMore": {
+    "description": "Like chatUserTimeoutCount when Twitch counts only up to count (99) and the user was timed out more often. As short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "99"
+      }
+    }
+  },
+  "chatUserBanCount": "{count, plural, one{{count} ban} other{{count} bans}}",
+  "@chatUserBanCount": {
+    "description": "For a moderator, after the user card's message count (only when not zero): how many times that user was banned in the channel, as Twitch's moderation logs count them. As short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "chatUserBanCountMore": "{count}+ bans",
+  "@chatUserBanCountMore": {
+    "description": "Like chatUserBanCount when Twitch counts only up to count (99) and the user was banned more often. As short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "99"
+      }
+    }
+  },
+  "chatUserCardCounts": "{start} · {next}",
+  "@chatUserCardCounts": {
+    "description": "Joins the parts of the user card's count line: start is the line so far (chatUserMessageCount or chatUserMessageCountMore, then with chatUserTimeoutCount added), next is the part added after it (chatUserTimeoutCount or chatUserBanCount, or their More forms). One line in a 384 dp panel; wraps if needed.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "1,284 messages in this channel"
+      },
+      "next": {
+        "type": "String",
+        "example": "3 timeouts"
+      }
+    }
   },
   "chatUserNoMessageHistory": "No messages in this channel",
   "@chatUserNoMessageHistory": {

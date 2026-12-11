@@ -88,3 +88,29 @@ const modLogsGqlError = {
   ],
   'data': null,
 };
+
+Map<String, Object?> modLogsCounts({
+  Object? messages = 1284,
+  bool hasNextPage = false,
+  Object? timeouts = 3,
+  bool moreTimeouts = false,
+  Object? bans = 1,
+  bool moreBans = false,
+}) => {
+  'data': {
+    'viewerCardModLogs': {
+      'messages': {
+        'count': messages,
+        'pageInfo': {'hasNextPage': hasNextPage},
+      },
+      'timeouts': {
+        'count': timeouts,
+        'pageInfo': {'hasNextPage': moreTimeouts},
+      },
+      'bans': {
+        'count': bans,
+        'pageInfo': {'hasNextPage': moreBans},
+      },
+    },
+  },
+};

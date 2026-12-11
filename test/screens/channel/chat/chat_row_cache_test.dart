@@ -159,6 +159,26 @@ void main() {
     expect(find.text('Deleted by Mira'), findsOneWidget);
   });
 
+  testWidgets('a moderator named on a timed-out line redraws that row only', (
+    tester,
+  ) async {
+    final first = _line(1)
+      ..command = Command.clearChat
+      ..tags['ban-duration'] = '600';
+    final second = _line(2);
+    messages.addAll([first, second]);
+    await pump(tester);
+    final before = row(tester, first);
+    final other = row(tester, second);
+
+    first.restrictedBy = (moderator: 'Mira', reason: '');
+    await addLine(tester, 3);
+
+    expect(row(tester, first), isNot(same(before)));
+    expect(row(tester, second), same(other));
+    expect(find.text('Timed out for 10 min by Mira'), findsOneWidget);
+  });
+
   testWidgets('a ban, then a longer timeout, each redraw the row', (
     tester,
   ) async {

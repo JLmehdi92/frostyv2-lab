@@ -39,6 +39,10 @@ void main() {
     expect(ModAttributions.keyOf(action('timeout')), isNull);
     expect(ModAttributions.keyOf(action('unban', userId: '33')), isNull);
     expect(ModAttributions.keyOf(action('slow')), isNull);
+    expect(
+      ModAttributions.keyOf(action('clear')),
+      ModAttributions.keyFor('clear', ModAttributions.chatId),
+    );
   });
 
   test('an action and its content meet once, whichever comes first', () {
@@ -51,10 +55,10 @@ void main() {
     expect(held.takeAction('ban:33'), same(ban));
     expect(held.takeAction('ban:33'), isNull);
 
-    held.holdContent('ban:33', notice, start);
+    held.holdContent('ban:33', [notice], start);
     expect(held.takeAction('ban:33'), isNull);
     final taken = held.takeContent('ban:33', ban);
-    expect(taken?.content, same(notice));
+    expect(taken?.content.single, same(notice));
     expect(taken?.action, same(ban));
     expect(held.takeContent('ban:33', ban), isNull);
     expect(held.length, 0);
@@ -64,10 +68,10 @@ void main() {
   test('content with nothing to name still meets its action', () {
     final held = ModAttributions(onUnmatched: (_) {});
     final delete = action('delete', messageId: 'm1');
-    held.holdContent('delete:m1', null, start);
+    held.holdContent('delete:m1', const [], start);
     final taken = held.takeContent('delete:m1', delete);
     expect(taken, isNotNull);
-    expect(taken?.content, isNull);
+    expect(taken?.content, isEmpty);
     expect(held.length, 0);
   });
 
@@ -95,10 +99,10 @@ void main() {
     final first = IRCMessage.createNotice(message: 'a');
     final second = IRCMessage.createNotice(message: 'b');
     held
-      ..holdContent('timeout:33', first, start, seconds: 600)
-      ..holdContent('timeout:33', second, start, seconds: 1);
-    expect(held.takeContent('timeout:33', short)?.content, same(second));
-    expect(held.takeContent('timeout:33', long)?.content, same(first));
+      ..holdContent('timeout:33', [first], start, seconds: 600)
+      ..holdContent('timeout:33', [second], start, seconds: 1);
+    expect(held.takeContent('timeout:33', short)?.content.single, same(second));
+    expect(held.takeContent('timeout:33', long)?.content.single, same(first));
     expect(held.length, 0);
     expect(unmatched, isEmpty);
   });
@@ -143,7 +147,7 @@ void main() {
     final other = action('ban', userId: '44');
     held
       ..holdAction('timeout:33', timeout, start)
-      ..holdContent('ban:33', null, start)
+      ..holdContent('ban:33', const [], start)
       ..holdAction('ban:44', other, start)
       ..holdAction('ban:33', ban, start)
       ..flush({'timeout:33', 'ban:33'});
@@ -156,11 +160,9 @@ void main() {
     final held = ModAttributions(onUnmatched: unmatched.add);
     final delete = action('delete', messageId: 'm1');
     held.holdAction('delete:m1', delete, start);
-    held.holdContent(
-      'delete:m2',
+    held.holdContent('delete:m2', [
       IRCMessage.createNotice(message: 'x'),
-      start.add(const Duration(seconds: 5)),
-    );
+    ], start.add(const Duration(seconds: 5)));
 
     held.expire(start.subtract(const Duration(seconds: 1)));
     expect(unmatched, isEmpty);

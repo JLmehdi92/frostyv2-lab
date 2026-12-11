@@ -9353,6 +9353,33 @@ abstract class AppLocalizations {
   /// **'Deleted by {moderator}'**
   String chatMessageDeletedBy({required String moderator});
 
+  /// Above the messages of someone timed out, shown instead of chatTimedOutForLength to moderators and the broadcaster when Twitch’s moderation feed says who timed them out (Twitch’s own chat line then goes while one of these messages is on screen). duration is the timeout’s length as short as the swipe labels (chatSwipeMinutes, chatSwipeHours, chatSwipeDays, or a length in seconds); a 1-second timeout shows chatMessagePurgedBy instead. moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out for {duration} by {moderator}'**
+  String chatMessageTimedOutBy({
+    required String duration,
+    required String moderator,
+  });
+
+  /// Like chatMessageTimedOutBy for a 1-second timeout (a purge: it only hides the person’s messages). moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).
+  ///
+  /// In en, this message translates to:
+  /// **'Purged by {moderator}'**
+  String chatMessagePurgedBy({required String moderator});
+
+  /// Above the messages of someone banned, shown instead of chatPermanentlyBanned to moderators and the broadcaster when Twitch’s moderation feed says who banned them (Twitch’s own chat line then goes while one of these messages is on screen). moderator is that moderator’s display name. Wraps in a narrow chat (240 dp side chat).
+  ///
+  /// In en, this message translates to:
+  /// **'Banned by {moderator}'**
+  String chatMessageBannedBy({required String moderator});
+
+  /// Under chatMessageTimedOutBy, chatMessagePurgedBy or chatMessageBannedBy (and under chatMessageDeletedBy when the message was deleted too), right above the message, when the moderator typed a reason; only on that person’s newest message. reason is their own words, quoted as written. Wraps in a narrow chat (240 dp side chat).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: “{reason}”'**
+  String chatMessageModReason({required String reason});
+
   /// Above the messages of someone banned.
   ///
   /// In en, this message translates to:
@@ -9988,6 +10015,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message history'**
   String get chatUserMessageHistory;
+
+  /// For a moderator, under the user card's « Message history » heading: how many messages that user has sent in the channel, as Twitch's moderation logs count them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} message in this channel} other{{count} messages in this channel}}'**
+  String chatUserMessageCount({required int count});
+
+  /// Like chatUserMessageCount when Twitch counts only up to count (1,000) and the user has sent more.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{More than {count} message in this channel} other{More than {count} messages in this channel}}'**
+  String chatUserMessageCountMore({required int count});
+
+  /// For a moderator, after the user card's message count (only when not zero): how many times that user was timed out in the channel, as Twitch's moderation logs count them. As short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} timeout} other{{count} timeouts}}'**
+  String chatUserTimeoutCount({required int count});
+
+  /// Like chatUserTimeoutCount when Twitch counts only up to count (99) and the user was timed out more often. As short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}+ timeouts'**
+  String chatUserTimeoutCountMore({required int count});
+
+  /// For a moderator, after the user card's message count (only when not zero): how many times that user was banned in the channel, as Twitch's moderation logs count them. As short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} ban} other{{count} bans}}'**
+  String chatUserBanCount({required int count});
+
+  /// Like chatUserBanCount when Twitch counts only up to count (99) and the user was banned more often. As short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}+ bans'**
+  String chatUserBanCountMore({required int count});
+
+  /// Joins the parts of the user card's count line: start is the line so far (chatUserMessageCount or chatUserMessageCountMore, then with chatUserTimeoutCount added), next is the part added after it (chatUserTimeoutCount or chatUserBanCount, or their More forms). One line in a 384 dp panel; wraps if needed.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} · {next}'**
+  String chatUserCardCounts({required String start, required String next});
 
   /// For a moderator, the user card when Twitch has no message from that user in the channel.
   ///

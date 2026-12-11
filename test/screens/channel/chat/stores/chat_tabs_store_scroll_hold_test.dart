@@ -123,4 +123,38 @@ void main() {
       finish(tabs, async);
     });
   });
+
+  test('a moderator named on a shown line redraws the merged chat', () {
+    fakeAsync((async) {
+      final tabs = merged(async);
+      sockets.first.receive(_privmsg('a'));
+      async.elapse(const Duration(seconds: 1));
+      final line = tabs.mergedMessages
+          .singleWhere((m) => m.ircMessage.tags['id'] == 'a')
+          .ircMessage;
+      final before = tabs.mergedMessages;
+      async.elapse(const Duration(seconds: 1));
+      expect(tabs.mergedMessages, same(before));
+      line.restrictedBy = (moderator: 'Mira', reason: '');
+      async.elapse(const Duration(seconds: 1));
+      expect(tabs.mergedMessages, isNot(same(before)));
+      finish(tabs, async);
+    });
+  });
+
+  test('a line id a tab removed stays out of the merged chat, whichever '
+      'tab holds a copy', () {
+    fakeAsync((async) {
+      final tabs = merged(async);
+      sockets.first.receive(_privmsg('a'));
+      async.elapse(const Duration(seconds: 1));
+      expect(shown(tabs, 'a'), isTrue);
+      tabs.tabs.single.chatStore!.removedLineIds.add('a');
+      sockets.first.receive(_privmsg('b'));
+      async.elapse(const Duration(seconds: 1));
+      expect(shown(tabs, 'a'), isFalse);
+      expect(shown(tabs, 'b'), isTrue);
+      finish(tabs, async);
+    });
+  });
 }

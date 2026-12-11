@@ -20,6 +20,25 @@ class ModMessageHistoryPage {
   final bool hasMore;
 }
 
+@immutable
+class ModLogCounts {
+  const ModLogCounts({
+    required this.messages,
+    required this.moreMessages,
+    this.timeouts,
+    this.moreTimeouts = false,
+    this.bans,
+    this.moreBans = false,
+  });
+
+  final int messages;
+  final bool moreMessages;
+  final int? timeouts;
+  final bool moreTimeouts;
+  final int? bans;
+  final bool moreBans;
+}
+
 class TwitchModLogsService extends BaseApiClient {
   TwitchModLogsService(Dio dio, {this.timeout = const Duration(seconds: 4)})
     : super(dio, '');
@@ -27,6 +46,10 @@ class TwitchModLogsService extends BaseApiClient {
   final Duration timeout;
 
   static const pageSize = 50;
+
+  static const countLimit = 1000;
+
+  static const actionCountLimit = 99;
 
   static final _numericId = RegExp(r'^[0-9]{1,20}$');
   static final _cursor = RegExp(r'^[\x21-\x7E]{1,1024}$');
@@ -45,6 +68,19 @@ class TwitchModLogsService extends BaseApiClient {
       '... on Emote { id } } } } } } } '
       'pageInfo { hasNextPage } } } } }';
 
+  static const _countsQuery =
+      'query ViewerCardModLogsCounts(\$channelID: ID!, \$targetID: ID!) { '
+      'viewerCardModLogs(channelID: \$channelID, targetID: \$targetID) { '
+      'messages(first: $countLimit, excludeModActions: true) { '
+      '... on ViewerCardModLogsMessagesConnection { count '
+      'pageInfo { hasNextPage } } } '
+      'timeouts: targetedActions(first: $actionCountLimit, type: TIMEOUT) { '
+      '... on ModLogsTargetedActionsConnection { count '
+      'pageInfo { hasNextPage } } } '
+      'bans: targetedActions(first: $actionCountLimit, type: BAN) { '
+      '... on ModLogsTargetedActionsConnection { count '
+      'pageInfo { hasNextPage } } } } }';
+
   Future<ModMessageHistoryPage?> messagesBySender({
     required String channelId,
     required String senderId,
@@ -58,6 +94,47 @@ class TwitchModLogsService extends BaseApiClient {
         (cursor != null && !_cursor.hasMatch(cursor))) {
       return null;
     }
+    return _ask(
+      'ViewerCardModLogsMessagesBySender',
+      _query,
+      {'channelID': channelId, 'senderID': senderId, 'cursor': cursor},
+      parsePage,
+      credentials,
+      cancelToken,
+      onRejected,
+    );
+  }
+
+  Future<ModLogCounts?> counts({
+    required String channelId,
+    required String targetId,
+    required TwitchTvCredentials credentials,
+    CancelToken? cancelToken,
+    void Function(String rejectedToken)? onRejected,
+  }) async {
+    if (!_numericId.hasMatch(channelId) || !_numericId.hasMatch(targetId)) {
+      return null;
+    }
+    return _ask(
+      'ViewerCardModLogsCounts',
+      _countsQuery,
+      {'channelID': channelId, 'targetID': targetId},
+      parseCounts,
+      credentials,
+      cancelToken,
+      onRejected,
+    );
+  }
+
+  Future<T?> _ask<T>(
+    String operationName,
+    String query,
+    Map<String, Object?> variables,
+    T? Function(Object? body) parse,
+    TwitchTvCredentials credentials,
+    CancelToken? cancelToken,
+    void Function(String rejectedToken)? onRejected,
+  ) async {
     final cancel = cancelToken ?? CancelToken();
     try {
       final body =
@@ -65,13 +142,9 @@ class TwitchModLogsService extends BaseApiClient {
             kTwitchGqlUrl,
             headers: TwitchTvSessionInterceptor.headersFor(credentials),
             data: {
-              'operationName': 'ViewerCardModLogsMessagesBySender',
-              'query': _query,
-              'variables': {
-                'channelID': channelId,
-                'senderID': senderId,
-                'cursor': cursor,
-              },
+              'operationName': operationName,
+              'query': query,
+              'variables': variables,
             },
             cancelToken: cancel,
             followRedirects: false,
@@ -82,7 +155,7 @@ class TwitchModLogsService extends BaseApiClient {
               throw TimeoutException('Mod logs', timeout);
             },
           );
-      return parsePage(body);
+      return parse(body);
     } on UnauthorizedException {
       onRejected?.call(credentials.session.accessToken);
       return null;
@@ -90,6 +163,33 @@ class TwitchModLogsService extends BaseApiClient {
       if (kDebugMode) debugPrint('Mod logs unavailable: ${e.runtimeType}');
       return null;
     }
+  }
+
+  @visibleForTesting
+  static ModLogCounts? parseCounts(Object? body) {
+    if (body is! Map || body['errors'] != null) return null;
+    final data = body['data'];
+    final logs = data is Map ? data['viewerCardModLogs'] : null;
+    if (logs is! Map) return null;
+    int? count(Object? connection) => switch (connection) {
+      {'count': final int count} when count >= 0 => count,
+      _ => null,
+    };
+    bool capped(Object? connection, int limit) => switch (connection) {
+      {'count': final int count, 'pageInfo': {'hasNextPage': true}} =>
+        count == limit,
+      _ => false,
+    };
+    final messages = count(logs['messages']);
+    if (messages == null) return null;
+    return ModLogCounts(
+      messages: messages,
+      moreMessages: capped(logs['messages'], countLimit),
+      timeouts: count(logs['timeouts']),
+      moreTimeouts: capped(logs['timeouts'], actionCountLimit),
+      bans: count(logs['bans']),
+      moreBans: capped(logs['bans'], actionCountLimit),
+    );
   }
 
   @visibleForTesting

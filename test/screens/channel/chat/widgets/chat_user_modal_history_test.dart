@@ -132,7 +132,26 @@ void main() {
     logs = _MockModLogs();
     session = _MockTvSession();
     when(() => session.credentials).thenReturn(_credentials);
+    when(
+      () => logs.counts(
+        channelId: any(named: 'channelId'),
+        targetId: any(named: 'targetId'),
+        credentials: any(named: 'credentials'),
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    ).thenAnswer((_) async => null);
   });
+
+  void answerCounts(ModLogCounts? counts) => when(
+    () => logs.counts(
+      channelId: '12345',
+      targetId: '33',
+      credentials: _credentials,
+      cancelToken: any(named: 'cancelToken'),
+      onRejected: any(named: 'onRejected'),
+    ),
+  ).thenAnswer((_) async => counts);
 
   void answer(Future<ModMessageHistoryPage?> Function(String? cursor) page) =>
       when(
@@ -164,6 +183,7 @@ void main() {
     Size size, {
     Rect? anchor,
     Locale? locale,
+    double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -182,6 +202,12 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: themes.dark,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: Scaffold(
             body: Row(
               children: [
@@ -615,6 +641,98 @@ void main() {
     expect(token?.isCancelled, isTrue);
   });
 
+  testWidgets('the count and the history each have their own cancel token', (
+    tester,
+  ) async {
+    CancelToken? history;
+    CancelToken? count;
+    when(
+      () => logs.messagesBySender(
+        channelId: any(named: 'channelId'),
+        senderId: any(named: 'senderId'),
+        credentials: any(named: 'credentials'),
+        cursor: any(named: 'cursor'),
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    ).thenAnswer((invocation) {
+      history = invocation.namedArguments[#cancelToken] as CancelToken?;
+      return Completer<ModMessageHistoryPage?>().future;
+    });
+    when(
+      () => logs.counts(
+        channelId: any(named: 'channelId'),
+        targetId: any(named: 'targetId'),
+        credentials: any(named: 'credentials'),
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    ).thenAnswer((invocation) {
+      count = invocation.namedArguments[#cancelToken] as CancelToken?;
+      return Completer<ModLogCounts?>().future;
+    });
+    await open(tester, const Size(390, 844));
+    expect(history, isNotNull);
+    expect(count, isNotNull);
+    expect(identical(history, count), isFalse);
+    count!.cancel();
+    expect(history!.isCancelled, isFalse);
+    Navigator.of(tester.element(find.byType(ChatUserModal))).pop();
+    await tester.pumpAndSettle();
+    expect(history!.isCancelled, isTrue);
+    expect(count!.isCancelled, isTrue);
+  });
+
+  testWidgets('closing the card cancels the count on its way', (tester) async {
+    CancelToken? count;
+    answer((cursor) async => _page(5, from: 0, hasMore: false));
+    when(
+      () => logs.counts(
+        channelId: any(named: 'channelId'),
+        targetId: any(named: 'targetId'),
+        credentials: any(named: 'credentials'),
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    ).thenAnswer((invocation) {
+      count = invocation.namedArguments[#cancelToken] as CancelToken?;
+      return Completer<ModLogCounts?>().future;
+    });
+    await open(tester, const Size(390, 844));
+    expect(count?.isCancelled, isFalse);
+    Navigator.of(tester.element(find.byType(ChatUserModal))).pop();
+    await tester.pumpAndSettle();
+    expect(count?.isCancelled, isTrue);
+  });
+
+  testWidgets('the count line keeps its height while it loads', (tester) async {
+    final counts = Completer<ModLogCounts?>();
+    answer((cursor) async => _page(5, from: 0, hasMore: false));
+    when(
+      () => logs.counts(
+        channelId: any(named: 'channelId'),
+        targetId: any(named: 'targetId'),
+        credentials: any(named: 'credentials'),
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    ).thenAnswer((_) => counts.future);
+    await open(tester, const Size(390, 844));
+    final list = find
+        .ancestor(
+          of: find.byType(ChatMessage).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final before = tester.getRect(list);
+    counts.complete(
+      const ModLogCounts(messages: 5, moreMessages: false, timeouts: 0),
+    );
+    await tester.pump();
+    expect(find.text('5 messages in this channel'), findsOneWidget);
+    expect(tester.getRect(list), before);
+  });
+
   testWidgets('not a moderator: the recent messages, nothing asked', (
     tester,
   ) async {
@@ -657,6 +775,148 @@ void main() {
     );
   });
 
+  for (final (name, counts, text) in [
+    (
+      'messages, timeouts and bans',
+      const ModLogCounts(
+        messages: 1284,
+        moreMessages: false,
+        timeouts: 3,
+        bans: 1,
+      ),
+      '1,284 messages in this channel · 3 timeouts · 1 ban',
+    ),
+    (
+      'one message, no timeout or ban',
+      const ModLogCounts(
+        messages: 1,
+        moreMessages: false,
+        timeouts: 0,
+        bans: 0,
+      ),
+      '1 message in this channel',
+    ),
+    (
+      'a full first thousand',
+      const ModLogCounts(messages: 1000, moreMessages: true, timeouts: 1),
+      'More than 1,000 messages in this channel · 1 timeout',
+    ),
+    (
+      'bans only',
+      const ModLogCounts(
+        messages: 12,
+        moreMessages: false,
+        timeouts: 0,
+        bans: 2,
+      ),
+      '12 messages in this channel · 2 bans',
+    ),
+    (
+      'no action count from Twitch',
+      const ModLogCounts(messages: 12, moreMessages: false),
+      '12 messages in this channel',
+    ),
+    (
+      'capped action counts',
+      const ModLogCounts(
+        messages: 1000,
+        moreMessages: true,
+        timeouts: 99,
+        moreTimeouts: true,
+        bans: 99,
+        moreBans: true,
+      ),
+      'More than 1,000 messages in this channel · 99+ timeouts · 99+ bans',
+    ),
+  ]) {
+    testWidgets('a moderator sees the count: $name', (tester) async {
+      answer((cursor) async => _page(5, from: 0, hasMore: false));
+      answerCounts(counts);
+      await open(tester, const Size(390, 844));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text(text), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(text)).dy,
+        greaterThan(tester.getTopLeft(find.text('MESSAGE HISTORY')).dy),
+      );
+    });
+  }
+
+  testWidgets('in French, the count with a narrow no-break space', (
+    tester,
+  ) async {
+    answer((cursor) async => _page(5, from: 0, hasMore: false));
+    answerCounts(
+      const ModLogCounts(
+        messages: 1284,
+        moreMessages: false,
+        timeouts: 3,
+        bans: 1,
+      ),
+    );
+    await open(tester, const Size(390, 844), locale: const Locale('fr'));
+    await tester.pump();
+    expect(
+      find.text(
+        '1\u202f284 messages sur cette chaîne · 3\u00a0TO · 1\u00a0ban',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('in French, capped counts stay short', (tester) async {
+    answer((cursor) async => _page(5, from: 0, hasMore: false));
+    answerCounts(
+      const ModLogCounts(
+        messages: 40,
+        moreMessages: false,
+        timeouts: 99,
+        moreTimeouts: true,
+        bans: 0,
+      ),
+    );
+    await open(tester, const Size(390, 844), locale: const Locale('fr'));
+    await tester.pump();
+    expect(
+      find.text('40 messages sur cette chaîne · 99+\u00a0TO'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no count when Twitch gives none', (tester) async {
+    answer((cursor) async => _page(5, from: 0, hasMore: false));
+    await open(tester, const Size(390, 844));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('in this channel'), findsNothing);
+    expect(find.text('MESSAGE HISTORY'), findsOneWidget);
+    verify(
+      () => logs.counts(
+        channelId: '12345',
+        targetId: '33',
+        credentials: _credentials,
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    ).called(1);
+  });
+
+  testWidgets('not a moderator: no count asked', (tester) async {
+    when(() => store.canModerate).thenReturn(false);
+    answer((cursor) async => _page(5, from: 0));
+    await open(tester, const Size(390, 844));
+    verifyNever(
+      () => logs.counts(
+        channelId: any(named: 'channelId'),
+        targetId: any(named: 'targetId'),
+        credentials: any(named: 'credentials'),
+        cancelToken: any(named: 'cancelToken'),
+        onRejected: any(named: 'onRejected'),
+      ),
+    );
+  });
+
   for (final (name, size, anchor) in [
     ('narrow landscape phone', const Size(640, 320), null),
     ('landscape phone', const Size(844, 390), null),
@@ -666,6 +926,52 @@ void main() {
       const Rect.fromLTWH(880, 600, 400, 26),
     ),
   ]) {
+    for (final (locale, scale) in const [
+      (Locale('en'), 1.0),
+      (Locale('en'), 1.3),
+      (Locale('fr'), 1.0),
+      (Locale('fr'), 1.3),
+    ]) {
+      testWidgets('$name: the count fits without overflow '
+          '(${locale.languageCode}, ×$scale)', (tester) async {
+        answer((cursor) async => _page(50, from: 0, cursor: 'c1'));
+        answerCounts(
+          const ModLogCounts(
+            messages: 1000,
+            moreMessages: true,
+            timeouts: 99,
+            moreTimeouts: true,
+            bans: 99,
+            moreBans: true,
+          ),
+        );
+        await open(
+          tester,
+          size,
+          anchor: anchor,
+          locale: locale,
+          textScale: scale,
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        final count = find.textContaining(
+          locale.languageCode == 'fr' ? 'sur cette chaîne' : 'in this channel',
+        );
+        expect(count, findsOneWidget);
+        final card = tester.getRect(find.byType(ChatUserModal));
+        final rect = tester.getRect(count);
+        expect(rect.left, greaterThanOrEqualTo(card.left));
+        expect(rect.right, lessThanOrEqualTo(card.right));
+        final outer = find.byType(SingleChildScrollView);
+        if (outer.evaluate().isNotEmpty) {
+          await tester.drag(outer.first, const Offset(0, -400));
+          await tester.pump();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('$name: the history fits without overflow', (tester) async {
       answer((cursor) async => _page(50, from: 0, cursor: 'c1'));
       await open(tester, size, anchor: anchor);

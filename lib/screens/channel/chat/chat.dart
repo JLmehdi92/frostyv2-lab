@@ -487,6 +487,7 @@ class _ChatState extends State<Chat> {
       message.command,
       message.tags['ban-duration'],
       message.moderator,
+      message.restrictedBy,
     );
     final cached = _rows[message];
     if (cached != null && cached.$1 == stale) return cached.$2;

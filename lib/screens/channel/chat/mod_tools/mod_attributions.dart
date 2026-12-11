@@ -6,7 +6,7 @@ typedef _Held = ({
   String key,
   DateTime at,
   ModActionEntry? action,
-  IRCMessage? content,
+  List<IRCMessage> content,
   int? seconds,
 });
 
@@ -16,6 +16,8 @@ class ModAttributions {
   static const maxEntries = 200;
 
   static const timeoutTolerance = 5;
+
+  static const chatId = 'chat';
 
   final void Function(ModActionEntry action) onUnmatched;
   final _held = <_Held>[];
@@ -28,6 +30,7 @@ class ModAttributions {
     final id = switch (entry.action) {
       'delete' => entry.messageId,
       'timeout' || 'ban' => entry.userId,
+      'clear' => chatId,
       _ => null,
     };
     return id == null ? null : keyFor(entry.action, id);
@@ -66,7 +69,7 @@ class ModAttributions {
     return timed(_held.removeAt(i).action!, seconds);
   }
 
-  ({IRCMessage? content, ModActionEntry action})? takeContent(
+  ({List<IRCMessage> content, ModActionEntry action})? takeContent(
     String key,
     ModActionEntry action,
   ) {
@@ -79,12 +82,17 @@ class ModAttributions {
     return (content: held.content, action: timed(action, held.seconds));
   }
 
-  void holdAction(String key, ModActionEntry action, DateTime now) =>
-      _hold((key: key, at: now, action: action, content: null, seconds: null));
+  void holdAction(String key, ModActionEntry action, DateTime now) => _hold((
+    key: key,
+    at: now,
+    action: action,
+    content: const [],
+    seconds: null,
+  ));
 
   void holdContent(
     String key,
-    IRCMessage? content,
+    List<IRCMessage> content,
     DateTime now, {
     int? seconds,
   }) => _hold((

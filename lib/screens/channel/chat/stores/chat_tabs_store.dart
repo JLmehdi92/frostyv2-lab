@@ -166,7 +166,8 @@ abstract class ChatTabsStoreBase with Store {
   @readonly
   var _mergedRenderedMessages = <MergedMessage>[];
 
-  var _mergedRenderedStates = <(Command, String?, String?)>[];
+  var _mergedRenderedStates =
+      <(Command, String?, String?, ({String moderator, String reason})?)>[];
 
   /// Timer that drives merged message rendering at a fixed cadence.
   Timer? _mergedRenderTimer;
@@ -228,9 +229,13 @@ abstract class ChatTabsStoreBase with Store {
   }
 
   /// Collects, sorts, and caps all messages from all tabs.
+  Set<String> _removedIds() => {
+    for (final tab in _tabs) ...?tab.chatStore?.removedLineIds,
+  };
+
   List<MergedMessage> _computeAllMergedMessages() {
     final allMessages = <MergedMessage>[];
-    final seenIds = <String>{};
+    final seenIds = _removedIds();
     for (final tab in _tabs) {
       if (tab.chatStore == null) continue;
       _collectMessages(tab.chatStore!, allMessages, seenIds);
@@ -243,7 +248,7 @@ abstract class ChatTabsStoreBase with Store {
   /// Instead of sorting all 50k messages, sorts at most k*100 items.
   List<MergedMessage> _computeRecentMergedMessages() {
     final recent = <MergedMessage>[];
-    final seenIds = <String>{};
+    final seenIds = _removedIds();
     for (final tab in _tabs) {
       if (tab.chatStore == null) continue;
       _collectMessages(
@@ -295,6 +300,7 @@ abstract class ChatTabsStoreBase with Store {
           m.ircMessage.command,
           m.ircMessage.tags['ban-duration'],
           m.ircMessage.moderator,
+          m.ircMessage.restrictedBy,
         ),
     ];
     final previous = _mergedRenderedMessages;

@@ -109,4 +109,25 @@ void main() {
       finish(store, async);
     });
   });
+
+  test('a cleared chat is confirmed by its chat line, a refusal says so', () {
+    fakeAsync((async) {
+      final store = chat(async);
+      final before = notices(store).toList();
+      ModerationOutcome? done;
+      store.moderate(const ClearChatCommand()).then((value) => done = value);
+      async.elapse(const Duration(seconds: 1));
+      expect(done?.ok, isTrue);
+      expect(notices(store), before);
+      expect(notices(store), isNot(contains('You cleared the chat.')));
+
+      refuse = true;
+      ModerationOutcome? refused;
+      store.moderate(const ClearChatCommand()).then((value) => refused = value);
+      async.elapse(const Duration(seconds: 1));
+      expect(refused?.ok, isFalse);
+      expect(notices(store).last, refused!.message);
+      finish(store, async);
+    });
+  });
 }

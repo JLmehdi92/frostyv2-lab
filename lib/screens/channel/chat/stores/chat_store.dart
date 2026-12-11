@@ -545,6 +545,8 @@ abstract class ChatStoreBase with Store {
 
   late final _modAttributions = ModAttributions(onUnmatched: _addModActionLine);
 
+  final removedLineIds = <String>{};
+
   @visibleForTesting
   int get heldModAttributions => _modAttributions.length;
 
@@ -575,10 +577,8 @@ abstract class ChatStoreBase with Store {
     switch (_modAttributions.takeContent(key, action)) {
       case null:
         _modAttributions.holdAction(key, action, clock.now());
-      case (content: final content?, action: final timed):
+      case (:final content, action: final timed):
         _nameModerator(content, timed);
-      case (content: null, action: final timed):
-        _addModActionLine(timed);
     }
     return true;
   }
@@ -586,7 +586,7 @@ abstract class ChatStoreBase with Store {
   void _attributeContent(
     String action,
     String? id,
-    IRCMessage? content, {
+    List<IRCMessage> content, {
     int? seconds,
   }) {
     if (id == null || !_attributesModActions) return;
@@ -594,20 +594,84 @@ abstract class ChatStoreBase with Store {
     final held = _modAttributions.takeAction(key, seconds: seconds);
     if (held == null) {
       _modAttributions.holdContent(key, content, clock.now(), seconds: seconds);
-    } else if (content == null) {
-      _addModActionLine(held);
     } else {
       _nameModerator(content, held);
     }
   }
 
-  void _nameModerator(IRCMessage content, ModActionEntry action) {
-    content.moderator = action.moderatorName;
-    if (content.command == Command.notice) {
-      content.message = modActionLine(L10n.current, action);
+  void _nameModerator(List<IRCMessage> lines, ModActionEntry action) {
+    if (lines.isEmpty) return _addModActionLine(action);
+    final rows = [
+      for (final line in lines)
+        if (line.command != Command.notice && _isStill(line, action)) line,
+    ];
+    for (final row in rows) {
+      if (action.action == 'delete') {
+        row.moderator = action.moderatorName;
+      } else {
+        row.restrictedBy = (
+          moderator: action.moderatorName,
+          reason: identical(row, rows.last) ? action.reason : '',
+        );
+      }
+    }
+    final removes = _showsAny(rows);
+    for (final notice in lines) {
+      if (notice.command != Command.notice) continue;
+      if (removes) {
+        runInAction(() {
+          if (!messageBuffer.remove(notice)) _messages.remove(notice);
+        });
+        if (notice.tags['id'] case final id?) _rememberRemoved(id);
+      } else {
+        notice.moderator = action.moderatorName;
+        notice.message = modActionLine(L10n.current, action);
+      }
     }
     _linesMarkedInPlace = true;
   }
+
+  static bool _isStill(IRCMessage row, ModActionEntry action) {
+    final duration = row.tags['ban-duration'];
+    return switch (action.action) {
+      'timeout' =>
+        duration != null &&
+            ModAttributions.fits(action, int.tryParse(duration)),
+      'ban' => duration == null,
+      _ => true,
+    };
+  }
+
+  bool get _readsOlderLines => !_autoScroll || _scrollHolds > 0;
+
+  bool _showsAny(List<IRCMessage> rows) {
+    if (rows.isEmpty || _readsOlderLines) return false;
+    final wanted = Set<IRCMessage>.identity()..addAll(rows);
+    final shown = _messages.length + messageBuffer.length;
+    for (var i = math.max(0, shown - _renderMessageLimit); i < shown; i++) {
+      final line = i < _messages.length
+          ? _messages[i]
+          : messageBuffer[i - _messages.length];
+      if (wanted.contains(line)) return true;
+    }
+    return false;
+  }
+
+  void _rememberRemoved(String id) {
+    removedLineIds.add(id);
+    if (removedLineIds.length > ModAttributions.maxEntries) {
+      removedLineIds.remove(removedLineIds.first);
+    }
+  }
+
+  List<IRCMessage> _restrictedLines(String login) => [
+    for (final line in _messages.followedBy(messageBuffer))
+      if (line.user == login &&
+          line.command == Command.clearChat &&
+          (line.notice == null ||
+              line.notice!.kind == UserNoticeKind.announcement))
+        line,
+  ];
 
   static bool _fromThisRoom(IRCMessage message) {
     final source = message.tags['source-room-id'];
@@ -946,7 +1010,9 @@ abstract class ChatStoreBase with Store {
       if (_shouldDisconnect) return null;
     }
     if (outcome.ok) _noteModerated(command, userId);
-    if (!sayInChat) return outcome;
+    if (!sayInChat || (outcome.ok && command is ClearChatCommand)) {
+      return outcome;
+    }
     final l = L10n.current;
     final listedRole = command is RoleListCommand && outcome.ok
         ? command.role
@@ -1544,6 +1610,9 @@ abstract class ChatStoreBase with Store {
             )) {
               _linesMarkedInPlace = true;
             }
+            final cleared = parsedIRCMessage.message == null
+                ? _messages.lastOrNull
+                : null;
             if (canModerate) {
               modTools.noteClearChat(
                 parsedIRCMessage.tags['target-user-id'],
@@ -1553,15 +1622,18 @@ abstract class ChatStoreBase with Store {
             final notice = settings.showModerationNotices
                 ? _addModerationNotice(parsedIRCMessage, messageBuffer)
                 : null;
-            if (parsedIRCMessage.message != null &&
-                _fromThisRoom(parsedIRCMessage)) {
-              final duration = parsedIRCMessage.tags['ban-duration'];
-              _attributeContent(
-                duration == null ? 'ban' : 'timeout',
-                parsedIRCMessage.tags['target-user-id'],
-                notice,
-                seconds: int.tryParse(duration ?? ''),
-              );
+            if (_fromThisRoom(parsedIRCMessage)) {
+              if (parsedIRCMessage.message case final login?) {
+                final duration = parsedIRCMessage.tags['ban-duration'];
+                _attributeContent(
+                  duration == null ? 'ban' : 'timeout',
+                  parsedIRCMessage.tags['target-user-id'],
+                  [..._restrictedLines(login), ?notice],
+                  seconds: int.tryParse(duration ?? ''),
+                );
+              } else {
+                _attributeContent('clear', ModAttributions.chatId, [?cleared]);
+              }
             }
             final own = ownClearChat(
               parsedIRCMessage,
@@ -1585,7 +1657,7 @@ abstract class ChatStoreBase with Store {
             }
             if (_attributesModActions && _fromThisRoom(parsedIRCMessage)) {
               final id = parsedIRCMessage.tags['target-msg-id'];
-              _attributeContent('delete', id, _deletedLine(id));
+              _attributeContent('delete', id, [?_deletedLine(id)]);
             }
             if (ownDeletedMessageNotice(
                   parsedIRCMessage,
@@ -2379,7 +2451,7 @@ abstract class ChatStoreBase with Store {
     final marked = _linesMarkedInPlace;
     _linesMarkedInPlace = false;
 
-    if (!_autoScroll || _scrollHolds > 0 || messageBuffer.isEmpty) {
+    if (_readsOlderLines || messageBuffer.isEmpty) {
       // Lines marked in place, and no new line to report the change.
       if (marked) _messages = ObservableList.of(_messages);
       return;

@@ -7117,6 +7117,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String chatMessageTimedOutBy({
+    required String duration,
+    required String moderator,
+  }) {
+    return 'TO $duration par $moderator';
+  }
+
+  @override
+  String chatMessagePurgedBy({required String moderator}) {
+    return 'Purgé par $moderator';
+  }
+
+  @override
+  String chatMessageBannedBy({required String moderator}) {
+    return 'Ban par $moderator';
+  }
+
+  @override
+  String chatMessageModReason({required String reason}) {
+    return 'Motif : « $reason »';
+  }
+
+  @override
   String get chatPermanentlyBanned => 'Bannissement définitif';
 
   @override
@@ -7561,6 +7584,73 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatUserMessageHistory => 'Historique des messages';
+
+  @override
+  String chatUserMessageCount({required int count}) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString messages sur cette chaîne',
+      one: '$countString message sur cette chaîne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatUserMessageCountMore({required int count}) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Plus de $countString messages sur cette chaîne',
+      one: 'Plus de $countString message sur cette chaîne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatUserTimeoutCount({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count TO',
+      one: '$count TO',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatUserTimeoutCountMore({required int count}) {
+    return '$count+ TO';
+  }
+
+  @override
+  String chatUserBanCount({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bans',
+      one: '$count ban',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatUserBanCountMore({required int count}) {
+    return '$count+ bans';
+  }
+
+  @override
+  String chatUserCardCounts({required String start, required String next}) {
+    return '$start · $next';
+  }
 
   @override
   String get chatUserNoMessageHistory => 'Aucun message sur cette chaîne';

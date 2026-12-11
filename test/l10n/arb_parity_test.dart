@@ -18,6 +18,7 @@ const _sameInBothLanguages = {
   'searchSuggestions': '"Suggestions" is the French word too.',
   'blockReasonSpam': '"Spam" is the French word too.',
   'vodSeekValueChapter': 'Two placeholders joined by a comma.',
+  'chatUserCardCounts': 'Two placeholders joined by a middle dot.',
   'goalOrdinal': 'Two numbers joined by a slash.',
   'profileTabCollections': '"Collections" is the French word too.',
   'chatBubblesRaids': '"Raids" is the French word too.',

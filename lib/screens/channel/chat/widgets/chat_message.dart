@@ -862,6 +862,13 @@ class ChatMessage extends StatelessWidget {
 
             // Render timeouts and bans
             final banDuration = ircMessage.tags['ban-duration'];
+            final restrictedBy = ircMessage.restrictedBy;
+            final deleted =
+                banDuration == null &&
+                restrictedBy == null &&
+                ircMessage.command == Command.clearMessage;
+            final l = context.l10n;
+            const labelStyle = TextStyle(fontWeight: messageHeaderFontWeight);
 
             renderMessage = Opacity(
               opacity: 0.5,
@@ -869,42 +876,41 @@ class ChatMessage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  if (banDuration == null)
-                    if (ircMessage.command == Command.clearMessage)
-                      Text(
-                        switch (ircMessage.moderator) {
-                          final moderator? => context.l10n.chatMessageDeletedBy(
-                            moderator: moderator,
-                          ),
-                          null => context.l10n.chatMessageDeleted,
-                        },
-                        style: const TextStyle(
-                          fontWeight: messageHeaderFontWeight,
-                        ),
-                      )
-                    else
-                      Text(
-                        context.l10n.chatPermanentlyBanned,
-                        style: const TextStyle(
-                          fontWeight: messageHeaderFontWeight,
-                        ),
-                      )
-                  else
-                    Text(
-                      timedOutLabel(int.parse(banDuration), context.l10n),
-                      style: const TextStyle(
-                        fontWeight: messageHeaderFontWeight,
-                      ),
+                  Text(switch ((
+                    int.tryParse(banDuration ?? ''),
+                    restrictedBy?.moderator,
+                  )) {
+                    (1, final moderator?) => l.chatMessagePurgedBy(
+                      moderator: moderator,
                     ),
-                  if (ircMessage.moderator case final moderator?
-                      when banDuration != null ||
-                          ircMessage.command == Command.clearChat)
-                    Text(
-                      context.l10n.chatMessageDeletedBy(moderator: moderator),
-                      style: const TextStyle(
-                        fontWeight: messageHeaderFontWeight,
+                    (final seconds?, final moderator?) =>
+                      l.chatMessageTimedOutBy(
+                        duration: _compactTimeout(
+                          Duration(seconds: seconds),
+                          l,
+                        ),
+                        moderator: moderator,
                       ),
+                    (final seconds?, null) => timedOutLabel(seconds, l),
+                    (null, final moderator?) => l.chatMessageBannedBy(
+                      moderator: moderator,
                     ),
+                    (null, null) when deleted => switch (ircMessage.moderator) {
+                      final moderator? => l.chatMessageDeletedBy(
+                        moderator: moderator,
+                      ),
+                      null => l.chatMessageDeleted,
+                    },
+                    (null, null) => l.chatPermanentlyBanned,
+                  }, style: labelStyle),
+                  if (ircMessage.moderator case final moderator? when !deleted)
+                    Text(
+                      l.chatMessageDeletedBy(moderator: moderator),
+                      style: labelStyle,
+                    ),
+                  if (restrictedBy?.reason case final reason?
+                      when reason.isNotEmpty)
+                    Text(l.chatMessageModReason(reason: reason)),
                   Text.rich(
                     TextSpan(
                       children: ircMessage.generateSpan(
