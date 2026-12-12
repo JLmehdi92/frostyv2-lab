@@ -1980,7 +1980,8 @@ abstract class ChatStoreBase with Store {
     _closeSevenTvChannel();
     _sevenTvSubscribedSets.clear();
     final generation = _sevenTvGeneration;
-    _sevenTVChannel = _connectSocket(Uri.parse('wss://events.7tv.io/v3'));
+    _sevenTVChannel = _connectSocket(Uri.parse('wss://events.7tv.io/v3'))
+      ..ready.ignore();
     _sevenTvActiveSetId = emoteSetId;
 
     _sevenTvHealthyTimer = Timer(
@@ -2251,7 +2252,8 @@ abstract class ChatStoreBase with Store {
   void listenToBttvChannel() {
     _closeBttvChannel();
     final generation = _bttvGeneration;
-    _bttvChannel = _connectSocket(Uri.parse('wss://sockets.betterttv.net/ws'));
+    _bttvChannel = _connectSocket(Uri.parse('wss://sockets.betterttv.net/ws'))
+      ..ready.ignore();
     _bttvChannelListener = _bttvChannel?.stream.listen(
       (data) {
         _bttvRetries = 0;
@@ -2355,7 +2357,8 @@ abstract class ChatStoreBase with Store {
     // screen), and they release on schedule, in order.
 
     _channel?.sink.close(1000);
-    _channel = _connectSocket(Uri.parse('wss://irc-ws.chat.twitch.tv:443'));
+    _channel = _connectSocket(Uri.parse('wss://irc-ws.chat.twitch.tv:443'))
+      ..ready.ignore();
     _armIrcWatchdog();
 
     // Only show chat delay countdown on initial connection or video toggle, not on reconnects

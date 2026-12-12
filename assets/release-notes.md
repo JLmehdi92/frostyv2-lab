@@ -1,5 +1,17 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
+## v1.3.1
+
+December 12, 2026
+
+A small update that makes the app sturdier.
+
+### Fixes
+
+- Videos that Twitch is still processing show ONSET’s placeholder instead of a broken thumbnail.
+- [Android] When you leave a stream or close the app, the player lets go of the video cleanly, which prevents a rare crash in the background.
+- With crash reports on, a dropped internet connection is no longer sent as a crash.
+
 ## v1.3.0
 
 December 11, 2026

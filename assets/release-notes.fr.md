@@ -1,5 +1,17 @@
 <!-- Notes de version d’ONSET en français : la traduction de release-notes.md, version pour version (mêmes versions, sections, points et étiquettes [Android]/[iOS]). -->
 
+## v1.3.1
+
+12 décembre 2026
+
+Une petite mise à jour qui rend l’application plus solide.
+
+### Corrections
+
+- Les vidéos que Twitch est encore en train de traiter affichent l’image d’attente d’ONSET au lieu d’une miniature cassée.
+- [Android] Quand vous quittez un live ou fermez l’application, le lecteur lâche proprement la vidéo, ce qui évite un plantage rare en arrière-plan.
+- Avec les rapports de plantage activés, une coupure de connexion Internet n’est plus envoyée comme un plantage.
+
 ## v1.3.0
 
 11 décembre 2026

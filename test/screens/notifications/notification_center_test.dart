@@ -16,6 +16,16 @@ OnsiteNotification _n(String id, {bool read = false}) =>
     OnsiteNotification.fromJson(onsiteNotificationNode(id: id, isRead: read))!;
 
 void main() {
+  test('a processing placeholder is no notification thumbnail', () {
+    final node = onsiteNotificationNode()
+      ..['thumbnailURL'] =
+          'https://vod-secure.twitch.tv/_404/404_processing_320x180.png';
+    expect(OnsiteNotification.fromJson(node)?.thumbnailUrl, isNull);
+    const real = 'https://static-cdn.jtvnw.net/cf_vods/d1/a/thumb0-320x180.jpg';
+    node['thumbnailURL'] = real;
+    expect(OnsiteNotification.fromJson(node)?.thumbnailUrl, real);
+  });
+
   group('store', () {
     test('refreshes, pages without duplicates, and marks all read', () async {
       final cursors = <String?>[];
