@@ -4,7 +4,11 @@
 
 December 12, 2026
 
-A small update that makes the app sturdier.
+A small update: smoother video under the player controls, and a sturdier app.
+
+### Improvements
+
+- Video stays smooth while the player controls are on screen.
 
 ### Fixes
 

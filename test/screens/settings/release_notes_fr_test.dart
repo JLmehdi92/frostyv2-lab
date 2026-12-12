@@ -88,10 +88,10 @@ void main() {
       expect(entry.date, '12 décembre 2026');
       expect(
         [for (final section in entry.sections) section.kind],
-        [ReleaseSectionKind.fixed],
+        [ReleaseSectionKind.improved, ReleaseSectionKind.fixed],
       );
       final l = lookupAppLocalizations(const Locale('fr'));
-      expect(entry.summary(l), '3 corrections');
+      expect(entry.summary(l), '1 amélioration · 3 corrections');
     });
 
     test('are declared and bundled', () async {

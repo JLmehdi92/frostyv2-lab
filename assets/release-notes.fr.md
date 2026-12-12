@@ -4,7 +4,11 @@
 
 12 décembre 2026
 
-Une petite mise à jour qui rend l’application plus solide.
+Une petite mise à jour : une vidéo plus fluide sous les boutons du lecteur, et une application plus solide.
+
+### Améliorations
+
+- La vidéo reste fluide quand les boutons du lecteur sont affichés.
 
 ### Corrections
 

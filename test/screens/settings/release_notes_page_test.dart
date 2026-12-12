@@ -217,7 +217,7 @@ void main() {
       await open(tester, size: size, notes: bundled);
       expect(tester.takeException(), isNull);
       expect(find.text('ONSET 1.3.1'), findsOneWidget);
-      expect(find.text('3 fixes'), findsWidgets);
+      expect(find.text('1 improvement · 3 fixes'), findsWidgets);
       // The 1.0.0 entry stays reachable below the newest one.
       expect(find.text('v1.0.0', skipOffstage: false), findsWidgets);
     });
