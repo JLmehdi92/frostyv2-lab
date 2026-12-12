@@ -1,6 +1,6 @@
 # Mémoire de session ONSET (à lire en premier après un compact ou un nouveau conteneur)
 
-Dernière mise à jour : 12 décembre 2026.
+Dernière mise à jour : 12 décembre 2026 (1.3.1 prête sur le lab).
 
 ## Qui, comment parler
 
@@ -30,18 +30,17 @@ Dernière mise à jour : 12 décembre 2026.
 - Fonctions modo livrées en 1.3.0 : glisser pour modérer, nom du modo sur le message (« Supprimé par », « TO 10 min par », « Ban par », « Purgé par »), une seule ligne par action, historique complet + compteurs sur le profil (GQL ViewerCardModLogs via la Session Twitch TV), « Heures sur le profil ».
 - Plan iOS : voir CLAUDE.md (iOS = Android fini à l'identique, IVS par défaut + web en secours, TestFlight via GitHub Actions macOS, après Android).
 
-## Le nouveau conteneur (12 décembre)
+## 1.3.1 (12 décembre)
 
-- Flutter 3.38.4 N'EST PLUS INSTALLÉ (`/root/flutter` absent). Le propriétaire n'a pas encore répondu à ma question : « je réinstalle Flutter et je l'enregistre dans le script de démarrage de l'environnement ? » Ne réinstaller qu'avec son oui. Installation : `git clone --depth 1 -b 3.38.4 https://github.com/flutter/flutter.git /root/flutter`, puis `export PATH=/root/flutter/bin:$PATH`, `flutter --version`, `cd /home/user/frostyv2-lab && flutter pub get`. Pour le script d'environnement : get_environment puis update_environment (il approuve).
-
-## À faire ensuite : les 4 problèmes Crashlytics (travail perdu avec l'ancien conteneur, à refaire avec ECC, version 1.3.1)
-
-Tous signalés sur la 1.1.0 publique (build 2004), 3 appareils (Samsung SM-N970F Android 12, Xiaomi 2409BRN2CA Android 16 qui est peut-être la tablette du propriétaire).
-1. HttpException 403 (37 événements) : `https://vod-secure.twitch.tv/_404/404_processing_640x360.png`, image de remplacement Twitch d'une VOD en cours de traitement, chargée par un `Image.network`/`NetworkImage` sans errorBuilder (pile : `new MultiFrameImageStreamCompleter` image_stream.dart:980 → FlutterError.reportError → Telemetry.recordFlutterFatalError). Corriger : ne pas charger les URL contenant `/_404/` (placeholder de l'appli) et errorBuilder sur toutes les miniatures ; ne pas compter les erreurs d'images comme fatales (sans URL dans les rapports : garde de confidentialité).
-2. « Decoded image has been disposed » (20 événements, Xiaomi) : `MultiImageStreamCompleter._decodeNextFrameAndSchedule` (multi_image_stream_completer.dart:133) de cached_network_image, emotes animées. Filtrer ou mettre à jour la bibliothèque si le bug y est corrigé (compatible Flutter 3.38.4).
-3. WebSocketChannelException (3 événements) : `SocketException: Software caused connection abort (errno 103), address = hermes.twitch.tv`, arrivée par `Telemetry.handlePlatformError` (telemetry.dart:195), donc une erreur asynchrone NON rattrapée du client Hermes (lib/services/hermes_client.dart / realtime). Rattraper à la source pour reconnecter, et ne pas classer les erreurs réseau en plantage.
-4. Vrai plantage natif (1 événement, appli en arrière-plan) : `FlutterJNI.ensureAttachedToNative` ← `FlutterJNI.scheduleFrame` ← `FlutterRenderer$ImageReaderSurfaceProducer.onImage` ← `ImageReader`. Le lecteur IVS dessine encore dans la texture Flutter après le détachement du moteur. Corriger dans le pont Kotlin (IvsTexturePlayer / IvsPlayerCore / MainActivity / BackgroundAudioService) : à la déconnexion du moteur ou destruction de l'activité, `setSurface(null)` et libérer la texture, ne jamais la réattacher ; le son en arrière-plan continue sans image.
-Puis : relectures, suite complète (`flutter test`, ~35 min, les fichiers « did not complete » se relancent seuls), patch note v1.3.1 (EN + FR), version 1.3.1+4, push lab + mise à jour à tester, puis publication ONSET avec son go.
+- Flutter 3.38.4 réinstallé dans `/root/flutter`, et enregistré dans le script de démarrage de l'environnement « Default » (clone de Flutter si absent + `flutter pub get` du lab).
+- Les 4 problèmes Crashlytics venaient tous de la 1.1.0 ; la 1.2.0 avait déjà corrigé l'essentiel. Renforcement 1.3.1 commité sur le lab (94fc83a8, non poussé) :
+  - miniatures `/_404/` (VOD en traitement) ignorées via `thumbnailOrNull` (lib/utils/https_url.dart) + errorWidget sur les miniatures ;
+  - erreurs réseau non rattrapées (SocketException, HttpException, HandshakeException, WebSocketException, WebSocketChannelException) gérées sans être envoyées à Crashlytics (aucune URL) ;
+  - sockets IRC/7TV/BTTV du chat : `ready.ignore()` (vrai trou), Hermes `sink.close().ignore()` ;
+  - Kotlin IVS : dispose idempotent, `setSurface(null)` avant libération, listener retiré.
+  - Piste non faite : rattacher la surface après `onSurfaceCleanup`/`onSurfaceAvailable` (écran noir au retour, pas un plantage) : à vérifier avec un vrai build.
+- Patch note v1.3.1 (12 décembre 2026) EN + FR, version 1.3.1+4. analyze propre, suite complète verte.
+- Suite : go du propriétaire pour pousser le lab + lancer la mise à jour, il teste, puis publication ONSET avec son go.
 
 ## Autres pistes notées (pas commencées)
 
