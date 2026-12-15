@@ -1833,7 +1833,7 @@ abstract class ChatStoreBase with Store {
         }
       } else if (message == 'PING :tmi.twitch.tv') {
         _channel?.sink.add('PONG :tmi.twitch.tv');
-        return;
+        continue;
       } else if (message.contains('Welcome, GLHF!')) {
         // A new connection (maybe as another account): what Twitch says
         // from here on decides the viewer's restrictions.
