@@ -12119,6 +12119,12 @@ abstract class AppLocalizations {
   /// **'The channel reached this goal. Thanks to everyone who chipped in!'**
   String get goalReachedBody;
 
+  /// Tooltip and screen-reader label of the close button on a creator goal banner above chat. The goal stays hidden until the viewer leaves the channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide goal'**
+  String get goalHide;
+
   /// What a screen reader says the seek bar is at when the video has game chapters. value is the time read by vodSeekValue (« 12:05 of 1:02:15 »); chapter is the game played at that time.
   ///
   /// In en, this message translates to:

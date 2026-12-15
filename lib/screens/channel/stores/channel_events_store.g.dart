@@ -24,6 +24,14 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     () => super.canShareResub,
     name: 'ChannelEventsStoreBase.canShareResub',
   )).value;
+  Computed<List<CreatorGoal>>? _$bannerGoalsComputed;
+
+  @override
+  List<CreatorGoal> get bannerGoals =>
+      (_$bannerGoalsComputed ??= Computed<List<CreatorGoal>>(
+        () => super.bannerGoals,
+        name: 'ChannelEventsStoreBase.bannerGoals',
+      )).value;
 
   late final _$_sharingWatchStreakAtom = Atom(
     name: 'ChannelEventsStoreBase._sharingWatchStreak',
@@ -433,6 +441,24 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     });
   }
 
+  late final _$_hiddenGoalsAtom = Atom(
+    name: 'ChannelEventsStoreBase._hiddenGoals',
+    context: context,
+  );
+
+  @override
+  Set<String> get _hiddenGoals {
+    _$_hiddenGoalsAtom.reportRead();
+    return super._hiddenGoals;
+  }
+
+  @override
+  set _hiddenGoals(Set<String> value) {
+    _$_hiddenGoalsAtom.reportWrite(value, super._hiddenGoals, () {
+      super._hiddenGoals = value;
+    });
+  }
+
   late final _$shareWatchStreakAsyncAction = AsyncAction(
     'ChannelEventsStoreBase.shareWatchStreak',
     context: context,
@@ -623,6 +649,18 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
   }
 
   @override
+  void dismissGoal(String id) {
+    final _$actionInfo = _$ChannelEventsStoreBaseActionController.startAction(
+      name: 'ChannelEventsStoreBase.dismissGoal',
+    );
+    try {
+      return super.dismissGoal(id);
+    } finally {
+      _$ChannelEventsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void clearCelebration() {
     final _$actionInfo = _$ChannelEventsStoreBaseActionController.startAction(
       name: 'ChannelEventsStoreBase.clearCelebration',
@@ -650,7 +688,8 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
   String toString() {
     return '''
 canShareWatchStreak: ${canShareWatchStreak},
-canShareResub: ${canShareResub}
+canShareResub: ${canShareResub},
+bannerGoals: ${bannerGoals}
     ''';
   }
 }

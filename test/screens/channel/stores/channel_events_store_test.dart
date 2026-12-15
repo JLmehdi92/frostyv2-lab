@@ -16,6 +16,8 @@ class MockPointsService extends Mock implements TwitchPointsService {}
 
 class MockHermesClient extends Mock implements HermesClient {}
 
+const _tick = Duration(milliseconds: 1);
+
 const _reward = PointsReward(id: 'r1', title: 'Hydrate', cost: 100);
 
 void main() {
@@ -671,6 +673,118 @@ void main() {
       expect(store.goals.map((g) => g.id), ['h']);
       await sub.cancel();
       store.dispose();
+    });
+
+    group('creator goal banner', () {
+      HermesEvent goal(
+        String type, {
+        num? current = 2,
+        String id = 'g',
+        String state = 'STARTED',
+      }) => HermesEvent(
+        topic: 'creator-goals-events-v1.42',
+        type: type,
+        data: {
+          'goal': {
+            'id': id,
+            'contributionType': 'SUBS',
+            'state': state,
+            'currentContributions': ?current,
+            if (current != null) 'targetContributions': 10,
+          },
+        },
+      );
+
+      List<String> ids(ChannelEventsStore store) => [
+        for (final goal in store.bannerGoals) goal.id,
+      ];
+
+      test('an ended event without numbers removes the goal', () async {
+        final store = build();
+        await store.connect();
+        events
+          ..add(goal('goal_created'))
+          ..add(goal('goal_created', id: 'h'));
+        await pumpEventQueue();
+
+        events
+          ..add(goal('goal_ended', current: null))
+          ..add(goal('goal_updated', current: null, id: 'h', state: 'ENDED'));
+        await pumpEventQueue();
+        expect(store.goals, isEmpty);
+        store.dispose();
+      });
+
+      test('a reached goal goes away on its own after a while', () {
+        fakeAsync((async) {
+          final store = build();
+          unawaited(store.connect());
+          events
+            ..add(goal('goal_created'))
+            ..add(goal('goal_created', id: 'h'));
+          async.flushMicrotasks();
+
+          events.add(goal('goal_achieved', current: 10));
+          async
+            ..flushMicrotasks()
+            ..elapse(kReachedGoalShownFor - _tick);
+          expect(ids(store), ['g', 'h']);
+          expect(store.goals.first.isReached, isTrue);
+
+          async.elapse(_tick);
+          expect(ids(store), ['h']);
+          expect(store.goals.map((g) => g.id), ['g', 'h']);
+
+          events.add(goal('goal_updated', current: 11));
+          async.flushMicrotasks();
+          expect(ids(store), ['h']);
+          store.dispose();
+        });
+      });
+
+      test('a goal already reached when it arrives goes too', () {
+        fakeAsync((async) {
+          final store = build();
+          unawaited(store.connect());
+          events.add(goal('goal_updated', current: 12));
+          async.flushMicrotasks();
+          expect(ids(store), ['g']);
+
+          async.elapse(kReachedGoalShownFor);
+          expect(store.bannerGoals, isEmpty);
+          store.dispose();
+        });
+      });
+
+      test('a dismissed goal stays hidden, another one still shows', () async {
+        final store = build();
+        await store.connect();
+        events.add(goal('goal_created'));
+        await pumpEventQueue();
+
+        store.dismissGoal('g');
+        expect(store.bannerGoals, isEmpty);
+
+        events
+          ..add(goal('goal_updated', current: 5))
+          ..add(goal('goal_created', id: 'h'));
+        await pumpEventQueue();
+        expect(ids(store), ['h']);
+        expect(store.goals.map((g) => g.id), ['g', 'h']);
+        expect(store.goals.first.current, 5);
+        store.dispose();
+      });
+
+      test('disposing cancels the pending removal', () {
+        fakeAsync((async) {
+          final store = build();
+          unawaited(store.connect());
+          events.add(goal('goal_achieved', current: 10));
+          async.flushMicrotasks();
+          store.dispose();
+          expect(async.pendingTimers, isEmpty);
+        });
+      });
     });
 
     test('a creator goal is kept when it is an object', () async {

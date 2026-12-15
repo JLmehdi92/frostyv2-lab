@@ -111,6 +111,71 @@ void main() {
     expect(find.byType(CreatorGoalDialog), findsNothing);
   });
 
+  testWidgets('the close button hides the goal it sits on', (tester) async {
+    final dismissed = <String>[];
+    final semantics = tester.ensureSemantics();
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: CreatorGoalBanner(
+          goals: () => [_goal(id: 'a'), _goal(id: 'b')],
+          onDismiss: dismissed.add,
+        ),
+      ),
+      locale: en,
+    );
+    expect(find.byTooltip('Hide goal'), findsNWidgets(2));
+    expect(
+      tester.getSemantics(find.byTooltip('Hide goal').last),
+      containsSemantics(
+        tooltip: 'Hide goal',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(find.bySemanticsLabel('2/2, Sub goal, 3 of 10'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Hide goal').last);
+    await tester.pumpAndSettle();
+    expect(dismissed, ['b']);
+    expect(find.byType(CreatorGoalDialog), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('no close button without a way to dismiss', (tester) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(body: CreatorGoalBanner(goals: () => [_goal()])),
+      locale: en,
+    );
+    expect(find.byTooltip('Hide goal'), findsNothing);
+  });
+
+  testWidgets('fits a 360 dp phone at twice the text size, in French', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: CreatorGoalBanner(
+          goals: () => [
+            _goal(id: 'a', kind: CreatorGoalKind.newSubPoints),
+            _goal(id: 'b', current: 1000, target: 10000),
+          ],
+          onDismiss: (_) {},
+        ),
+      ),
+      size: const Size(360, 740),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Masquer l’objectif'), findsNWidgets(2));
+    expect(
+      tester.getSize(find.byTooltip('Masquer l’objectif').first).width,
+      greaterThanOrEqualTo(40),
+    );
+  });
+
   group('goalReachedPresentation', () {
     GoalReachedPresentation at({
       bool routeCurrent = true,

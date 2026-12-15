@@ -37,6 +37,8 @@ const claimAction = 'claim';
 const redeemAction = 'redeem';
 const predictAction = 'predict';
 
+const kReachedGoalShownFor = Duration(seconds: 10);
+
 /// Owns the real-time connection for the channel being watched.
 ///
 /// One Hermes socket carries the channel features — celebrations, creator
@@ -1045,11 +1047,27 @@ abstract class ChannelEventsStoreBase with Store {
     final raw = event.data['goal'];
     if (raw is Map<String, dynamic>) _creatorGoal = raw;
     final goal = CreatorGoal.tryParse(raw, eventType: event.type);
-    if (goal == null) return;
+    if (goal == null) {
+      if (raw case {
+        'id': final String id,
+      } when event.type == 'goal_ended' || raw['state'] == 'ENDED') {
+        _goals = [
+          for (final known in _goals)
+            if (known.id != id) known,
+        ];
+      }
+      return;
+    }
     final wasReached = _goals.any(
       (known) => known.id == goal.id && known.isReached,
     );
     _goals = mergeCreatorGoal(_goals, goal);
+    if (goal.isReached) {
+      _goalTimers[goal.id] ??= Timer(
+        kReachedGoalShownFor,
+        () => dismissGoal(goal.id),
+      );
+    }
     if (goal.isReached &&
         !wasReached &&
         _celebratedGoals.add(goal.id) &&
@@ -1062,6 +1080,23 @@ abstract class ChannelEventsStoreBase with Store {
   List<CreatorGoal> _goals = const [];
 
   final _celebratedGoals = <String>{};
+
+  @observable
+  Set<String> _hiddenGoals = const {};
+
+  final _goalTimers = <String, Timer>{};
+
+  @computed
+  List<CreatorGoal> get bannerGoals => [
+    for (final goal in _goals)
+      if (!_hiddenGoals.contains(goal.id)) goal,
+  ];
+
+  @action
+  void dismissGoal(String id) {
+    _goalTimers.remove(id)?.cancel();
+    _hiddenGoals = {..._hiddenGoals, id};
+  }
 
   final _goalsReached = StreamController<CreatorGoal>.broadcast();
 
@@ -1125,6 +1160,9 @@ abstract class ChannelEventsStoreBase with Store {
     unawaited(_predictionWins.close());
     unawaited(_streamPushes.close());
     unawaited(_goalsReached.close());
+    for (final timer in _goalTimers.values) {
+      timer.cancel();
+    }
     _pointsRefreshTimer?.cancel();
     _pointsPollTimer?.cancel();
     unawaited(_subscription?.cancel());
