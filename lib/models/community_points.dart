@@ -32,10 +32,6 @@ class PointsReward {
   final bool isPaused;
   final bool isInStock;
   final DateTime? cooldownExpiresAt;
-  final int? globalCooldownSeconds;
-  final int? maxPerStream;
-  final int? maxPerUserPerStream;
-  final int? redemptionsThisStream;
 
   const PointsReward({
     required this.id,
@@ -50,10 +46,6 @@ class PointsReward {
     this.isPaused = false,
     this.isInStock = true,
     this.cooldownExpiresAt,
-    this.globalCooldownSeconds,
-    this.maxPerStream,
-    this.maxPerUserPerStream,
-    this.redemptionsThisStream,
   });
 
   bool get isAutomatic => automaticType != null;
@@ -98,25 +90,7 @@ class PointsReward {
       cooldownExpiresAt: json['cooldownExpiresAt'] is String
           ? DateTime.tryParse(json['cooldownExpiresAt'] as String)
           : null,
-      globalCooldownSeconds: _enabledLimit(
-        json['globalCooldownSetting'],
-        'globalCooldownSeconds',
-      ),
-      maxPerStream: _enabledLimit(json['maxPerStreamSetting'], 'maxPerStream'),
-      maxPerUserPerStream: _enabledLimit(
-        json['maxPerUserPerStreamSetting'],
-        'maxPerUserPerStream',
-      ),
-      redemptionsThisStream: json['redemptionsRedeemedCurrentStream'] is num
-          ? (json['redemptionsRedeemedCurrentStream'] as num).toInt()
-          : null,
     );
-  }
-
-  static int? _enabledLimit(Object? setting, String key) {
-    if (setting is! Map || setting['isEnabled'] != true) return null;
-    final value = setting[key];
-    return value is num ? value.toInt() : null;
   }
 
   /// Parses one of Twitch's built-in rewards.

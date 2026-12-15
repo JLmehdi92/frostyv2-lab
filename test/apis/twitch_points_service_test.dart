@@ -332,12 +332,16 @@ void main() {
         'isPaused',
         'isInStock',
         'cooldownExpiresAt',
-        'globalCooldownSetting { isEnabled globalCooldownSeconds }',
-        'maxPerStreamSetting { isEnabled maxPerStream }',
-        'maxPerUserPerStreamSetting { isEnabled maxPerUserPerStream }',
-        'redemptionsRedeemedCurrentStream',
       ]) {
         expect(query, contains(field), reason: field);
+      }
+      for (final field in [
+        'globalCooldownSetting',
+        'maxPerStreamSetting',
+        'maxPerUserPerStreamSetting',
+        'redemptionsRedeemedCurrentStream',
+      ]) {
+        expect(query, isNot(contains(field)), reason: field);
       }
     });
 
@@ -351,10 +355,6 @@ void main() {
       expect(big.isPaused, isFalse);
       expect(big.isInStock, isTrue);
       expect(big.cooldownExpiresAt, DateTime.utc(2026, 12, 15, 20, 4, 12));
-      expect(big.globalCooldownSeconds, 600);
-      expect(big.maxPerStream, isNull);
-      expect(big.maxPerUserPerStream, 2);
-      expect(big.redemptionsThisStream, 3);
       final small = context.rewards.firstWhere((r) => r.id == 'custom-small');
       expect(small.prompt, isNull);
       expect(small.isPaused, isFalse);

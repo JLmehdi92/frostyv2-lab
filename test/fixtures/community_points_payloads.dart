@@ -51,16 +51,6 @@ const pointsContextFull = {
             'isPaused': false,
             'isInStock': true,
             'cooldownExpiresAt': '2026-12-15T20:04:12Z',
-            'globalCooldownSetting': {
-              'isEnabled': true,
-              'globalCooldownSeconds': 600,
-            },
-            'maxPerStreamSetting': {'isEnabled': false, 'maxPerStream': 0},
-            'maxPerUserPerStreamSetting': {
-              'isEnabled': true,
-              'maxPerUserPerStream': 2,
-            },
-            'redemptionsRedeemedCurrentStream': 3,
           },
           {
             'id': 'custom-small',

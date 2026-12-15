@@ -81,10 +81,6 @@ void main() {
       expect(reward.isPaused, isFalse);
       expect(reward.isInStock, isTrue);
       expect(reward.cooldownExpiresAt, isNull);
-      expect(reward.globalCooldownSeconds, isNull);
-      expect(reward.maxPerStream, isNull);
-      expect(reward.maxPerUserPerStream, isNull);
-      expect(reward.redemptionsThisStream, isNull);
       expect(reward.availableAt(DateTime.utc(2026)), isTrue);
     });
 
@@ -96,26 +92,12 @@ void main() {
         'isPaused': true,
         'isInStock': false,
         'cooldownExpiresAt': '2026-12-15T20:04:12Z',
-        'globalCooldownSetting': {
-          'isEnabled': true,
-          'globalCooldownSeconds': 300,
-        },
-        'maxPerStreamSetting': {'isEnabled': true, 'maxPerStream': 10},
-        'maxPerUserPerStreamSetting': {
-          'isEnabled': false,
-          'maxPerUserPerStream': 4,
-        },
-        'redemptionsRedeemedCurrentStream': 7,
       })!;
 
       expect(reward.prompt, 'Say hi');
       expect(reward.isPaused, isTrue);
       expect(reward.isInStock, isFalse);
       expect(reward.cooldownExpiresAt, DateTime.utc(2026, 12, 15, 20, 4, 12));
-      expect(reward.globalCooldownSeconds, 300);
-      expect(reward.maxPerStream, 10);
-      expect(reward.maxPerUserPerStream, isNull);
-      expect(reward.redemptionsThisStream, 7);
     });
 
     test('wrongly typed availability never drops the reward', () {
@@ -126,20 +108,12 @@ void main() {
         'isPaused': 'yes',
         'isInStock': null,
         'cooldownExpiresAt': 'soon',
-        'globalCooldownSetting': 'on',
-        'maxPerStreamSetting': {'isEnabled': true, 'maxPerStream': 'ten'},
-        'maxPerUserPerStreamSetting': null,
-        'redemptionsRedeemedCurrentStream': '7',
       })!;
 
       expect(reward.prompt, isNull);
       expect(reward.isPaused, isFalse);
       expect(reward.isInStock, isTrue);
       expect(reward.cooldownExpiresAt, isNull);
-      expect(reward.globalCooldownSeconds, isNull);
-      expect(reward.maxPerStream, isNull);
-      expect(reward.maxPerUserPerStream, isNull);
-      expect(reward.redemptionsThisStream, isNull);
     });
 
     test('a cooldown counts whole seconds up, and ends at its time', () {

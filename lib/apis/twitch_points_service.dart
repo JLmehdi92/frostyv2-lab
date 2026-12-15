@@ -51,10 +51,6 @@ query OnsetCommunityPoints(\$login: String!) {
         isPaused
         isInStock
         cooldownExpiresAt
-        globalCooldownSetting { isEnabled globalCooldownSeconds }
-        maxPerStreamSetting { isEnabled maxPerStream }
-        maxPerUserPerStreamSetting { isEnabled maxPerUserPerStream }
-        redemptionsRedeemedCurrentStream
       }
     }
     activePredictionEvents {
