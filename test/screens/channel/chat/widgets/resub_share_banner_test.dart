@@ -172,6 +172,10 @@ void main() {
 
     expect(find.text('Share your 14-month sub'), findsOneWidget);
     expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(ResubShareBanner.shareKey)).height,
+      greaterThanOrEqualTo(44),
+    );
     expect(find.byTooltip('Hide'), findsOneWidget);
   });
 

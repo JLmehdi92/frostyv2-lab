@@ -230,7 +230,7 @@ class _ResubBannerRow extends StatelessWidget {
                     key: ResubShareBanner.shareKey,
                     onPressed: onShare,
                     style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 36),
+                      minimumSize: const Size(0, 44),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       backgroundColor: SheetColors.accentOf(context),
                       foregroundColor: SheetColors.onAccentOf(context),
