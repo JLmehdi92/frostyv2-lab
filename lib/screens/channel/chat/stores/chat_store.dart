@@ -1301,9 +1301,12 @@ abstract class ChatStoreBase with Store {
         .last
         .replaceFirst('@', '')
         .toLowerCase();
-    return chatDetailsStore.chatUsers
-        .where((chatter) => chatter.contains(searchTerm))
-        .toList();
+    return [
+      if (channelName.contains(searchTerm)) channelName,
+      ...chatDetailsStore.chatUsers.where(
+        (chatter) => chatter != channelName && chatter.contains(searchTerm),
+      ),
+    ];
   }
 
   /// Slash commands matching what is typed ("/co" suggests /color).
