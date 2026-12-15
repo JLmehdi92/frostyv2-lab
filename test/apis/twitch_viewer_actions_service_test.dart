@@ -332,6 +332,29 @@ void main() {
       });
     });
 
+    test(
+      'a long message is cut by characters, never inside an emoji',
+      () async {
+        reply({
+          'data': {
+            'useChatNotificationToken': {'isSuccess': true},
+          },
+        });
+
+        await service.shareResub(
+          channelLogin: 'somechannel',
+          tokenId: 'token-1',
+          message: '😀' * 300,
+          authToken: 'tok',
+        );
+
+        expect(
+          sent()['variables']['message'],
+          '😀' * TwitchViewerActionsService.maxResubMessageLength,
+        );
+      },
+    );
+
     test('isSuccess false is a failure', () async {
       reply({
         'data': {
