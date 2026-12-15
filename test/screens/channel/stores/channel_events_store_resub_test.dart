@@ -156,6 +156,53 @@ void main() {
     );
   });
 
+  test('the banner shows a shareable resub until it is closed, and the '
+      'resub stays shareable', () async {
+    final store = build();
+    expect(store.showResubBanner, isFalse);
+    await store.refreshWatchStreak();
+    await pumpEventQueue();
+
+    expect(store.showResubBanner, isTrue);
+    store.dismissResubBanner();
+
+    expect(store.showResubBanner, isFalse);
+    expect(store.canShareResub, isTrue);
+    await store.refreshWatchStreak();
+    await pumpEventQueue();
+    expect(store.showResubBanner, isFalse);
+  });
+
+  test('the banner hides while sharing and after a share', () async {
+    final answer = Completer<ViewerActionOutcome>();
+    when(
+      () => actions.shareResub(
+        channelLogin: any(named: 'channelLogin'),
+        tokenId: any(named: 'tokenId'),
+        message: any(named: 'message'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) => answer.future);
+    final store = build();
+    await store.refreshWatchStreak();
+    await pumpEventQueue();
+
+    final sharing = store.shareResub();
+    await pumpEventQueue();
+    expect(store.showResubBanner, isFalse);
+
+    when(
+      () => community.getResubNotification(
+        channelId: any(named: 'channelId'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) async => null);
+    answer.complete(ViewerActionOutcome.done);
+    await sharing;
+    expect(store.showResubBanner, isFalse);
+    expect(store.resubNotification, isNull);
+  });
+
   test('leaderboards are read with the viewer token', () async {
     when(
       () => community.getLeaderboards(

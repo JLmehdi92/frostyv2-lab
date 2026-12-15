@@ -155,9 +155,12 @@ class ChannelChatTopOverlay extends StatefulWidget {
     this.chatInputFocus,
     this.bottomBarHeight = 0,
     this.goals,
+    this.resubShare,
   });
 
   final List<CreatorGoal> Function()? goals;
+
+  final Widget? resubShare;
 
   /// Null while its setting is off.
   final HypeTrainStore? hypeTrain;
@@ -315,6 +318,7 @@ class _ChannelChatTopOverlayState extends State<ChannelChatTopOverlay> {
                         ),
                       if (widget.goals case final goals?)
                         CreatorGoalBanner(goals: goals),
+                      if (settings.showCommunityHighlights) ?widget.resubShare,
                     ],
                   ),
                 ),

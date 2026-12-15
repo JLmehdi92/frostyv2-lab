@@ -231,4 +231,14 @@ void main() {
   test('the bar height is read under the top overlay only', () {
     expect(code, contains('Observer(builder:(_)=>ChannelChatTopOverlay('));
   });
+
+  test('the resub banner sits above chat with the channel\'s own chat', () {
+    expect(
+      code,
+      contains(
+        'resubShare:ResubShareBanner(events:_eventsStore,'
+        'chatStore:_primaryChatStore,),',
+      ),
+    );
+  });
 }

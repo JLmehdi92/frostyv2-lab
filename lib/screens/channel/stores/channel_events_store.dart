@@ -144,6 +144,16 @@ abstract class ChannelEventsStoreBase with Store {
       _resubNotification != null &&
       channelLogin != null;
 
+  @readonly
+  var _resubBannerDismissed = false;
+
+  @computed
+  bool get showResubBanner =>
+      canShareResub && !_sharingResub && !_resubBannerDismissed;
+
+  @action
+  void dismissResubBanner() => _resubBannerDismissed = true;
+
   Future<void> _refreshResub(String token) async {
     final service = _communityService;
     if (service == null) return;

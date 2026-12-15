@@ -12165,7 +12165,7 @@
   },
   "resubShareTitle": "{months, plural, one{Share your {months}-month sub} other{Share your {months}-month sub}}",
   "@resubShareTitle": {
-    "description": "Title of the card atop the channel points panel when Twitch lets the viewer announce their sub anniversary (resub) in this chat.",
+    "description": "Title of the card atop the channel points panel, and of the banner above chat, when Twitch lets the viewer announce their sub anniversary (resub) in this chat. The banner is narrow: it may wrap to two lines.",
     "placeholders": {
       "months": {
         "type": "int",
@@ -12187,7 +12187,7 @@
   },
   "resubShareSend": "Share",
   "@resubShareSend": {
-    "description": "The resub share dialog's button that posts the resub in chat."
+    "description": "The resub share dialog's button that posts the resub in chat, and the button of the banner above chat that opens that dialog."
   },
   "resubSharedInChat": "Your sub was shared in chat.",
   "@resubSharedInChat": {

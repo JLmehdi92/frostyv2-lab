@@ -11,6 +11,7 @@ import 'package:onset/models/community_points.dart';
 import 'package:onset/models/drop_campaign.dart';
 import 'package:onset/models/resub_notification.dart';
 import 'package:onset/models/watch_streak.dart';
+import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/chat/widgets/community_goals_sheet.dart';
 import 'package:onset/screens/channel/chat/widgets/community_sheet.dart';
 import 'package:onset/screens/channel/chat/widgets/drops_card.dart';
@@ -47,7 +48,14 @@ class ChannelPointsSheet extends StatelessWidget {
   /// offers no way to spend.
   final ChannelEventsStore? store;
 
-  const ChannelPointsSheet({super.key, required this.points, this.store});
+  final ChatStore? chatStore;
+
+  const ChannelPointsSheet({
+    super.key,
+    required this.points,
+    this.store,
+    this.chatStore,
+  });
 
   /// The tablet panel above the points pill.
   static const panelSize = Size(384, 562);
@@ -81,6 +89,7 @@ class ChannelPointsSheet extends StatelessWidget {
             : null,
         bitsBalance: events.bitsBalance,
         giftedHere: events.giftedSinceJoining,
+        chatStore: chatStore,
       ),
     );
   }
@@ -97,6 +106,7 @@ class _Panel extends StatefulWidget {
 
   final int? bitsBalance;
   final int giftedHere;
+  final ChatStore? chatStore;
 
   const _Panel({
     required this.points,
@@ -105,6 +115,7 @@ class _Panel extends StatefulWidget {
     this.resub,
     this.bitsBalance,
     this.giftedHere = 0,
+    this.chatStore,
   });
 
   @override
@@ -182,29 +193,6 @@ class _PanelState extends State<_Panel> {
       l.momentClaimResult(status: result.name),
       success: result.isClaimed,
     );
-  }
-
-  Future<void> _shareResub(ChannelEventsStore events) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final l = context.l10n;
-    final message = await showDialog<String>(
-      context: context,
-      builder: (_) => const ResubShareDialog(),
-    );
-    if (message == null) return;
-    final outcome = await events.shareResub(message: message);
-    if (outcome == null || messenger == null || !messenger.mounted) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            outcome == ViewerActionOutcome.done
-                ? l.resubSharedInChat
-                : l.viewerActionResult(status: outcome.name),
-          ),
-        ),
-      );
   }
 
   SettingsStore? get _settings => maybeSettings(context);
@@ -484,7 +472,11 @@ class _PanelState extends State<_Panel> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                     child: ResubShareCard(
                       resub: resub,
-                      onShare: () => _shareResub(events),
+                      onShare: () => shareResubInChat(
+                        context,
+                        events,
+                        chatStore: widget.chatStore,
+                      ),
                     ),
                   ),
                 if (events != null)

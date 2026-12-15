@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/community_points.dart';
+import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/chat/widgets/channel_points_sheet.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/theme.dart';
@@ -73,11 +74,14 @@ class ChannelPointsButton extends StatelessWidget {
   /// Space before the button, only when it shows.
   final double gap;
 
+  final ChatStore? chatStore;
+
   const ChannelPointsButton({
     super.key,
     this.channelId,
     this.large = false,
     this.gap = 0,
+    this.chatStore,
   });
 
   /// The generic points mark, when the channel kept Twitch's default.
@@ -149,7 +153,11 @@ class ChannelPointsButton extends StatelessWidget {
             // The store goes with it: the sheet is where points are spent,
             // and it stays live so a redeem's new balance lands without
             // reopening the panel.
-            builder: (_) => ChannelPointsSheet(points: points, store: store),
+            builder: (_) => ChannelPointsSheet(
+              points: points,
+              store: store,
+              chatStore: chatStore,
+            ),
           );
         }
 
