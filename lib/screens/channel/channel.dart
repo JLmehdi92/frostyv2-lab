@@ -1689,7 +1689,8 @@ class _VideoChatState extends State<VideoChat>
                 chatTabsStore: _chatTabsStore,
                 chatInputFocus: _chatStore.textFieldFocusNode,
                 bottomBarHeight: _chatStore.bottomBarHeight,
-                goals: () => _eventsStore.goals,
+                goals: () => _eventsStore.bannerGoals,
+                onDismissGoal: _eventsStore.dismissGoal,
               ),
             ),
             Observer(

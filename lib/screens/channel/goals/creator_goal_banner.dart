@@ -6,6 +6,7 @@ import 'package:onset/models/creator_goal.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
+import 'package:onset/widgets/sheet/sheet_glyph.dart';
 
 String creatorGoalTitle(AppLocalizations l, CreatorGoalKind kind) =>
     switch (kind) {
@@ -18,9 +19,10 @@ String creatorGoalTitle(AppLocalizations l, CreatorGoalKind kind) =>
     };
 
 class CreatorGoalBanner extends StatelessWidget {
-  const CreatorGoalBanner({super.key, required this.goals});
+  const CreatorGoalBanner({super.key, required this.goals, this.onDismiss});
 
   final List<CreatorGoal> Function() goals;
+  final ValueChanged<String>? onDismiss;
 
   static const maxShown = 2;
 
@@ -44,6 +46,10 @@ class CreatorGoalBanner extends StatelessWidget {
                 goal: goal,
                 ordinal: all.length > 1 ? index + 1 : null,
                 count: all.length,
+                onDismiss: switch (onDismiss) {
+                  final dismiss? => () => dismiss(goal.id),
+                  null => null,
+                },
               ),
           ],
         ),
@@ -58,11 +64,13 @@ class CreatorGoalRow extends StatelessWidget {
     required this.goal,
     this.ordinal,
     this.count = 1,
+    this.onDismiss,
   });
 
   final CreatorGoal goal;
   final int? ordinal;
   final int count;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -80,66 +88,98 @@ class CreatorGoalRow extends StatelessWidget {
       showCreatorGoalDetails(context, goal);
     }
 
-    return Semantics(
-      button: true,
-      onTap: open,
-      label: [?ordinalText, title, progress].join(', '),
-      excludeSemantics: true,
-      child: Material(
-        color: colors.dialog.withValues(alpha: 0.94),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(OnsetTokens.radiusCard),
-          side: BorderSide(
-            color: reached
-                ? context.onsetColors.live.withValues(alpha: 0.45)
-                : colors.ring,
-            width: OnsetTokens.hairlineWidth,
-          ),
+    return Material(
+      color: colors.dialog.withValues(alpha: 0.94),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(OnsetTokens.radiusCard),
+        side: BorderSide(
+          color: reached
+              ? context.onsetColors.live.withValues(alpha: 0.45)
+              : colors.ring,
+          width: OnsetTokens.hairlineWidth,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: open,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    Icon(
-                      reached ? Icons.check_circle_rounded : Icons.flag_rounded,
-                      size: 16,
-                      color: reached
-                          ? context.onsetColors.live
-                          : colors.secondary,
-                    ),
-                    Expanded(
-                      child: Text(
-                        [?ordinalText, title].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: SheetText.rowDetail.copyWith(
-                          color: colors.text,
-                          fontWeight: FontWeight.w600,
-                        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              onTap: open,
+              label: [?ordinalText, title, progress].join(', '),
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: open,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    12,
+                    8,
+                    onDismiss == null ? 12 : 0,
+                    8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Icon(
+                            reached
+                                ? Icons.check_circle_rounded
+                                : Icons.flag_rounded,
+                            size: 16,
+                            color: reached
+                                ? context.onsetColors.live
+                                : colors.secondary,
+                          ),
+                          Expanded(
+                            child: Text(
+                              [?ordinalText, title].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SheetText.rowDetail.copyWith(
+                                color: colors.text,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            progress,
+                            style: SheetText.rowDetail.copyWith(
+                              color: colors.secondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    Text(
-                      progress,
-                      style: SheetText.rowDetail.copyWith(
-                        color: colors.secondary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+                      _GoalBar(progress: goal.progress),
+                    ],
+                  ),
                 ),
-                _GoalBar(progress: goal.progress),
-              ],
+              ),
             ),
           ),
-        ),
+          if (onDismiss case final dismiss?)
+            IconButton(
+              tooltip: l.goalHide,
+              style: IconButton.styleFrom(
+                fixedSize: const Size(40, 40),
+                minimumSize: const Size(40, 40),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: SheetGlyph(
+                SheetGlyphKind.close,
+                size: 14,
+                strokeWidth: 2.2,
+                color: colors.tertiary,
+              ),
+              onPressed: dismiss,
+            ),
+        ],
       ),
     );
   }

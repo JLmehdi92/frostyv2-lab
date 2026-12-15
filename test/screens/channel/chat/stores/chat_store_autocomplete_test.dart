@@ -110,4 +110,53 @@ void main() {
     dispose();
     await close(tester, store);
   });
+
+  group('mention suggestions', () {
+    testWidgets('suggest the broadcaster before anyone has chatted', (
+      tester,
+    ) async {
+      final store = await open(tester);
+
+      store.textController.text = '@cha';
+      expect(store.matchingChatters, ['channel']);
+
+      await close(tester, store);
+    });
+
+    testWidgets('list the broadcaster first, then the other chatters', (
+      tester,
+    ) async {
+      final store = await open(tester);
+      store.chatDetailsStore.chatUsers.addAll(['achannelfan', 'zchannel']);
+
+      store.textController.text = 'hi @chan';
+      expect(store.matchingChatters, ['channel', 'achannelfan', 'zchannel']);
+
+      await close(tester, store);
+    });
+
+    testWidgets('list the broadcaster once when they chatted too', (
+      tester,
+    ) async {
+      final store = await open(tester);
+      store.chatDetailsStore.chatUsers.addAll(['achannelfan', 'channel']);
+
+      store.textController.text = '@';
+      expect(store.matchingChatters, ['channel', 'achannelfan']);
+
+      await close(tester, store);
+    });
+
+    testWidgets('leave the broadcaster out when the term does not match', (
+      tester,
+    ) async {
+      final store = await open(tester);
+      store.chatDetailsStore.chatUsers.add('viewer');
+
+      store.textController.text = '@VIE';
+      expect(store.matchingChatters, ['viewer']);
+
+      await close(tester, store);
+    });
+  });
 }

@@ -9163,6 +9163,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The channel reached this goal. Thanks to everyone who chipped in!';
 
   @override
+  String get goalHide => 'Hide goal';
+
+  @override
   String vodSeekValueChapter({required String value, required String chapter}) {
     return '$value, $chapter';
   }

@@ -11692,6 +11692,10 @@
   "@goalReachedBody": {
     "description": "The text of the goal reached dialog."
   },
+  "goalHide": "Hide goal",
+  "@goalHide": {
+    "description": "Tooltip and screen-reader label of the close button on a creator goal banner above chat. The goal stays hidden until the viewer leaves the channel."
+  },
   "vodSeekValueChapter": "{value}, {chapter}",
   "@vodSeekValueChapter": {
     "description": "What a screen reader says the seek bar is at when the video has game chapters. value is the time read by vodSeekValue (« 12:05 of 1:02:15 »); chapter is the game played at that time.",

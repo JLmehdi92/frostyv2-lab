@@ -23,6 +23,7 @@ Map<String, Widget Function()> lot6Screens() => {
         _goal('a', CreatorGoalKind.newSubPoints),
         _goal('b', CreatorGoalKind.followers),
       ],
+      onDismiss: (_) {},
     ),
   ),
   'the search tag link': () => Scaffold(
