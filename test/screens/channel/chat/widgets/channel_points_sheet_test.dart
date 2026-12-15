@@ -280,6 +280,10 @@ void main() {
 
       expect(find.text('Paused'), findsOneWidget);
       expect(find.text('Sold out for this stream'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Paused')).style?.color,
+        SheetColors.of(tester.element(find.text('Paused'))).text,
+      );
       expect(tile(tester, 'Hydrate'), isNull);
       expect(tile(tester, 'Request a song'), isNull);
       expect(tile(tester, 'Pick a game'), isNotNull);

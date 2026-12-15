@@ -1732,7 +1732,7 @@ class RewardRow extends StatelessWidget {
                                   fontFamily: OnsetTokens.bodyFamily,
                                   fontSize: panel ? 12 : 12.5,
                                   fontWeight: FontWeight.w500,
-                                  color: colors.secondary,
+                                  color: colors.text,
                                 ),
                               ),
                             ),
