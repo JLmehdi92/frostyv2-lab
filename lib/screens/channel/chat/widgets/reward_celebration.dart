@@ -5,6 +5,7 @@ import 'package:flutter/physics.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/legendary_collection.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/onset_cached_network_image.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 
@@ -129,7 +130,7 @@ class _PointsBurstState extends State<PointsBurst>
 
   @override
   Widget build(BuildContext context) {
-    final accent = OnsetTokens.accent;
+    final accent = context.onsetColors.accent;
     final label = '+${widget.points}';
     return Semantics(
       liveRegion: true,
