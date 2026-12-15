@@ -206,6 +206,7 @@ void main() {
         id: 'cooling',
         title: 'Hydrate',
         cost: 100,
+        isInStock: false,
         cooldownExpiresAt: clock.now().add(
           const Duration(minutes: 4, seconds: 12),
         ),
@@ -247,6 +248,7 @@ void main() {
               id: 'long',
               title: 'Hydrate',
               cost: 100,
+              isInStock: false,
               cooldownExpiresAt: clock.now().add(
                 const Duration(hours: 1, minutes: 2, seconds: 15),
               ),

@@ -1623,10 +1623,12 @@ class RewardRow extends StatelessWidget {
 
   String? _unavailable(AppLocalizations l, DateTime now) {
     if (reward.isPaused) return l.pointsRewardPaused;
-    if (!reward.isInStock) return l.pointsRewardSoldOut;
     final left = reward.cooldownLeft(now);
-    if (left == Duration.zero) return null;
-    return l.pointsRewardCooldown(time: formatTimeLeft(left));
+    if (left > Duration.zero) {
+      return l.pointsRewardCooldown(time: formatTimeLeft(left));
+    }
+    if (!reward.availableAt(now)) return l.pointsRewardSoldOut;
+    return null;
   }
 
   @override

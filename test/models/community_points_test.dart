@@ -118,12 +118,18 @@ void main() {
 
     test('a cooldown counts whole seconds up, and ends at its time', () {
       final ends = DateTime.utc(2026, 12, 15, 20, 4, 12);
-      final reward = PointsReward(
-        id: 'r',
-        title: 'T',
-        cost: 1,
-        cooldownExpiresAt: ends,
-      );
+      final reward = PointsReward.tryParse({
+        'id': '969a0a2b-c7d6-4896-921f-5b1681ece658',
+        'title': 'VlP king of the hill',
+        'cost': 500000,
+        'isEnabled': true,
+        'isUserInputRequired': false,
+        'backgroundColor': '#3E98F7',
+        'image': null,
+        'isPaused': false,
+        'isInStock': false,
+        'cooldownExpiresAt': '2026-12-15T20:04:12Z',
+      })!;
 
       expect(
         reward.cooldownLeft(ends.subtract(const Duration(milliseconds: 1))),
