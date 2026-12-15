@@ -612,6 +612,7 @@ abstract class ChannelEventsStoreBase with Store {
     unawaited(refreshWeeklyRewards());
     unawaited(refreshLegendaryCollection());
     unawaited(_readPaidPromotion());
+    unawaited(_seedGoals());
 
     _startPointsPolling();
   }
@@ -1072,18 +1073,39 @@ abstract class ChannelEventsStoreBase with Store {
     final wasReached = known?.isReached ?? false;
     final crossed = known != null || event.type == 'goal_achieved';
     _goals = mergeCreatorGoal(_goals, goal);
-    if (goal.isReached) {
-      _goalTimers[goal.id] ??= Timer(
-        kReachedGoalShownFor,
-        () => dismissGoal(goal.id),
-      );
-    }
+    _hideWhenReached(goal);
     if (goal.isReached &&
         crossed &&
         !wasReached &&
         _celebratedGoals.add(goal.id) &&
         !_goalsReached.isClosed) {
       _goalsReached.add(goal);
+    }
+  }
+
+  void _hideWhenReached(CreatorGoal goal) {
+    if (!goal.isReached) return;
+    _goalTimers[goal.id] ??= Timer(
+      kReachedGoalShownFor,
+      () => dismissGoal(goal.id),
+    );
+  }
+
+  Future<void> _seedGoals() async {
+    final service = _communityService;
+    if (service == null) return;
+    try {
+      final goals = await service.getCreatorGoals(channelId: channelId);
+      if (goals == null || _subscription == null) return;
+      runInAction(() {
+        for (final goal in goals) {
+          if (_goals.any((known) => known.id == goal.id)) continue;
+          _goals = mergeCreatorGoal(_goals, goal);
+          _hideWhenReached(goal);
+        }
+      });
+    } catch (e) {
+      debugPrint('Creator goals unreadable (${e.runtimeType})');
     }
   }
 

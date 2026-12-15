@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:onset/apis/twitch_community_service.dart';
 import 'package:onset/apis/twitch_points_service.dart';
 import 'package:onset/models/celebration.dart';
 import 'package:onset/models/community_points.dart';
@@ -13,6 +16,7 @@ import 'package:onset/models/stream_push.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/services/hermes_client.dart';
 
+import '../../../fixtures/community_gql_payloads.dart';
 import '../../../fixtures/hermes_frames.dart';
 
 class MockPointsService extends Mock implements TwitchPointsService {}
@@ -711,6 +715,108 @@ void main() {
       expect(reached.map((g) => g.id), ['3NVmOjWKk3jpGY7GRc7lBSJNVQu']);
       await sub.cancel();
       store.dispose();
+    });
+
+    group('goals on open', () {
+      ChannelEventsStore open(Object? body, {int status = 200}) {
+        final dio = Dio();
+        DioAdapter(dio: dio).onPost(
+          'https://gql.twitch.tv/gql',
+          (server) => server.reply(status, body),
+          data: Matchers.any,
+        );
+        return ChannelEventsStore(
+          channelId: '124835948',
+          channelLogin: 'ddg',
+          client: hermes,
+          pointsService: points,
+          communityService: TwitchCommunityService(dio),
+        );
+      }
+
+      HermesEvent followers(int current) => HermesEvent(
+        topic: 'creator-goals-events-v1.124835948',
+        type: 'goal_updated',
+        data: {
+          'goal': {
+            'id': '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
+            'contributionType': 'FOLLOWERS',
+            'state': 'ACTIVE',
+            'currentContributions': current,
+            'targetContributions': 2480000,
+          },
+        },
+      );
+
+      test('the active goals show at once, a reached one is not said', () {
+        fakeAsync((async) {
+          final store = open(creatorGoalsResponse);
+          final reached = <CreatorGoal>[];
+          store.goalsReached.listen(reached.add);
+          unawaited(store.connect());
+          async.elapse(_tick);
+
+          expect(store.bannerGoals.map((g) => g.id), [
+            '3NAiO67h6fbhlqp65sHT9D09NaB',
+            '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
+          ]);
+
+          async.elapse(kReachedGoalShownFor);
+          expect(store.bannerGoals.map((g) => g.id), [
+            '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
+          ]);
+
+          events.add(
+            HermesEvent(
+              topic: 'creator-goals-events-v1.124835948',
+              type: 'goal_updated',
+              data: {
+                'goal': {
+                  'id': '3NAiO67h6fbhlqp65sHT9D09NaB',
+                  'contributionType': 'NEW_SUBS',
+                  'state': 'ACTIVE',
+                  'currentContributions': 367,
+                  'targetContributions': 100,
+                },
+              },
+            ),
+          );
+          async.flushMicrotasks();
+          expect(reached, isEmpty);
+
+          events.add(followers(2480000));
+          async.flushMicrotasks();
+          expect(reached.map((g) => g.id), ['3LgCXO6W3fvKyCm4RBYJIWDU3cd']);
+          store.dispose();
+        });
+      });
+
+      test('a goal Hermes already sent keeps its newer numbers', () {
+        fakeAsync((async) {
+          final store = open(creatorGoalsResponse);
+          unawaited(store.connect());
+          events.add(followers(2473600));
+          async.elapse(_tick);
+
+          expect(store.goals.map((g) => g.id), [
+            '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
+            '3NAiO67h6fbhlqp65sHT9D09NaB',
+          ]);
+          expect(store.goals.first.current, 2473600);
+          store.dispose();
+        });
+      });
+
+      test('a failed read leaves no goal', () {
+        fakeAsync((async) {
+          final store = open({'error': 'boom'}, status: 500);
+          unawaited(store.connect());
+          async.elapse(_tick);
+
+          expect(store.goals, isEmpty);
+          store.dispose();
+        });
+      });
     });
 
     group('creator goal banner', () {
