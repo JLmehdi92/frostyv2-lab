@@ -2782,7 +2782,12 @@ abstract class ChatStoreBase with Store {
 
   /// Adds the given [emote] to the chat textfield.
   @action
-  void addEmote(Emote emote, {bool autocompleteMode = false}) {
+  void addEmote(
+    Emote emote, {
+    bool autocompleteMode = false,
+    TextEditingController? into,
+  }) {
+    final textController = into ?? this.textController;
     if (textController.text.isEmpty || textController.text.endsWith(' ')) {
       textController.text += '${emote.name} ';
     } else if (autocompleteMode &&

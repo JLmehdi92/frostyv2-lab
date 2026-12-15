@@ -528,6 +528,7 @@ class ChatBottomBar extends StatelessWidget {
                       channelId: chatStore.channelId,
                       large: large,
                       gap: 8,
+                      chatStore: chatStore,
                     ),
                     // The chat's details, always one tap away next to the
                     // points, unless the chat's header

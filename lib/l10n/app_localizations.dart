@@ -12701,7 +12701,7 @@ abstract class AppLocalizations {
   /// **'Acknowledge'**
   String get chatWarningAcknowledge;
 
-  /// Title of the card atop the channel points panel when Twitch lets the viewer announce their sub anniversary (resub) in this chat.
+  /// Title of the card atop the channel points panel, and of the banner above chat, when Twitch lets the viewer announce their sub anniversary (resub) in this chat. The banner is narrow: it may wrap to two lines.
   ///
   /// In en, this message translates to:
   /// **'{months, plural, one{Share your {months}-month sub} other{Share your {months}-month sub}}'**
@@ -12725,7 +12725,7 @@ abstract class AppLocalizations {
   /// **'Message (optional)'**
   String get resubShareMessageHint;
 
-  /// The resub share dialog's button that posts the resub in chat.
+  /// The resub share dialog's button that posts the resub in chat, and the button of the banner above chat that opens that dialog.
   ///
   /// In en, this message translates to:
   /// **'Share'**

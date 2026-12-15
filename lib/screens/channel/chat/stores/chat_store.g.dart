@@ -675,12 +675,20 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
-  void addEmote(Emote emote, {bool autocompleteMode = false}) {
+  void addEmote(
+    Emote emote, {
+    bool autocompleteMode = false,
+    TextEditingController? into,
+  }) {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.addEmote',
     );
     try {
-      return super.addEmote(emote, autocompleteMode: autocompleteMode);
+      return super.addEmote(
+        emote,
+        autocompleteMode: autocompleteMode,
+        into: into,
+      );
     } finally {
       _$ChatStoreBaseActionController.endAction(_$actionInfo);
     }

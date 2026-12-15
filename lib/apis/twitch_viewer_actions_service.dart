@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:onset/apis/base_api_client.dart';
 import 'package:onset/apis/twitch_api.dart' show ClipEligibilityRefusal;
 import 'package:onset/apis/twitch_tv_session_interceptor.dart';
@@ -175,9 +176,7 @@ class TwitchViewerActionsService extends BaseApiClient {
         'channelLogin': login,
         'tokenID': tokenId,
         if (text.isNotEmpty)
-          'message': text.length > maxResubMessageLength
-              ? text.substring(0, maxResubMessageLength)
-              : text,
+          'message': text.characters.take(maxResubMessageLength).toString(),
       },
       succeeded: (payload) => payload['isSuccess'] == true,
     );

@@ -24,6 +24,13 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     () => super.canShareResub,
     name: 'ChannelEventsStoreBase.canShareResub',
   )).value;
+  Computed<bool>? _$showResubBannerComputed;
+
+  @override
+  bool get showResubBanner => (_$showResubBannerComputed ??= Computed<bool>(
+    () => super.showResubBanner,
+    name: 'ChannelEventsStoreBase.showResubBanner',
+  )).value;
   Computed<List<CreatorGoal>>? _$bannerGoalsComputed;
 
   @override
@@ -91,6 +98,30 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     _$_sharingResubAtom.reportWrite(value, super._sharingResub, () {
       super._sharingResub = value;
     });
+  }
+
+  late final _$_resubBannerDismissedAtom = Atom(
+    name: 'ChannelEventsStoreBase._resubBannerDismissed',
+    context: context,
+  );
+
+  bool get resubBannerDismissed {
+    _$_resubBannerDismissedAtom.reportRead();
+    return super._resubBannerDismissed;
+  }
+
+  @override
+  bool get _resubBannerDismissed => resubBannerDismissed;
+
+  @override
+  set _resubBannerDismissed(bool value) {
+    _$_resubBannerDismissedAtom.reportWrite(
+      value,
+      super._resubBannerDismissed,
+      () {
+        super._resubBannerDismissed = value;
+      },
+    );
   }
 
   late final _$_dropCampaignsAtom = Atom(
@@ -557,6 +588,18 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
   );
 
   @override
+  void dismissResubBanner() {
+    final _$actionInfo = _$ChannelEventsStoreBaseActionController.startAction(
+      name: 'ChannelEventsStoreBase.dismissResubBanner',
+    );
+    try {
+      return super.dismissResubBanner();
+    } finally {
+      _$ChannelEventsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _applyContentLabels(HermesEvent event) {
     final _$actionInfo = _$ChannelEventsStoreBaseActionController.startAction(
       name: 'ChannelEventsStoreBase._applyContentLabels',
@@ -689,6 +732,7 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     return '''
 canShareWatchStreak: ${canShareWatchStreak},
 canShareResub: ${canShareResub},
+showResubBanner: ${showResubBanner},
 bannerGoals: ${bannerGoals}
     ''';
   }
