@@ -1068,9 +1068,9 @@ abstract class ChannelEventsStoreBase with Store {
       }
       return;
     }
-    final wasReached = _goals.any(
-      (known) => known.id == goal.id && known.isReached,
-    );
+    final known = _goals.where((g) => g.id == goal.id).firstOrNull;
+    final wasReached = known?.isReached ?? false;
+    final crossed = known != null || event.type == 'goal_achieved';
     _goals = mergeCreatorGoal(_goals, goal);
     if (goal.isReached) {
       _goalTimers[goal.id] ??= Timer(
@@ -1079,6 +1079,7 @@ abstract class ChannelEventsStoreBase with Store {
       );
     }
     if (goal.isReached &&
+        crossed &&
         !wasReached &&
         _celebratedGoals.add(goal.id) &&
         !_goalsReached.isClosed) {

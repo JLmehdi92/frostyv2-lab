@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,8 @@ import 'package:onset/models/hermes.dart';
 import 'package:onset/models/stream_push.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/services/hermes_client.dart';
+
+import '../../../fixtures/hermes_frames.dart';
 
 class MockPointsService extends Mock implements TwitchPointsService {}
 
@@ -671,6 +674,41 @@ void main() {
       events.add(goal('goal_ended', 11));
       await pumpEventQueue();
       expect(store.goals.map((g) => g.id), ['h']);
+      await sub.cancel();
+      store.dispose();
+    });
+
+    test('a goal long past its target when first seen is not said', () async {
+      final store = build();
+      await store.connect();
+      final reached = <CreatorGoal>[];
+      final sub = store.goalsReached.listen(reached.add);
+
+      HermesEvent live(String pubsub) {
+        final decoded = jsonDecode(pubsub) as Map<String, dynamic>;
+        return HermesEvent(
+          topic: 'creator-goals-events-v1.42',
+          type: decoded['type'] as String,
+          data: decoded['data'] as Map<String, dynamic>,
+        );
+      }
+
+      events
+        ..add(live(hermesGoalPastTarget))
+        ..add(live(hermesGoalPastTargetNext))
+        ..add(
+          live(
+            hermesGoalPastTarget.replaceFirst('goal_updated', 'goal_achieved'),
+          ),
+        );
+      await pumpEventQueue();
+      expect(reached, isEmpty);
+      expect(store.goals.single.current, 345);
+      expect(store.goals.single.isReached, isTrue);
+
+      events.add(live(hermesGoalAchieved));
+      await pumpEventQueue();
+      expect(reached.map((g) => g.id), ['3NVmOjWKk3jpGY7GRc7lBSJNVQu']);
       await sub.cancel();
       store.dispose();
     });
