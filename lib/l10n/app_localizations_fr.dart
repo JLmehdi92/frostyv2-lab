@@ -7923,6 +7923,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pointsRedeem => 'Échanger';
 
   @override
+  String pointsRewardCooldown({required String time}) {
+    return 'Disponible dans $time';
+  }
+
+  @override
+  String get pointsRewardPaused => 'En pause';
+
+  @override
+  String get pointsRewardSoldOut => 'Épuisé pour ce live';
+
+  @override
   String pointsResult({required String status, required String reason}) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'success': 'C’est fait.',

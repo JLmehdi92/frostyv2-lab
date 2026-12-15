@@ -20,6 +20,7 @@ import 'package:onset/screens/channel/chat/widgets/prediction_dialogs.dart';
 import 'package:onset/screens/channel/chat/widgets/resub_share_card.dart';
 import 'package:onset/screens/channel/chat/widgets/reward_celebration.dart';
 import 'package:onset/screens/channel/chat/widgets/viewer_rewards.dart';
+import 'package:onset/screens/channel/community_highlights/widgets/highlight_countdown.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/screens/settings/account/twitch_tv_connect_sheet.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
@@ -881,10 +882,15 @@ class WatchStreakCard extends StatelessWidget {
 }
 
 class _EverySecond extends StatefulWidget {
-  const _EverySecond({required this.ticking, required this.builder});
+  const _EverySecond({
+    required this.ticking,
+    required this.builder,
+    this.until,
+  });
 
   final bool ticking;
   final Widget Function(DateTime now) builder;
+  final DateTime? until;
 
   @override
   State<_EverySecond> createState() => _EverySecondState();
@@ -902,14 +908,23 @@ class _EverySecondState extends State<_EverySecond> {
   @override
   void didUpdateWidget(_EverySecond oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.ticking != widget.ticking) _follow();
+    if (oldWidget.ticking != widget.ticking ||
+        oldWidget.until != widget.until) {
+      _follow();
+    }
   }
 
   void _follow() {
     _timer?.cancel();
     _timer = widget.ticking
-        ? Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}))
+        ? Timer.periodic(const Duration(seconds: 1), (_) => _tick())
         : null;
+  }
+
+  void _tick() {
+    setState(() {});
+    final until = widget.until;
+    if (until != null && !until.isAfter(clock.now())) _timer?.cancel();
   }
 
   @override
@@ -1602,7 +1617,11 @@ class RewardRow extends StatelessWidget {
     final events = store;
     // Out of reach means no tap target: offering one that can only fail is
     // worse than offering none.
-    if (events == null || !reward.affordableWith(balance)) return null;
+    if (events == null ||
+        !reward.affordableWith(balance) ||
+        !reward.availableAt(clock.now())) {
+      return null;
+    }
     if (needsEmoteChoice(reward) && events.canUnlockEmotes) {
       return () => _chooseAndUnlock(context, events);
     }
@@ -1610,10 +1629,25 @@ class RewardRow extends StatelessWidget {
     return () => _confirmAndRedeem(context, events);
   }
 
+  String? _unavailable(AppLocalizations l, DateTime now) {
+    if (reward.isPaused) return l.pointsRewardPaused;
+    if (!reward.isInStock) return l.pointsRewardSoldOut;
+    final left = reward.cooldownLeft(now);
+    if (left == Duration.zero) return null;
+    return l.pointsRewardCooldown(time: formatTimeLeft(left));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _EverySecond(
+    ticking: reward.cooldownLeft(clock.now()) > Duration.zero,
+    until: reward.cooldownExpiresAt,
+    builder: (now) => _row(context, now),
+  );
+
+  Widget _row(BuildContext context, DateTime now) {
     final colors = SheetColors.of(context);
     final affordable = reward.affordableWith(balance);
+    final unavailable = _unavailable(context.l10n, now);
     final onTap = onTapFor(context);
     final panel = SheetPresentation.isPanel(context);
     // Dimmed when out of reach, so the list reads at a glance rather than
@@ -1624,7 +1658,7 @@ class RewardRow extends StatelessWidget {
       button: onTap != null,
       enabled: onTap != null,
       child: Opacity(
-        opacity: affordable ? 1 : 0.5,
+        opacity: affordable && unavailable == null ? 1 : 0.5,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -1696,6 +1730,20 @@ class RewardRow extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (unavailable != null)
+                            Text(
+                              unavailable,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SheetText.tabular(
+                                TextStyle(
+                                  fontFamily: OnsetTokens.bodyFamily,
+                                  fontSize: panel ? 12 : 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: colors.secondary,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -1793,6 +1841,7 @@ class _RedeemDialogState extends State<_RedeemDialog> {
   @override
   Widget build(BuildContext context) {
     final needsInput = widget.reward.requiresInput;
+    final prompt = widget.reward.prompt?.trim() ?? '';
     final colors = SheetColors.of(context);
 
     return OnsetDialog(
@@ -1817,14 +1866,27 @@ class _RedeemDialogState extends State<_RedeemDialog> {
       message: context.l10n.pointsSpend(
         points: ChannelPointsSheet.formatPoints(widget.reward.cost),
       ),
-      content: needsInput
-          ? SheetTextField(
-              controller: _controller,
-              label: context.l10n.pointsYourMessage,
-              autofocus: true,
-              maxLength: _RedeemDialog.maxMessageLength,
-              counter: true,
-              onChanged: (_) => setState(() {}),
+      content: needsInput || prompt.isNotEmpty
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                if (prompt.isNotEmpty)
+                  Text(
+                    prompt,
+                    style: SheetText.body.copyWith(color: colors.secondary),
+                  ),
+                if (needsInput)
+                  SheetTextField(
+                    controller: _controller,
+                    label: context.l10n.pointsYourMessage,
+                    autofocus: true,
+                    maxLength: _RedeemDialog.maxMessageLength,
+                    counter: true,
+                    onChanged: (_) => setState(() {}),
+                  ),
+              ],
             )
           : null,
       actions: [

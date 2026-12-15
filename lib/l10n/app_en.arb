@@ -9938,6 +9938,24 @@
   "@pointsRedeem": {
     "description": "The button that redeems a reward."
   },
+  "pointsRewardCooldown": "Available in {time}",
+  "@pointsRewardCooldown": {
+    "description": "Under a channel points reward on cooldown, ticking every second until it can be redeemed again. One line in a 360 dp row.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4:12"
+      }
+    }
+  },
+  "pointsRewardPaused": "Paused",
+  "@pointsRewardPaused": {
+    "description": "Under a channel points reward the streamer paused: it can't be redeemed for now."
+  },
+  "pointsRewardSoldOut": "Sold out for this stream",
+  "@pointsRewardSoldOut": {
+    "description": "Under a channel points reward that reached its limit for the current live: it can't be redeemed until the next one. One line in a 360 dp row."
+  },
   "pointsResult": "{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Try again.} other{Twitch refused: {reason}}}",
   "@pointsResult": {
     "description": "Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.",

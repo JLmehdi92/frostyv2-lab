@@ -45,8 +45,22 @@ const pointsContextFull = {
             'cost': 10000,
             'isEnabled': true,
             'isUserInputRequired': true,
+            'prompt': 'Name the game',
             'backgroundColor': '#1F69FF',
             'image': {'url': 'https://static-cdn.example/game.png'},
+            'isPaused': false,
+            'isInStock': true,
+            'cooldownExpiresAt': '2026-12-15T20:04:12Z',
+            'globalCooldownSetting': {
+              'isEnabled': true,
+              'globalCooldownSeconds': 600,
+            },
+            'maxPerStreamSetting': {'isEnabled': false, 'maxPerStream': 0},
+            'maxPerUserPerStreamSetting': {
+              'isEnabled': true,
+              'maxPerUserPerStream': 2,
+            },
+            'redemptionsRedeemedCurrentStream': 3,
           },
           {
             'id': 'custom-small',

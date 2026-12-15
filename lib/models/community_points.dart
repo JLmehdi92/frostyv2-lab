@@ -28,6 +28,15 @@ class PointsReward {
   /// friends, which need an emote chosen first.
   final String? automaticType;
 
+  final String? prompt;
+  final bool isPaused;
+  final bool isInStock;
+  final DateTime? cooldownExpiresAt;
+  final int? globalCooldownSeconds;
+  final int? maxPerStream;
+  final int? maxPerUserPerStream;
+  final int? redemptionsThisStream;
+
   const PointsReward({
     required this.id,
     required this.title,
@@ -37,6 +46,14 @@ class PointsReward {
     this.backgroundColor,
     this.imageUrl,
     this.automaticType,
+    this.prompt,
+    this.isPaused = false,
+    this.isInStock = true,
+    this.cooldownExpiresAt,
+    this.globalCooldownSeconds,
+    this.maxPerStream,
+    this.maxPerUserPerStream,
+    this.redemptionsThisStream,
   });
 
   bool get isAutomatic => automaticType != null;
@@ -50,6 +67,16 @@ class PointsReward {
 
   /// Whether [balance] is enough to redeem this.
   bool affordableWith(int? balance) => balance != null && balance >= cost;
+
+  Duration cooldownLeft(DateTime now) {
+    final ends = cooldownExpiresAt;
+    if (ends == null || !ends.isAfter(now)) return Duration.zero;
+    final millis = ends.difference(now).inMilliseconds;
+    return Duration(seconds: (millis + 999) ~/ 1000);
+  }
+
+  bool availableAt(DateTime now) =>
+      !isPaused && isInStock && cooldownLeft(now) == Duration.zero;
 
   static PointsReward? tryParse(Map<String, dynamic> json) {
     final id = json['id'];
@@ -65,7 +92,31 @@ class PointsReward {
       requiresInput: json['isUserInputRequired'] as bool? ?? false,
       backgroundColor: _hexColor(json['backgroundColor'] as String?),
       imageUrl: image is Map<String, dynamic> ? image['url'] as String? : null,
+      prompt: json['prompt'] is String ? json['prompt'] as String : null,
+      isPaused: json['isPaused'] == true,
+      isInStock: json['isInStock'] != false,
+      cooldownExpiresAt: json['cooldownExpiresAt'] is String
+          ? DateTime.tryParse(json['cooldownExpiresAt'] as String)
+          : null,
+      globalCooldownSeconds: _enabledLimit(
+        json['globalCooldownSetting'],
+        'globalCooldownSeconds',
+      ),
+      maxPerStream: _enabledLimit(json['maxPerStreamSetting'], 'maxPerStream'),
+      maxPerUserPerStream: _enabledLimit(
+        json['maxPerUserPerStreamSetting'],
+        'maxPerUserPerStream',
+      ),
+      redemptionsThisStream: json['redemptionsRedeemedCurrentStream'] is num
+          ? (json['redemptionsRedeemedCurrentStream'] as num).toInt()
+          : null,
     );
+  }
+
+  static int? _enabledLimit(Object? setting, String key) {
+    if (setting is! Map || setting['isEnabled'] != true) return null;
+    final value = setting[key];
+    return value is num ? value.toInt() : null;
   }
 
   /// Parses one of Twitch's built-in rewards.

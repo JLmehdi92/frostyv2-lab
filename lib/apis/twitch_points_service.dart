@@ -45,8 +45,16 @@ query OnsetCommunityPoints(\$login: String!) {
         cost
         isEnabled
         isUserInputRequired
+        prompt
         backgroundColor
         image { url }
+        isPaused
+        isInStock
+        cooldownExpiresAt
+        globalCooldownSetting { isEnabled globalCooldownSeconds }
+        maxPerStreamSetting { isEnabled maxPerStream }
+        maxPerUserPerStreamSetting { isEnabled maxPerUserPerStream }
+        redemptionsRedeemedCurrentStream
       }
     }
     activePredictionEvents {
@@ -145,7 +153,8 @@ query OnsetCommunityPoints(\$login: String!) {
       // Twitch requires a caller-generated id so a retried request cannot
       // charge the viewer twice.
       'transactionID': _transactionId(),
-      'prompt': ?userInput,
+      'prompt': reward.prompt,
+      if (userInput != null && userInput.isNotEmpty) 'textInput': userInput,
     },
     authToken: authToken,
   );

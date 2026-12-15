@@ -77,6 +77,121 @@ void main() {
       expect(reward.imageUrl, isNull);
       expect(reward.isAutomatic, isFalse);
       expect(reward.isRedeemable, isTrue);
+      expect(reward.prompt, isNull);
+      expect(reward.isPaused, isFalse);
+      expect(reward.isInStock, isTrue);
+      expect(reward.cooldownExpiresAt, isNull);
+      expect(reward.globalCooldownSeconds, isNull);
+      expect(reward.maxPerStream, isNull);
+      expect(reward.maxPerUserPerStream, isNull);
+      expect(reward.redemptionsThisStream, isNull);
+      expect(reward.availableAt(DateTime.utc(2026)), isTrue);
+    });
+
+    test('reads the prompt and the availability', () {
+      final reward = PointsReward.tryParse({
+        'id': 'r',
+        'title': 'T',
+        'prompt': 'Say hi',
+        'isPaused': true,
+        'isInStock': false,
+        'cooldownExpiresAt': '2026-12-15T20:04:12Z',
+        'globalCooldownSetting': {
+          'isEnabled': true,
+          'globalCooldownSeconds': 300,
+        },
+        'maxPerStreamSetting': {'isEnabled': true, 'maxPerStream': 10},
+        'maxPerUserPerStreamSetting': {
+          'isEnabled': false,
+          'maxPerUserPerStream': 4,
+        },
+        'redemptionsRedeemedCurrentStream': 7,
+      })!;
+
+      expect(reward.prompt, 'Say hi');
+      expect(reward.isPaused, isTrue);
+      expect(reward.isInStock, isFalse);
+      expect(reward.cooldownExpiresAt, DateTime.utc(2026, 12, 15, 20, 4, 12));
+      expect(reward.globalCooldownSeconds, 300);
+      expect(reward.maxPerStream, 10);
+      expect(reward.maxPerUserPerStream, isNull);
+      expect(reward.redemptionsThisStream, 7);
+    });
+
+    test('wrongly typed availability never drops the reward', () {
+      final reward = PointsReward.tryParse({
+        'id': 'r',
+        'title': 'T',
+        'prompt': 5,
+        'isPaused': 'yes',
+        'isInStock': null,
+        'cooldownExpiresAt': 'soon',
+        'globalCooldownSetting': 'on',
+        'maxPerStreamSetting': {'isEnabled': true, 'maxPerStream': 'ten'},
+        'maxPerUserPerStreamSetting': null,
+        'redemptionsRedeemedCurrentStream': '7',
+      })!;
+
+      expect(reward.prompt, isNull);
+      expect(reward.isPaused, isFalse);
+      expect(reward.isInStock, isTrue);
+      expect(reward.cooldownExpiresAt, isNull);
+      expect(reward.globalCooldownSeconds, isNull);
+      expect(reward.maxPerStream, isNull);
+      expect(reward.maxPerUserPerStream, isNull);
+      expect(reward.redemptionsThisStream, isNull);
+    });
+
+    test('a cooldown counts whole seconds up, and ends at its time', () {
+      final ends = DateTime.utc(2026, 12, 15, 20, 4, 12);
+      final reward = PointsReward(
+        id: 'r',
+        title: 'T',
+        cost: 1,
+        cooldownExpiresAt: ends,
+      );
+
+      expect(
+        reward.cooldownLeft(ends.subtract(const Duration(milliseconds: 1))),
+        const Duration(seconds: 1),
+      );
+      expect(
+        reward.cooldownLeft(ends.subtract(const Duration(minutes: 4))),
+        const Duration(minutes: 4),
+      );
+      expect(
+        reward.availableAt(ends.subtract(const Duration(seconds: 1))),
+        isFalse,
+      );
+      expect(reward.cooldownLeft(ends), Duration.zero);
+      expect(reward.availableAt(ends), isTrue);
+      expect(
+        reward.cooldownLeft(ends.add(const Duration(hours: 1))),
+        Duration.zero,
+      );
+    });
+
+    test('a paused or sold-out reward is not available', () {
+      final now = DateTime.utc(2026);
+
+      expect(
+        const PointsReward(
+          id: 'r',
+          title: 'T',
+          cost: 1,
+          isPaused: true,
+        ).availableAt(now),
+        isFalse,
+      );
+      expect(
+        const PointsReward(
+          id: 'r',
+          title: 'T',
+          cost: 1,
+          isInStock: false,
+        ).availableAt(now),
+        isFalse,
+      );
     });
 
     test('reads the colour and the image', () {

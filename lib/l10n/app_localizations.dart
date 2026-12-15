@@ -10436,6 +10436,24 @@ abstract class AppLocalizations {
   /// **'Redeem'**
   String get pointsRedeem;
 
+  /// Under a channel points reward on cooldown, ticking every second until it can be redeemed again. One line in a 360 dp row.
+  ///
+  /// In en, this message translates to:
+  /// **'Available in {time}'**
+  String pointsRewardCooldown({required String time});
+
+  /// Under a channel points reward the streamer paused: it can't be redeemed for now.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get pointsRewardPaused;
+
+  /// Under a channel points reward that reached its limit for the current live: it can't be redeemed until the next one. One line in a 360 dp row.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out for this stream'**
+  String get pointsRewardSoldOut;
+
   /// Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.
   ///
   /// In en, this message translates to:

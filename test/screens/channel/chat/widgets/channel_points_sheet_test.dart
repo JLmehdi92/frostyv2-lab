@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,6 +15,8 @@ import 'package:onset/screens/settings/stores/twitch_tv_session_store.dart';
 import 'package:onset/services/hermes_client.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:provider/provider.dart';
+
+import '../../../../helpers/l10n.dart';
 
 class MockPointsService extends Mock implements TwitchPointsService {}
 
@@ -195,6 +198,169 @@ void main() {
       expect(tile(tester, 'Pick a game'), isNull);
       expect(tile(tester, 'Highlight my message'), isNull);
     });
+
+    testWidgets('a reward on cooldown counts down, then can be redeemed', (
+      tester,
+    ) async {
+      final cooling = PointsReward(
+        id: 'cooling',
+        title: 'Hydrate',
+        cost: 100,
+        cooldownExpiresAt: clock.now().add(
+          const Duration(minutes: 4, seconds: 12),
+        ),
+      );
+      await pump(
+        tester,
+        CommunityPointsContext(balance: 1000, rewards: [cooling]),
+      );
+
+      expect(find.text('Available in 4:12'), findsOneWidget);
+      expect(tile(tester, 'Hydrate'), isNull);
+      await tester.tap(find.text('Hydrate'));
+      await tester.pump();
+      expect(find.text('Spend 100 points?'), findsNothing);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Available in 4:11'), findsOneWidget);
+      expect(tile(tester, 'Hydrate'), isNull);
+
+      await tester.pump(const Duration(minutes: 4, seconds: 10));
+      expect(find.text('Available in 0:01'), findsOneWidget);
+      expect(tile(tester, 'Hydrate'), isNull);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Available in'), findsNothing);
+      expect(tile(tester, 'Hydrate'), isNotNull);
+      await tester.tap(find.text('Hydrate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Spend 100 points?'), findsOneWidget);
+    });
+
+    testWidgets('an hour-long cooldown shows its hours', (tester) async {
+      await pump(
+        tester,
+        CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(
+              id: 'long',
+              title: 'Hydrate',
+              cost: 100,
+              cooldownExpiresAt: clock.now().add(
+                const Duration(hours: 1, minutes: 2, seconds: 15),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Available in 1:02:15'), findsOneWidget);
+    });
+
+    testWidgets('a paused or sold-out reward says so and cannot be tapped', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(id: 'p', title: 'Hydrate', cost: 100, isPaused: true),
+            PointsReward(
+              id: 's',
+              title: 'Request a song',
+              cost: 200,
+              isInStock: false,
+            ),
+            PointsReward(id: 'n', title: 'Pick a game', cost: 300),
+          ],
+        ),
+      );
+
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.text('Sold out for this stream'), findsOneWidget);
+      expect(tile(tester, 'Hydrate'), isNull);
+      expect(tile(tester, 'Request a song'), isNull);
+      expect(tile(tester, 'Pick a game'), isNotNull);
+      final normal = find.ancestor(
+        of: find.text('Pick a game'),
+        matching: find.byType(RewardRow),
+      );
+      expect(
+        find.descendant(of: normal, matching: find.byType(Text)),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('the dialog shows the reward prompt', (tester) async {
+      await pump(
+        tester,
+        const CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(
+              id: 'song',
+              title: 'Request a song',
+              cost: 200,
+              requiresInput: true,
+              prompt: 'Artist and title, please',
+            ),
+          ],
+        ),
+      );
+
+      await tester.tap(find.text('Request a song'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Artist and title, please'), findsOneWidget);
+    });
+
+    for (final locale in [en, fr]) {
+      testWidgets('unavailable rewards fit a 360 wide phone at text scale 2 '
+          '(${locale.languageCode})', (tester) async {
+        final points = CommunityPointsContext(
+          balance: 100000,
+          rewards: [
+            PointsReward(
+              id: 'c',
+              title: 'A very long reward title that keeps going and going',
+              cost: 10000,
+              cooldownExpiresAt: clock.now().add(
+                const Duration(hours: 1, minutes: 2, seconds: 15),
+              ),
+            ),
+            const PointsReward(
+              id: 'p',
+              title: 'Paused reward with a long title as well',
+              cost: 250000,
+              isPaused: true,
+            ),
+            const PointsReward(
+              id: 's',
+              title: 'Sold out reward',
+              cost: 100000,
+              isInStock: false,
+            ),
+          ],
+        );
+        context = points;
+        await store.refreshPoints();
+        await pumpLocalized(
+          tester,
+          Scaffold(
+            body: ChannelPointsSheet(points: points, store: store),
+          ),
+          locale: locale,
+          size: const Size(360, 2400),
+          textScale: 2,
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(RewardRow), findsNWidgets(3));
+      });
+    }
 
     testWidgets('signed out: nothing can be tapped, and it says why', (
       tester,
