@@ -348,7 +348,7 @@ class _ChannelRow extends StatelessWidget {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: context.onsetColors.live,
+                      color: context.onsetColors.accent,
                       shape: BoxShape.circle,
                     ),
                   ),

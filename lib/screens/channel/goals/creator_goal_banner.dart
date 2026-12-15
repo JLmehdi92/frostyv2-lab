@@ -91,7 +91,7 @@ class CreatorGoalRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(OnsetTokens.radiusCard),
           side: BorderSide(
             color: reached
-                ? context.onsetColors.accent.withValues(alpha: 0.45)
+                ? context.onsetColors.live.withValues(alpha: 0.45)
                 : colors.ring,
             width: OnsetTokens.hairlineWidth,
           ),
@@ -112,7 +112,7 @@ class CreatorGoalRow extends StatelessWidget {
                       reached ? Icons.check_circle_rounded : Icons.flag_rounded,
                       size: 16,
                       color: reached
-                          ? context.onsetColors.accent
+                          ? context.onsetColors.live
                           : colors.secondary,
                     ),
                     Expanded(
@@ -162,7 +162,7 @@ class _GoalBar extends StatelessWidget {
         builder: (context, value, _) => LinearProgressIndicator(
           value: value,
           minHeight: 4,
-          color: context.onsetColors.accent,
+          color: context.onsetColors.live,
           backgroundColor: SheetColors.of(context).ring,
         ),
       ),

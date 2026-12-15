@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onset/models/channel_profile.dart';
+import 'package:onset/screens/channel/video/player_glyph.dart';
+import 'package:onset/screens/channel_profile/widgets/profile_header.dart';
+import 'package:onset/screens/channel_profile/widgets/profile_live_card.dart';
+import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
+import 'package:onset/screens/home/stream_list/streams_list.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
+import 'package:onset/screens/settings/widgets/settings_kit.dart';
+import 'package:onset/screens/vod/widgets/vod_info_strip.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/widgets/new_feature_pill.dart';
+
+import '../helpers/l10n.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance();
@@ -12,6 +23,13 @@ double _contrast(Color a, Color b) {
 }
 
 const _selected = {WidgetState.selected};
+
+ChannelProfile _liveProfile() => ChannelProfile(
+  id: '42',
+  login: 'streamer',
+  displayName: 'Streamer',
+  live: LiveStatus(isRerun: false, viewers: 100, startedAt: DateTime.now()),
+);
 
 void _expectControlsFollow(ThemeData theme, Color live) {
   expect(theme.filledButtonTheme.style!.backgroundColor!.resolve({}), live);
@@ -174,6 +192,146 @@ void main() {
                 .abs();
         expect(diff < 180 ? diff : 360 - diff, lessThan(15));
       });
+    }
+  });
+
+  group('what is drawn on live', () {
+    const seeds = [
+      OnsetTokens.accent,
+      Color(0xFF2196F3),
+      Color(0xFFF44336),
+      Color(0xFF9C27B0),
+    ];
+
+    for (final seed in seeds) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        testWidgets('${seed.toARGB32().toRadixString(16)} ${mode.name}: '
+            'the LIVE badge and the switch knob', (tester) async {
+          await pumpLocalized(
+            tester,
+            const Column(children: [LiveBadge(), SettingsSwitch(value: true)]),
+            locale: en,
+            themeMode: mode,
+            seed: seed,
+          );
+          final live = Theme.of(
+            tester.element(find.byType(LiveBadge)),
+          ).extension<OnsetColors>()!.live;
+          final text = tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byType(LiveBadge),
+                  matching: find.byType(Text),
+                ),
+              )
+              .style!
+              .color!;
+          final knob =
+              (tester
+                          .widget<AnimatedContainer>(
+                            find
+                                .descendant(
+                                  of: find.byType(SettingsSwitch),
+                                  matching: find.byType(AnimatedContainer),
+                                )
+                                .last,
+                          )
+                          .decoration!
+                      as BoxDecoration)
+                  .color!;
+
+          for (final foreground in [text, knob]) {
+            if (seed == OnsetTokens.accent) {
+              expect(foreground, OnsetTokens.backgroundDark);
+            } else {
+              expect(_contrast(foreground, live), greaterThanOrEqualTo(4.5));
+            }
+          }
+        });
+
+        testWidgets('${seed.toARGB32().toRadixString(16)} ${mode.name}: '
+            'the other signal pills', (tester) async {
+          await pumpLocalized(
+            tester,
+            Material(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const NewFeaturePill(),
+                    const NewVideosBadge(count: 3),
+                    const RecordingBadge(),
+                    ProfileActions(
+                      login: 'streamer',
+                      name: 'Streamer',
+                      live: true,
+                      onOpenChannel: () {},
+                      large: true,
+                    ),
+                    ProfileLiveCard(profile: _liveProfile(), onOpen: () {}),
+                  ],
+                ),
+              ),
+            ),
+            locale: en,
+            themeMode: mode,
+            seed: seed,
+          );
+          final live = Theme.of(
+            tester.element(find.byType(NewFeaturePill)),
+          ).extension<OnsetColors>()!.live;
+          Color text(Finder finder) => tester
+              .widget<Text>(
+                find.descendant(of: finder, matching: find.byType(Text)),
+              )
+              .style!
+              .color!;
+          final dot =
+              (tester
+                          .widget<Container>(
+                            find
+                                .descendant(
+                                  of: find.byType(RecordingBadge),
+                                  matching: find.byType(Container),
+                                )
+                                .at(1),
+                          )
+                          .decoration!
+                      as BoxDecoration)
+                  .color!;
+          final play = tester
+              .widget<PlayerGlyph>(
+                find.descendant(
+                  of: find.byType(ProfileActions),
+                  matching: find.byType(PlayerGlyph),
+                ),
+              )
+              .color;
+          final badge = tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byType(ProfileLiveCard),
+                  matching: find.text('LIVE'),
+                ),
+              )
+              .style!
+              .color!;
+
+          for (final foreground in [
+            text(find.byType(NewFeaturePill)),
+            text(find.byType(NewVideosBadge)),
+            text(find.byType(RecordingBadge)),
+            dot,
+            play,
+            badge,
+          ]) {
+            if (seed == OnsetTokens.accent) {
+              expect(foreground, OnsetTokens.backgroundDark);
+            } else {
+              expect(_contrast(foreground, live), greaterThanOrEqualTo(4.5));
+            }
+          }
+        });
+      }
     }
   });
 

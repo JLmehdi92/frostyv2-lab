@@ -345,7 +345,7 @@ class NotificationCenterRow extends StatelessWidget {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: context.onsetColors.accent,
+                          color: context.onsetColors.live,
                           shape: BoxShape.circle,
                         ),
                       ),

@@ -8,6 +8,8 @@ import 'package:onset/models/onsite_notification.dart';
 import 'package:onset/screens/notifications/notification_center_screen.dart';
 import 'package:onset/screens/notifications/stores/notification_center_store.dart';
 import 'package:onset/screens/settings/widgets/twitch_notification_settings.dart';
+import 'package:onset/screens/whispers/whisper_kit.dart';
+import 'package:onset/theme.dart';
 
 import '../../fixtures/social_payloads.dart';
 import '../../helpers/l10n.dart';
@@ -149,6 +151,33 @@ void main() {
       expect(await unread.sendRead(ids), ViewerActionOutcome.integrityRefused);
       expect(unread.unreadCount, 1);
     });
+  });
+
+  testWidgets('the unread dot is the deep accent on the light theme', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: NotificationCenterRow(
+          notification: _n('a'),
+          when: '1h',
+          colors: WhisperColors.light,
+          tablet: false,
+        ),
+      ),
+      locale: en,
+      themeMode: ThemeMode.light,
+    );
+    final dot = find.byWidgetPredicate(
+      (w) =>
+          w is Container &&
+          w.constraints == BoxConstraints.tight(const Size(8, 8)),
+    );
+    expect(
+      (tester.widget<Container>(dot).decoration! as BoxDecoration).color,
+      OnsetColors.light.live,
+    );
   });
 
   testWidgets('the screen lists notifications and marks them read on tap', (
