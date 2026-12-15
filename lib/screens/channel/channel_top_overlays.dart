@@ -323,7 +323,8 @@ class _ChannelChatTopOverlayState extends State<ChannelChatTopOverlay> {
                           goals: goals,
                           onDismiss: widget.onDismissGoal,
                         ),
-                      if (settings.showCommunityHighlights) ?widget.resubShare,
+                      if (settings.showCommunityHighlights && !typing)
+                        ?widget.resubShare,
                     ],
                   ),
                 ),

@@ -110,6 +110,7 @@ void main() {
     ChannelEventsStore store, {
     ChatStore? chatStore,
     double? width,
+    FocusNode? focus,
   }) => Align(
     alignment: Alignment.topRight,
     child: SizedBox(
@@ -122,8 +123,14 @@ void main() {
             settingsStore: settings,
             chatTabsStore: tabs,
             bottomBarHeight: 56,
+            chatInputFocus: focus,
             resubShare: ResubShareBanner(events: store, chatStore: chatStore),
           ),
+          if (focus != null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: TextField(focusNode: focus),
+            ),
         ],
       ),
     ),
@@ -184,6 +191,27 @@ void main() {
     await pumpAt(tester, chat(store));
 
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+  });
+
+  testWidgets('hidden while typing, back once the input closes', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final store = await events(
+      tester,
+      const ResubNotification(months: 14, tokenId: 't-1'),
+    );
+    await pumpAt(tester, chat(store, focus: focus));
+    expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
+
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+
+    focus.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
   });
 
   testWidgets('closing hides it for the session, the resub stays '
