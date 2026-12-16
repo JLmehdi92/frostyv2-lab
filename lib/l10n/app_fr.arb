@@ -1705,6 +1705,7 @@
   "pointsSpend": "Dépenser {points}\u00a0points\u202f?",
   "pointsYourMessage": "Votre message",
   "pointsRedeem": "Échanger",
+  "pointsRedeemed": "Récompense échangée\u00a0: «\u00a0{reward}\u00a0»",
   "pointsRewardCooldown": "Disponible dans {time}",
   "pointsRewardPaused": "En pause",
   "pointsRewardSoldOut": "Épuisé pour ce live",

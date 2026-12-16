@@ -7923,6 +7923,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pointsRedeem => 'Échanger';
 
   @override
+  String pointsRedeemed({required String reward}) {
+    return 'Récompense échangée : « $reward »';
+  }
+
+  @override
   String pointsRewardCooldown({required String time}) {
     return 'Disponible dans $time';
   }

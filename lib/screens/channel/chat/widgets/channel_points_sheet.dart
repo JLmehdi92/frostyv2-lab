@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mobx/mobx.dart';
@@ -77,22 +78,56 @@ class ChannelPointsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final events = store;
-    if (events == null) return _Panel(points: points, store: null);
-
-    // Live, so a redeem's new balance lands without reopening the panel.
-    return Observer(
-      builder: (_) => _Panel(
-        points: events.points,
-        store: events,
-        watchStreak: events.watchStreak,
-        resub: events.canShareResub && !events.sharingResub
-            ? events.resubNotification
-            : null,
-        bitsBalance: events.bitsBalance,
-        giftedHere: events.giftedSinceJoining,
-        chatStore: chatStore,
-      ),
+    final panel = events == null
+        ? _Panel(points: points, store: null)
+        // Live, so a redeem's new balance lands without reopening the panel.
+        : Observer(
+            builder: (_) => _Panel(
+              points: events.points,
+              store: events,
+              watchStreak: events.watchStreak,
+              resub: events.canShareResub && !events.sharingResub
+                  ? events.resubNotification
+                  : null,
+              bitsBalance: events.bitsBalance,
+              giftedHere: events.giftedSinceJoining,
+              chatStore: chatStore,
+            ),
+          );
+    if (SheetPresentation.isPanel(context)) return panel;
+    return Stack(
+      children: [
+        panel,
+        const Positioned.fill(
+          child: _SnackBarLayer(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              resizeToAvoidBottomInset: false,
+            ),
+          ),
+        ),
+      ],
     );
+  }
+}
+
+class _SnackBarLayer extends SingleChildRenderObjectWidget {
+  const _SnackBarLayer({required super.child});
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) =>
+      _RenderSnackBarLayer();
+}
+
+class _RenderSnackBarLayer extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final probe = BoxHitTestResult();
+    return super.hitTest(probe, position: position) &&
+        probe.path.any(
+          (entry) => entry.target is RenderCustomMultiChildLayoutBox,
+        ) &&
+        super.hitTest(result, position: position);
   }
 }
 
@@ -1027,11 +1062,18 @@ class _StreakHelpState extends State<StreakHelp> {
 /// the sheet or panel that started it may be gone by the answer (a tablet
 /// panel closes on a rotation, even under its confirm dialog), the app's
 /// messenger is not.
-void _report(ScaffoldMessengerState messenger, PointsActionResult result) {
+void _report(
+  ScaffoldMessengerState messenger,
+  PointsActionResult result, {
+  PointsReward? redeemed,
+}) {
   if (!messenger.mounted) return;
+  final l = messenger.context.l10n;
   _say(
     messenger,
-    result.text(messenger.context.l10n),
+    redeemed == null
+        ? result.text(l)
+        : result.redeemText(l, reward: redeemed.titleIn(l)),
     success: result.isSuccess,
     action: result.status == PointsActionStatus.integrityRefused
         ? twitchTvConnectSnackAction(messenger.context)
@@ -1615,6 +1657,7 @@ class RewardRow extends StatelessWidget {
     // Out of reach means no tap target: offering one that can only fail is
     // worse than offering none.
     if (events == null ||
+        events.pointsActionInFlight ||
         !reward.affordableWith(balance) ||
         !reward.availableAt(clock.now())) {
       return null;
@@ -1643,7 +1686,9 @@ class RewardRow extends StatelessWidget {
     ticking: reward.cooldownLeft(clock.now()) > Duration.zero,
     until: reward.cooldownExpiresAt,
     onEnd: store?.refreshPoints,
-    builder: (now) => _row(context, now),
+    builder: (now) => store == null
+        ? _row(context, now)
+        : Observer(builder: (context) => _row(context, now)),
   );
 
   Widget _row(BuildContext context, DateTime now) {
@@ -1776,17 +1821,23 @@ class RewardRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  AnimatedOpacity(
-                    opacity: onTap == null ? 0 : 1,
-                    duration: fade,
-                    curve: OnsetMotion.standard,
-                    child: SheetGlyph(
-                      SheetGlyphKind.chevronRight,
-                      size: 18,
-                      strokeWidth: 2,
-                      color: colors.tertiary,
+                  if (store?.redeemingRewardId == reward.id)
+                    const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  else
+                    AnimatedOpacity(
+                      opacity: onTap == null ? 0 : 1,
+                      duration: fade,
+                      curve: OnsetMotion.standard,
+                      child: SheetGlyph(
+                        SheetGlyphKind.chevronRight,
+                        size: 18,
+                        strokeWidth: 2,
+                        color: colors.tertiary,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -1840,7 +1891,7 @@ class RewardRow extends StatelessWidget {
       reward,
       userInput: input.isEmpty ? null : input,
     );
-    _report(messenger, result);
+    _report(messenger, result, redeemed: reward);
   }
 }
 

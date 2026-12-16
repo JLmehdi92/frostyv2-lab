@@ -10436,6 +10436,12 @@ abstract class AppLocalizations {
   /// **'Redeem'**
   String get pointsRedeem;
 
+  /// Snackbar once a channel points reward was redeemed. reward is the reward's title as the streamer wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed “{reward}”'**
+  String pointsRedeemed({required String reward});
+
   /// Under a channel points reward on cooldown, ticking every second until it can be redeemed again. One line in a 360 dp row.
   ///
   /// In en, this message translates to:

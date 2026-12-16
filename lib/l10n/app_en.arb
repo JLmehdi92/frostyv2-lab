@@ -9938,6 +9938,16 @@
   "@pointsRedeem": {
     "description": "The button that redeems a reward."
   },
+  "pointsRedeemed": "Redeemed “{reward}”",
+  "@pointsRedeemed": {
+    "description": "Snackbar once a channel points reward was redeemed. reward is the reward's title as the streamer wrote it.",
+    "placeholders": {
+      "reward": {
+        "type": "String",
+        "example": "Request a song"
+      }
+    }
+  },
   "pointsRewardCooldown": "Available in {time}",
   "@pointsRewardCooldown": {
     "description": "Under a channel points reward on cooldown, ticking every second until it can be redeemed again. One line in a 360 dp row.",

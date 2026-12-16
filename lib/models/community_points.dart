@@ -404,6 +404,9 @@ class PointsActionResult {
           reason: rawCode ?? l.pointsNoReason,
         );
 
+  String redeemText(AppLocalizations l, {required String reward}) =>
+      isSuccess ? l.pointsRedeemed(reward: reward) : text(l);
+
   /// [text] in the language on screen.
   String get message => text(L10n.current);
 }

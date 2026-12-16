@@ -452,6 +452,26 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     );
   }
 
+  late final _$_redeemingRewardIdAtom = Atom(
+    name: 'ChannelEventsStoreBase._redeemingRewardId',
+    context: context,
+  );
+
+  String? get redeemingRewardId {
+    _$_redeemingRewardIdAtom.reportRead();
+    return super._redeemingRewardId;
+  }
+
+  @override
+  String? get _redeemingRewardId => redeemingRewardId;
+
+  @override
+  set _redeemingRewardId(String? value) {
+    _$_redeemingRewardIdAtom.reportWrite(value, super._redeemingRewardId, () {
+      super._redeemingRewardId = value;
+    });
+  }
+
   late final _$_goalsAtom = Atom(
     name: 'ChannelEventsStoreBase._goals',
     context: context,

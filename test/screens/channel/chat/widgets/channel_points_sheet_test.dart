@@ -537,7 +537,7 @@ void main() {
           userInput: 'Darude',
         ),
       ).called(1);
-      expect(find.text('Done.'), findsOneWidget);
+      expect(find.text('Redeemed “Request a song”'), findsOneWidget);
     });
 
     testWidgets('the message is capped at 200 characters, and counted', (
@@ -577,6 +577,74 @@ void main() {
           authToken: 'tok',
         ),
       ).called(1);
+    });
+
+    testWidgets('a redeem shows it is running, then names the reward above '
+        'the open sheet', (tester) async {
+      final answer = Completer<String?>();
+      when(
+        () => service.redeemReward(
+          channelId: any(named: 'channelId'),
+          reward: any(named: 'reward'),
+          authToken: any(named: 'authToken'),
+          userInput: any(named: 'userInput'),
+        ),
+      ).thenAnswer((_) => answer.future);
+      context = const CommunityPointsContext(
+        balance: 1000,
+        rewards: [_hydrate, _song],
+      );
+      await store.refreshPoints();
+      tester.view
+        ..physicalSize = const Size(800, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showOnsetSheet<void>(
+                  context: context,
+                  builder: (_) =>
+                      ChannelPointsSheet(points: store.points, store: store),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Hydrate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Redeem'));
+      await tester.pump();
+
+      final hydrate = find.ancestor(
+        of: find.text('Hydrate').first,
+        matching: find.byType(RewardRow),
+      );
+      expect(
+        find.descendant(
+          of: hydrate,
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+      expect(tile(tester, 'Request a song'), isNull);
+
+      answer.complete(null);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Redeemed “Hydrate”').hitTestable(), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(tile(tester, 'Request a song'), isNotNull);
+      await tester.tap(find.text('Request a song'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your message'), findsOneWidget);
     });
 
     testWidgets('cancel spends nothing', (tester) async {

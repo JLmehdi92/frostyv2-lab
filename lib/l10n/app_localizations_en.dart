@@ -7817,6 +7817,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsRedeem => 'Redeem';
 
   @override
+  String pointsRedeemed({required String reward}) {
+    return 'Redeemed “$reward”';
+  }
+
+  @override
   String pointsRewardCooldown({required String time}) {
     return 'Available in $time';
   }
