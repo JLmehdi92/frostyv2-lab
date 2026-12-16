@@ -156,21 +156,13 @@ void main() {
     );
   });
 
-  test('the banner shows a shareable resub until it is closed, and the '
-      'resub stays shareable', () async {
+  test('the banner shows a shareable resub', () async {
     final store = build();
     expect(store.showResubBanner, isFalse);
     await store.refreshWatchStreak();
     await pumpEventQueue();
 
     expect(store.showResubBanner, isTrue);
-    store.dismissResubBanner();
-
-    expect(store.showResubBanner, isFalse);
-    expect(store.canShareResub, isTrue);
-    await store.refreshWatchStreak();
-    await pumpEventQueue();
-    expect(store.showResubBanner, isFalse);
   });
 
   test('the banner hides while sharing and after a share', () async {

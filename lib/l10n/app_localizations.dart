@@ -10436,6 +10436,18 @@ abstract class AppLocalizations {
   /// **'Redeem'**
   String get pointsRedeem;
 
+  /// Snackbar once a channel points reward was redeemed. reward is the reward's title as the streamer wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed “{reward}”'**
+  String pointsRedeemed({required String reward});
+
+  /// Snackbar when Twitch refuses to redeem a channel points reward. code is Twitch's error code: the known ones get their own words, any other is shown as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, NOT_FOUND{This reward no longer exists.} FORBIDDEN{You can’t redeem this reward on this channel.} NOT_ENOUGH_POINTS{You don’t have enough points for this reward.} PROPERTIES_MISMATCH{This reward just changed. Close this panel and open it again.} DUPLICATE_TRANSACTION{This redemption already went through.} TRANSACTION_IN_PROGRESS{This redemption is already in progress.} DISABLED{The streamer turned this reward off.} STREAM_NOT_LIVE{This reward can only be redeemed while the channel is live.} MAX_PER_STREAM{This reward is sold out for this stream.} USER_BANNED{You’re banned from this channel, so you can’t redeem rewards.} CHANNEL_SETTINGS{Your message contains a phrase this channel blocks.} MESSAGE_IS_COMMAND{Your message can’t start with “/”.} MAX_PER_USER_PER_STREAM{You’ve redeemed this reward as many times as this stream allows.} GLOBAL_COOLDOWN{This reward is on cooldown. Try again in a moment.} other{Twitch refused: {code}}}'**
+  String pointsRedeemRefused({required String code});
+
   /// Under a channel points reward on cooldown, ticking every second until it can be redeemed again. One line in a 360 dp row.
   ///
   /// In en, this message translates to:
@@ -10454,10 +10466,16 @@ abstract class AppLocalizations {
   /// **'Sold out for this stream'**
   String get pointsRewardSoldOut;
 
+  /// Under a channel points reward the viewer can't afford yet: how many points they still need. count is that number, points the same number as the row writes its cost. One line in a 360 dp row.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{You need {points} more point} other{You need {points} more points}}'**
+  String pointsRewardMissing({required int count, required String points});
+
   /// Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.
   ///
   /// In en, this message translates to:
-  /// **'{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Try again.} other{Twitch refused: {reason}}}'**
+  /// **'{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.} other{Twitch refused: {reason}}}'**
   String pointsResult({required String status, required String reason});
 
   /// Snackbar when the viewer spends channel points while the last spend still runs.

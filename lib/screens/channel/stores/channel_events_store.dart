@@ -146,15 +146,8 @@ abstract class ChannelEventsStoreBase with Store {
       _resubNotification != null &&
       channelLogin != null;
 
-  @readonly
-  var _resubBannerDismissed = false;
-
   @computed
-  bool get showResubBanner =>
-      canShareResub && !_sharingResub && !_resubBannerDismissed;
-
-  @action
-  void dismissResubBanner() => _resubBannerDismissed = true;
+  bool get showResubBanner => canShareResub && !_sharingResub;
 
   Future<void> _refreshResub(String token) async {
     final service = _communityService;
@@ -429,6 +422,7 @@ abstract class ChannelEventsStoreBase with Store {
         authToken: token,
       ),
       what: redeemAction,
+      rewardId: reward.id,
     );
     if (result.isSuccess) _sayEntitlementsChanged();
     return result;
@@ -730,6 +724,9 @@ abstract class ChannelEventsStoreBase with Store {
   @readonly
   bool _pointsActionInFlight = false;
 
+  @readonly
+  String? _redeemingRewardId;
+
   /// Spends points on [reward].
   ///
   /// Returns the outcome rather than swallowing it: the caller shows it. A
@@ -748,6 +745,7 @@ abstract class ChannelEventsStoreBase with Store {
         userInput: userInput,
       ),
       what: redeemAction,
+      rewardId: reward.id,
     );
     if (result.status == PointsActionStatus.success &&
         unlocksEmotes(reward.automaticType)) {
@@ -893,6 +891,7 @@ abstract class ChannelEventsStoreBase with Store {
   Future<PointsActionResult> _runPointsAction(
     Future<String?> Function(String token) send, {
     required String what,
+    String? rewardId,
   }) async {
     if (_pointsActionInFlight) {
       return const PointsActionResult(
@@ -901,7 +900,10 @@ abstract class ChannelEventsStoreBase with Store {
       );
     }
 
-    runInAction(() => _pointsActionInFlight = true);
+    runInAction(() {
+      _pointsActionInFlight = true;
+      _redeemingRewardId = rewardId;
+    });
     try {
       final token = await _tokenProvider?.call();
       if (token == null || token.isEmpty) {
@@ -933,7 +935,10 @@ abstract class ChannelEventsStoreBase with Store {
       );
       return result;
     } finally {
-      runInAction(() => _pointsActionInFlight = false);
+      runInAction(() {
+        _pointsActionInFlight = false;
+        _redeemingRewardId = null;
+      });
     }
   }
 

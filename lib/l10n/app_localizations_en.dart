@@ -7817,6 +7817,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsRedeem => 'Redeem';
 
   @override
+  String pointsRedeemed({required String reward}) {
+    return 'Redeemed “$reward”';
+  }
+
+  @override
+  String pointsRedeemRefused({required String code}) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'NOT_FOUND': 'This reward no longer exists.',
+      'FORBIDDEN': 'You can’t redeem this reward on this channel.',
+      'NOT_ENOUGH_POINTS': 'You don’t have enough points for this reward.',
+      'PROPERTIES_MISMATCH':
+          'This reward just changed. Close this panel and open it again.',
+      'DUPLICATE_TRANSACTION': 'This redemption already went through.',
+      'TRANSACTION_IN_PROGRESS': 'This redemption is already in progress.',
+      'DISABLED': 'The streamer turned this reward off.',
+      'STREAM_NOT_LIVE':
+          'This reward can only be redeemed while the channel is live.',
+      'MAX_PER_STREAM': 'This reward is sold out for this stream.',
+      'USER_BANNED':
+          'You’re banned from this channel, so you can’t redeem rewards.',
+      'CHANNEL_SETTINGS': 'Your message contains a phrase this channel blocks.',
+      'MESSAGE_IS_COMMAND': 'Your message can’t start with “/”.',
+      'MAX_PER_USER_PER_STREAM':
+          'You’ve redeemed this reward as many times as this stream allows.',
+      'GLOBAL_COOLDOWN': 'This reward is on cooldown. Try again in a moment.',
+      'other': 'Twitch refused: $code',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String pointsRewardCooldown({required String time}) {
     return 'Available in $time';
   }
@@ -7828,6 +7859,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsRewardSoldOut => 'Sold out for this stream';
 
   @override
+  String pointsRewardMissing({required int count, required String points}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You need $points more points',
+      one: 'You need $points more point',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String pointsResult({required String status, required String reason}) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'success': 'Done.',
@@ -7835,7 +7877,8 @@ class AppLocalizationsEn extends AppLocalizations {
           'Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.',
       'notAuthenticated':
           'Twitch rejected the login. Log in again to spend points.',
-      'network': 'Couldn’t reach Twitch. Try again.',
+      'network':
+          'Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.',
       'other': 'Twitch refused: $reason',
     });
     return '$_temp0';

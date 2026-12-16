@@ -200,9 +200,12 @@ class _ResubShareBannerState extends State<ResubShareBanner> {
       listenable: chat.textFieldFocusNode,
       builder: (context, _) => Observer(
         builder: (context) {
+          final offer = events.resubNotification;
           final resub =
-              events.showResubBanner && chat.settings.showCommunityHighlights
-              ? events.resubNotification
+              events.showResubBanner &&
+                  chat.settings.showCommunityHighlights &&
+                  !chat.settings.dismissedResubTokens.contains(offer?.tokenId)
+              ? offer
               : null;
           final open =
               resub != null &&
@@ -242,7 +245,8 @@ class _ResubShareBannerState extends State<ResubShareBanner> {
                         roll: _rolled.add(resub.tokenId),
                         onShare: () =>
                             shareResubInChat(context, events, chatStore: chat),
-                        onDismiss: events.dismissResubBanner,
+                        onDismiss: () =>
+                            chat.settings.dismissResub(resub.tokenId),
                       ),
                     ),
                   ),
