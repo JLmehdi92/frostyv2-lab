@@ -94,16 +94,22 @@ class CreatorGoalRow extends StatelessWidget {
       null => null,
     };
     final progress = l.goalProgress(current: goal.current, target: goal.target);
+    const numbersStyle = TextStyle(fontSize: 12.5, height: 1.2);
     final numbers = ExcludeSemantics(
-      child: RollingNumber(
-        progress,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w400,
-          height: 1.2,
-          color: colors.secondary,
-        ),
-      ),
+      child: reached
+          ? Text(
+              l.goalReachedTitle,
+              style: SheetText.tabular(
+                numbersStyle.copyWith(fontWeight: FontWeight.w600, color: live),
+              ),
+            )
+          : RollingNumber(
+              progress,
+              style: numbersStyle.copyWith(
+                fontWeight: FontWeight.w400,
+                color: colors.secondary,
+              ),
+            ),
     );
     final bar = _GoalBar(progress: goal.progress, reached: reached);
     return LayoutBuilder(
@@ -123,19 +129,8 @@ class CreatorGoalRow extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: ExcludeSemantics(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          if (reached)
-                            TextSpan(
-                              text: '${l.goalReachedTitle} · ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          TextSpan(text: name),
-                        ],
-                      ),
+                    child: Text(
+                      name,
                       maxLines: goal.description.isEmpty ? 6 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: SheetText.body.copyWith(

@@ -160,6 +160,64 @@ void main() {
     );
   });
 
+  testWidgets('a reached goal says so in place of its numbers', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: CreatorGoalBanner(
+          goals: () => [
+            _goal(
+              kind: CreatorGoalKind.newSubPoints,
+              state: CreatorGoalState.reached,
+              current: 250,
+              target: 250,
+              description: '',
+            ),
+          ],
+        ),
+      ),
+      size: const Size(400, 844),
+    );
+    await tester.pumpAndSettle();
+    final live = tester
+        .widget<SheetGlyph>(
+          find.byWidgetPredicate(
+            (w) => w is SheetGlyph && w.kind == SheetGlyphKind.check,
+          ),
+        )
+        .color;
+    final name = find.text('Objectif de nouveaux points d’abonnement');
+    expect(name, findsOneWidget);
+    expect(find.textContaining('Objectif atteint ·'), findsNothing);
+    expect(_progress('250 sur 250'), findsNothing);
+    final reached = tester.widget<Text>(find.text('Objectif atteint'));
+    expect(reached.style?.color, live);
+    expect(reached.style?.fontWeight, FontWeight.w600);
+    expect(
+      reached.style?.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
+    expect(
+      tester.getCenter(find.text('Objectif atteint')).dy,
+      moreOrLessEquals(tester.getCenter(name).dy, epsilon: 1),
+    );
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .color,
+      live,
+    );
+    expect(
+      find.bySemanticsLabel(
+        'Objectif atteint, Objectif de nouveaux points d’abonnement, '
+        '250 sur 250',
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
   testWidgets('numbers goals when several run at once', (tester) async {
     await pumpLocalized(
       tester,
@@ -186,8 +244,8 @@ void main() {
     );
     runInAction(() => goals.value = [_goal(current: 10)]);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Goal reached'), findsOneWidget);
-    expect(find.textContaining('New camera'), findsOneWidget);
+    expect(find.text('Goal reached'), findsOneWidget);
+    expect(find.text('New camera'), findsOneWidget);
     expect(tester.getSize(find.byType(CreatorGoalRow)).height, lessThan(64));
 
     await tester.tap(find.byType(CreatorGoalRow));

@@ -11,10 +11,11 @@ CreatorGoal _goal(
   CreatorGoalKind kind, {
   int current = 420,
   String description = 'Nouvelle caméra',
+  CreatorGoalState state = CreatorGoalState.active,
 }) => CreatorGoal(
   id: id,
   kind: kind,
-  state: CreatorGoalState.active,
+  state: state,
   description: description,
   current: current,
   target: 1000,
@@ -54,6 +55,27 @@ Map<String, Widget Function()> lot6Screens() => {
           goals: () => [
             _goal('a', CreatorGoalKind.subs, current: 1000),
             _goal('b', CreatorGoalKind.followers),
+          ],
+          onDismiss: (_) {},
+        ),
+      ),
+    ),
+  ),
+  'a reached goal without a description in a 256 dp side chat': () => Scaffold(
+    body: Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: 256,
+        child: CreatorGoalBanner(
+          goals: () => [
+            _goal(
+              'a',
+              CreatorGoalKind.newSubPoints,
+              current: 1000,
+              description: '',
+              state: CreatorGoalState.reached,
+            ),
+            _goal('b', CreatorGoalKind.followers, description: ''),
           ],
           onDismiss: (_) {},
         ),
