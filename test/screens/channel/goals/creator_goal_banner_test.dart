@@ -308,6 +308,43 @@ void main() {
     semantics.dispose();
   });
 
+  for (final (lines, goal, name) in [
+    (1, _goal(current: 1200, target: 5000), 'New camera'),
+    (
+      2,
+      _goal(
+        kind: CreatorGoalKind.newSubPoints,
+        current: 1200,
+        target: 5000,
+        description: '',
+      ),
+      'Objectif de nouveaux points d’abonnement',
+    ),
+  ]) {
+    testWidgets('the close button clears the numbers and centres on a '
+        '$lines-line header', (tester) async {
+      await pumpLocalized(
+        tester,
+        Scaffold(
+          body: CreatorGoalBanner(goals: () => [goal], onDismiss: (_) {}),
+        ),
+        size: const Size(360, 844),
+      );
+      await tester.pumpAndSettle();
+      final close = tester.getRect(find.byTooltip('Masquer l’objectif'));
+      final numbers = find.byType(RollingNumber);
+      expect(close.left, greaterThanOrEqualTo(tester.getRect(numbers).right));
+      final header = find
+          .ancestor(of: numbers, matching: find.byType(Row))
+          .last;
+      expect(close.center.dy, moreOrLessEquals(tester.getCenter(header).dy));
+      expect(
+        tester.getSize(find.text(name)).height,
+        lines == 1 ? lessThan(30) : greaterThan(30),
+      );
+    });
+  }
+
   testWidgets('no close button without a way to dismiss', (tester) async {
     await pumpLocalized(
       tester,

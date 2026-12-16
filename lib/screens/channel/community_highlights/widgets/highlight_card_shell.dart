@@ -100,11 +100,12 @@ class HighlightCardShell extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onToggle,
-            child: Stack(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
@@ -164,69 +165,80 @@ class HighlightCardShell extends StatelessWidget {
                             )
                           else
                             const SizedBox(height: 44),
-                          if (onDismiss != null) const SizedBox(width: 40),
+                          if (onDismiss != null)
+                            const SizedBox(width: kMinInteractiveDimension),
                         ],
                       ),
                     ),
-                    if (headline case final headline?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                        child: ExcludeSemantics(
-                          child: DefaultTextStyle.merge(
-                            style: TextStyle(
-                              fontFamily: OnsetTokens.bodyFamily,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              height: 1.4,
-                              color: colors.text,
+                    if (onDismiss != null)
+                      PositionedDirectional(
+                        top: 0,
+                        bottom: 0,
+                        end: 0,
+                        width: kMinInteractiveDimension,
+                        child: OverflowBox(
+                          minHeight: 0,
+                          maxHeight: kMinInteractiveDimension,
+                          child: IconButton(
+                            tooltip: dismissTooltip ?? context.l10n.commonHide,
+                            style: IconButton.styleFrom(
+                              fixedSize: const Size.square(
+                                kMinInteractiveDimension,
+                              ),
+                              minimumSize: const Size.square(
+                                kMinInteractiveDimension,
+                              ),
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 8,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: headline,
+                            icon: SheetGlyph(
+                              SheetGlyphKind.close,
+                              size: 18,
+                              strokeWidth: 2,
+                              color: colors.secondary,
+                            ),
+                            onPressed: onDismiss,
                           ),
                         ),
                       ),
-                    AnimatedSize(
-                      duration: duration,
-                      curve: OnsetMotion.standard,
-                      alignment: Alignment.topCenter,
-                      child: expanded && body != null
-                          ? Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                              child: ExcludeSemantics(
-                                excluding: !interactiveBody,
-                                child: body,
-                              ),
-                            )
-                          : const SizedBox(width: double.infinity),
-                    ),
-                    if (footer case final footer?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
-                        child: footer,
-                      ),
                   ],
                 ),
-                if (onDismiss != null)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: IconButton(
-                      tooltip: dismissTooltip ?? context.l10n.commonHide,
-                      style: IconButton.styleFrom(
-                        fixedSize: const Size.square(kMinInteractiveDimension),
-                        minimumSize: const Size.square(
-                          kMinInteractiveDimension,
+                if (headline case final headline?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                    child: ExcludeSemantics(
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontFamily: OnsetTokens.bodyFamily,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: colors.text,
                         ),
-                        padding: const EdgeInsets.only(left: 8, bottom: 4),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        child: headline,
                       ),
-                      icon: SheetGlyph(
-                        SheetGlyphKind.close,
-                        size: 18,
-                        strokeWidth: 2,
-                        color: colors.secondary,
-                      ),
-                      onPressed: onDismiss,
                     ),
+                  ),
+                AnimatedSize(
+                  duration: duration,
+                  curve: OnsetMotion.standard,
+                  alignment: Alignment.topCenter,
+                  child: expanded && body != null
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                          child: ExcludeSemantics(
+                            excluding: !interactiveBody,
+                            child: body,
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
+                if (footer case final footer?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+                    child: footer,
                   ),
               ],
             ),

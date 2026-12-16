@@ -191,6 +191,21 @@ void main() {
     );
     expect(find.byTooltip('Hide'), findsOneWidget);
     expect(
+      tester.getRect(find.byKey(ResubShareBanner.dismissKey)).left,
+      greaterThanOrEqualTo(
+        tester
+            .getRect(
+              find
+                  .descendant(
+                    of: find.byType(ResubShareBanner),
+                    matching: find.byType(Expanded),
+                  )
+                  .first,
+            )
+            .right,
+      ),
+    );
+    expect(
       tester.getBottomLeft(find.byKey(ResubShareBanner.shareKey)).dy,
       lessThan(tester.getTopLeft(find.byType(TextField)).dy),
     );
@@ -331,10 +346,9 @@ void main() {
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
     expect(chatStore.bottomBarHeight, base);
     expect(store.canShareResub, isTrue);
-    expect(
-      SettingsStore.fromJson(settings.toJson()).dismissedResubTokens,
-      ['t-1'],
-    );
+    expect(SettingsStore.fromJson(settings.toJson()).dismissedResubTokens, [
+      't-1',
+    ]);
 
     await pumpAt(tester, const SizedBox());
     final revisit = await events(tester, resub);

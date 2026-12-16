@@ -300,24 +300,27 @@ class _ResubPrompt extends StatelessWidget {
                     alignment: PlaceholderAlignment.baseline,
                     baseline: TextBaseline.alphabetic,
                     child: MediaQuery.withNoTextScaling(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(title.substring(start, at), style: style),
-                          _RollIn(
-                            text: count,
-                            from: roll && resub.months > 1
-                                ? '${resub.months - 1}'
-                                : count,
-                            style: style,
-                          ),
-                          Text(
-                            word.substring(at - start + count.length),
-                            style: style,
-                          ),
-                        ],
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(title.substring(start, at), style: style),
+                            _RollIn(
+                              text: count,
+                              from: roll && resub.months > 1
+                                  ? '${resub.months - 1}'
+                                  : count,
+                              style: style,
+                            ),
+                            Text(
+                              word.substring(at - start + count.length),
+                              style: style,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -388,7 +391,7 @@ class _ResubPrompt extends StatelessWidget {
                 const SizedBox(width: 9),
                 Expanded(child: heading),
                 if (inline) ...[const SizedBox(width: 8), share],
-                const SizedBox(width: 40, height: 40),
+                const SizedBox(width: 44, height: 40),
               ],
             );
             final content = Padding(
