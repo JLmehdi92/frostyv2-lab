@@ -7994,7 +7994,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'integrityRefused':
           'Le contrôle anti-robot de Twitch a refusé cette action. Connectez une session Twitch dans Paramètres › Compte, puis réessayez.',
       'tvSessionRefused':
-          'Twitch a refusé cette action avec l’erreur « failed integrity check ».',
+          'Twitch a refusé cette action avec l’erreur « failed integrity check ». Réessayez dans quelques minutes.',
       'tvSessionExpired':
           'Votre session Twitch a expiré. Reconnectez-la, puis réessayez.',
       'notAuthenticated':

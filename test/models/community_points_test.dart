@@ -75,12 +75,14 @@ void main() {
     expect(refused.status, PointsActionStatus.tvSessionRefused);
     expect(
       refused.message,
-      'Twitch refused this with the error “failed integrity check”.',
+      'Twitch refused this with the error “failed integrity check”. '
+      'Try again in a few minutes.',
     );
     expect(
       refused.text(french),
       'Twitch a refusé cette action avec l’erreur '
-      '«\u00a0failed integrity check\u00a0».',
+      '«\u00a0failed integrity check\u00a0». '
+      'Réessayez dans quelques minutes.',
     );
     expect(refused.needsTvConnect, isFalse);
     expect(expired.status, PointsActionStatus.tvSessionExpired);

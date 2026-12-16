@@ -994,7 +994,8 @@ void main() {
 
       expect(
         find.text(
-          'Twitch refused this with the error “failed integrity check”.',
+          'Twitch refused this with the error “failed integrity check”. '
+          'Try again in a few minutes.',
         ),
         findsOneWidget,
       );
