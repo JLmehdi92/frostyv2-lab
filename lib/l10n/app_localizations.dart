@@ -10472,10 +10472,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{You need {points} more point} other{You need {points} more points}}'**
   String pointsRewardMissing({required int count, required String points});
 
-  /// Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.
+  /// Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name (integrityRefused: Twitch’s anti-bot check refused it and no Twitch session is connected; tvSessionRefused: refused even through the connected Twitch session; tvSessionExpired: Twitch rejected the connected Twitch session); reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.
   ///
   /// In en, this message translates to:
-  /// **'{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.} other{Twitch refused: {reason}}}'**
+  /// **'{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} tvSessionRefused{Twitch refused this with the error “failed integrity check”.} tvSessionExpired{Your Twitch session expired. Reconnect it, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.} other{Twitch refused: {reason}}}'**
   String pointsResult({required String status, required String reason});
 
   /// Snackbar when the viewer spends channel points while the last spend still runs.

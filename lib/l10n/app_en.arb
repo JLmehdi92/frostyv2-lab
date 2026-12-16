@@ -9990,9 +9990,9 @@
       }
     }
   },
-  "pointsResult": "{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.} other{Twitch refused: {reason}}}",
+  "pointsResult": "{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} tvSessionRefused{Twitch refused this with the error “failed integrity check”.} tvSessionExpired{Your Twitch session expired. Reconnect it, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.} other{Twitch refused: {reason}}}",
   "@pointsResult": {
-    "description": "Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.",
+    "description": "Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name (integrityRefused: Twitch’s anti-bot check refused it and no Twitch session is connected; tvSessionRefused: refused even through the connected Twitch session; tvSessionExpired: Twitch rejected the connected Twitch session); reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.",
     "placeholders": {
       "status": {
         "type": "String",

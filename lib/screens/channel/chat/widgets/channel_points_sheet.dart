@@ -1081,7 +1081,7 @@ void _report(
         ? result.text(l)
         : result.redeemText(l, reward: redeemed.titleIn(l)),
     success: result.isSuccess,
-    action: result.status == PointsActionStatus.integrityRefused
+    action: result.needsTvConnect
         ? twitchTvConnectSnackAction(messenger.context)
         : null,
   );

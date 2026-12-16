@@ -929,7 +929,8 @@ abstract class ChannelEventsStoreBase with Store {
       // no to this client. Remembering it stops the control from inviting a
       // retry that cannot work: measured on 2026-07-31, eight taps in twelve
       // seconds all came back refused.
-      if (result.status == PointsActionStatus.integrityRefused) {
+      if (result.status == PointsActionStatus.integrityRefused ||
+          result.status == PointsActionStatus.tvSessionRefused) {
         runInAction(() => _integrityBlocked.add(what));
       }
 

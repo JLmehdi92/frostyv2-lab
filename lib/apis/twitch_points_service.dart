@@ -284,10 +284,11 @@ query OnsetCommunityPoints(\$login: String!) {
     String? document,
     String? operationName,
   }) async {
+    final trace = TwitchTvTrace();
     try {
       final data = await post<JsonMap>(
         kTwitchGqlUrl,
-        extra: TwitchTvSessionInterceptor.userAction,
+        extra: TwitchTvSessionInterceptor.tracedUserAction(trace),
         headers: {
           'Client-ID': kTwitchWebClientId,
           'Authorization': 'OAuth $authToken',
@@ -304,6 +305,10 @@ query OnsetCommunityPoints(\$login: String!) {
 
       final errors = data['errors'];
       if (errors is List && errors.isNotEmpty) {
+        if (trace.usedTvSession &&
+            TwitchTvSessionInterceptor.isIntegrityRefusal(data)) {
+          return PointsActionResult.tvSessionRefusedCode;
+        }
         final message = (errors.first as JsonMap?)?['message']?.toString();
         return message ?? 'unknown_error';
       }
@@ -321,7 +326,9 @@ query OnsetCommunityPoints(\$login: String!) {
     } on UnauthorizedException {
       // A refused token is not a network problem: the fix is to sign in
       // again, and "could not reach Twitch" would send the viewer elsewhere.
-      return 'unauthorized';
+      return trace.tvSessionRejected
+          ? PointsActionResult.tvSessionExpiredCode
+          : 'unauthorized';
     } catch (e) {
       if (kDebugMode) debugPrint('$operation failed: $e');
       return 'request_failed';

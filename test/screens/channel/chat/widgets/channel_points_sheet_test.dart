@@ -926,6 +926,39 @@ void main() {
       expect(find.widgetWithText(SnackBarAction, 'Connect'), findsOneWidget);
     });
 
+    testWidgets('a refusal through the connected Twitch session does not '
+        'ask to connect one', (tester) async {
+      when(
+        () => service.redeemReward(
+          channelId: any(named: 'channelId'),
+          reward: any(named: 'reward'),
+          authToken: any(named: 'authToken'),
+          userInput: any(named: 'userInput'),
+        ),
+      ).thenAnswer((_) async => PointsActionResult.tvSessionRefusedCode);
+      await pump(
+        tester,
+        const CommunityPointsContext(balance: 1000, rewards: [_hydrate]),
+        tvSession: TwitchTvSessionStore(
+          auth: _MockTvAuth(),
+          viewerId: () => '77',
+        ),
+      );
+
+      await tester.tap(find.text('Hydrate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Redeem'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Twitch refused this with the error “failed integrity check”.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBarAction), findsNothing);
+    });
+
     testWidgets('a channel without rewards says so', (tester) async {
       await pump(tester, const CommunityPointsContext(balance: 10));
 

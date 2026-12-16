@@ -342,6 +342,10 @@ enum PointsActionStatus {
 
   /// A refusal we have not seen before. [PointsActionResult.rawCode] has it.
   unknown,
+
+  tvSessionRefused,
+
+  tvSessionExpired,
 }
 
 /// The outcome of spending points.
@@ -361,7 +365,15 @@ class PointsActionResult {
   /// Ours, not Twitch's: nothing was sent, so nothing was refused.
   static const busyCode = 'busy';
 
+  static const tvSessionRefusedCode = 'tv_session_refused';
+
+  static const tvSessionExpiredCode = 'tv_session_expired';
+
   bool get isSuccess => status == PointsActionStatus.success;
+
+  bool get needsTvConnect =>
+      status == PointsActionStatus.integrityRefused ||
+      status == PointsActionStatus.tvSessionExpired;
 
   /// Classifies what [_mutate] returned.
   ///
@@ -374,6 +386,13 @@ class PointsActionResult {
   /// a wrong guess here silently relabels a real error.
   factory PointsActionResult.fromError(String? code) {
     if (code == null) return ok;
+
+    if (code == tvSessionRefusedCode) {
+      return PointsActionResult(PointsActionStatus.tvSessionRefused, code);
+    }
+    if (code == tvSessionExpiredCode) {
+      return PointsActionResult(PointsActionStatus.tvSessionExpired, code);
+    }
 
     final normalised = code.toLowerCase();
 

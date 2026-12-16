@@ -62,6 +62,44 @@ void main() {
     );
   });
 
+  test('a refusal through the connected Twitch session does not ask to '
+      'connect one, and an expired session asks to reconnect it', () {
+    final french = lookupAppLocalizations(const Locale('fr'));
+    final refused = PointsActionResult.fromError(
+      PointsActionResult.tvSessionRefusedCode,
+    );
+    final expired = PointsActionResult.fromError(
+      PointsActionResult.tvSessionExpiredCode,
+    );
+
+    expect(refused.status, PointsActionStatus.tvSessionRefused);
+    expect(
+      refused.message,
+      'Twitch refused this with the error “failed integrity check”.',
+    );
+    expect(
+      refused.text(french),
+      'Twitch a refusé cette action avec l’erreur '
+      '«\u00a0failed integrity check\u00a0».',
+    );
+    expect(refused.needsTvConnect, isFalse);
+    expect(expired.status, PointsActionStatus.tvSessionExpired);
+    expect(
+      expired.redeemText(L10n.english, reward: 'Hydrate'),
+      'Your Twitch session expired. Reconnect it, then try again.',
+    );
+    expect(
+      expired.text(french),
+      'Votre session Twitch a expiré. Reconnectez-la, puis réessayez.',
+    );
+    expect(expired.needsTvConnect, isTrue);
+    expect(
+      PointsActionResult.fromError('failed integrity check').needsTvConnect,
+      isTrue,
+    );
+    expect(PointsActionResult.fromError('unauthorized').needsTvConnect, isFalse);
+  });
+
   test('a redeem names its reward, words the refusals Twitch documents, '
       'and keeps any other code', () {
     final english = L10n.english;

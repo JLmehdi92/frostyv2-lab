@@ -7875,6 +7875,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'success': 'Done.',
       'integrityRefused':
           'Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.',
+      'tvSessionRefused':
+          'Twitch refused this with the error “failed integrity check”.',
+      'tvSessionExpired':
+          'Your Twitch session expired. Reconnect it, then try again.',
       'notAuthenticated':
           'Twitch rejected the login. Log in again to spend points.',
       'network':
