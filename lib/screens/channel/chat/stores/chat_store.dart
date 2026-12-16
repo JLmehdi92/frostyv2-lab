@@ -92,8 +92,9 @@ abstract class ChatStoreBase with Store {
   /// Splits an IRC frame into the lines handled at once and the lines held
   /// by the chat delay. Kept apart line by line, so a held message sharing
   /// a frame with a bypass line is not shown early. A `PING` must be
-  /// answered at once (a late PONG costs the connection) and a `RECONNECT`
-  /// is about the connection, not the chat; the commands in
+  /// answered at once (a late PONG costs the connection), a `RECONNECT` is
+  /// about the connection, not the chat, and the `001` welcome starts the
+  /// timer that releases held lines; the commands in
   /// [_delayBypassCommands] give the viewer immediate feedback.
   @visibleForTesting
   static ({String now, String held}) splitDelayedIrc(String data) {
@@ -112,7 +113,7 @@ abstract class ChatStoreBase with Store {
     if (line.startsWith('@')) {
       return parts.length >= 3 && _delayBypassCommands.contains(parts[2]);
     }
-    return parts.length >= 2 && parts[1] == 'RECONNECT';
+    return parts.length >= 2 && (parts[1] == 'RECONNECT' || parts[1] == '001');
   }
 
   Duration get _chatDelay =>

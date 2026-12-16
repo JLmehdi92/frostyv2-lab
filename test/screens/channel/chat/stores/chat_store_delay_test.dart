@@ -111,6 +111,42 @@ void main() {
     });
   });
 
+  for (final (name, configure) in [
+    ('a manual delay', (SettingsStore s) => s),
+    (
+      'an auto-synced delay',
+      (SettingsStore s) => s
+        ..autoSyncChatDelay = true
+        ..syncedChatDelay = 2,
+    ),
+  ]) {
+    test('with $name active at connect, chat shows on its own', () {
+      fakeAsync((async) {
+        configure(settings);
+        final store = createStore();
+        async.flushMicrotasks();
+        final irc = sockets.single;
+
+        irc.receive(
+          ':tmi.twitch.tv 001 justinfan888 :Welcome, GLHF!\r\n'
+          ':justinfan888!justinfan888@justinfan888.tmi.twitch.tv JOIN #channel',
+        );
+        irc.receive(_privmsg);
+        async.elapse(const Duration(seconds: 1));
+        expect(chatLines(store), isEmpty, reason: 'still held');
+
+        async.elapse(const Duration(seconds: 4));
+        expect(
+          store.messages.where((m) => m.tags['id'] == 'msg-1'),
+          hasLength(1),
+        );
+
+        store.dispose();
+        async.elapse(const Duration(seconds: 30));
+      });
+    });
+  }
+
   test('bypass lines leave a shared frame, held lines stay held', () {
     final split = ChatStoreBase.splitDelayedIrc(
       'PING :tmi.twitch.tv\r\n$_privmsg\r\n:tmi.twitch.tv RECONNECT\r\n',
