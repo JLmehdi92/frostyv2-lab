@@ -735,6 +735,59 @@ void main() {
       store.dispose();
     });
 
+    test('a goal first seen past its target shows again once the streamer '
+        'raises the target', () async {
+      final store = build();
+      await store.connect();
+      final reached = <CreatorGoal>[];
+      final sub = store.goalsReached.listen(reached.add);
+
+      HermesEvent live(String pubsub) {
+        final decoded = jsonDecode(pubsub) as Map<String, dynamic>;
+        return HermesEvent(
+          topic: 'creator-goals-events-v1.42',
+          type: decoded['type'] as String,
+          data: decoded['data'] as Map<String, dynamic>,
+        );
+      }
+
+      events
+        ..add(live(hermesGoalPastTarget))
+        ..add(
+          live(
+            hermesGoalPastTargetNext.replaceFirst(
+              '"targetContributions":100',
+              '"targetContributions":400',
+            ),
+          ),
+        );
+      await pumpEventQueue();
+      expect(store.goals.map((g) => g.id), ['3NAiO67h6fbhlqp65sHT9D09NaB']);
+      expect(store.goals.single.target, 400);
+      expect(store.bannerGoals.map((g) => g.id), [
+        '3NAiO67h6fbhlqp65sHT9D09NaB',
+      ]);
+      expect(reached, isEmpty);
+
+      events.add(
+        live(
+          hermesGoalPastTargetNext
+              .replaceFirst(
+                '"currentContributions":346',
+                '"currentContributions":400',
+              )
+              .replaceFirst(
+                '"targetContributions":100',
+                '"targetContributions":400',
+              ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(reached.map((g) => g.id), ['3NAiO67h6fbhlqp65sHT9D09NaB']);
+      await sub.cancel();
+      store.dispose();
+    });
+
     group('goals on open', () {
       ChannelEventsStore open(Object? body, {int status = 200}) {
         final dio = Dio();

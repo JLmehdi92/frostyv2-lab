@@ -1080,8 +1080,11 @@ abstract class ChannelEventsStoreBase with Store {
     }
     if (_endedGoals.contains(goal.id)) return;
     final known = _goals.where((g) => g.id == goal.id).firstOrNull;
-    if (known == null && goal.isReached && event.type != 'goal_achieved') {
-      _endedGoals.add(goal.id);
+    if (known == null &&
+        goal.isReached &&
+        (event.type != 'goal_achieved' ||
+            _goalsReachedUnseen.contains(goal.id))) {
+      _goalsReachedUnseen.add(goal.id);
       return;
     }
     if (goal.state == CreatorGoalState.ended) _endedGoals.add(goal.id);
@@ -1131,6 +1134,8 @@ abstract class ChannelEventsStoreBase with Store {
   final _celebratedGoals = <String>{};
 
   final _endedGoals = <String>{};
+
+  final _goalsReachedUnseen = <String>{};
 
   @observable
   Set<String> _hiddenGoals = const {};
