@@ -380,6 +380,7 @@ class _PanelState extends State<_Panel> {
           pointsName: pointsName,
         ),
         success: result.isSuccess,
+        action: _tvConnectAction(messenger, result),
       );
     }
     return result.isSuccess;
@@ -1090,11 +1091,16 @@ void _report(
         ? result.text(l)
         : result.redeemText(l, reward: redeemed.titleIn(l)),
     success: result.isSuccess,
-    action: result.needsTvConnect
-        ? twitchTvConnectSnackAction(messenger.context)
-        : null,
+    action: _tvConnectAction(messenger, result),
   );
 }
+
+SnackBarAction? _tvConnectAction(
+  ScaffoldMessengerState messenger,
+  PointsActionResult result,
+) => result.needsTvConnect
+    ? twitchTvConnectSnackAction(messenger.context)
+    : null;
 
 void _say(
   ScaffoldMessengerState messenger,

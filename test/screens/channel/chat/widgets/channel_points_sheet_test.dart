@@ -1410,6 +1410,34 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('an integrity refusal offers to connect a Twitch session', (
+      tester,
+    ) async {
+      when(
+        () => service.makePrediction(
+          eventId: any(named: 'eventId'),
+          outcomeId: any(named: 'outcomeId'),
+          points: any(named: 'points'),
+          authToken: any(named: 'authToken'),
+        ),
+      ).thenAnswer((_) async => 'failed integrity check');
+      await pump(
+        tester,
+        CommunityPointsContext(balance: 1000, predictions: [_prediction()]),
+        tvSession: TwitchTvSessionStore(
+          auth: _MockTvAuth(),
+          viewerId: () => '77',
+        ),
+      );
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bet 10'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('anti-bot check'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Connect'), findsOneWidget);
+    });
   });
 
   test('who created a prediction, as the moderator step names it', () {
