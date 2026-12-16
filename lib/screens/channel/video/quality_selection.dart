@@ -3,14 +3,17 @@ import 'package:onset/models/quality_ladder.dart';
 import 'package:onset/screens/channel/video/latency_stats.dart';
 
 /// Normalises a quality name so names saved by any engine compare equal
-/// (e.g. the web player's `1080p60 (source)` and IVS's `1080p60`).
+/// (e.g. the web player's `1080p60 (source)` or `1440p602k(Source)`, its
+/// resolution badge glued on, and IVS's `1080p60` or `1440p60`).
 String normalizeQualityName(String name) => name
     .replaceAll(_qualityParenthesis, '')
     .trim()
     .toLowerCase()
+    .replaceFirst(_qualityBadge, '')
     .replaceAll(_qualitySpaces, '_');
 
 final _qualityParenthesis = RegExp(r'\s*\(.*?\)');
+final _qualityBadge = RegExp(r'(?<=p\d*)\s*\dk$');
 final _qualitySpaces = RegExp(r'\s+');
 
 /// Twitch's name for the sound-only rendition.
@@ -78,7 +81,7 @@ final _qualityHeight = RegExp(r'(\d+)p(\d+)?');
 
 (int, int)? _qualityRank(String name) {
   if (normalizeQualityName(name) == kAudioOnlyQuality) return (0, 0);
-  final match = _qualityHeight.firstMatch(name);
+  final match = _qualityHeight.firstMatch(normalizeQualityName(name));
   if (match == null) return null;
   return (int.parse(match.group(1)!), int.parse(match.group(2) ?? '30'));
 }

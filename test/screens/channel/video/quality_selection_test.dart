@@ -10,6 +10,12 @@ void main() {
       expect(normalizeQualityName(' Audio_Only '), 'audio_only');
       expect(normalizeQualityName('Audio only'), 'audio_only');
     });
+
+    test('drops the web player\'s resolution badge', () {
+      expect(normalizeQualityName('1440p602k(Source)'), '1440p60');
+      expect(normalizeQualityName('2160p60 4K (Source)'), '2160p60');
+      expect(normalizeQualityName('1440p2k'), '1440p');
+    });
   });
 
   group('pickInitialQuality', () {
@@ -128,6 +134,7 @@ void main() {
       expect(isQualityDownSwitch('720p30', '720p60'), isFalse);
       expect(isQualityDownSwitch('source', '720p60'), isFalse);
       expect(isQualityDownSwitch('720p60', 'chunked'), isFalse);
+      expect(isQualityDownSwitch('1440p602k(Source)', '1440p60'), isFalse);
     });
   });
 }
