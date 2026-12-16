@@ -13004,7 +13004,7 @@ abstract class AppLocalizations {
   /// Snack bar after giving channel points to a community goal.
   ///
   /// In en, this message translates to:
-  /// **'{status, select, contributed{Thank you! Your points went to the goal.} notEnoughPoints{You don’t have enough points for this.} maxPerStream{You’ve given the most allowed for this stream. Try again next stream.} notOpen{This goal isn’t taking points right now.} refused{Twitch declined this contribution.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} signedOut{Log in again to contribute from ONSET.} other{Couldn’t reach Twitch. Try again.}}'**
+  /// **'{status, select, contributed{Thank you! Your points went to the goal.} notEnoughPoints{You don’t have enough points for this.} maxPerStream{You’ve given the most allowed for this stream. Try again next stream.} notOpen{This goal isn’t taking points right now.} refused{Twitch declined this contribution.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} signedOut{Log in again to contribute from ONSET.} other{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.}}'**
   String goalContributionResult({required String status});
 
   /// Title of the channel’s Community sheet (challenges, goals, and top supporters), opened from the points panel.

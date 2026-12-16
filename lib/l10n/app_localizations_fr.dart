@@ -10022,7 +10022,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'integrityRefused':
           'Le contrôle anti-robot de Twitch a refusé cette action. Connectez une session Twitch dans Paramètres › Compte, puis réessayez.',
       'signedOut': 'Reconnectez-vous pour contribuer depuis ONSET.',
-      'other': 'Impossible de joindre Twitch. Réessayez.',
+      'other':
+          'Impossible de joindre Twitch. Vérifiez votre solde avant de réessayer : l’action a peut-être abouti.',
     });
     return '$_temp0';
   }

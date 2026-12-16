@@ -9873,7 +9873,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'integrityRefused':
           'Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.',
       'signedOut': 'Log in again to contribute from ONSET.',
-      'other': 'Couldn’t reach Twitch. Try again.',
+      'other':
+          'Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.',
     });
     return '$_temp0';
   }
