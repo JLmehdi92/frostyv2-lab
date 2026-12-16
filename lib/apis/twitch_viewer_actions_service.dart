@@ -13,6 +13,7 @@ import 'package:onset/models/community_goal.dart';
 import 'package:onset/models/drop_campaign.dart';
 import 'package:onset/models/follow_result.dart';
 import 'package:onset/models/gif_picker.dart';
+import 'package:onset/models/resub_notification.dart';
 import 'package:onset/models/unban_request.dart';
 import 'package:onset/models/weekly_rewards.dart';
 
@@ -163,7 +164,7 @@ class TwitchViewerActionsService extends BaseApiClient {
     String? message,
   }) {
     final login = channelLogin.toLowerCase();
-    if (!_login.hasMatch(login) || !_opaqueId.hasMatch(tokenId)) {
+    if (!_login.hasMatch(login) || !ResubNotification.isUsableToken(tokenId)) {
       return _failedAtOnce(authToken);
     }
     final text = message?.trim() ?? '';
