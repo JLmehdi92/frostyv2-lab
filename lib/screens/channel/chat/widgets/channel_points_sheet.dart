@@ -878,11 +878,13 @@ class _EverySecond extends StatefulWidget {
     required this.ticking,
     required this.builder,
     this.until,
+    this.onEnd,
   });
 
   final bool ticking;
   final Widget Function(DateTime now) builder;
   final DateTime? until;
+  final VoidCallback? onEnd;
 
   @override
   State<_EverySecond> createState() => _EverySecondState();
@@ -916,7 +918,10 @@ class _EverySecondState extends State<_EverySecond> {
   void _tick() {
     setState(() {});
     final until = widget.until;
-    if (until != null && !until.isAfter(clock.now())) _timer?.cancel();
+    if (until != null && !until.isAfter(clock.now())) {
+      _timer?.cancel();
+      widget.onEnd?.call();
+    }
   }
 
   @override
@@ -1627,7 +1632,9 @@ class RewardRow extends StatelessWidget {
     if (left > Duration.zero) {
       return l.pointsRewardCooldown(time: formatTimeLeft(left));
     }
-    if (!reward.availableAt(now)) return l.pointsRewardSoldOut;
+    if (!reward.availableAt(now) && reward.cooldownExpiresAt == null) {
+      return l.pointsRewardSoldOut;
+    }
     return null;
   }
 
@@ -1635,6 +1642,7 @@ class RewardRow extends StatelessWidget {
   Widget build(BuildContext context) => _EverySecond(
     ticking: reward.cooldownLeft(clock.now()) > Duration.zero,
     until: reward.cooldownExpiresAt,
+    onEnd: store?.refreshPoints,
     builder: (now) => _row(context, now),
   );
 
@@ -1648,7 +1656,7 @@ class RewardRow extends StatelessWidget {
     // needing the numbers compared one by one.
     final costColor = affordable ? colors.text : colors.tertiary;
 
-    final dim = !affordable || unavailable != null;
+    final dim = !affordable || !reward.availableAt(now);
     final fade = motionDuration(
       context,
       dim ? OnsetMotion.exit : OnsetMotion.enter,

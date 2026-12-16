@@ -68,9 +68,7 @@ class PointsReward {
   }
 
   bool availableAt(DateTime now) =>
-      !isPaused &&
-      (isInStock || cooldownExpiresAt != null) &&
-      cooldownLeft(now) == Duration.zero;
+      !isPaused && isInStock && cooldownLeft(now) == Duration.zero;
 
   static PointsReward? tryParse(Map<String, dynamic> json) {
     final id = json['id'];

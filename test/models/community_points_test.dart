@@ -144,10 +144,34 @@ void main() {
         isFalse,
       );
       expect(reward.cooldownLeft(ends), Duration.zero);
-      expect(reward.availableAt(ends), isTrue);
+      expect(reward.availableAt(ends), isFalse);
       expect(
         reward.cooldownLeft(ends.add(const Duration(hours: 1))),
         Duration.zero,
+      );
+    });
+
+    test('a cooled reward is available again only once Twitch puts it back '
+        'in stock, since it may also have reached its stream limit', () {
+      final now = DateTime.utc(2026, 12, 15, 22, 46, 34);
+      expect(
+        PointsReward(
+          id: '8c265bad',
+          title: 'T',
+          cost: 1,
+          isInStock: false,
+          cooldownExpiresAt: DateTime.utc(2026, 12, 15, 22, 38, 20),
+        ).availableAt(now),
+        isFalse,
+      );
+      expect(
+        PointsReward.tryParse({
+          'id': '8c265bad',
+          'title': 'T',
+          'isInStock': true,
+          'cooldownExpiresAt': null,
+        })!.availableAt(now),
+        isTrue,
       );
     });
 

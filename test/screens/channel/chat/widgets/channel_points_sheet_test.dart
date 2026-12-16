@@ -230,6 +230,10 @@ void main() {
       expect(find.text('Available in 0:01'), findsOneWidget);
       expect(tile(tester, 'Hydrate'), isNull);
 
+      context = const CommunityPointsContext(
+        balance: 1000,
+        rewards: [PointsReward(id: 'cooling', title: 'Hydrate', cost: 100)],
+      );
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.textContaining('Available in'), findsNothing);
@@ -278,6 +282,71 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(find.textContaining('Available in'), findsNothing);
+    });
+
+    testWidgets('a cooled reward stays out of reach until Twitch puts it '
+        'back in stock', (tester) async {
+      final cooling = CommunityPointsContext(
+        balance: 1000,
+        rewards: [
+          PointsReward(
+            id: 'cooling',
+            title: 'Hydrate',
+            cost: 100,
+            isInStock: false,
+            cooldownExpiresAt: clock.now().add(const Duration(seconds: 1)),
+          ),
+        ],
+      );
+      await pump(tester, cooling);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      verify(
+        () => service.fetchContext(
+          userLogin: any(named: 'userLogin'),
+          authToken: any(named: 'authToken'),
+        ),
+      ).called(2);
+      expect(find.textContaining('Available in'), findsNothing);
+      expect(find.text('Sold out for this stream'), findsNothing);
+      expect(tile(tester, 'Hydrate'), isNull);
+    });
+
+    testWidgets('a cooled reward Twitch keeps out of stock is sold out', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(
+              id: 'cooling',
+              title: 'Hydrate',
+              cost: 100,
+              isInStock: false,
+              cooldownExpiresAt: clock.now().add(const Duration(seconds: 1)),
+            ),
+          ],
+        ),
+      );
+      context = const CommunityPointsContext(
+        balance: 1000,
+        rewards: [
+          PointsReward(
+            id: 'cooling',
+            title: 'Hydrate',
+            cost: 100,
+            isInStock: false,
+          ),
+        ],
+      );
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Sold out for this stream'), findsOneWidget);
+      expect(tile(tester, 'Hydrate'), isNull);
     });
 
     testWidgets('an hour-long cooldown shows its hours', (tester) async {
