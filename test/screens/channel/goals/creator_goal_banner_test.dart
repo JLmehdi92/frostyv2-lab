@@ -14,11 +14,12 @@ CreatorGoal _goal({
   CreatorGoalState state = CreatorGoalState.active,
   int current = 3,
   int target = 10,
+  String description = 'New camera',
 }) => CreatorGoal(
   id: id,
   kind: kind,
   state: state,
-  description: 'New camera',
+  description: description,
   current: current,
   target: target,
 );
@@ -47,6 +48,36 @@ void main() {
     expect(_progress('3 of 10'), findsOneWidget);
     expect(find.text('1/1'), findsNothing);
   });
+
+  for (final (locale, word, kindName) in [
+    (en, 'goal', 'Follower goal'),
+    (fr, 'objectif', 'Objectif de followers'),
+  ]) {
+    testWidgets('a goal without a description says "$word" once, '
+        '${locale.languageCode}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpLocalized(
+        tester,
+        Scaffold(
+          body: CreatorGoalBanner(
+            goals: () => [
+              _goal(kind: CreatorGoalKind.followers, description: ''),
+            ],
+          ),
+        ),
+        locale: locale,
+      );
+      final saying = tester
+          .widgetList<Text>(find.byType(Text))
+          .where((t) => (t.data ?? '').toLowerCase().contains(word));
+      expect(saying.map((t) => t.data), [kindName]);
+      expect(
+        find.bySemanticsLabel(RegExp('^$kindName, [^,]+\$')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+  }
 
   testWidgets('a reached goal marks itself in the deep accent on light', (
     tester,

@@ -81,7 +81,11 @@ class CreatorGoalRow extends StatelessWidget {
     final colors = SheetColors.of(context);
     final live = context.onsetColors.live;
     final reached = goal.isReached;
-    final title = reached ? l.goalReachedTitle : l.goalKindOther;
+    final title = reached
+        ? l.goalReachedTitle
+        : goal.description.isEmpty
+        ? null
+        : l.goalKindOther;
     final name = goal.description.isEmpty
         ? creatorGoalTitle(l, goal.kind)
         : goal.description;
@@ -95,9 +99,9 @@ class CreatorGoalRow extends StatelessWidget {
       glyph: reached ? SheetGlyphKind.check : SheetGlyphKind.flag,
       accent: reached ? live : null,
       tint: reached ? live.withValues(alpha: 0.14) : null,
-      title: title,
+      title: title ?? '',
       status: Text(ordinalText ?? ''),
-      semanticsLabel: [?ordinalText, title, name, progress].join(', '),
+      semanticsLabel: [?ordinalText, ?title, name, progress].join(', '),
       expanded: false,
       onToggle: () {
         HapticFeedback.selectionClick();

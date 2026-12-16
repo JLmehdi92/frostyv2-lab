@@ -122,18 +122,20 @@ class HighlightCardShell extends StatelessWidget {
                       children: [
                         ExcludeSemantics(child: tile),
                         const SizedBox(width: 9),
-                        ExcludeSemantics(
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontFamily: OnsetTokens.bodyFamily,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: colors.text,
+                        if (title.isNotEmpty) ...[
+                          ExcludeSemantics(
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                fontFamily: OnsetTokens.bodyFamily,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: colors.text,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 9),
+                          const SizedBox(width: 9),
+                        ],
                         Expanded(
                           child: DefaultTextStyle.merge(
                             style: SheetText.tabular(

@@ -6,15 +6,19 @@ import 'package:onset/screens/home/search/search.dart';
 
 import '../helpers/l10n.dart';
 
-CreatorGoal _goal(String id, CreatorGoalKind kind, {int current = 420}) =>
-    CreatorGoal(
-      id: id,
-      kind: kind,
-      state: CreatorGoalState.active,
-      description: 'Nouvelle caméra',
-      current: current,
-      target: 1000,
-    );
+CreatorGoal _goal(
+  String id,
+  CreatorGoalKind kind, {
+  int current = 420,
+  String description = 'Nouvelle caméra',
+}) => CreatorGoal(
+  id: id,
+  kind: kind,
+  state: CreatorGoalState.active,
+  description: description,
+  current: current,
+  target: 1000,
+);
 
 Map<String, Widget Function()> lot6Screens() => {
   'the goal banner': () => Scaffold(
@@ -26,8 +30,25 @@ Map<String, Widget Function()> lot6Screens() => {
       onDismiss: (_) {},
     ),
   ),
+  'the goal banner without a description in a 256 dp side chat': () => Scaffold(
+    body: Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: 256,
+        child: CreatorGoalBanner(
+          goals: () => [
+            _goal('a', CreatorGoalKind.newSubPoints, description: ''),
+            _goal('b', CreatorGoalKind.followers, description: ''),
+          ],
+          onDismiss: (_) {},
+        ),
+      ),
+    ),
+  ),
   'the search tag link': () => Scaffold(
-    body: Center(child: SearchTagLink(tag: 'Speedrun', onOpen: () {})),
+    body: Center(
+      child: SearchTagLink(tag: 'Speedrun', onOpen: () {}),
+    ),
   ),
   'the goal reached dialog': () => Scaffold(
     body: CreatorGoalDialog(
