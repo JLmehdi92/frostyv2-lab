@@ -727,9 +727,30 @@ void main() {
 
       expect(
         find.text(
-          'You’re logged in, but your balance needs the Twitch web token. '
-          'Log out and log in again to pick it up, or set it in Settings › '
-          'Video › Twitch web token (2K).',
+          'To see your balance, ONSET needs your Twitch web session. '
+          'Log out and log in again to connect it.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Log in to see your balance.'), findsNothing);
+    });
+
+    testWidgets('logged in with an expired Twitch web session: says the '
+        'balance needs it, not to log in', (tester) async {
+      final auth = _MockAuth();
+      when(() => auth.isLoggedIn).thenReturn(true);
+      when(() => auth.twitchWebToken).thenReturn('stale');
+      when(() => auth.webSessionExpired).thenReturn(true);
+      await pump(
+        tester,
+        const CommunityPointsContext(rewards: [_hydrate]),
+        auth: auth,
+      );
+
+      expect(
+        find.text(
+          'To see your balance, ONSET needs your Twitch web session. '
+          'Log out and log in again to connect it.',
         ),
         findsOneWidget,
       );

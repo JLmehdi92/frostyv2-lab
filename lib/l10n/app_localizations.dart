@@ -10274,10 +10274,10 @@ abstract class AppLocalizations {
   /// **'Log in to see your balance.'**
   String get pointsLogInForBalance;
 
-  /// The channel points sheet when the viewer is logged in to ONSET but ONSET has no Twitch web token, which the balance needs. Names the Settings › Video row « Twitch web token (2K) » (webTokenTitle) as it is on screen.
+  /// The channel points sheet when the viewer is logged in to ONSET but ONSET has no Twitch web session (web token), which the balance needs.
   ///
   /// In en, this message translates to:
-  /// **'You’re logged in, but your balance needs the Twitch web token. Log out and log in again to pick it up, or set it in Settings › Video › Twitch web token (2K).'**
+  /// **'To see your balance, ONSET needs your Twitch web session. Log out and log in again to connect it.'**
   String get pointsWebTokenForBalance;
 
   /// The heading of the prediction in the channel points sheet, while it takes bets.

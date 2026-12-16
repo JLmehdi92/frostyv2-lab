@@ -1678,7 +1678,7 @@
   "chatModBarReasonOptional": "Motif (facultatif)",
   "pointsChannelPoints": "Points de chaîne",
   "pointsLogInForBalance": "Connectez-vous pour voir votre solde.",
-  "pointsWebTokenForBalance": "Votre compte est connecté, mais votre solde nécessite le jeton web Twitch. Déconnectez-vous puis reconnectez-vous pour le récupérer, ou définissez-le dans Paramètres › Vidéo › Jeton web Twitch (2K).",
+  "pointsWebTokenForBalance": "Pour afficher votre solde, ONSET a besoin de votre session web Twitch. Déconnectez-vous puis reconnectez-vous pour la relier.",
   "pointsPredictionOpen": "Prédiction ouverte",
   "pointsPredictionLocked": "Prédiction verrouillée",
   "pointsRewards": "Récompenses",

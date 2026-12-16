@@ -7810,7 +7810,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pointsWebTokenForBalance =>
-      'Votre compte est connecté, mais votre solde nécessite le jeton web Twitch. Déconnectez-vous puis reconnectez-vous pour le récupérer, ou définissez-le dans Paramètres › Vidéo › Jeton web Twitch (2K).';
+      'Pour afficher votre solde, ONSET a besoin de votre session web Twitch. Déconnectez-vous puis reconnectez-vous pour la relier.';
 
   @override
   String get pointsPredictionOpen => 'Prédiction ouverte';

@@ -626,8 +626,11 @@ class _PanelState extends State<_Panel> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: Text(
                       switch (context.read<AuthStore?>()) {
-                        AuthStore(isLoggedIn: true, twitchWebToken: null) =>
-                          context.l10n.pointsWebTokenForBalance,
+                        AuthStore(isLoggedIn: true, twitchWebToken: null) ||
+                        AuthStore(
+                          isLoggedIn: true,
+                          webSessionExpired: true,
+                        ) => context.l10n.pointsWebTokenForBalance,
                         _ => context.l10n.pointsLogInForBalance,
                       },
                       style: SheetText.body.copyWith(color: colors.secondary),
