@@ -407,6 +407,14 @@ void main() {
         ),
         ViewerActionOutcome.failed,
       );
+      expect(
+        await service.shareResub(
+          channelLogin: 'somechannel',
+          tokenId: 'a' * 257,
+          authToken: 'tok',
+        ),
+        ViewerActionOutcome.failed,
+      );
       expect(requests, isEmpty);
     });
   });
