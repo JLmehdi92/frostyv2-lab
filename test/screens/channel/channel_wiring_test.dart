@@ -235,4 +235,18 @@ void main() {
   test('the resub prompt is no longer in the top stack', () {
     expect(code, isNot(contains('resubShare')));
   });
+
+  test('the resub prompt sits right above the chat input', () {
+    expect(
+      _code(
+        File(
+          'lib/screens/channel/chat/widgets/chat_bottom_bar.dart',
+        ).readAsStringSync(),
+      ),
+      contains(
+        'finalbottomBarContent=Column(children:['
+        'ResubShareBanner(chatStore:chatStore),',
+      ),
+    );
+  });
 }
