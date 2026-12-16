@@ -337,6 +337,24 @@ void main() {
     await finish(tester, chatStore);
   });
 
+  testWidgets('leaving the chat while the prompt closes still gives the '
+      'chat its room back', (tester) async {
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    final base = chatStore.bottomBarHeight;
+    await pumpAt(tester, chat(store, chatStore));
+    expect(chatStore.bottomBarHeight, greaterThan(base));
+
+    await tester.tap(find.byKey(ResubShareBanner.dismissKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(chatStore.bottomBarHeight, base);
+    await finish(tester, chatStore);
+  });
+
   testWidgets('share opens the dialog, and a share takes the prompt away', (
     tester,
   ) async {

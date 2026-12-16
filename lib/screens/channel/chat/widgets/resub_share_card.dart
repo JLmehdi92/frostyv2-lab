@@ -183,6 +183,7 @@ class _ResubShareBannerState extends State<ResubShareBanner> {
   @override
   void dispose() {
     _pending?.cancel();
+    _reported = null;
     _report(0);
     super.dispose();
   }
