@@ -1861,6 +1861,7 @@ abstract class ChatStoreBase with Store {
           _pendingArrival = null;
           messageBuffer.add(IRCMessage.raidWelcome(arrival));
         }
+        if (!_hasConnected && _hasActiveChatDelay) _startChatDelayCountdown();
 
         // Activate the message buffer.
         // Cancel any existing timer before creating a new one to prevent duplicates on reconnect.
@@ -2385,8 +2386,9 @@ abstract class ChatStoreBase with Store {
       ..ready.ignore();
     _armIrcWatchdog();
 
-    // Only show chat delay countdown on initial connection or video toggle, not on reconnects
-    if (!isReconnect && _hasActiveChatDelay) {
+    // Only show chat delay countdown here on a manual reconnect, not on
+    // automatic ones: the first connection shows it below the welcome
+    if (!isReconnect && _hasConnected && _hasActiveChatDelay) {
       _startChatDelayCountdown();
     }
 
