@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onset/models/community_highlights.dart';
 import 'package:onset/screens/channel/community_highlights/widgets/highlight_card_shell.dart';
 import 'package:onset/screens/channel/community_highlights/widgets/highlight_cards.dart';
+import 'package:onset/theme.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 
 final _start = DateTime.utc(2026, 10, 13, 20);
@@ -483,6 +484,27 @@ void main() {
         tester.getSize(find.byType(HighlightBar).first).height,
         greaterThanOrEqualTo(36),
       );
+    });
+
+    testWidgets('a hairline ring and no shadow', (tester) async {
+      await pump(tester, PollCard(poll: _poll(), card: card()));
+      final shell = find.byType(HighlightCardShell);
+      final material = tester.widget<Material>(
+        find.descendant(of: shell, matching: find.byType(Material)).first,
+      );
+      expect(
+        (material.shape! as RoundedRectangleBorder).side.width,
+        OnsetTokens.hairlineWidth,
+      );
+      expect(material.elevation, 0);
+      for (final box in tester.widgetList<DecoratedBox>(
+        find.descendant(of: shell, matching: find.byType(DecoratedBox)),
+      )) {
+        final decoration = box.decoration;
+        if (decoration is BoxDecoration) {
+          expect(decoration.boxShadow, isNull);
+        }
+      }
     });
 
     testWidgets('the chevron turns with the card', (tester) async {
