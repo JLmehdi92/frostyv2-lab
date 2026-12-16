@@ -1678,6 +1678,13 @@ class RewardRow extends StatelessWidget {
     if (!reward.availableAt(now) && reward.cooldownExpiresAt == null) {
       return l.pointsRewardSoldOut;
     }
+    if (balance case final balance? when balance < reward.cost) {
+      final missing = reward.cost - balance;
+      return l.pointsRewardMissing(
+        count: missing,
+        points: ChannelPointsSheet.formatPoints(missing),
+      );
+    }
     return null;
   }
 

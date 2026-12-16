@@ -7859,6 +7859,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsRewardSoldOut => 'Sold out for this stream';
 
   @override
+  String pointsRewardMissing({required int count, required String points}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You need $points more points',
+      one: 'You need $points more point',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String pointsResult({required String status, required String reason}) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'success': 'Done.',

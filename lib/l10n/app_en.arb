@@ -9976,6 +9976,20 @@
   "@pointsRewardSoldOut": {
     "description": "Under a channel points reward that reached its limit for the current live: it can't be redeemed until the next one. One line in a 360 dp row."
   },
+  "pointsRewardMissing": "{count, plural, one{You need {points} more point} other{You need {points} more points}}",
+  "@pointsRewardMissing": {
+    "description": "Under a channel points reward the viewer can't afford yet: how many points they still need. count is that number, points the same number as the row writes its cost. One line in a 360 dp row.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "37550"
+      },
+      "points": {
+        "type": "String",
+        "example": "37 550"
+      }
+    }
+  },
   "pointsResult": "{status, select, success{Done.} integrityRefused{Twitch’s anti-bot check refused this. Connect a Twitch session in Settings › Account, then try again.} notAuthenticated{Twitch rejected the login. Log in again to spend points.} network{Couldn’t reach Twitch. Check your balance before trying again: it may have gone through.} other{Twitch refused: {reason}}}",
   "@pointsResult": {
     "description": "Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.",

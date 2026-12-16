@@ -10466,6 +10466,12 @@ abstract class AppLocalizations {
   /// **'Sold out for this stream'**
   String get pointsRewardSoldOut;
 
+  /// Under a channel points reward the viewer can't afford yet: how many points they still need. count is that number, points the same number as the row writes its cost. One line in a 360 dp row.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{You need {points} more point} other{You need {points} more points}}'**
+  String pointsRewardMissing({required int count, required String points});
+
   /// Snackbar after spending channel points (a reward, a bet, the bonus). status is PointsActionStatus.name; reason is Twitch's own code for an unknown refusal (never translated), or pointsNoReason.
   ///
   /// In en, this message translates to:

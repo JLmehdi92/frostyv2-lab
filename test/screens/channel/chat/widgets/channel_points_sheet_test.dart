@@ -432,6 +432,56 @@ void main() {
       );
     });
 
+    for (final (locale, missing) in [
+      (en, 'You need 4 000 more points'),
+      (fr, 'Il vous manque 4 000 points'),
+    ]) {
+      testWidgets('a reward out of reach says how many points are missing '
+          '(${locale.languageCode})', (tester) async {
+        final semantics = tester.ensureSemantics();
+        const points = CommunityPointsContext(
+          balance: 1000,
+          rewards: [_hydrate, _pricey],
+        );
+        context = points;
+        await store.refreshPoints();
+        await pumpLocalized(
+          tester,
+          Scaffold(
+            body: ChannelPointsSheet(points: points, store: store),
+          ),
+          locale: locale,
+        );
+        await tester.pump();
+
+        expect(find.text(missing), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(missing)), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.text(missing)).style?.color,
+          SheetColors.of(tester.element(find.text(missing))).secondary,
+        );
+        expect(tile(tester, 'Pick a game'), isNull);
+        final hydrate = find.ancestor(
+          of: find.text('Hydrate'),
+          matching: find.byType(RewardRow),
+        );
+        expect(
+          find.descendant(of: hydrate, matching: find.byType(Text)),
+          findsNWidgets(2),
+        );
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('a single missing point is singular', (tester) async {
+      await pump(
+        tester,
+        const CommunityPointsContext(balance: 4999, rewards: [_pricey]),
+      );
+
+      expect(find.text('You need 1 more point'), findsOneWidget);
+    });
+
     testWidgets('the dialog shows the reward prompt', (tester) async {
       await pump(
         tester,
@@ -481,6 +531,11 @@ void main() {
               cost: 100000,
               isInStock: false,
             ),
+            const PointsReward(
+              id: 'm',
+              title: 'A reward still far out of reach for now',
+              cost: 137550,
+            ),
           ],
         );
         context = points;
@@ -497,7 +552,7 @@ void main() {
         await tester.pump();
 
         expect(tester.takeException(), isNull);
-        expect(find.byType(RewardRow), findsNWidgets(3));
+        expect(find.byType(RewardRow), findsNWidgets(4));
       });
     }
 

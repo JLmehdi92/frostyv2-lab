@@ -1710,6 +1710,7 @@
   "pointsRewardCooldown": "Disponible dans {time}",
   "pointsRewardPaused": "En pause",
   "pointsRewardSoldOut": "Épuisé pour ce live",
+  "pointsRewardMissing": "{count, plural, one{Il vous manque {points}\u00a0point} other{Il vous manque {points}\u00a0points}}",
   "pointsResult": "{status, select, success{C’est fait.} integrityRefused{Le contrôle anti-robot de Twitch a refusé cette action. Connectez une session Twitch dans Paramètres › Compte, puis réessayez.} notAuthenticated{Twitch a refusé la connexion. Reconnectez-vous pour dépenser des points.} network{Impossible de joindre Twitch. Vérifiez votre solde avant de réessayer\u00a0: l’action a peut-être abouti.} other{Twitch a refusé\u00a0: {reason}}}",
   "pointsBusy": "Déjà en cours.",
   "pointsNoReason": "aucune raison donnée",
