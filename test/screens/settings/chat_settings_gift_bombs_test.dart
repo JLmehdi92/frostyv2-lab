@@ -50,8 +50,8 @@ void main() {
     );
 
     final subtitle = find.text(
-      'Shows polls, predictions, pinned messages, gift bombs, raids, and your '
-      'resub to share above chat.',
+      'Shows polls, predictions, pinned messages, gift bombs, raids, creator '
+      'goals, and your resub to share above chat.',
     );
     await tester.scrollUntilVisible(
       subtitle,
