@@ -12131,7 +12131,7 @@ abstract class AppLocalizations {
   /// **'Goal'**
   String get goalKindOther;
 
-  /// Numbers a goal when the channel runs several at once, before its title on the goal banner (« 1/2 · Sub goal »).
+  /// Numbers a goal when the channel runs several at once, read by screen readers before its title on the goal banner (« 1/2, Sub goal »); not shown on screen.
   ///
   /// In en, this message translates to:
   /// **'{index}/{count}'**

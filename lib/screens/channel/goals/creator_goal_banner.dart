@@ -100,7 +100,10 @@ class CreatorGoalRow extends StatelessWidget {
           ? Text(
               l.goalReachedTitle,
               style: SheetText.tabular(
-                numbersStyle.copyWith(fontWeight: FontWeight.w600, color: live),
+                numbersStyle.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.text,
+                ),
               ),
             )
           : RollingNumber(
@@ -131,7 +134,7 @@ class CreatorGoalRow extends StatelessWidget {
                   child: ExcludeSemantics(
                     child: Text(
                       name,
-                      maxLines: goal.description.isEmpty ? 6 : 1,
+                      maxLines: goal.description.isEmpty ? 6 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: SheetText.body.copyWith(
                         color: colors.text,
@@ -141,7 +144,6 @@ class CreatorGoalRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (wide && ordinalText != null) Text(ordinalText),
               if (wide) numbers,
             ],
           ),
@@ -159,13 +161,6 @@ class CreatorGoalRow extends StatelessWidget {
                   spacing: 10,
                   children: [
                     Expanded(child: bar),
-                    if (ordinalText != null)
-                      Text(
-                        ordinalText,
-                        style: SheetText.tabular(
-                          SheetText.rowDetail.copyWith(color: colors.secondary),
-                        ),
-                      ),
                     numbers,
                   ],
                 ),

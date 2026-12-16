@@ -11690,7 +11690,7 @@
   },
   "goalOrdinal": "{index}/{count}",
   "@goalOrdinal": {
-    "description": "Numbers a goal when the channel runs several at once, before its title on the goal banner (« 1/2 · Sub goal »).",
+    "description": "Numbers a goal when the channel runs several at once, read by screen readers before its title on the goal banner (« 1/2, Sub goal »); not shown on screen.",
     "placeholders": {
       "index": {
         "type": "int",

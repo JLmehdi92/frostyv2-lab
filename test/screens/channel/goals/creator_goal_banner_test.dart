@@ -4,6 +4,7 @@ import 'package:mobx/mobx.dart';
 import 'package:onset/models/creator_goal.dart';
 import 'package:onset/screens/channel/goals/creator_goal_banner.dart';
 import 'package:onset/widgets/motion/rolling_number.dart';
+import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
 
 import '../../../helpers/l10n.dart';
@@ -57,7 +58,7 @@ void main() {
           goals: () => [
             _goal(
               id: 'a',
-              description: 'A brand new camera and a better microphone too',
+              description: 'A brand new camera',
             ),
             _goal(id: 'b', kind: CreatorGoalKind.followers),
           ],
@@ -72,8 +73,8 @@ void main() {
       matching: find.textContaining('A brand new camera'),
     );
     final row = tester.getCenter(name).dy;
+    expect(find.descendant(of: pin, matching: find.text('1/2')), findsNothing);
     for (final part in [
-      find.descendant(of: pin, matching: find.text('1/2')),
       find.descendant(of: pin, matching: _progress('3 of 10')),
       find.descendant(
         of: pin,
@@ -84,7 +85,7 @@ void main() {
     ]) {
       expect(tester.getCenter(part).dy, moreOrLessEquals(row, epsilon: 1));
     }
-    expect(tester.widget<Text>(name).maxLines, 1);
+    expect(tester.widget<Text>(name).maxLines, 2);
     expect(
       tester
           .getTopLeft(
@@ -197,7 +198,10 @@ void main() {
     expect(find.textContaining('Objectif atteint ·'), findsNothing);
     expect(_progress('250 sur 250'), findsNothing);
     final reached = tester.widget<Text>(find.text('Objectif atteint'));
-    expect(reached.style?.color, live);
+    expect(
+      reached.style?.color,
+      SheetColors.of(tester.element(find.text('Objectif atteint'))).text,
+    );
     expect(reached.style?.fontWeight, FontWeight.w600);
     expect(
       reached.style?.fontFeatures,
@@ -223,7 +227,9 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('numbers goals when several run at once', (tester) async {
+  testWidgets('numbers goals for screen readers only when several run at '
+      'once', (tester) async {
+    final semantics = tester.ensureSemantics();
     await pumpLocalized(
       tester,
       Scaffold(
@@ -236,8 +242,31 @@ void main() {
       ),
       locale: en,
     );
-    expect(find.text('1/2'), findsOneWidget);
-    expect(find.text('2/2'), findsOneWidget);
+    expect(find.text('1/2'), findsNothing);
+    expect(find.text('2/2'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('^1/2, ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^2/2, ')), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a long goal text gets two lines before it is cut', (
+    tester,
+  ) async {
+    const text =
+        'A brand new camera, a better microphone, more light and a desk '
+        'that does not wobble every time the chat gets loud';
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: CreatorGoalBanner(goals: () => [_goal(description: text)]),
+      ),
+      locale: en,
+      size: const Size(400, 844),
+    );
+    final name = find.text(text);
+    expect(tester.widget<Text>(name).maxLines, 2);
+    expect(tester.getSize(name).height, greaterThan(30));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('follows the store and opens the details', (tester) async {
