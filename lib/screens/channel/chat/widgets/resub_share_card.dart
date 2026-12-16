@@ -8,8 +8,8 @@ import 'package:onset/models/resub_notification.dart';
 import 'package:onset/screens/channel/chat/emote_menu/emote_menu_panel.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
-import 'package:onset/screens/channel_profile/widgets/profile_header.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/widgets/measured_height.dart';
 import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/motion/rolling_number.dart';
@@ -232,7 +232,7 @@ class _ResubShareBannerState extends State<ResubShareBanner> {
             ),
             child: !open
                 ? const SizedBox.shrink()
-                : ProfileMeasured(
+                : MeasuredHeight(
                     key: ValueKey(resub.tokenId),
                     onHeight: (height) => setState(() => _height = height),
                     child: Padding(
