@@ -9311,6 +9311,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goalKindFollowers => 'Objectif de followers';
 
   @override
+  String get goalKindBits => 'Objectif de Bits';
+
+  @override
   String get goalKindOther => 'Objectif';
 
   @override

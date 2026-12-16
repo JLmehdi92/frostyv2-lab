@@ -957,7 +957,10 @@ class _EverySecondState extends State<_EverySecond> {
     final until = widget.until;
     if (until != null && !until.isAfter(clock.now())) {
       _timer?.cancel();
-      _timer = Timer(_restockWait, () => setState(() {}));
+      _timer = Timer(_restockWait, () {
+        setState(() {});
+        widget.onEnd?.call();
+      });
       widget.onEnd?.call();
     }
   }

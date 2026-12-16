@@ -239,6 +239,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Available in'), findsNothing);
       expect(tile(tester, 'Hydrate'), isNotNull);
+      await tester.pump(const Duration(seconds: 6));
+      verify(
+        () => service.fetchContext(
+          userLogin: any(named: 'userLogin'),
+          authToken: any(named: 'authToken'),
+        ),
+      ).called(2);
       await tester.tap(find.text('Hydrate'));
       await tester.pumpAndSettle();
       expect(find.text('Spend 100 points?'), findsOneWidget);
@@ -317,6 +324,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sold out for this stream'), findsOneWidget);
       expect(tile(tester, 'Hydrate'), isNull);
+    });
+
+    testWidgets('a phone clock running ahead asks Twitch once more when the '
+        'wait ends', (tester) async {
+      await pump(
+        tester,
+        CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(
+              id: 'cooling',
+              title: 'Hydrate',
+              cost: 100,
+              isInStock: false,
+              cooldownExpiresAt: clock.now().add(const Duration(seconds: 1)),
+            ),
+          ],
+        ),
+      );
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      context = const CommunityPointsContext(
+        balance: 1000,
+        rewards: [_hydrate],
+      );
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Sold out for this stream'), findsNothing);
+      expect(tile(tester, 'Hydrate'), isNotNull);
+
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      verify(
+        () => service.fetchContext(
+          userLogin: any(named: 'userLogin'),
+          authToken: any(named: 'authToken'),
+        ),
+      ).called(3);
     });
 
     testWidgets('a cooldown long over with no stock back is sold out', (

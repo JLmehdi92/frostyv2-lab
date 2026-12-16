@@ -9179,6 +9179,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalKindFollowers => 'Follower goal';
 
   @override
+  String get goalKindBits => 'Bits goal';
+
+  @override
   String get goalKindOther => 'Goal';
 
   @override

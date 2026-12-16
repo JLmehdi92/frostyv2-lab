@@ -726,8 +726,7 @@ void main() {
         );
       await pumpEventQueue();
       expect(reached, isEmpty);
-      expect(store.goals.single.current, 345);
-      expect(store.goals.single.isReached, isTrue);
+      expect(store.goals, isEmpty);
 
       events.add(live(hermesGoalAchieved));
       await pumpEventQueue();
@@ -797,6 +796,9 @@ void main() {
           );
           async.flushMicrotasks();
           expect(reached, isEmpty);
+          expect(store.goals.map((g) => g.id), [
+            '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
+          ]);
 
           events.add(followers(2480000));
           async.flushMicrotasks();
@@ -920,16 +922,16 @@ void main() {
         });
       });
 
-      test('a goal already reached when it arrives goes too', () {
+      test('a goal already reached when it arrives is not shown', () {
         fakeAsync((async) {
           final store = build();
           unawaited(store.connect());
-          events.add(goal('goal_updated', current: 12));
+          events
+            ..add(goal('goal_updated', current: 12))
+            ..add(goal('goal_updated', current: 13));
           async.flushMicrotasks();
-          expect(ids(store), ['g']);
-
-          async.elapse(kReachedGoalShownFor);
           expect(store.bannerGoals, isEmpty);
+          expect(store.goals, isEmpty);
           store.dispose();
         });
       });
