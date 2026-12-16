@@ -435,6 +435,25 @@ void main() {
       verifyNoFetch();
     });
 
+    test('a reward that changed since it was read is read again', () async {
+      when(
+        () => points.redeemReward(
+          channelId: any(named: 'channelId'),
+          reward: any(named: 'reward'),
+          authToken: any(named: 'authToken'),
+          userInput: any(named: 'userInput'),
+        ),
+      ).thenAnswer((_) async => 'PROPERTIES_MISMATCH');
+      final store = build(tokenProvider: () async => 'tok');
+
+      final result = await store.redeemReward(_reward);
+
+      expect(result.rawCode, 'PROPERTIES_MISMATCH');
+      verify(
+        () => points.fetchContext(userLogin: 'streamer', authToken: 'tok'),
+      ).called(1);
+    });
+
     test('a request that throws still frees the controls', () async {
       when(
         () => points.redeemReward(

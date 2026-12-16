@@ -84,6 +84,14 @@ void main() {
       redeem('NOT_ENOUGH_POINTS', french),
       'Vous n’avez pas assez de points pour cette récompense.',
     );
+    expect(
+      redeem('PROPERTIES_MISMATCH'),
+      'This reward just changed. Check it, then try again.',
+    );
+    expect(
+      redeem('PROPERTIES_MISMATCH', french),
+      'Cette récompense vient de changer. Vérifiez-la, puis réessayez.',
+    );
     for (final code in const [
       'NOT_FOUND',
       'FORBIDDEN',

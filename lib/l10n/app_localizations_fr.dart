@@ -7936,7 +7936,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'NOT_ENOUGH_POINTS':
           'Vous n’avez pas assez de points pour cette récompense.',
       'PROPERTIES_MISMATCH':
-          'Cette récompense vient de changer. Fermez ce panneau, puis rouvrez-le.',
+          'Cette récompense vient de changer. Vérifiez-la, puis réessayez.',
       'DUPLICATE_TRANSACTION': 'Cet échange a déjà été effectué.',
       'TRANSACTION_IN_PROGRESS': 'Cet échange est déjà en cours.',
       'DISABLED': 'Le streamer a désactivé cette récompense.',

@@ -7828,7 +7828,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'FORBIDDEN': 'You can’t redeem this reward on this channel.',
       'NOT_ENOUGH_POINTS': 'You don’t have enough points for this reward.',
       'PROPERTIES_MISMATCH':
-          'This reward just changed. Close this panel and open it again.',
+          'This reward just changed. Check it, then try again.',
       'DUPLICATE_TRANSACTION': 'This redemption already went through.',
       'TRANSACTION_IN_PROGRESS': 'This redemption is already in progress.',
       'DISABLED': 'The streamer turned this reward off.',

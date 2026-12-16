@@ -918,9 +918,12 @@ abstract class ChannelEventsStoreBase with Store {
 
       final result = PointsActionResult.fromError(await send(token));
 
-      // Only on success: a refused action changed nothing server-side, and a
-      // refetch would just spend a request to confirm the balance is the same.
-      if (result.isSuccess) await refreshPoints();
+      // On success, or when Twitch says the reward changed: any other refusal
+      // changed nothing server-side, and a refetch would just spend a request
+      // to confirm the balance is the same.
+      if (result.isSuccess || result.rawCode == 'PROPERTIES_MISMATCH') {
+        await refreshPoints();
+      }
 
       // An integrity refusal is not a transient failure — it is Twitch saying
       // no to this client. Remembering it stops the control from inviting a

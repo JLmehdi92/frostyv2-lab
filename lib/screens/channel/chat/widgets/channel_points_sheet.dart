@@ -1886,7 +1886,7 @@ class RewardRow extends StatelessWidget {
     if (result.isSuccess) {
       _say(messenger, messenger.context.l10n.emoteUnlockDone, success: true);
     } else {
-      _report(messenger, result);
+      _report(messenger, result, redeemed: reward);
     }
   }
 
