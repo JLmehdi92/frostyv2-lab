@@ -404,8 +404,15 @@ class PointsActionResult {
           reason: rawCode ?? l.pointsNoReason,
         );
 
-  String redeemText(AppLocalizations l, {required String reward}) =>
-      isSuccess ? l.pointsRedeemed(reward: reward) : text(l);
+  String redeemText(AppLocalizations l, {required String reward}) {
+    if (isSuccess) return l.pointsRedeemed(reward: reward);
+    final code = rawCode;
+    return status == PointsActionStatus.unknown &&
+            code != null &&
+            code != busyCode
+        ? l.pointsRedeemRefused(code: code)
+        : text(l);
+  }
 
   /// [text] in the language on screen.
   String get message => text(L10n.current);

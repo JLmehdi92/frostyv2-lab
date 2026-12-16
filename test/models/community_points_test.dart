@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/community_points.dart';
 
 import '../fixtures/prediction_gql_payloads.dart';
@@ -48,7 +49,8 @@ void main() {
     );
     expect(
       PointsActionResult.fromError('request_failed').message,
-      'Couldn’t reach Twitch. Try again.',
+      'Couldn’t reach Twitch. Check your balance before trying again: it may '
+      'have gone through.',
     );
     expect(
       PointsActionResult.fromError('NOT_ENOUGH_POINTS').message,
@@ -58,6 +60,58 @@ void main() {
       const PointsActionResult(PointsActionStatus.unknown).message,
       'Twitch refused: no reason given',
     );
+  });
+
+  test('a redeem names its reward, words the refusals Twitch documents, '
+      'and keeps any other code', () {
+    final english = L10n.english;
+    final french = lookupAppLocalizations(const Locale('fr'));
+    String redeem(String? code, [AppLocalizations? l]) =>
+        PointsActionResult.fromError(
+          code,
+        ).redeemText(l ?? english, reward: 'Hydrate');
+
+    expect(redeem(null), 'Redeemed “Hydrate”');
+    expect(
+      redeem(null, french),
+      'Récompense échangée\u00a0: «\u00a0Hydrate\u00a0»',
+    );
+    expect(
+      redeem('MAX_PER_USER_PER_STREAM'),
+      'You’ve redeemed this reward as many times as this stream allows.',
+    );
+    expect(
+      redeem('NOT_ENOUGH_POINTS', french),
+      'Vous n’avez pas assez de points pour cette récompense.',
+    );
+    for (final code in const [
+      'NOT_FOUND',
+      'FORBIDDEN',
+      'NOT_ENOUGH_POINTS',
+      'PROPERTIES_MISMATCH',
+      'DUPLICATE_TRANSACTION',
+      'TRANSACTION_IN_PROGRESS',
+      'DISABLED',
+      'STREAM_NOT_LIVE',
+      'MAX_PER_STREAM',
+      'USER_BANNED',
+      'CHANNEL_SETTINGS',
+      'MESSAGE_IS_COMMAND',
+      'MAX_PER_USER_PER_STREAM',
+      'GLOBAL_COOLDOWN',
+    ]) {
+      for (final l in [english, french]) {
+        expect(redeem(code, l), isNot(contains(code)), reason: code);
+      }
+    }
+    expect(redeem('SOMETHING_NEW'), 'Twitch refused: SOMETHING_NEW');
+    expect(
+      redeem('SOMETHING_NEW', french),
+      'Twitch a refusé\u00a0: SOMETHING_NEW',
+    );
+    expect(redeem('busy'), 'Already in progress.');
+    expect(redeem('request_failed'), contains('Check your balance'));
+    expect(redeem('failed integrity check'), contains('anti-bot'));
   });
 
   group('PointsReward.tryParse', () {

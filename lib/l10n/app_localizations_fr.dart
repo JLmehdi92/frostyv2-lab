@@ -7928,6 +7928,36 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String pointsRedeemRefused({required String code}) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'NOT_FOUND': 'Cette récompense n’existe plus.',
+      'FORBIDDEN':
+          'Vous ne pouvez pas échanger cette récompense sur cette chaîne.',
+      'NOT_ENOUGH_POINTS':
+          'Vous n’avez pas assez de points pour cette récompense.',
+      'PROPERTIES_MISMATCH':
+          'Cette récompense vient de changer. Fermez ce panneau, puis rouvrez-le.',
+      'DUPLICATE_TRANSACTION': 'Cet échange a déjà été effectué.',
+      'TRANSACTION_IN_PROGRESS': 'Cet échange est déjà en cours.',
+      'DISABLED': 'Le streamer a désactivé cette récompense.',
+      'STREAM_NOT_LIVE':
+          'Cette récompense ne peut être échangée que pendant un live.',
+      'MAX_PER_STREAM': 'Cette récompense est épuisée pour ce live.',
+      'USER_BANNED':
+          'Un bannissement sur cette chaîne vous empêche d’échanger des récompenses.',
+      'CHANNEL_SETTINGS':
+          'Votre message contient une expression bloquée par cette chaîne.',
+      'MESSAGE_IS_COMMAND': 'Votre message ne peut pas commencer par « / ».',
+      'MAX_PER_USER_PER_STREAM':
+          'Vous avez atteint le nombre d’échanges autorisé pour cette récompense pendant ce live.',
+      'GLOBAL_COOLDOWN':
+          'Cette récompense n’est pas encore disponible. Réessayez dans un instant.',
+      'other': 'Twitch a refusé : $code',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String pointsRewardCooldown({required String time}) {
     return 'Disponible dans $time';
   }
@@ -7946,7 +7976,8 @@ class AppLocalizationsFr extends AppLocalizations {
           'Le contrôle anti-robot de Twitch a refusé cette action. Connectez une session Twitch dans Paramètres › Compte, puis réessayez.',
       'notAuthenticated':
           'Twitch a refusé la connexion. Reconnectez-vous pour dépenser des points.',
-      'network': 'Impossible de joindre Twitch. Réessayez.',
+      'network':
+          'Impossible de joindre Twitch. Vérifiez votre solde avant de réessayer : l’action a peut-être abouti.',
       'other': 'Twitch a refusé : $reason',
     });
     return '$_temp0';
