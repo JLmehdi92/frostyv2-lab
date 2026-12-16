@@ -43,10 +43,57 @@ void main() {
       Scaffold(body: CreatorGoalBanner(goals: () => [_goal()])),
       locale: en,
     );
-    expect(find.text('Goal'), findsOneWidget);
+    expect(find.text('Goal'), findsNothing);
     expect(find.text('New camera'), findsOneWidget);
     expect(_progress('3 of 10'), findsOneWidget);
     expect(find.text('1/1'), findsNothing);
+  });
+
+  testWidgets('a goal pin is one line over its bar', (tester) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: CreatorGoalBanner(
+          goals: () => [
+            _goal(
+              id: 'a',
+              description: 'A brand new camera and a better microphone too',
+            ),
+            _goal(id: 'b', kind: CreatorGoalKind.followers),
+          ],
+          onDismiss: (_) {},
+        ),
+      ),
+      locale: en,
+    );
+    final pin = find.byType(CreatorGoalRow).first;
+    final name = find.descendant(
+      of: pin,
+      matching: find.textContaining('A brand new camera'),
+    );
+    final row = tester.getCenter(name).dy;
+    for (final part in [
+      find.descendant(of: pin, matching: find.text('1/2')),
+      find.descendant(of: pin, matching: _progress('3 of 10')),
+      find.descendant(of: pin, matching: find.byTooltip('Hide goal')),
+    ]) {
+      expect(tester.getCenter(part).dy, moreOrLessEquals(row, epsilon: 1));
+    }
+    expect(tester.widget<Text>(name).maxLines, 1);
+    expect(
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: pin,
+              matching: find.byType(LinearProgressIndicator),
+            ),
+          )
+          .dy,
+      greaterThan(tester.getBottomLeft(name).dy),
+    );
+    for (final goal in tester.widgetList(find.byType(CreatorGoalRow))) {
+      expect(tester.getSize(find.byWidget(goal)).height, lessThanOrEqualTo(64));
+    }
   });
 
   for (final (locale, word, kindName) in [
@@ -69,8 +116,9 @@ void main() {
       );
       final saying = tester
           .widgetList<Text>(find.byType(Text))
-          .where((t) => (t.data ?? '').toLowerCase().contains(word));
-      expect(saying.map((t) => t.data), [kindName]);
+          .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+          .where((text) => text.toLowerCase().contains(word));
+      expect(saying, [kindName]);
       expect(
         find.bySemanticsLabel(RegExp('^$kindName, [^,]+\$')),
         findsOneWidget,
@@ -138,7 +186,9 @@ void main() {
     );
     runInAction(() => goals.value = [_goal(current: 10)]);
     await tester.pumpAndSettle();
-    expect(find.text('Goal reached'), findsOneWidget);
+    expect(find.textContaining('Goal reached'), findsOneWidget);
+    expect(find.textContaining('New camera'), findsOneWidget);
+    expect(tester.getSize(find.byType(CreatorGoalRow)).height, lessThan(64));
 
     await tester.tap(find.byType(CreatorGoalRow));
     await tester.pumpAndSettle();

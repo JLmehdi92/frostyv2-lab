@@ -45,6 +45,21 @@ Map<String, Widget Function()> lot6Screens() => {
       ),
     ),
   ),
+  'a reached goal in a 256 dp side chat': () => Scaffold(
+    body: Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: 256,
+        child: CreatorGoalBanner(
+          goals: () => [
+            _goal('a', CreatorGoalKind.subs, current: 1000),
+            _goal('b', CreatorGoalKind.followers),
+          ],
+          onDismiss: (_) {},
+        ),
+      ),
+    ),
+  ),
   'the search tag link': () => Scaffold(
     body: Center(
       child: SearchTagLink(tag: 'Speedrun', onOpen: () {}),

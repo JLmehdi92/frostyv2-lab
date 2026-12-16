@@ -94,45 +94,88 @@ class CreatorGoalRow extends StatelessWidget {
       null => null,
     };
     final progress = l.goalProgress(current: goal.current, target: goal.target);
-    return HighlightCardShell(
-      icon: Icons.flag_rounded,
-      glyph: reached ? SheetGlyphKind.check : SheetGlyphKind.flag,
-      accent: reached ? live : null,
-      tint: reached ? live.withValues(alpha: 0.14) : null,
-      title: title ?? '',
-      status: Text(ordinalText ?? ''),
-      semanticsLabel: [?ordinalText, ?title, name, progress].join(', '),
-      expanded: false,
-      onToggle: () {
-        HapticFeedback.selectionClick();
-        showCreatorGoalDetails(context, goal);
-      },
-      onDismiss: onDismiss,
-      dismissTooltip: l.goalHide,
-      headline: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Text(name),
-          Row(
-            spacing: 10,
+    final numbers = ExcludeSemantics(
+      child: RollingNumber(
+        progress,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w400,
+          height: 1.2,
+          color: colors.secondary,
+        ),
+      ),
+    );
+    final bar = _GoalBar(progress: goal.progress, reached: reached);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide =
+            constraints.maxWidth >= MediaQuery.textScalerOf(context).scale(300);
+        return HighlightCardShell(
+          icon: Icons.flag_rounded,
+          glyph: reached ? SheetGlyphKind.check : SheetGlyphKind.flag,
+          accent: reached ? live : null,
+          tint: reached ? live.withValues(alpha: 0.14) : null,
+          title: '',
+          status: Row(
+            spacing: 8,
             children: [
               Expanded(
-                child: _GoalBar(progress: goal.progress, reached: reached),
-              ),
-              RollingNumber(
-                progress,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  height: 1.2,
-                  color: colors.secondary,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: ExcludeSemantics(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          if (reached)
+                            TextSpan(
+                              text: '${l.goalReachedTitle} · ',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          TextSpan(text: name),
+                        ],
+                      ),
+                      maxLines: goal.description.isEmpty ? 6 : 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: SheetText.body.copyWith(
+                        color: colors.text,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
                 ),
               ),
+              if (wide && ordinalText != null) Text(ordinalText),
+              if (wide) numbers,
             ],
           ),
-        ],
-      ),
+          semanticsLabel: [?ordinalText, ?title, name, progress].join(', '),
+          expanded: false,
+          onToggle: () {
+            HapticFeedback.selectionClick();
+            showCreatorGoalDetails(context, goal);
+          },
+          onDismiss: onDismiss,
+          dismissTooltip: l.goalHide,
+          headline: wide
+              ? bar
+              : Row(
+                  spacing: 10,
+                  children: [
+                    Expanded(child: bar),
+                    if (ordinalText != null)
+                      Text(
+                        ordinalText,
+                        style: SheetText.tabular(
+                          SheetText.rowDetail.copyWith(color: colors.secondary),
+                        ),
+                      ),
+                    numbers,
+                  ],
+                ),
+        );
+      },
     );
   }
 }
