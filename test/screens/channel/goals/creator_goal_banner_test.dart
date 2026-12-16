@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobx/mobx.dart';
+import 'package:onset/l10n/app_localizations.dart';
 import 'package:onset/models/creator_goal.dart';
 import 'package:onset/screens/channel/goals/creator_goal_banner.dart';
 import 'package:onset/widgets/motion/rolling_number.dart';
@@ -100,6 +101,17 @@ void main() {
     for (final goal in tester.widgetList(find.byType(CreatorGoalRow))) {
       expect(tester.getSize(find.byWidget(goal)).height, lessThanOrEqualTo(64));
     }
+  });
+
+  test('a Bits goal is named like the other kinds', () {
+    expect(
+      creatorGoalTitle(lookupAppLocalizations(en), CreatorGoalKind.bits),
+      'Bits goal',
+    );
+    expect(
+      creatorGoalTitle(lookupAppLocalizations(fr), CreatorGoalKind.bits),
+      'Objectif de Bits',
+    );
   });
 
   for (final (locale, word, kindName) in [

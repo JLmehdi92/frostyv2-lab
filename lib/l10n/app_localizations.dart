@@ -12125,6 +12125,12 @@ abstract class AppLocalizations {
   /// **'Follower goal'**
   String get goalKindFollowers;
 
+  /// The title of a creator goal counting the Bits cheered since it started, on the goal banner and in its dialog. Bits is Twitch's name for its virtual currency and stays in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Bits goal'**
+  String get goalKindBits;
+
   /// The title of a creator goal of a kind ONSET does not know, on the goal banner and in its dialog.
   ///
   /// In en, this message translates to:

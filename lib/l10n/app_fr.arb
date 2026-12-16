@@ -1977,6 +1977,7 @@
   "goalKindNewSubs": "Objectif de nouveaux abonnements",
   "goalKindNewSubPoints": "Objectif de nouveaux points d’abonnement",
   "goalKindFollowers": "Objectif de followers",
+  "goalKindBits": "Objectif de Bits",
   "goalKindOther": "Objectif",
   "goalOrdinal": "{index}/{count}",
   "goalProgress": "{current} sur {target}",

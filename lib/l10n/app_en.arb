@@ -11684,6 +11684,10 @@
   "@goalKindFollowers": {
     "description": "The title of a creator goal counting followers, on the goal banner and in its dialog."
   },
+  "goalKindBits": "Bits goal",
+  "@goalKindBits": {
+    "description": "The title of a creator goal counting the Bits cheered since it started, on the goal banner and in its dialog. Bits is Twitch's name for its virtual currency and stays in English."
+  },
   "goalKindOther": "Goal",
   "@goalKindOther": {
     "description": "The title of a creator goal of a kind ONSET does not know, on the goal banner and in its dialog."

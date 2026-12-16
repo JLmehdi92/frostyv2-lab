@@ -18,6 +18,7 @@ String creatorGoalTitle(AppLocalizations l, CreatorGoalKind kind) =>
       CreatorGoalKind.newSubs => l.goalKindNewSubs,
       CreatorGoalKind.newSubPoints => l.goalKindNewSubPoints,
       CreatorGoalKind.followers => l.goalKindFollowers,
+      CreatorGoalKind.bits => l.goalKindBits,
       CreatorGoalKind.other => l.goalKindOther,
     };
 
