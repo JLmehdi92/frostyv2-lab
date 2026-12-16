@@ -81,6 +81,20 @@ void main() {
     await close(tester, store);
   });
 
+  testWidgets('a mention replaced at once by a word suggests its emotes', (
+    tester,
+  ) async {
+    final store = await open(tester);
+
+    store.textController.text = '@abd3';
+    expect(store.matchingEmotes, isEmpty);
+
+    store.textController.text = 'lol jam';
+    expect(store.matchingEmotes, [catUser, sevenCat]);
+
+    await close(tester, store);
+  });
+
   testWidgets('follows emote sets that change after typing', (tester) async {
     final store = await open(tester);
     final dispose = autorun((_) => store.matchingEmotes);
