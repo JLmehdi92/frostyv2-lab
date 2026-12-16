@@ -11686,7 +11686,7 @@
   },
   "goalReachedTitle": "Goal reached",
   "@goalReachedTitle": {
-    "description": "The title of the dialog that opens when the channel reaches a creator goal, and of the goal banner once the goal is reached."
+    "description": "The snack bar that says the channel reached a creator goal, the title of the goal's dialog once reached, and the words in place of the numbers (« 250 of 250 ») on a reached goal's banner above chat: keep it short."
   },
   "goalReachedBody": "The channel reached this goal. Thanks to everyone who chipped in!",
   "@goalReachedBody": {
@@ -12139,7 +12139,7 @@
   },
   "goalReachedDetails": "Details",
   "@goalReachedDetails": {
-    "description": "The snack bar that says a goal was reached while the video fills the screen or the viewer types: opens the goal."
+    "description": "The action of the snack bar that says a goal was reached: opens the goal."
   },
   "pollVoteSend": "Vote",
   "@pollVoteSend": {

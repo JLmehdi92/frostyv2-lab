@@ -1395,8 +1395,6 @@ class _VideoChatState extends State<VideoChat>
       resumed:
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       pip: _videoStore.isInPipMode,
-      fullScreen: context.isLandscape,
-      typing: _chatStore.textFieldFocusNode.hasFocus,
     );
     switch (presentation) {
       case GoalReachedPresentation.none:
@@ -1411,8 +1409,6 @@ class _VideoChatState extends State<VideoChat>
             ),
           ),
         );
-      case GoalReachedPresentation.dialog:
-        unawaited(showCreatorGoalDetails(context, goal));
     }
   }
 

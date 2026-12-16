@@ -209,19 +209,15 @@ class _GoalBar extends StatelessWidget {
   }
 }
 
-enum GoalReachedPresentation { dialog, notice, none }
+enum GoalReachedPresentation { notice, none }
 
 GoalReachedPresentation goalReachedPresentation({
   required bool routeCurrent,
   required bool resumed,
   required bool pip,
-  required bool fullScreen,
-  required bool typing,
-}) {
-  if (!routeCurrent || !resumed || pip) return GoalReachedPresentation.none;
-  if (fullScreen || typing) return GoalReachedPresentation.notice;
-  return GoalReachedPresentation.dialog;
-}
+}) => !routeCurrent || !resumed || pip
+    ? GoalReachedPresentation.none
+    : GoalReachedPresentation.notice;
 
 Future<void> showCreatorGoalDetails(BuildContext context, CreatorGoal goal) =>
     showDialog<void>(

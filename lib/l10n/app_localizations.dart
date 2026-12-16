@@ -12125,7 +12125,7 @@ abstract class AppLocalizations {
   /// **'{current} of {target}'**
   String goalProgress({required int current, required int target});
 
-  /// The title of the dialog that opens when the channel reaches a creator goal, and of the goal banner once the goal is reached.
+  /// The snack bar that says the channel reached a creator goal, the title of the goal's dialog once reached, and the words in place of the numbers (« 250 of 250 ») on a reached goal's banner above chat: keep it short.
   ///
   /// In en, this message translates to:
   /// **'Goal reached'**
@@ -12647,7 +12647,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} sub gifted here since you joined} other{{count} subs gifted here since you joined}}'**
   String pointsGiftedHere({required int count});
 
-  /// The snack bar that says a goal was reached while the video fills the screen or the viewer types: opens the goal.
+  /// The action of the snack bar that says a goal was reached: opens the goal.
   ///
   /// In en, this message translates to:
   /// **'Details'**
