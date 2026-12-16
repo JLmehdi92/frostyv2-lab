@@ -14,6 +14,7 @@ import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/screens/settings/stores/twitch_tv_session_store.dart';
 import 'package:onset/services/hermes_client.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
+import 'package:onset/widgets/sheet/sheet_glyph.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../helpers/l10n.dart';
@@ -311,6 +312,100 @@ void main() {
       expect(find.textContaining('Available in'), findsNothing);
       expect(find.text('Sold out for this stream'), findsNothing);
       expect(tile(tester, 'Hydrate'), isNull);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Sold out for this stream'), findsOneWidget);
+      expect(tile(tester, 'Hydrate'), isNull);
+    });
+
+    testWidgets('a cooldown long over with no stock back is sold out', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(
+              id: 'cooled',
+              title: 'Hydrate',
+              cost: 100,
+              isInStock: false,
+              cooldownExpiresAt: clock.now().subtract(
+                const Duration(minutes: 1),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Sold out for this stream'), findsOneWidget);
+    });
+
+    testWidgets('missing points come before a cooldown or a sold-out reward', (
+      tester,
+    ) async {
+      final soon = clock.now().add(const Duration(minutes: 1));
+      await pump(
+        tester,
+        CommunityPointsContext(
+          balance: 100,
+          rewards: [
+            const PointsReward(
+              id: 'p',
+              title: 'Stopped',
+              cost: 500,
+              isPaused: true,
+            ),
+            PointsReward(
+              id: 'c',
+              title: 'Cooling',
+              cost: 500,
+              isInStock: false,
+              cooldownExpiresAt: soon,
+            ),
+            const PointsReward(
+              id: 's',
+              title: 'Gone',
+              cost: 600,
+              isInStock: false,
+            ),
+            PointsReward(
+              id: 'a',
+              title: 'Cooling cheap',
+              cost: 50,
+              isInStock: false,
+              cooldownExpiresAt: soon,
+            ),
+            const PointsReward(
+              id: 'g',
+              title: 'Gone cheap',
+              cost: 50,
+              isInStock: false,
+            ),
+          ],
+        ),
+      );
+
+      String reason(String title) => tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.ancestor(
+                of: find.text(title),
+                matching: find.byType(RewardRow),
+              ),
+              matching: find.byType(Text),
+            ),
+          )
+          .last
+          .data!;
+
+      expect(reason('Stopped'), 'Paused');
+      expect(reason('Cooling'), 'You need 400 more points');
+      expect(reason('Gone'), 'You need 500 more points');
+      expect(reason('Cooling cheap'), 'Available in 1:00');
+      expect(reason('Gone cheap'), 'Sold out for this stream');
     });
 
     testWidgets('a cooled reward Twitch keeps out of stock is sold out', (
@@ -690,6 +785,23 @@ void main() {
         findsOneWidget,
       );
       expect(tile(tester, 'Request a song'), isNull);
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find.ancestor(
+                of: find.descendant(
+                  of: find.ancestor(
+                    of: find.text('Request a song'),
+                    matching: find.byType(RewardRow),
+                  ),
+                  matching: find.byType(SheetGlyph),
+                ),
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity,
+        1,
+      );
 
       answer.complete(null);
       await tester.pumpAndSettle();

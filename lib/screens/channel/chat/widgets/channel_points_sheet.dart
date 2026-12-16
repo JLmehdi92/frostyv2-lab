@@ -908,6 +908,8 @@ class WatchStreakCard extends StatelessWidget {
   }
 }
 
+const _restockWait = Duration(seconds: 5);
+
 class _EverySecond extends StatefulWidget {
   const _EverySecond({
     required this.ticking,
@@ -955,6 +957,7 @@ class _EverySecondState extends State<_EverySecond> {
     final until = widget.until;
     if (until != null && !until.isAfter(clock.now())) {
       _timer?.cancel();
+      _timer = Timer(_restockWait, () => setState(() {}));
       widget.onEnd?.call();
     }
   }
@@ -1652,12 +1655,14 @@ class RewardRow extends StatelessWidget {
   });
 
   /// What a tap does; null when the reward cannot be redeemed from here.
-  VoidCallback? onTapFor(BuildContext context) {
+  VoidCallback? onTapFor(BuildContext context) =>
+      store?.pointsActionInFlight == true ? null : _action(context);
+
+  VoidCallback? _action(BuildContext context) {
     final events = store;
     // Out of reach means no tap target: offering one that can only fail is
     // worse than offering none.
     if (events == null ||
-        events.pointsActionInFlight ||
         !reward.affordableWith(balance) ||
         !reward.availableAt(clock.now())) {
       return null;
@@ -1671,13 +1676,6 @@ class RewardRow extends StatelessWidget {
 
   String? _unavailable(AppLocalizations l, DateTime now) {
     if (reward.isPaused) return l.pointsRewardPaused;
-    final left = reward.cooldownLeft(now);
-    if (left > Duration.zero) {
-      return l.pointsRewardCooldown(time: formatTimeLeft(left));
-    }
-    if (!reward.availableAt(now) && reward.cooldownExpiresAt == null) {
-      return l.pointsRewardSoldOut;
-    }
     if (balance case final balance? when balance < reward.cost) {
       final missing = reward.cost - balance;
       return l.pointsRewardMissing(
@@ -1685,12 +1683,24 @@ class RewardRow extends StatelessWidget {
         points: ChannelPointsSheet.formatPoints(missing),
       );
     }
+    final left = reward.cooldownLeft(now);
+    if (left > Duration.zero) {
+      return l.pointsRewardCooldown(time: formatTimeLeft(left));
+    }
+    if (!reward.isInStock && !_restocking(now)) return l.pointsRewardSoldOut;
     return null;
+  }
+
+  bool _restocking(DateTime now) {
+    final ended = reward.cooldownExpiresAt;
+    return ended != null && now.isBefore(ended.add(_restockWait));
   }
 
   @override
   Widget build(BuildContext context) => _EverySecond(
-    ticking: reward.cooldownLeft(clock.now()) > Duration.zero,
+    ticking:
+        reward.cooldownLeft(clock.now()) > Duration.zero ||
+        (!reward.isInStock && _restocking(clock.now())),
     until: reward.cooldownExpiresAt,
     onEnd: store?.refreshPoints,
     builder: (now) => store == null
@@ -1702,7 +1712,8 @@ class RewardRow extends StatelessWidget {
     final colors = SheetColors.of(context);
     final affordable = reward.affordableWith(balance);
     final unavailable = _unavailable(context.l10n, now);
-    final onTap = onTapFor(context);
+    final action = _action(context);
+    final onTap = store?.pointsActionInFlight == true ? null : action;
     final panel = SheetPresentation.isPanel(context);
     // Dimmed when out of reach, so the list reads at a glance rather than
     // needing the numbers compared one by one.
@@ -1835,7 +1846,7 @@ class RewardRow extends StatelessWidget {
                     )
                   else
                     AnimatedOpacity(
-                      opacity: onTap == null ? 0 : 1,
+                      opacity: action == null ? 0 : 1,
                       duration: fade,
                       curve: OnsetMotion.standard,
                       child: SheetGlyph(
