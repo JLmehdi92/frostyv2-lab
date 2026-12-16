@@ -318,8 +318,8 @@ void main() {
     await finish(tester, chatStore);
   });
 
-  testWidgets('closing hides it for the session, the resub stays '
-      'shareable', (tester) async {
+  testWidgets('closing hides this offer for good, the resub stays '
+      'shareable, and a new offer shows again', (tester) async {
     final chatStore = chatWithEmotes();
     final store = await events(tester, resub);
     final base = chatStore.bottomBarHeight;
@@ -331,9 +331,23 @@ void main() {
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
     expect(chatStore.bottomBarHeight, base);
     expect(store.canShareResub, isTrue);
+    expect(
+      SettingsStore.fromJson(settings.toJson()).dismissedResubTokens,
+      ['t-1'],
+    );
+
     await pumpAt(tester, const SizedBox());
-    await pumpAt(tester, chat(store, chatStore));
+    final revisit = await events(tester, resub);
+    await pumpAt(tester, chat(revisit, chatStore));
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+
+    await pumpAt(tester, const SizedBox());
+    final next = await events(
+      tester,
+      const ResubNotification(months: 15, tokenId: 't-2'),
+    );
+    await pumpAt(tester, chat(next, chatStore));
+    expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
     await finish(tester, chatStore);
   });
 

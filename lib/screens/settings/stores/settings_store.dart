@@ -173,6 +173,16 @@ abstract class _SettingsStoreBase with Store {
     seenNewFeatures = [...seenNewFeatures, id];
   }
 
+  @JsonKey(defaultValue: <String>[])
+  @observable
+  List<String> dismissedResubTokens = const [];
+
+  @action
+  void dismissResub(String tokenId) {
+    if (dismissedResubTokens.contains(tokenId)) return;
+    dismissedResubTokens = [...dismissedResubTokens, tokenId];
+  }
+
   @JsonKey(defaultValue: false)
   @observable
   var hideViewerCount = false;

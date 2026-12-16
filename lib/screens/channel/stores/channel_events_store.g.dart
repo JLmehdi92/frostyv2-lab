@@ -100,30 +100,6 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     });
   }
 
-  late final _$_resubBannerDismissedAtom = Atom(
-    name: 'ChannelEventsStoreBase._resubBannerDismissed',
-    context: context,
-  );
-
-  bool get resubBannerDismissed {
-    _$_resubBannerDismissedAtom.reportRead();
-    return super._resubBannerDismissed;
-  }
-
-  @override
-  bool get _resubBannerDismissed => resubBannerDismissed;
-
-  @override
-  set _resubBannerDismissed(bool value) {
-    _$_resubBannerDismissedAtom.reportWrite(
-      value,
-      super._resubBannerDismissed,
-      () {
-        super._resubBannerDismissed = value;
-      },
-    );
-  }
-
   late final _$_dropCampaignsAtom = Atom(
     name: 'ChannelEventsStoreBase._dropCampaigns',
     context: context,
@@ -606,18 +582,6 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     name: 'ChannelEventsStoreBase',
     context: context,
   );
-
-  @override
-  void dismissResubBanner() {
-    final _$actionInfo = _$ChannelEventsStoreBaseActionController.startAction(
-      name: 'ChannelEventsStoreBase.dismissResubBanner',
-    );
-    try {
-      return super.dismissResubBanner();
-    } finally {
-      _$ChannelEventsStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
 
   @override
   void _applyContentLabels(HermesEvent event) {
