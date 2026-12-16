@@ -347,8 +347,8 @@ class _ResubPrompt extends StatelessWidget {
       key: ResubShareBanner.dismissKey,
       tooltip: l.commonHide,
       style: IconButton.styleFrom(
-        fixedSize: const Size(40, 40),
-        minimumSize: const Size(40, 40),
+        fixedSize: const Size.square(kMinInteractiveDimension),
+        minimumSize: const Size.square(kMinInteractiveDimension),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
@@ -384,10 +384,10 @@ class _ResubPrompt extends StatelessWidget {
                 const SizedBox(width: 9),
                 Expanded(child: heading),
                 if (inline) ...[const SizedBox(width: 8), share],
-                close,
+                const SizedBox(width: 40, height: 40),
               ],
             );
-            return Padding(
+            final content = Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 12,
                 5,
@@ -409,6 +409,16 @@ class _ResubPrompt extends StatelessWidget {
                         ),
                       ],
                     ),
+            );
+            return Stack(
+              children: [
+                content,
+                PositionedDirectional(
+                  top: inline ? 3 : 1,
+                  end: 0,
+                  child: close,
+                ),
+              ],
             );
           },
         ),

@@ -5,6 +5,7 @@ import 'package:onset/screens/channel/community_highlights/widgets/highlight_car
 import 'package:onset/screens/channel/community_highlights/widgets/highlight_cards.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
+import 'package:onset/widgets/sheet/sheet_glyph.dart';
 
 final _start = DateTime.utc(2026, 10, 13, 20);
 
@@ -505,6 +506,33 @@ void main() {
           expect(decoration.boxShadow, isNull);
         }
       }
+    });
+
+    testWidgets('the close button takes 48 dp of taps, its glyph unmoved', (
+      tester,
+    ) async {
+      await pump(tester, PollCard(poll: _poll(), card: card()));
+      final shell = tester.getRect(find.byType(HighlightCardShell));
+      final close = find.ancestor(
+        of: find.byWidgetPredicate(
+          (w) => w is SheetGlyph && w.kind == SheetGlyphKind.close,
+        ),
+        matching: find.byType(IconButton),
+      );
+      final size = tester.getSize(close);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+      final glyph = tester.getCenter(
+        find.byWidgetPredicate(
+          (w) => w is SheetGlyph && w.kind == SheetGlyphKind.close,
+        ),
+      );
+      expect(glyph.dx, moreOrLessEquals(shell.right - 20));
+      expect(glyph.dy, moreOrLessEquals(shell.top + 22));
+      expect(
+        tester.getCenter(find.byType(AnimatedRotation)).dy,
+        moreOrLessEquals(shell.top + 22),
+      );
     });
 
     testWidgets('the chevron turns with the card', (tester) async {

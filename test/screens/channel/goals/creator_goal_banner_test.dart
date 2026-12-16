@@ -75,7 +75,12 @@ void main() {
     for (final part in [
       find.descendant(of: pin, matching: find.text('1/2')),
       find.descendant(of: pin, matching: _progress('3 of 10')),
-      find.descendant(of: pin, matching: find.byTooltip('Hide goal')),
+      find.descendant(
+        of: pin,
+        matching: find.byWidgetPredicate(
+          (w) => w is SheetGlyph && w.kind == SheetGlyphKind.close,
+        ),
+      ),
     ]) {
       expect(tester.getCenter(part).dy, moreOrLessEquals(row, epsilon: 1));
     }
@@ -331,10 +336,9 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byTooltip('Masquer l’objectif'), findsNWidgets(2));
-    expect(
-      tester.getSize(find.byTooltip('Masquer l’objectif').first).width,
-      greaterThanOrEqualTo(40),
-    );
+    final close = tester.getSize(find.byTooltip('Masquer l’objectif').first);
+    expect(close.width, greaterThanOrEqualTo(48));
+    expect(close.height, greaterThanOrEqualTo(48));
   });
 
   group('goalReachedPresentation', () {

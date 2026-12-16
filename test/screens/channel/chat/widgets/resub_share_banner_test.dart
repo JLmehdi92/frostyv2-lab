@@ -440,10 +440,9 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
-      expect(
-        tester.getSize(find.byKey(ResubShareBanner.dismissKey)).width,
-        greaterThanOrEqualTo(40),
-      );
+      final close = tester.getSize(find.byKey(ResubShareBanner.dismissKey));
+      expect(close.width, greaterThanOrEqualTo(48));
+      expect(close.height, greaterThanOrEqualTo(48));
       await finish(tester, chatStore);
     });
   }
