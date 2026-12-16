@@ -1062,6 +1062,7 @@ abstract class ChannelEventsStoreBase with Store {
       if (raw case {
         'id': final String id,
       } when event.type == 'goal_ended' || raw['state'] == 'ENDED') {
+        _endedGoals.add(id);
         _goals = [
           for (final known in _goals)
             if (known.id != id) known,
@@ -1069,6 +1070,7 @@ abstract class ChannelEventsStoreBase with Store {
       }
       return;
     }
+    if (goal.state == CreatorGoalState.ended) _endedGoals.add(goal.id);
     final known = _goals.where((g) => g.id == goal.id).firstOrNull;
     final wasReached = known?.isReached ?? false;
     final crossed = known != null || event.type == 'goal_achieved';
@@ -1099,9 +1101,12 @@ abstract class ChannelEventsStoreBase with Store {
       if (goals == null || _subscription == null) return;
       runInAction(() {
         for (final goal in goals) {
-          if (_goals.any((known) => known.id == goal.id)) continue;
+          if (goal.isReached ||
+              _endedGoals.contains(goal.id) ||
+              _goals.any((known) => known.id == goal.id)) {
+            continue;
+          }
           _goals = mergeCreatorGoal(_goals, goal);
-          _hideWhenReached(goal);
         }
       });
     } catch (e) {
@@ -1113,6 +1118,8 @@ abstract class ChannelEventsStoreBase with Store {
   List<CreatorGoal> _goals = const [];
 
   final _celebratedGoals = <String>{};
+
+  final _endedGoals = <String>{};
 
   @observable
   Set<String> _hiddenGoals = const {};

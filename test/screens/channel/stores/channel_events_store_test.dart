@@ -748,7 +748,8 @@ void main() {
         },
       );
 
-      test('the active goals show at once, a reached one is not said', () {
+      test('the active goals show at once, one already past its target '
+          'does not', () {
         fakeAsync((async) {
           final store = open(creatorGoalsResponse);
           final reached = <CreatorGoal>[];
@@ -756,13 +757,7 @@ void main() {
           unawaited(store.connect());
           async.elapse(_tick);
 
-          expect(store.bannerGoals.map((g) => g.id), [
-            '3NAiO67h6fbhlqp65sHT9D09NaB',
-            '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
-          ]);
-
-          async.elapse(kReachedGoalShownFor);
-          expect(store.bannerGoals.map((g) => g.id), [
+          expect(store.goals.map((g) => g.id), [
             '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
           ]);
 
@@ -798,11 +793,31 @@ void main() {
           events.add(followers(2473600));
           async.elapse(_tick);
 
-          expect(store.goals.map((g) => g.id), [
-            '3LgCXO6W3fvKyCm4RBYJIWDU3cd',
-            '3NAiO67h6fbhlqp65sHT9D09NaB',
-          ]);
-          expect(store.goals.first.current, 2473600);
+          expect(store.goals.single.id, '3LgCXO6W3fvKyCm4RBYJIWDU3cd');
+          expect(store.goals.single.current, 2473600);
+          store.dispose();
+        });
+      });
+
+      test('a goal Hermes ended before the read is not brought back', () {
+        fakeAsync((async) {
+          final store = open(creatorGoalsResponse);
+          unawaited(store.connect());
+          events.add(
+            HermesEvent(
+              topic: 'creator-goals-events-v1.124835948',
+              type: 'goal_ended',
+              data: {
+                'goal': {'id': '3LgCXO6W3fvKyCm4RBYJIWDU3cd'},
+              },
+            ),
+          );
+          async.elapse(_tick);
+
+          expect(
+            store.goals.map((g) => g.id),
+            isNot(contains('3LgCXO6W3fvKyCm4RBYJIWDU3cd')),
+          );
           store.dispose();
         });
       });
