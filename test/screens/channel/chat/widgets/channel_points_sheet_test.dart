@@ -11,6 +11,7 @@ import 'package:onset/models/community_points.dart';
 import 'package:onset/screens/channel/chat/widgets/channel_points_sheet.dart';
 import 'package:onset/screens/channel/chat/widgets/prediction_dialogs.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
+import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/twitch_tv_session_store.dart';
 import 'package:onset/services/hermes_client.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
@@ -61,6 +62,8 @@ Prediction _prediction({String status = 'ACTIVE'}) => Prediction(
 );
 
 class _MockTvAuth extends Mock implements TwitchTvAuthService {}
+
+class _MockAuth extends Mock implements AuthStore {}
 
 void main() {
   setUpAll(() => registerFallbackValue(_hydrate));
@@ -129,6 +132,7 @@ void main() {
     WidgetTester tester,
     CommunityPointsContext points, {
     TwitchTvSessionStore? tvSession,
+    AuthStore? auth,
   }) async {
     context = points;
     await store.refreshPoints();
@@ -137,12 +141,15 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      Provider<TwitchTvSessionStore?>.value(
-        value: tvSession,
-        child: MaterialApp(
-          navigatorKey: navigatorKey,
-          home: Scaffold(
-            body: ChannelPointsSheet(points: points, store: store),
+      Provider<AuthStore?>.value(
+        value: auth,
+        child: Provider<TwitchTvSessionStore?>.value(
+          value: tvSession,
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            home: Scaffold(
+              body: ChannelPointsSheet(points: points, store: store),
+            ),
           ),
         ),
       ),
@@ -705,6 +712,41 @@ void main() {
 
       expect(find.text('Log in to see your balance.'), findsOneWidget);
       expect(tile(tester, 'Hydrate'), isNull);
+    });
+
+    testWidgets('logged in without the Twitch web token: says the balance '
+        'needs it, not to log in', (tester) async {
+      final auth = _MockAuth();
+      when(() => auth.isLoggedIn).thenReturn(true);
+      when(() => auth.twitchWebToken).thenReturn(null);
+      await pump(
+        tester,
+        const CommunityPointsContext(rewards: [_hydrate]),
+        auth: auth,
+      );
+
+      expect(
+        find.text(
+          'You’re logged in, but your balance needs the Twitch web token. '
+          'Log out and log in again to pick it up, or set it in Settings › '
+          'Video › Twitch web token (2K).',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Log in to see your balance.'), findsNothing);
+    });
+
+    testWidgets('logged out: still asks to log in', (tester) async {
+      final auth = _MockAuth();
+      when(() => auth.isLoggedIn).thenReturn(false);
+      when(() => auth.twitchWebToken).thenReturn(null);
+      await pump(
+        tester,
+        const CommunityPointsContext(rewards: [_hydrate]),
+        auth: auth,
+      );
+
+      expect(find.text('Log in to see your balance.'), findsOneWidget);
     });
 
     testWidgets('a reward that asks for text waits for it', (tester) async {

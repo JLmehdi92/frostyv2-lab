@@ -7809,6 +7809,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pointsLogInForBalance => 'Connectez-vous pour voir votre solde.';
 
   @override
+  String get pointsWebTokenForBalance =>
+      'Votre compte est connecté, mais votre solde nécessite le jeton web Twitch. Déconnectez-vous puis reconnectez-vous pour le récupérer, ou définissez-le dans Paramètres › Vidéo › Jeton web Twitch (2K).';
+
+  @override
   String get pointsPredictionOpen => 'Prédiction ouverte';
 
   @override

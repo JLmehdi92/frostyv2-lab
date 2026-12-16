@@ -25,6 +25,7 @@ import 'package:onset/screens/channel/chat/widgets/viewer_rewards.dart';
 import 'package:onset/screens/channel/community_highlights/widgets/highlight_countdown.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/screens/settings/account/twitch_tv_connect_sheet.dart';
+import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/image_size.dart';
@@ -34,6 +35,7 @@ import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/sheet/onset_panel.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The channel points panel: balance, what the channel offers, and any
@@ -623,7 +625,11 @@ class _PanelState extends State<_Panel> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: Text(
-                      context.l10n.pointsLogInForBalance,
+                      switch (context.read<AuthStore?>()) {
+                        AuthStore(isLoggedIn: true, twitchWebToken: null) =>
+                          context.l10n.pointsWebTokenForBalance,
+                        _ => context.l10n.pointsLogInForBalance,
+                      },
                       style: SheetText.body.copyWith(color: colors.secondary),
                     ),
                   ),

@@ -7703,6 +7703,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsLogInForBalance => 'Log in to see your balance.';
 
   @override
+  String get pointsWebTokenForBalance =>
+      'You’re logged in, but your balance needs the Twitch web token. Log out and log in again to pick it up, or set it in Settings › Video › Twitch web token (2K).';
+
+  @override
   String get pointsPredictionOpen => 'Prediction — open';
 
   @override
