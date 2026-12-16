@@ -284,7 +284,29 @@ void main() {
       expect(find.text('Sold out for this stream'), findsOneWidget);
       expect(
         tester.widget<Text>(find.text('Paused')).style?.color,
-        SheetColors.of(tester.element(find.text('Paused'))).text,
+        SheetColors.of(tester.element(find.text('Paused'))).secondary,
+      );
+      expect(
+        tester
+            .widgetList<AnimatedOpacity>(
+              find.ancestor(
+                of: find.text('Paused'),
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .map((fade) => fade.opacity),
+        everyElement(1),
+      );
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find.ancestor(
+                of: find.text('Hydrate'),
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity,
+        0.5,
       );
       expect(tile(tester, 'Hydrate'), isNull);
       expect(tile(tester, 'Request a song'), isNull);

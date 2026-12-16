@@ -232,13 +232,7 @@ void main() {
     expect(code, contains('Observer(builder:(_)=>ChannelChatTopOverlay('));
   });
 
-  test('the resub banner sits above chat with the channel\'s own chat', () {
-    expect(
-      code,
-      contains(
-        'resubShare:ResubShareBanner(events:_eventsStore,'
-        'chatStore:_primaryChatStore,),',
-      ),
-    );
+  test('the resub prompt is no longer in the top stack', () {
+    expect(code, isNot(contains('resubShare')));
   });
 }

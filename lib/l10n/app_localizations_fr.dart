@@ -9700,8 +9700,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       months,
       locale: localeName,
-      other: 'Partagez votre abonnement de $months mois',
-      one: 'Partagez votre abonnement de $months mois',
+      other: 'Partagez votre abonnement de $months mois',
+      one: 'Partagez votre abonnement de $months mois',
     );
     return '$_temp0';
   }

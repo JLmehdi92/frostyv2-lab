@@ -13,6 +13,7 @@ import 'package:onset/screens/channel/chat/widgets/chat_character_counter.dart';
 import 'package:onset/screens/channel/chat/widgets/chat_restriction_bar.dart';
 import 'package:onset/screens/channel/chat/widgets/chat_warning_dialog.dart';
 import 'package:onset/screens/channel/chat/widgets/emote_text_span_builder.dart';
+import 'package:onset/screens/channel/chat/widgets/resub_share_card.dart';
 import 'package:onset/screens/channel/chat/widgets/unban_request_sheet.dart';
 import 'package:onset/screens/channel/video/player_glyph.dart';
 import 'package:onset/screens/settings/widgets/settings_kit.dart';
@@ -135,6 +136,7 @@ class ChatBottomBar extends StatelessWidget {
 
         final bottomBarContent = Column(
           children: [
+            ResubShareBanner(chatStore: chatStore),
             if (chatStore.auth.isLoggedIn)
               Observer(
                 builder: (_) => ChatRestrictionBar(

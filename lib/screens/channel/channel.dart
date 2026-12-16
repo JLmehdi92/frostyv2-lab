@@ -41,7 +41,6 @@ import 'package:onset/screens/channel/chat/widgets/chat_bottom_bar.dart';
 import 'package:onset/screens/channel/chat/widgets/chat_tabs.dart';
 import 'package:onset/screens/channel/chat/widgets/drops_card.dart';
 import 'package:onset/screens/channel/chat/widgets/overlay_chat_scope.dart';
-import 'package:onset/screens/channel/chat/widgets/resub_share_card.dart';
 import 'package:onset/screens/channel/community_highlights/gift_bomb_feed.dart';
 import 'package:onset/screens/channel/community_highlights/pinned_notice.dart';
 import 'package:onset/screens/channel/community_highlights/raid_departure.dart';
@@ -1692,10 +1691,6 @@ class _VideoChatState extends State<VideoChat>
                 bottomBarHeight: _chatStore.bottomBarHeight,
                 goals: () => _eventsStore.bannerGoals,
                 onDismissGoal: _eventsStore.dismissGoal,
-                resubShare: ResubShareBanner(
-                  events: _eventsStore,
-                  chatStore: _primaryChatStore,
-                ),
               ),
             ),
             Observer(

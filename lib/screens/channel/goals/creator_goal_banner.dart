@@ -3,8 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/creator_goal.dart';
-import 'package:onset/theme.dart';
+import 'package:onset/screens/channel/community_highlights/widgets/highlight_card_shell.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/widgets/motion/motion.dart';
+import 'package:onset/widgets/motion/reduce_motion.dart';
+import 'package:onset/widgets/motion/rolling_number.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
 
@@ -76,109 +79,54 @@ class CreatorGoalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final colors = SheetColors.of(context);
+    final live = context.onsetColors.live;
     final reached = goal.isReached;
-    final title = reached ? l.goalReachedTitle : creatorGoalTitle(l, goal.kind);
+    final title = reached ? l.goalReachedTitle : l.goalKindOther;
+    final name = goal.description.isEmpty
+        ? creatorGoalTitle(l, goal.kind)
+        : goal.description;
     final ordinalText = switch (ordinal) {
       final index? => l.goalOrdinal(index: index, count: count),
       null => null,
     };
     final progress = l.goalProgress(current: goal.current, target: goal.target);
-    void open() {
-      HapticFeedback.selectionClick();
-      showCreatorGoalDetails(context, goal);
-    }
-
-    return Material(
-      color: colors.dialog.withValues(alpha: 0.94),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OnsetTokens.radiusCard),
-        side: BorderSide(
-          color: reached
-              ? context.onsetColors.live.withValues(alpha: 0.45)
-              : colors.ring,
-          width: OnsetTokens.hairlineWidth,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
+    return HighlightCardShell(
+      icon: Icons.flag_rounded,
+      glyph: reached ? SheetGlyphKind.check : SheetGlyphKind.flag,
+      accent: reached ? live : null,
+      tint: reached ? live.withValues(alpha: 0.14) : null,
+      title: title,
+      status: Text(ordinalText ?? ''),
+      semanticsLabel: [?ordinalText, title, name, progress].join(', '),
+      expanded: false,
+      onToggle: () {
+        HapticFeedback.selectionClick();
+        showCreatorGoalDetails(context, goal);
+      },
+      onDismiss: onDismiss,
+      dismissTooltip: l.goalHide,
+      headline: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
         children: [
-          Expanded(
-            child: Semantics(
-              button: true,
-              onTap: open,
-              label: [?ordinalText, title, progress].join(', '),
-              excludeSemantics: true,
-              child: InkWell(
-                onTap: open,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    12,
-                    8,
-                    onDismiss == null ? 12 : 0,
-                    8,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 6,
-                    children: [
-                      Row(
-                        spacing: 8,
-                        children: [
-                          Icon(
-                            reached
-                                ? Icons.check_circle_rounded
-                                : Icons.flag_rounded,
-                            size: 16,
-                            color: reached
-                                ? context.onsetColors.live
-                                : colors.secondary,
-                          ),
-                          Expanded(
-                            child: Text(
-                              [?ordinalText, title].join(' · '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: SheetText.rowDetail.copyWith(
-                                color: colors.text,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            progress,
-                            style: SheetText.rowDetail.copyWith(
-                              color: colors.secondary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      _GoalBar(progress: goal.progress),
-                    ],
-                  ),
+          Text(name),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: _GoalBar(progress: goal.progress, reached: reached),
+              ),
+              RollingNumber(
+                progress,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  height: 1.2,
+                  color: colors.secondary,
                 ),
               ),
-            ),
+            ],
           ),
-          if (onDismiss case final dismiss?)
-            IconButton(
-              tooltip: l.goalHide,
-              style: IconButton.styleFrom(
-                fixedSize: const Size(40, 40),
-                minimumSize: const Size(40, 40),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: SheetGlyph(
-                SheetGlyphKind.close,
-                size: 14,
-                strokeWidth: 2.2,
-                color: colors.tertiary,
-              ),
-              onPressed: dismiss,
-            ),
         ],
       ),
     );
@@ -186,28 +134,37 @@ class CreatorGoalRow extends StatelessWidget {
 }
 
 class _GoalBar extends StatelessWidget {
-  const _GoalBar({required this.progress});
+  const _GoalBar({required this.progress, required this.reached});
 
   final double progress;
+  final bool reached;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(2),
-    child: SizedBox(
-      height: 4,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: progress),
-        duration: const Duration(milliseconds: 420),
-        curve: Curves.easeOutCubic,
-        builder: (context, value, _) => LinearProgressIndicator(
-          value: value,
-          minHeight: 4,
-          color: context.onsetColors.live,
-          backgroundColor: SheetColors.of(context).ring,
+  Widget build(BuildContext context) {
+    final colors = SheetColors.of(context);
+    final duration = motionDuration(context, const Duration(milliseconds: 420));
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(2),
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(
+          end: reached ? context.onsetColors.live : colors.secondary,
+        ),
+        duration: duration,
+        curve: OnsetMotion.standard,
+        builder: (context, color, _) => TweenAnimationBuilder<double>(
+          tween: Tween(end: progress),
+          duration: duration,
+          curve: OnsetMotion.standard,
+          builder: (context, value, _) => LinearProgressIndicator(
+            value: value,
+            minHeight: 4,
+            color: color,
+            backgroundColor: colors.ring,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 enum GoalReachedPresentation { dialog, notice, none }
@@ -252,7 +209,7 @@ class CreatorGoalDialog extends StatelessWidget {
               goal.description,
               style: SheetText.row.copyWith(color: colors.text),
             ),
-          _GoalBar(progress: goal.progress),
+          _GoalBar(progress: goal.progress, reached: reached),
           Text(
             l.goalProgress(current: goal.current, target: goal.target),
             style: SheetText.rowDetail.copyWith(color: colors.secondary),

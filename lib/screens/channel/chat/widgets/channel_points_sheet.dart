@@ -1648,25 +1648,33 @@ class RewardRow extends StatelessWidget {
     // needing the numbers compared one by one.
     final costColor = affordable ? colors.text : colors.tertiary;
 
+    final dim = !affordable || unavailable != null;
+    final fade = motionDuration(
+      context,
+      dim ? OnsetMotion.exit : OnsetMotion.enter,
+    );
+    Widget dimmed(Widget child) => AnimatedOpacity(
+      opacity: dim ? 0.5 : 1,
+      duration: fade,
+      curve: OnsetMotion.standard,
+      child: child,
+    );
+
     return Semantics(
       button: onTap != null,
       enabled: onTap != null,
-      child: Opacity(
-        opacity: affordable && unavailable == null ? 1 : 0.5,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: panel ? 56 : 60),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Row(
-                  spacing: 12,
-                  children: [
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: panel ? 56 : 60),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                spacing: 12,
+                children: [
+                  dimmed(
                     Container(
                       width: panel ? 34 : 36,
                       height: panel ? 34 : 36,
@@ -1685,12 +1693,14 @@ class RewardRow extends StatelessWidget {
                                   const SizedBox.shrink(),
                             ),
                     ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 3,
-                        children: [
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 3,
+                      children: [
+                        dimmed(
                           Text(
                             reward.titleIn(context.l10n),
                             maxLines: 2,
@@ -1702,6 +1712,8 @@ class RewardRow extends StatelessWidget {
                               color: colors.text,
                             ),
                           ),
+                        ),
+                        dimmed(
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             spacing: 5,
@@ -1724,32 +1736,42 @@ class RewardRow extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (unavailable != null)
-                            Text(
-                              unavailable,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: SheetText.tabular(
-                                TextStyle(
-                                  fontFamily: OnsetTokens.bodyFamily,
-                                  fontSize: panel ? 12 : 12.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: colors.text,
+                        ),
+                        AnimatedSize(
+                          duration: fade,
+                          curve: OnsetMotion.standard,
+                          alignment: AlignmentDirectional.topStart,
+                          child: unavailable == null
+                              ? const SizedBox(width: double.infinity)
+                              : Text(
+                                  unavailable,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: SheetText.tabular(
+                                    TextStyle(
+                                      fontFamily: OnsetTokens.bodyFamily,
+                                      fontSize: panel ? 12 : 12.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: colors.secondary,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    if (onTap != null)
-                      SheetGlyph(
-                        SheetGlyphKind.chevronRight,
-                        size: 18,
-                        strokeWidth: 2,
-                        color: colors.tertiary,
-                      ),
-                  ],
-                ),
+                  ),
+                  AnimatedOpacity(
+                    opacity: onTap == null ? 0 : 1,
+                    duration: fade,
+                    curve: OnsetMotion.standard,
+                    child: SheetGlyph(
+                      SheetGlyphKind.chevronRight,
+                      size: 18,
+                      strokeWidth: 2,
+                      color: colors.tertiary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1869,7 +1891,7 @@ class _RedeemDialogState extends State<_RedeemDialog> {
                 if (prompt.isNotEmpty)
                   Text(
                     prompt,
-                    style: SheetText.body.copyWith(color: colors.secondary),
+                    style: SheetText.body.copyWith(color: colors.body),
                   ),
                 if (needsInput)
                   SheetTextField(

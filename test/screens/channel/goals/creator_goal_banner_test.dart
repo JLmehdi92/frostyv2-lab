@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobx/mobx.dart';
 import 'package:onset/models/creator_goal.dart';
 import 'package:onset/screens/channel/goals/creator_goal_banner.dart';
+import 'package:onset/widgets/motion/rolling_number.dart';
+import 'package:onset/widgets/sheet/sheet_glyph.dart';
 
 import '../../../helpers/l10n.dart';
 
@@ -21,6 +23,9 @@ CreatorGoal _goal({
   target: target,
 );
 
+Finder _progress(String text) =>
+    find.byWidgetPredicate((w) => w is RollingNumber && w.text == text);
+
 void main() {
   testWidgets('shows nothing without a goal', (tester) async {
     await pumpLocalized(
@@ -37,8 +42,10 @@ void main() {
       Scaffold(body: CreatorGoalBanner(goals: () => [_goal()])),
       locale: en,
     );
-    expect(find.text('Sub goal'), findsOneWidget);
-    expect(find.text('3 of 10'), findsOneWidget);
+    expect(find.text('Goal'), findsOneWidget);
+    expect(find.text('New camera'), findsOneWidget);
+    expect(_progress('3 of 10'), findsOneWidget);
+    expect(find.text('1/1'), findsNothing);
   });
 
   testWidgets('a reached goal marks itself in the deep accent on light', (
@@ -57,7 +64,13 @@ void main() {
     await tester.pumpAndSettle();
     const live = Color(0xFF6B9E00);
     expect(
-      tester.widget<Icon>(find.byIcon(Icons.check_circle_rounded)).color,
+      tester
+          .widget<SheetGlyph>(
+            find.byWidgetPredicate(
+              (w) => w is SheetGlyph && w.kind == SheetGlyphKind.check,
+            ),
+          )
+          .color,
       live,
     );
     expect(
@@ -81,8 +94,8 @@ void main() {
       ),
       locale: en,
     );
-    expect(find.text('1/2 · Sub goal'), findsOneWidget);
-    expect(find.text('2/2 · Follower goal'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2/2'), findsOneWidget);
   });
 
   testWidgets('follows the store and opens the details', (tester) async {
@@ -99,7 +112,13 @@ void main() {
     await tester.tap(find.byType(CreatorGoalRow));
     await tester.pumpAndSettle();
     expect(find.byType(CreatorGoalDialog), findsOneWidget);
-    expect(find.text('New camera'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CreatorGoalDialog),
+        matching: find.text('New camera'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text(
         'The channel reached this goal. Thanks to everyone who chipped in!',
@@ -133,7 +152,10 @@ void main() {
         hasTapAction: true,
       ),
     );
-    expect(find.bySemanticsLabel('2/2, Sub goal, 3 of 10'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('2/2, Goal, New camera, 3 of 10'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Hide goal').last);
     await tester.pumpAndSettle();

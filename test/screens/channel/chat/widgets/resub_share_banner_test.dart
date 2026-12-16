@@ -9,15 +9,14 @@ import 'package:onset/apis/twitch_watch_streak_service.dart';
 import 'package:onset/models/community_points.dart';
 import 'package:onset/models/emotes.dart';
 import 'package:onset/models/resub_notification.dart';
-import 'package:onset/screens/channel/channel_top_overlays.dart';
 import 'package:onset/screens/channel/chat/emote_menu/emote_menu_section.dart';
 import 'package:onset/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
-import 'package:onset/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:onset/screens/channel/chat/widgets/resub_share_card.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/hermes_client.dart';
+import 'package:onset/widgets/motion/rolling_number.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../helpers/chat_store_harness.dart';
@@ -33,8 +32,6 @@ class MockViewerActions extends Mock implements TwitchViewerActionsService {}
 
 class MockCommunity extends Mock implements TwitchCommunityService {}
 
-class MockChatTabsStore extends Mock implements ChatTabsStore {}
-
 const _kappa = Emote(
   name: 'Kappa',
   zeroWidth: false,
@@ -47,7 +44,6 @@ void main() {
   late MockWatchStreakService streaks;
   late MockViewerActions actions;
   late MockCommunity community;
-  late MockChatTabsStore tabs;
   late SettingsStore settings;
 
   setUp(() {
@@ -55,9 +51,7 @@ void main() {
     streaks = MockWatchStreakService();
     actions = MockViewerActions();
     community = MockCommunity();
-    tabs = MockChatTabsStore();
     settings = SettingsStore.fromJson({});
-    when(() => tabs.showTabBar).thenReturn(false);
     when(
       () => points.fetchContext(
         userLogin: any(named: 'userLogin'),
@@ -91,7 +85,7 @@ void main() {
       ),
     ).thenAnswer((_) async => resub);
     final store = ChannelEventsStore(
-      channelId: '42',
+      channelId: '12345',
       channelLogin: 'streamer',
       channelName: 'Streamer',
       client: MockHermesClient(),
@@ -106,41 +100,53 @@ void main() {
     return store;
   }
 
-  Widget chat(
-    ChannelEventsStore store, {
-    ChatStore? chatStore,
-    double? width,
-    FocusNode? focus,
-  }) => Align(
-    alignment: Alignment.topRight,
-    child: SizedBox(
-      width: width,
-      height: 420,
-      child: Stack(
-        children: [
-          const SizedBox.expand(),
-          ChannelChatTopOverlay(
-            settingsStore: settings,
-            chatTabsStore: tabs,
-            bottomBarHeight: 56,
-            chatInputFocus: focus,
-            resubShare: ResubShareBanner(events: store, chatStore: chatStore),
-          ),
-          if (focus != null)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: TextField(focusNode: focus),
-            ),
-        ],
-      ),
-    ),
+  ChatStore newChat() => createTestChatStore(
+    settings: settings
+      ..showRecentMessages = false
+      ..autoSyncChatDelay = false
+      ..chatDelay = 0,
+    sockets: [],
   );
+
+  ChatStore chatWithEmotes() {
+    final chatStore = newChat();
+    when(() => chatStore.assetsStore.userEmoteSectionToEmotes).thenReturn({});
+    return chatStore;
+  }
+
+  Future<void> finish(WidgetTester tester, ChatStore chatStore) async {
+    await tester.pumpWidget(const SizedBox());
+    chatStore.dispose();
+    await tester.pump(const Duration(seconds: 30));
+  }
+
+  Widget chat(ChannelEventsStore store, ChatStore chatStore, {double? width}) =>
+      Provider<ChannelEventsStore?>.value(
+        value: store,
+        child: Align(
+          alignment: Alignment.bottomRight,
+          child: SizedBox(
+            width: width,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ResubShareBanner(chatStore: chatStore),
+                TextField(
+                  focusNode: chatStore.textFieldFocusNode,
+                  controller: chatStore.textController,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   Future<void> pumpAt(
     WidgetTester tester,
     Widget child, {
     Size size = const Size(360, 740),
     double textScale = 1,
+    bool reduceMotion = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -151,9 +157,10 @@ void main() {
         value: settings,
         child: MaterialApp(
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
             child: child!,
           ),
           home: Scaffold(body: child),
@@ -163,87 +170,179 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a shareable resub shows above chat', (tester) async {
-    final store = await events(
-      tester,
-      const ResubNotification(months: 14, tokenId: 't-1'),
-    );
-    await pumpAt(tester, chat(store));
+  const resub = ResubNotification(months: 14, tokenId: 't-1');
 
-    expect(find.text('Share your 14-month sub'), findsOneWidget);
+  Finder months(String text) =>
+      find.byWidgetPredicate((w) => w is RollingNumber && w.text == text);
+
+  testWidgets('a shareable resub shows right above the input, and the chat '
+      'makes room for it', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    final base = chatStore.bottomBarHeight;
+    await pumpAt(tester, chat(store, chatStore));
+
+    expect(find.bySemanticsLabel('Share your 14-month sub'), findsOneWidget);
     expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
     expect(
       tester.getSize(find.byKey(ResubShareBanner.shareKey)).height,
       greaterThanOrEqualTo(44),
     );
     expect(find.byTooltip('Hide'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byKey(ResubShareBanner.shareKey)).dy,
+      lessThan(tester.getTopLeft(find.byType(TextField)).dy),
+    );
+    expect(
+      chatStore.bottomBarHeight - base,
+      tester.getSize(find.byType(ResubShareBanner)).height,
+    );
+    semantics.dispose();
+    await finish(tester, chatStore);
+  });
+
+  testWidgets('the month count rolls in once, after the card is up', (
+    tester,
+  ) async {
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    chatStore.textController.text = 'GG';
+    await pumpAt(tester, chat(store, chatStore));
+    expect(find.byType(RollingNumber), findsNothing);
+    chatStore.textController.clear();
+    await tester.pump();
+
+    expect(months('13'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 360));
+    expect(months('14'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    chatStore.textFieldFocusNode.requestFocus();
+    await tester.pumpAndSettle();
+    chatStore.textFieldFocusNode.unfocus();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(months('14'), findsOneWidget);
+    expect(months('13'), findsNothing);
+    await finish(tester, chatStore);
+  });
+
+  testWidgets('no roll under reduce motion', (tester) async {
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    chatStore.textController.text = 'GG';
+    await pumpAt(tester, chat(store, chatStore), reduceMotion: true);
+    chatStore.textController.clear();
+    await tester.pump();
+
+    expect(months('14'), findsOneWidget);
+    expect(months('13'), findsNothing);
+    await tester.pumpAndSettle();
+    await finish(tester, chatStore);
   });
 
   testWidgets('nothing without a shareable resub', (tester) async {
+    final chatStore = chatWithEmotes();
     final store = await events(tester, null);
-    await pumpAt(tester, chat(store));
+    final base = chatStore.bottomBarHeight;
+    await pumpAt(tester, chat(store, chatStore));
 
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    expect(chatStore.bottomBarHeight, base);
+    await finish(tester, chatStore);
   });
 
   testWidgets('nothing while community highlights are off', (tester) async {
     settings.showCommunityHighlights = false;
-    final store = await events(
-      tester,
-      const ResubNotification(months: 14, tokenId: 't-1'),
-    );
-    await pumpAt(tester, chat(store));
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    await pumpAt(tester, chat(store, chatStore));
 
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    await finish(tester, chatStore);
   });
 
-  testWidgets('hidden while typing, back once the input closes', (
-    tester,
-  ) async {
-    final focus = FocusNode();
-    addTearDown(focus.dispose);
-    final store = await events(
-      tester,
-      const ResubNotification(months: 14, tokenId: 't-1'),
+  testWidgets('nothing in another channel\'s chat', (tester) async {
+    final chatStore = chatWithEmotes();
+    when(
+      () => community.getResubNotification(
+        channelId: any(named: 'channelId'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) async => resub);
+    final other = ChannelEventsStore(
+      channelId: '99',
+      channelLogin: 'other',
+      channelName: 'Other',
+      client: MockHermesClient(),
+      pointsService: points,
+      watchStreakService: streaks,
+      viewerActionsService: actions,
+      communityService: community,
+      tokenProvider: () async => 'tok',
     );
-    await pumpAt(tester, chat(store, focus: focus));
+    await other.refreshWatchStreak();
+    await tester.runAsync(pumpEventQueue);
+    await pumpAt(tester, chat(other, chatStore));
+
+    expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    await finish(tester, chatStore);
+  });
+
+  testWidgets('it steps aside while typing, and the chat gets its room back '
+      'once it has left', (tester) async {
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    await pumpAt(tester, chat(store, chatStore));
+    final shown = chatStore.bottomBarHeight;
     expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
 
-    focus.requestFocus();
+    chatStore.textFieldFocusNode.requestFocus();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(chatStore.bottomBarHeight, shown);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    expect(chatStore.bottomBarHeight, lessThan(shown));
+
+    chatStore.textController.text = 'GG';
+    chatStore.textFieldFocusNode.unfocus();
     await tester.pumpAndSettle();
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
 
-    focus.unfocus();
+    chatStore.textController.clear();
     await tester.pumpAndSettle();
     expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
+    expect(chatStore.bottomBarHeight, shown);
+    await finish(tester, chatStore);
   });
 
   testWidgets('closing hides it for the session, the resub stays '
       'shareable', (tester) async {
-    final store = await events(
-      tester,
-      const ResubNotification(months: 14, tokenId: 't-1'),
-    );
-    await pumpAt(tester, chat(store));
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    final base = chatStore.bottomBarHeight;
+    await pumpAt(tester, chat(store, chatStore));
 
     await tester.tap(find.byKey(ResubShareBanner.dismissKey));
     await tester.pumpAndSettle();
 
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    expect(chatStore.bottomBarHeight, base);
     expect(store.canShareResub, isTrue);
     await pumpAt(tester, const SizedBox());
-    await pumpAt(tester, chat(store));
+    await pumpAt(tester, chat(store, chatStore));
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    await finish(tester, chatStore);
   });
 
-  testWidgets('share opens the dialog, and a share takes the banner away', (
+  testWidgets('share opens the dialog, and a share takes the prompt away', (
     tester,
   ) async {
-    final store = await events(
-      tester,
-      const ResubNotification(months: 14, tokenId: 't-1'),
-    );
-    await pumpAt(tester, chat(store));
+    final chatStore = chatWithEmotes();
+    final store = await events(tester, resub);
+    await pumpAt(tester, chat(store, chatStore));
 
     await tester.tap(find.byKey(ResubShareBanner.shareKey));
     await tester.pumpAndSettle();
@@ -269,27 +368,19 @@ void main() {
     ).called(1);
     expect(find.text('Your sub was shared in chat.'), findsOneWidget);
     expect(find.byKey(ResubShareBanner.shareKey), findsNothing);
+    await finish(tester, chatStore);
   });
 
   testWidgets('the emote button puts an emote in the message', (tester) async {
-    final chatStore = createTestChatStore(
-      settings: settings
-        ..showRecentMessages = false
-        ..autoSyncChatDelay = false
-        ..chatDelay = 0,
-      sockets: [],
-    );
+    final chatStore = chatWithEmotes();
     final assets = chatStore.assetsStore;
     when(() => assets.recentEmotes).thenReturn(ObservableList<Emote>());
     when(() => assets.userEmoteToObject).thenReturn({'Kappa': _kappa});
     when(() => assets.userEmoteSectionToEmotes).thenReturn({
       UserEmoteSection.global: [_kappa],
     });
-    final store = await events(
-      tester,
-      const ResubNotification(months: 14, tokenId: 't-1'),
-    );
-    await pumpAt(tester, chat(store, chatStore: chatStore));
+    final store = await events(tester, resub);
+    await pumpAt(tester, chat(store, chatStore));
 
     await tester.tap(find.byKey(ResubShareBanner.shareKey));
     await tester.pumpAndSettle();
@@ -312,33 +403,39 @@ void main() {
         authToken: 'tok',
       ),
     ).called(1);
-
-    chatStore.dispose();
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 30));
+    await finish(tester, chatStore);
   });
 
   for (final (name, size, width) in [
     ('a 360 px phone', const Size(360, 740), 360.0),
-    ('a tablet in landscape', const Size(1280, 854), 320.0),
+    ('a tablet\'s 256 px side chat', const Size(1280, 854), 256.0),
   ]) {
     testWidgets('fits $name at twice the text', (tester) async {
-      final store = await events(
+      final chatStore = chatWithEmotes();
+      final store = await events(tester, resub);
+      await pumpAt(
         tester,
-        const ResubNotification(months: 14, tokenId: 't-1'),
+        chat(store, chatStore, width: width),
+        size: size,
+        textScale: 2,
       );
-      await pumpAt(tester, chat(store, width: width), size: size, textScale: 2);
 
       expect(tester.takeException(), isNull);
       expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(ResubShareBanner.dismissKey)).width,
+        greaterThanOrEqualTo(40),
+      );
+      await finish(tester, chatStore);
     });
   }
 
   for (final locale in sweepLocales) {
     for (final (name, size) in frenchScreenSizes) {
       for (final scale in frenchTextScales) {
-        testWidgets('the banner and its dialog at $name ×$scale'
+        testWidgets('the prompt and its dialog at $name ×$scale'
             '${sweepName(locale)}', (tester) async {
+          final chatStore = chatWithEmotes();
           final store = await events(
             tester,
             const ResubNotification(months: 12, tokenId: 't-1'),
@@ -346,7 +443,7 @@ void main() {
           final width = size.width > size.height ? 256.0 : size.width;
           await pumpLocalized(
             tester,
-            Scaffold(body: chat(store, width: width)),
+            Scaffold(body: chat(store, chatStore, width: width)),
             locale: locale,
             size: size,
             textScale: scale,
@@ -355,11 +452,12 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byKey(ResubShareBanner.shareKey), findsOneWidget);
-          await expectFrenchThroughout(tester, '$name ×$scale, banner');
+          await expectFrenchThroughout(tester, '$name ×$scale, prompt');
 
           await tester.tap(find.byKey(ResubShareBanner.shareKey));
           await tester.pumpAndSettle();
           await expectFrenchThroughout(tester, '$name ×$scale, dialog');
+          await finish(tester, chatStore);
         });
       }
     }

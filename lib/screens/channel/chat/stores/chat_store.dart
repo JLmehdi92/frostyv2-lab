@@ -1268,6 +1268,12 @@ abstract class ChatStoreBase with Store {
   @observable
   IRCMessage? replyingToMessage;
 
+  @readonly
+  var _promptHeight = 0.0;
+
+  @action
+  void reportPromptHeight(double height) => _promptHeight = height;
+
   /// Emotes matching the current autocomplete search term.
   @computed
   List<Emote> get matchingEmotes {
@@ -1339,7 +1345,7 @@ abstract class ChatStoreBase with Store {
       height += restriction.barHeight;
     }
 
-    return height;
+    return height + _promptHeight;
   }
 
   ChatStoreBase({

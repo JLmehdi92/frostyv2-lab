@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/apis/twitch_viewer_actions_service.dart';
@@ -6,11 +8,15 @@ import 'package:onset/models/resub_notification.dart';
 import 'package:onset/screens/channel/chat/emote_menu/emote_menu_panel.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/stores/channel_events_store.dart';
+import 'package:onset/screens/channel_profile/widgets/profile_header.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
+import 'package:onset/widgets/motion/rolling_number.dart';
 import 'package:onset/widgets/sheet/onset_panel.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
+import 'package:provider/provider.dart';
 
 class ResubShareCard extends StatelessWidget {
   const ResubShareCard({super.key, required this.resub, this.onShare});
@@ -129,54 +135,133 @@ Future<void> shareResubInChat(
     );
 }
 
-class ResubShareBanner extends StatelessWidget {
-  const ResubShareBanner({super.key, required this.events, this.chatStore});
+class ResubShareBanner extends StatefulWidget {
+  const ResubShareBanner({super.key, required this.chatStore});
 
-  final ChannelEventsStore events;
-  final ChatStore? chatStore;
+  final ChatStore chatStore;
 
   static const shareKey = ValueKey('resub-banner-share');
   static const dismissKey = ValueKey('resub-banner-dismiss');
 
   @override
-  Widget build(BuildContext context) => Observer(
-    builder: (context) {
-      final resub = events.showResubBanner ? events.resubNotification : null;
-      return AnimatedSwitcher(
-        duration: motionDuration(context, const Duration(milliseconds: 200)),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SizeTransition(
-            sizeFactor: animation,
-            axisAlignment: -1,
-            child: child,
-          ),
-        ),
-        child: resub == null
-            ? const SizedBox.shrink()
-            : Padding(
-                key: ValueKey(resub.tokenId),
-                padding: const EdgeInsets.only(top: 6),
-                child: _ResubBannerRow(
-                  resub: resub,
-                  onShare: () =>
-                      shareResubInChat(context, events, chatStore: chatStore),
-                  onDismiss: events.dismissResubBanner,
-                ),
-              ),
-      );
-    },
-  );
+  State<ResubShareBanner> createState() => _ResubShareBannerState();
 }
 
-class _ResubBannerRow extends StatelessWidget {
-  const _ResubBannerRow({
+class _ResubShareBannerState extends State<ResubShareBanner> {
+  final _rolled = <String>{};
+  var _height = 0.0;
+  double? _reported;
+  Timer? _pending;
+
+  void _report(double height, {Duration delay = Duration.zero}) {
+    if (_reported == height) return;
+    final shrinks = height < (_reported ?? 0);
+    _reported = height;
+    _pending?.cancel();
+    final chat = widget.chatStore;
+    if (shrinks && delay > Duration.zero) {
+      _pending = Timer(delay, () => chat.reportPromptHeight(height));
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => chat.reportPromptHeight(height),
+      );
+    }
+  }
+
+  @override
+  void didUpdateWidget(ResubShareBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.chatStore == widget.chatStore) return;
+    final old = oldWidget.chatStore;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => old.reportPromptHeight(0),
+    );
+    _pending?.cancel();
+    _reported = null;
+  }
+
+  @override
+  void dispose() {
+    _pending?.cancel();
+    _report(0);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chat = widget.chatStore;
+    final events = context.watch<ChannelEventsStore?>();
+    if (events == null || events.channelId != chat.channelId) {
+      _report(0);
+      return const SizedBox.shrink();
+    }
+    return ListenableBuilder(
+      listenable: chat.textFieldFocusNode,
+      builder: (context, _) => Observer(
+        builder: (context) {
+          final resub =
+              events.showResubBanner && chat.settings.showCommunityHighlights
+              ? events.resubNotification
+              : null;
+          final open =
+              resub != null &&
+              !chat.textFieldFocusNode.hasFocus &&
+              chat.inputText.isEmpty &&
+              chat.replyingToMessage == null &&
+              !chat.assetsStore.showEmoteMenu;
+          _report(
+            open ? _height : 0,
+            delay: motionDuration(context, OnsetMotion.exit),
+          );
+          final reduce = reduceMotionOf(context);
+          return AnimatedSwitcher(
+            duration: motionDuration(context, OnsetMotion.enter),
+            reverseDuration: motionDuration(context, OnsetMotion.exit),
+            switchInCurve: OnsetMotion.emphasizedDecelerate,
+            switchOutCurve: OnsetMotion.emphasizedAccelerate,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: reduce
+                  ? child
+                  : SizeTransition(
+                      sizeFactor: animation,
+                      axisAlignment: 1,
+                      child: child,
+                    ),
+            ),
+            child: !open
+                ? const SizedBox.shrink()
+                : ProfileMeasured(
+                    key: ValueKey(resub.tokenId),
+                    onHeight: (height) => setState(() => _height = height),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: _ResubPrompt(
+                        resub: resub,
+                        roll: _rolled.add(resub.tokenId),
+                        onShare: () =>
+                            shareResubInChat(context, events, chatStore: chat),
+                        onDismiss: events.dismissResubBanner,
+                      ),
+                    ),
+                  ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ResubPrompt extends StatelessWidget {
+  const _ResubPrompt({
     required this.resub,
+    required this.roll,
     required this.onShare,
     required this.onDismiss,
   });
 
   final ResubNotification resub;
+  final bool roll;
   final VoidCallback onShare;
   final VoidCallback onDismiss;
 
@@ -184,10 +269,99 @@ class _ResubBannerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = SheetColors.of(context);
     final l = context.l10n;
+    final title = l.resubShareTitle(months: resub.months);
+    final style = TextStyle(
+      fontFamily: OnsetTokens.bodyFamily,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+      color: colors.text,
+    );
+    final count = '${resub.months}';
+    final at = title.indexOf(count);
+    final start = at < 0 ? 0 : title.lastIndexOf(' ', at) + 1;
+    final end = at < 0 ? 0 : title.indexOf(' ', at);
+    final word = title.substring(start, end < 0 ? title.length : end);
+    final heading = Semantics(
+      label: title,
+      excludeSemantics: true,
+      child: at < 0
+          ? Text(title, style: style)
+          : Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: title.substring(0, start)),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: MediaQuery.withNoTextScaling(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(title.substring(start, at), style: style),
+                          _RollIn(
+                            text: count,
+                            from: roll && resub.months > 1
+                                ? '${resub.months - 1}'
+                                : count,
+                            style: style,
+                          ),
+                          Text(
+                            word.substring(at - start + count.length),
+                            style: style,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  TextSpan(text: title.substring(start + word.length)),
+                ],
+              ),
+              style: style,
+            ),
+    );
+    final tile = Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        color: colors.raised,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      alignment: Alignment.center,
+      child: SheetGlyph(
+        SheetGlyphKind.cake,
+        size: 15,
+        strokeWidth: 2,
+        color: colors.text,
+      ),
+    );
+    final share = SheetButton(
+      key: ResubShareBanner.shareKey,
+      label: l.resubShareSend,
+      onPressed: onShare,
+    );
+    final close = IconButton(
+      key: ResubShareBanner.dismissKey,
+      tooltip: l.commonHide,
+      style: IconButton.styleFrom(
+        fixedSize: const Size(40, 40),
+        minimumSize: const Size(40, 40),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      icon: SheetGlyph(
+        SheetGlyphKind.close,
+        size: 14,
+        strokeWidth: 2.2,
+        color: colors.tertiary,
+      ),
+      onPressed: onDismiss,
+    );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
+      child: DecoratedBox(
         decoration: ShapeDecoration(
           color: colors.sheet,
           shape: RoundedRectangleBorder(
@@ -198,77 +372,94 @@ class _ResubBannerRow extends StatelessWidget {
             ),
           ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: SheetGlyph(
-                SheetGlyphKind.cake,
-                size: 18,
-                strokeWidth: 1.9,
-                color: SheetColors.accentOf(context),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final inline =
+                constraints.maxWidth >=
+                MediaQuery.textScalerOf(context).scale(340);
+            final top = Row(
+              children: [
+                tile,
+                const SizedBox(width: 9),
+                Expanded(child: heading),
+                if (inline) ...[const SizedBox(width: 8), share],
+                close,
+              ],
+            );
+            return Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                12,
+                5,
+                4,
+                inline ? 5 : 12,
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Text(
-                    l.resubShareTitle(months: resub.months),
-                    style: TextStyle(
-                      fontFamily: OnsetTokens.bodyFamily,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      height: 1.3,
-                      color: colors.text,
+              child: inline
+                  ? top
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        top,
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 35,
+                            top: 4,
+                          ),
+                          child: share,
+                        ),
+                      ],
                     ),
-                  ),
-                  TextButton(
-                    key: ResubShareBanner.shareKey,
-                    onPressed: onShare,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      backgroundColor: SheetColors.accentOf(context),
-                      foregroundColor: SheetColors.onAccentOf(context),
-                      shape: const StadiumBorder(),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      textStyle: const TextStyle(
-                        fontFamily: OnsetTokens.bodyFamily,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    child: Text(l.resubShareSend),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              key: ResubShareBanner.dismissKey,
-              tooltip: l.commonHide,
-              style: IconButton.styleFrom(
-                fixedSize: const Size(40, 40),
-                minimumSize: const Size(40, 40),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: SheetGlyph(
-                SheetGlyphKind.close,
-                size: 14,
-                strokeWidth: 2.2,
-                color: colors.tertiary,
-              ),
-              onPressed: onDismiss,
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
   }
+}
+
+class _RollIn extends StatefulWidget {
+  const _RollIn({required this.text, required this.from, required this.style});
+
+  final String text;
+  final String from;
+  final TextStyle style;
+
+  @override
+  State<_RollIn> createState() => _RollInState();
+}
+
+class _RollInState extends State<_RollIn> {
+  late var _shown = widget.from;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_shown == widget.text) return;
+    _timer = Timer(
+      OnsetMotion.enter,
+      () => setState(() => _shown = widget.text),
+    );
+  }
+
+  @override
+  void didUpdateWidget(_RollIn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text == widget.text) return;
+    _timer?.cancel();
+    _shown = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RollingNumber(
+    reduceMotionOf(context) ? widget.text : _shown,
+    style: widget.style,
+  );
 }
 
 class ResubShareDialog extends StatefulWidget {
