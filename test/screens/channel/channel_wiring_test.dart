@@ -232,6 +232,23 @@ void main() {
     expect(code, contains('Observer(builder:(_)=>ChannelChatTopOverlay('));
   });
 
+  test('creator goals follow the community highlights setting', () {
+    expect(
+      code,
+      contains(
+        'goals:settingsStore.showCommunityHighlights'
+        '?()=>_eventsStore.bannerGoals:null,',
+      ),
+    );
+    expect(
+      code,
+      contains(
+        'void_showGoalReached(CreatorGoalgoal){if(!mounted||'
+        '!context.settingsStore.showCommunityHighlights)return;',
+      ),
+    );
+  });
+
   test('the resub prompt is no longer in the top stack', () {
     expect(code, isNot(contains('resubShare')));
   });

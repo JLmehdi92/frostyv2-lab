@@ -1389,7 +1389,7 @@ class _VideoChatState extends State<VideoChat>
   }
 
   void _showGoalReached(CreatorGoal goal) {
-    if (!mounted) return;
+    if (!mounted || !context.settingsStore.showCommunityHighlights) return;
     final presentation = goalReachedPresentation(
       routeCurrent: _route?.isCurrent ?? false,
       resumed:
@@ -1685,7 +1685,9 @@ class _VideoChatState extends State<VideoChat>
                 chatTabsStore: _chatTabsStore,
                 chatInputFocus: _chatStore.textFieldFocusNode,
                 bottomBarHeight: _chatStore.bottomBarHeight,
-                goals: () => _eventsStore.bannerGoals,
+                goals: settingsStore.showCommunityHighlights
+                    ? () => _eventsStore.bannerGoals
+                    : null,
                 onDismissGoal: _eventsStore.dismissGoal,
               ),
             ),

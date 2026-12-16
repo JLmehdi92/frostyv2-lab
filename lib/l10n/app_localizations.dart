@@ -2279,7 +2279,7 @@ abstract class AppLocalizations {
   /// Settings › Chat › Alerts: what « Show community highlights » does.
   ///
   /// In en, this message translates to:
-  /// **'Shows polls, predictions, pinned messages, gift bombs, raids, and your resub to share above chat.'**
+  /// **'Shows polls, predictions, pinned messages, gift bombs, raids, creator goals, and your resub to share above chat.'**
   String get settingsCommunityHighlightsDetail;
 
   /// Settings › Chat › Alerts: the switch for the animation when someone gifts subs.

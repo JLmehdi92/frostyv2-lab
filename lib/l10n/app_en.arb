@@ -1695,7 +1695,7 @@
   "@settingsCommunityHighlights": {
     "description": "Settings › Chat › Alerts: the switch for pinned polls, predictions and so on above chat."
   },
-  "settingsCommunityHighlightsDetail": "Shows polls, predictions, pinned messages, gift bombs, raids, and your resub to share above chat.",
+  "settingsCommunityHighlightsDetail": "Shows polls, predictions, pinned messages, gift bombs, raids, creator goals, and your resub to share above chat.",
   "@settingsCommunityHighlightsDetail": {
     "description": "Settings › Chat › Alerts: what « Show community highlights » does."
   },

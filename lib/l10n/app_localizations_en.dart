@@ -1323,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCommunityHighlightsDetail =>
-      'Shows polls, predictions, pinned messages, gift bombs, raids, and your resub to share above chat.';
+      'Shows polls, predictions, pinned messages, gift bombs, raids, creator goals, and your resub to share above chat.';
 
   @override
   String get settingsCelebrations => 'Show celebrations';
