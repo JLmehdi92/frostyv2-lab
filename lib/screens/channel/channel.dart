@@ -1405,7 +1405,9 @@ class _VideoChatState extends State<VideoChat>
             content: Text(context.l10n.goalReachedTitle),
             action: SnackBarAction(
               label: context.l10n.goalReachedDetails,
-              onPressed: () => unawaited(showCreatorGoalDetails(context, goal)),
+              onPressed: () {
+                if (mounted) unawaited(showCreatorGoalDetails(context, goal));
+              },
             ),
           ),
         );
