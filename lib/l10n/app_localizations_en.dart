@@ -7734,6 +7734,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Twitch’s anti-bot check refused the bonus. Connect a Twitch session in Settings › Account, then reopen the channel.';
 
   @override
+  String get pointsBonusBlockedTvSession =>
+      'Twitch refused the bonus with the error “failed integrity check”. Reopen the channel in a few minutes to try again.';
+
+  @override
   String get pointsCollectBonus => 'Collect bonus';
 
   @override

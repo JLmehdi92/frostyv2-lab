@@ -7840,6 +7840,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contrôle anti-robot de Twitch a refusé le bonus. Connectez une session Twitch dans Paramètres › Compte, puis rouvrez la chaîne.';
 
   @override
+  String get pointsBonusBlockedTvSession =>
+      'Twitch a refusé le bonus avec l’erreur « failed integrity check ». Rouvrez la chaîne dans quelques minutes pour réessayer.';
+
+  @override
   String get pointsCollectBonus => 'Récupérer le bonus';
 
   @override

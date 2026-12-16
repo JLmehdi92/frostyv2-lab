@@ -10328,6 +10328,12 @@ abstract class AppLocalizations {
   /// **'Twitch’s anti-bot check refused the bonus. Connect a Twitch session in Settings › Account, then reopen the channel.'**
   String get pointsBonusBlocked;
 
+  /// Error message. The channel points sheet when Twitch refuses the bonus even through the connected Twitch session.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch refused the bonus with the error “failed integrity check”. Reopen the channel in a few minutes to try again.'**
+  String get pointsBonusBlockedTvSession;
+
   /// The channel points sheet's button that collects the bonus chest.
   ///
   /// In en, this message translates to:

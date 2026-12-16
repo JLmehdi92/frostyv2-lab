@@ -931,7 +931,7 @@ abstract class ChannelEventsStoreBase with Store {
       // seconds all came back refused.
       if (result.status == PointsActionStatus.integrityRefused ||
           result.status == PointsActionStatus.tvSessionRefused) {
-        runInAction(() => _integrityBlocked.add(what));
+        runInAction(() => _integrityBlocked[what] = result.status);
       }
 
       debugPrint(
@@ -947,10 +947,14 @@ abstract class ChannelEventsStoreBase with Store {
   }
 
   /// Actions Twitch has refused on integrity grounds this session.
-  final _integrityBlocked = ObservableSet<String>();
+  final _integrityBlocked = ObservableMap<String, PointsActionStatus>();
 
   /// Whether [action] has already been refused, so the UI can stop offering it.
-  bool isIntegrityBlocked(String action) => _integrityBlocked.contains(action);
+  bool isIntegrityBlocked(String action) =>
+      _integrityBlocked.containsKey(action);
+
+  PointsActionStatus? integrityBlockedBy(String action) =>
+      _integrityBlocked[action];
 
   void _onEvent(HermesEvent event) {
     // A payload of an unexpected shape costs that event, never the

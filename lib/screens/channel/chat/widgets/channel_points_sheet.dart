@@ -1123,10 +1123,10 @@ class _ClaimButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Observer(
     builder: (context) {
-      final blocked = store.isIntegrityBlocked(claimAction);
+      final blockedBy = store.integrityBlockedBy(claimAction);
       final colors = SheetColors.of(context);
 
-      if (blocked) {
+      if (blockedBy != null) {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
@@ -1141,7 +1141,9 @@ class _ClaimButton extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                context.l10n.pointsBonusBlocked,
+                blockedBy == PointsActionStatus.tvSessionRefused
+                    ? context.l10n.pointsBonusBlockedTvSession
+                    : context.l10n.pointsBonusBlocked,
                 style: TextStyle(
                   fontFamily: OnsetTokens.bodyFamily,
                   fontSize: 12,

@@ -9800,6 +9800,10 @@
   "@pointsBonusBlocked": {
     "description": "Error message. The channel points sheet when Twitch refuses the bonus to the app."
   },
+  "pointsBonusBlockedTvSession": "Twitch refused the bonus with the error “failed integrity check”. Reopen the channel in a few minutes to try again.",
+  "@pointsBonusBlockedTvSession": {
+    "description": "Error message. The channel points sheet when Twitch refuses the bonus even through the connected Twitch session."
+  },
   "pointsCollectBonus": "Collect bonus",
   "@pointsCollectBonus": {
     "description": "The channel points sheet's button that collects the bonus chest."

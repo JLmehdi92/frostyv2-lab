@@ -1071,6 +1071,34 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('a refusal through the connected Twitch session says so, '
+        'without asking to connect one', (tester) async {
+      when(
+        () => service.claimBonus(
+          channelId: any(named: 'channelId'),
+          claimId: any(named: 'claimId'),
+          authToken: any(named: 'authToken'),
+        ),
+      ).thenAnswer((_) async => PointsActionResult.tvSessionRefusedCode);
+      await pump(tester, withChest);
+
+      await tester.tap(find.text('Collect bonus'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Collect bonus'), findsNothing);
+      expect(
+        find.text(
+          'Twitch refused the bonus with the error “failed integrity check”. '
+          'Reopen the channel in a few minutes to try again.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Twitch’s anti-bot check refused the bonus'),
+        findsNothing,
+      );
+    });
   });
 
   group('predictions', () {

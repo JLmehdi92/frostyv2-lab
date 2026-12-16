@@ -1687,6 +1687,7 @@
   "streakHelpTitle": "Où est ma série de visionnage\u202f?",
   "streakHelpBody": "Twitch compte les lives que vous regardez à la suite sur cette chaîne. Une série s’affiche ici une fois comptée par Twitch, ce qui peut prendre quelques minutes après le début d’un live. Si vous manquez un live, la série est suspendue jusqu’au suivant, et le regarder en direct la sauve.",
   "pointsBonusBlocked": "Le contrôle anti-robot de Twitch a refusé le bonus. Connectez une session Twitch dans Paramètres › Compte, puis rouvrez la chaîne.",
+  "pointsBonusBlockedTvSession": "Twitch a refusé le bonus avec l’erreur «\u00a0failed integrity check\u00a0». Rouvrez la chaîne dans quelques minutes pour réessayer.",
   "pointsCollectBonus": "Récupérer le bonus",
   "pointsOutcomeTotals": "{count, plural, one{{points} · {count} participant} other{{points} · {count} participants}}",
   "pointsBetOn": "Miser sur {title}, rapporte {odds}\u00a0fois la mise",
