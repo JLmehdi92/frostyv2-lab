@@ -1741,21 +1741,29 @@ class RewardRow extends StatelessWidget {
                           duration: fade,
                           curve: OnsetMotion.standard,
                           alignment: AlignmentDirectional.topStart,
-                          child: unavailable == null
-                              ? const SizedBox(width: double.infinity)
-                              : Text(
-                                  unavailable,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: SheetText.tabular(
-                                    TextStyle(
-                                      fontFamily: OnsetTokens.bodyFamily,
-                                      fontSize: panel ? 12 : 12.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: colors.secondary,
+                          child: AnimatedSwitcher(
+                            duration: fade,
+                            switchInCurve: OnsetMotion.standard,
+                            switchOutCurve: OnsetMotion.standard,
+                            layoutBuilder: (current, previous) =>
+                                Stack(children: [...previous, ?current]),
+                            child: unavailable == null
+                                ? const SizedBox(width: double.infinity)
+                                : Text(
+                                    unavailable,
+                                    key: const ValueKey('unavailable'),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: SheetText.tabular(
+                                      TextStyle(
+                                        fontFamily: OnsetTokens.bodyFamily,
+                                        fontSize: panel ? 12 : 12.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: colors.secondary,
+                                      ),
                                     ),
                                   ),
-                                ),
+                          ),
                         ),
                       ],
                     ),

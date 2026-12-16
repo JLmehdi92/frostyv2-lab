@@ -231,11 +231,53 @@ void main() {
       expect(tile(tester, 'Hydrate'), isNull);
 
       await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Available in'), findsNothing);
       expect(tile(tester, 'Hydrate'), isNotNull);
       await tester.tap(find.text('Hydrate'));
       await tester.pumpAndSettle();
       expect(find.text('Spend 100 points?'), findsOneWidget);
+    });
+
+    testWidgets('the countdown fades out when the cooldown ends, its ticks '
+        'do not', (tester) async {
+      await pump(
+        tester,
+        CommunityPointsContext(
+          balance: 1000,
+          rewards: [
+            PointsReward(
+              id: 'cooling',
+              title: 'Hydrate',
+              cost: 100,
+              isInStock: false,
+              cooldownExpiresAt: clock.now().add(const Duration(seconds: 2)),
+            ),
+          ],
+        ),
+      );
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.textContaining('Available in'), findsOneWidget);
+      expect(find.text('Available in 0:01'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 100));
+      final line = find.text('Available in 0:01');
+      expect(line, findsOneWidget);
+      final opacity = tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(of: line, matching: find.byType(FadeTransition))
+                .first,
+          )
+          .opacity
+          .value;
+      expect(opacity, inExclusiveRange(0, 1));
+
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Available in'), findsNothing);
     });
 
     testWidgets('an hour-long cooldown shows its hours', (tester) async {
