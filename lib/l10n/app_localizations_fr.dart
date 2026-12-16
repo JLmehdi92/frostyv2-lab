@@ -1347,7 +1347,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsCommunityHighlightsDetail =>
-      'Affiche les sondages, les prédictions, les messages épinglés, les abonnements offerts à la communauté, les raids, les objectifs du créateur et votre réabonnement à partager au-dessus du chat.';
+      'Affiche les sondages, les prédictions, les messages épinglés, les abonnements offerts à la communauté, les raids, les objectifs de la chaîne et votre réabonnement à partager au-dessus du chat.';
 
   @override
   String get settingsCelebrations => 'Afficher les célébrations';
