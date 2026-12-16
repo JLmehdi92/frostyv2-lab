@@ -180,7 +180,10 @@ abstract class _SettingsStoreBase with Store {
   @action
   void dismissResub(String tokenId) {
     if (dismissedResubTokens.contains(tokenId)) return;
-    dismissedResubTokens = [...dismissedResubTokens, tokenId];
+    final tokens = [...dismissedResubTokens, tokenId];
+    dismissedResubTokens = tokens.length > 20
+        ? tokens.sublist(tokens.length - 20)
+        : tokens;
   }
 
   @JsonKey(defaultValue: false)
