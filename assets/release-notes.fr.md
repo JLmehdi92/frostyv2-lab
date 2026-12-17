@@ -1,5 +1,46 @@
 <!-- Notes de version d’ONSET en français : la traduction de release-notes.md, version pour version (mêmes versions, sections, points et étiquettes [Android]/[iOS]). -->
 
+## v1.3.2
+
+17 décembre 2026
+
+Les récompenses de points de chaîne qui demandent un message fonctionnent à nouveau, les objectifs de la chaîne s’affichent dès l’ouverture du live, et vous pouvez partager votre réabonnement directement depuis le chat.
+
+### Nouveautés
+
+- **Partager votre réabonnement depuis le chat** : quand Twitch vous permet de partager votre réabonnement, une carte s’affiche juste au-dessus du champ de message. Touchez « Partager » pour l’envoyer, avec des emotes Twitch dans votre message si vous voulez. Fermez-la avec la croix et elle ne revient plus pour ce réabonnement.
+
+### Améliorations
+
+- Les objectifs de la chaîne s’affichent dès l’ouverture du live, sur une seule ligne compacte au-dessus du chat, avec leur barre de progression.
+- Quand un objectif est atteint, une courte notification l’annonce au lieu d’une fenêtre par-dessus le live. Touchez « Détails » dessus, ou touchez l’objectif, pour en savoir plus.
+- Les objectifs suivent le réglage des temps forts de la communauté : s’il est désactivé, ils sont masqués aussi.
+- Les objectifs de Bits s’appellent maintenant « Objectif de Bits ».
+- La liste des points de chaîne indique pourquoi une récompense n’est pas disponible : en pause, pas assez de points (avec le nombre qu’il vous manque), en recharge avec un compte à rebours, ou épuisée pour ce live.
+- Après un échange, le résultat s’affiche au-dessus de la liste des points de chaîne et non plus derrière, et la récompense affiche un indicateur de chargement le temps que Twitch réponde.
+- Quand Twitch refuse une récompense ou le déblocage d’une emote, ONSET explique pourquoi avec des mots simples au lieu d’afficher le code d’erreur de Twitch. Si le streamer vient de modifier la récompense, la liste se recharge toute seule.
+- Quand vous échangez une récompense, les consignes du streamer s’affichent au-dessus du champ de message.
+- Quand Twitch refuse une action de points de chaîne malgré votre session Twitch connectée, ONSET le dit et vous propose de réessayer dans quelques minutes, au lieu de vous demander de connecter une session que vous avez déjà. Si votre session a expiré, un bouton permet de la reconnecter, y compris après un pari.
+- Si votre compte est connecté mais que votre solde de points ne s’affiche pas, ONSET vous indique de vous déconnecter puis de vous reconnecter, au lieu de vous demander de vous connecter.
+- Taper @ dans le chat propose le streamer en premier, même avant qu’il ait écrit quoi que ce soit.
+- Dans le thème clair, le texte des boutons et des interrupteurs de la couleur d’accent est maintenant foncé, donc plus lisible.
+- La croix des objectifs et de la carte de réabonnement, les suggestions @ et le bouton des points de chaîne sont plus faciles à toucher.
+
+### Corrections
+
+- Les récompenses qui demandent un message n’échouent plus avec l’erreur « properties_mismatch ».
+- La connexion qui apporte les sondages, les prédictions, les objectifs et les points de chaîne n’est plus coupée sans arrêt par Twitch.
+- Une récompense en recharge n’est plus affichée comme épuisée.
+- La notification « Objectif atteint » ne s’affiche plus pour des objectifs atteints bien avant votre arrivée sur la chaîne.
+- Un objectif de la chaîne qui se termine quitte l’écran, même quand Twitch n’envoie pas ses chiffres finaux.
+- Un long message de réabonnement avec des emojis n’est plus coupé au milieu d’un emoji.
+- Avec un retard du chat déjà activé à l’ouverture d’un live, le chat ne reste plus vide.
+- Les couleurs de pseudo, badges et emotes perso 7TV s’affichent à nouveau dans les chats très actifs.
+- Quand les badges Twitch de la chaîne ne se chargent pas, le bouton pour recharger les emotes fonctionne et les nouvelles emotes 7TV et BTTV arrivent toujours en direct.
+- Les suggestions d’emotes n’ont plus une touche de retard après une mention.
+- Un objectif atteint avant votre arrivée ne réapparaît plus à sa mise à jour suivante, et un objectif relevé par le streamer s’affiche à nouveau.
+- Une récompense en recharge ne s’affiche plus comme épuisée quand l’horloge du téléphone avance un peu.
+
 ## v1.3.1
 
 15 décembre 2026

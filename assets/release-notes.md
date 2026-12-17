@@ -1,5 +1,46 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
+## v1.3.2
+
+December 17, 2026
+
+Channel points rewards that ask for a message work again, creator goals show up as soon as you open a channel, and you can share your sub anniversary right from chat.
+
+### New
+
+- **Share your sub anniversary from chat:** when Twitch lets you share your resub, a card shows just above the message field. Tap “Share” to send it, with Twitch emotes in your message if you want. Close it with the cross and it stays closed for that resub.
+
+### Improvements
+
+- Creator goals show as soon as you open a channel, on one compact line above chat with their progress bar.
+- When a goal is reached, a short notice says so instead of a window covering the stream. Tap “Details” on it, or tap the goal, to see more.
+- Goals follow the community highlights setting: turn it off and they’re hidden too.
+- Bits goals are now called “Bits goal”.
+- The channel points list now says why a reward can’t be redeemed: paused, not enough points (with how many you’re missing), on cooldown with a countdown, or sold out for this stream.
+- After you redeem a reward, the result shows above the channel points list instead of behind it, and the reward shows a spinner while Twitch answers.
+- When Twitch refuses a reward or an emote unlock, ONSET says why in plain words instead of showing Twitch’s error code. If the streamer just changed the reward, the list reloads on its own.
+- When you redeem a reward, the streamer’s instructions show above the message field.
+- When Twitch refuses a channel points action even through your connected Twitch session, ONSET says so and tells you to try again in a few minutes, instead of asking you to connect a session you already have. If your session expired, a button lets you reconnect it, after a bet too.
+- If you’re logged in but your channel points balance doesn’t show, ONSET now tells you to log out and log in again, instead of asking you to log in.
+- Typing @ in chat suggests the streamer first, even before they’ve written anything.
+- In the light theme, text on buttons and switches in the accent colour is now dark, so it’s easier to read.
+- The cross on goals and the resub card, the @ suggestions and the channel points button are easier to tap.
+
+### Fixes
+
+- Rewards that ask for a message no longer fail with a “properties_mismatch” error.
+- The connection that brings polls, predictions, goals and channel points updates no longer gets cut by Twitch over and over.
+- A reward on cooldown is no longer shown as sold out.
+- The goal-reached notice no longer shows up for goals that were reached long before you opened the channel.
+- A creator goal that ends now leaves the screen, even when Twitch doesn’t send its final numbers.
+- A long resub message with emojis is no longer cut in the middle of an emoji.
+- With a chat delay already on when you open a stream, chat no longer stays empty.
+- 7TV name paints, badges and personal emotes show again in busy chats.
+- When the channel’s Twitch badges fail to load, the emote refresh button still works and new 7TV and BTTV emotes keep arriving live.
+- Emote suggestions no longer lag one keystroke behind after a mention.
+- A goal reached before you opened the channel no longer pops back on its next update, and a goal the streamer raises shows again.
+- A reward on cooldown no longer shows as sold out when your phone’s clock is a little ahead.
+
 ## v1.3.1
 
 December 15, 2026
