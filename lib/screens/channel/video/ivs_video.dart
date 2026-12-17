@@ -119,9 +119,10 @@ class LiveRewindVideo extends StatelessWidget {
         IvsTextureVideo(videoStore: videoStore),
         Observer(
           builder: (_) => switch (rewind.vod) {
-            final IvsVodStore vod when rewind.vodVisible => VodVideo(
-              store: vod,
-              fillScreen: videoStore.fillScreen,
+            final IvsVodStore vod when rewind.vodVisible => AnimatedOpacity(
+              opacity: rewind.fading ? 0 : 1,
+              duration: LiveRewindStoreBase.fadeDuration,
+              child: VodVideo(store: vod, fillScreen: videoStore.fillScreen),
             ),
             _ => const SizedBox.shrink(),
           },

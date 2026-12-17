@@ -71,11 +71,13 @@ void main() {
   group('rewound', () {
     late MockRewindVodService service;
     late MockIvsVodStore vod;
+    late FakeRewindLive live;
 
     setUp(() {
       service = MockRewindVodService();
       stubEligibleRewind(service);
       vod = MockIvsVodStore();
+      live = FakeRewindLive();
       final captions = MockCaptionStore();
       when(() => captions.caption).thenReturn(null);
       when(() => vod.textureId).thenReturn(9);
@@ -84,6 +86,7 @@ void main() {
       when(() => vod.position).thenReturn(Duration.zero);
       when(() => vod.duration).thenReturn(Duration.zero);
       when(() => vod.muted).thenReturn(false);
+      when(() => vod.volume).thenReturn(1);
     });
 
     Future<LiveRewindStore> pumpRewound(
@@ -92,7 +95,7 @@ void main() {
     ) async {
       when(() => vod.status).thenReturn(status);
       final rewind = LiveRewindStore(
-        live: FakeRewindLive(),
+        live: live,
         vodService: service,
         createVod: (_, _) => vod,
       );
@@ -105,7 +108,7 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await tester.pump(LiveRewindStoreBase.checkDelay);
       await rewind.rewind();
       await tester.pump();
       return rewind;
@@ -122,6 +125,30 @@ void main() {
       final rewind = await pumpRewound(tester, VodPlaybackStatus.loading);
 
       expect(rewind.mode, RewindMode.entering);
+      expect(textures(tester), [1]);
+      rewind.dispose();
+    });
+
+    testWidgets('back to live, the recording fades out over the playing live', (
+      tester,
+    ) async {
+      final rewind = await pumpRewound(tester, VodPlaybackStatus.playing);
+      double opacity() =>
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+
+      rewind.returnToLive();
+      await tester.pump();
+      expect(opacity(), 1);
+
+      live
+        ..paused = false
+        ..latencyMs = 2900;
+      await tester.pump();
+      expect(opacity(), 0);
+      expect(textures(tester), [1, 9]);
+
+      await tester.pump(LiveRewindStoreBase.fadeDuration);
+      expect(rewind.mode, RewindMode.live);
       expect(textures(tester), [1]);
       rewind.dispose();
     });

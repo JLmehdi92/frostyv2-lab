@@ -133,6 +133,15 @@ class FakeRewindVod extends Mock implements VodPlayerController {
   double volume = 1;
 
   @override
+  List<String> get qualities => const ['Auto', '720p60'];
+
+  @override
+  String get quality => 'Auto';
+
+  @override
+  double get playbackRate => 1;
+
+  @override
   void togglePlay() =>
       status = paused ? VodPlaybackStatus.playing : VodPlaybackStatus.paused;
 
