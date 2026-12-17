@@ -898,7 +898,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de revenir en arrière sur ce live.';
 
   @override
-  String get liveRewindChatDelayed => 'Lecture en différé';
+  String get liveRewindLiveChat => 'Chat en direct';
 
   @override
   String get settingsBufferProfile => 'Profil de mémoire tampon';

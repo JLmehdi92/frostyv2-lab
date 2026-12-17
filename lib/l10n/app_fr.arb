@@ -234,7 +234,7 @@
   "liveRewindBehind": "\u2212{time}",
   "liveRewindBehindSemantics": "{time} de retard sur le direct",
   "liveRewindUnavailable": "Impossible de revenir en arrière sur ce live.",
-  "liveRewindChatDelayed": "Lecture en différé",
+  "liveRewindLiveChat": "Chat en direct",
   "settingsBufferProfile": "Profil de mémoire tampon",
   "settingsBufferProfileDetail": "«\u00a0Ultra\u00a0» garde une mémoire tampon encore plus réduite pour baisser la latence, mais la lecture risque de s’interrompre plus souvent sur une connexion Internet faible. S’applique à la prochaine ouverture d’un live.",
   "bufferProfileStandard": "Standard",

@@ -1475,7 +1475,7 @@ abstract class AppLocalizations {
   /// **'Jump to live'**
   String get liveCatchUpJumpToLive;
 
-  /// The live player's button (bottom row, beside Picture-in-picture) that goes back in the live: 10 seconds, or as close to the live as its recording allows. Tooltip and screen reader label.
+  /// The live player's button (bottom row, beside Picture-in-picture) that goes back in the stream, as close to the live edge as its recording allows (about 20 seconds). Not a fixed 10 seconds. Tooltip and screen reader label.
   ///
   /// In en, this message translates to:
   /// **'Rewind'**
@@ -1502,20 +1502,20 @@ abstract class AppLocalizations {
   /// What a screen reader says for that pill. time is M:SS or H:MM:SS.
   ///
   /// In en, this message translates to:
-  /// **'{time} behind the live'**
+  /// **'{time} behind live'**
   String liveRewindBehindSemantics({required String time});
 
   /// Snackbar when the recording of the live could not be played, so the viewer stays on the live.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t rewind this live.'**
+  /// **'Couldn’t rewind this stream.'**
   String get liveRewindUnavailable;
 
-  /// The banner above the chat while the live is rewound: the chat replays what was said at that moment of the live. Followed by the « Back to live » action. Short, one line.
+  /// The banner above the chat while the stream is rewound: what the chat shows (the live chat, not the chat replay), and the button that switches the chat to it, without moving the video. Short.
   ///
   /// In en, this message translates to:
-  /// **'Watching on delay'**
-  String get liveRewindChatDelayed;
+  /// **'Live chat'**
+  String get liveRewindLiveChat;
 
   /// Settings › Video › Low-latency player: how much video the player keeps ahead.
   ///

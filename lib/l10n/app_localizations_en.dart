@@ -875,14 +875,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveRewindBehindSemantics({required String time}) {
-    return '$time behind the live';
+    return '$time behind live';
   }
 
   @override
-  String get liveRewindUnavailable => 'Couldn’t rewind this live.';
+  String get liveRewindUnavailable => 'Couldn’t rewind this stream.';
 
   @override
-  String get liveRewindChatDelayed => 'Watching on delay';
+  String get liveRewindLiveChat => 'Live chat';
 
   @override
   String get settingsBufferProfile => 'Buffer profile';

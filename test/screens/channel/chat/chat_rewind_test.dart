@@ -86,7 +86,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pump(LiveRewindStoreBase.checkDelay);
     return (rewind, chat);
   }
 
@@ -102,22 +102,40 @@ void main() {
   ) async {
     final (rewind, _) = await pump(tester);
     expect(find.byType(VodChatReplay), findsNothing);
-    expect(find.text('Watching on delay'), findsNothing);
+    expect(find.text('Chat replay'), findsNothing);
 
     await rewindNow(tester, rewind);
 
     expect(find.byType(VodChatReplay), findsOneWidget);
-    expect(find.text('Watching on delay'), findsOneWidget);
+    expect(find.text('Chat replay'), findsOneWidget);
     expect(find.byType(ChatBottomBar), findsOneWidget);
 
     await tester.tap(find.text('Back to live'));
     await tester.pump();
     expect(rewind.mode, RewindMode.returning);
 
-    live.paused = false;
+    live
+      ..paused = false
+      ..latencyMs = 2900;
+    await tester.pump(LiveRewindStoreBase.fadeDuration);
+    expect(find.byType(VodChatReplay), findsNothing);
+    expect(find.text('Chat replay'), findsNothing);
+    rewind.dispose();
+  });
+
+  testWidgets('the banner switches the chat to live and back', (tester) async {
+    final (rewind, _) = await pump(tester);
+    await rewindNow(tester, rewind);
+
+    await tester.tap(find.text('Live chat'));
     await tester.pump();
     expect(find.byType(VodChatReplay), findsNothing);
-    expect(find.text('Watching on delay'), findsNothing);
+    expect(find.text('Live chat'), findsOneWidget);
+    expect(rewind.mode, RewindMode.rewound);
+
+    await tester.tap(find.text('Chat replay'));
+    await tester.pump();
+    expect(find.byType(VodChatReplay), findsOneWidget);
     rewind.dispose();
   });
 
@@ -127,7 +145,7 @@ void main() {
     await rewindNow(tester, rewind);
 
     expect(find.byType(VodChatReplay), findsNothing);
-    expect(find.text('Watching on delay'), findsNothing);
+    expect(find.text('Chat replay'), findsNothing);
     rewind.dispose();
   });
 }

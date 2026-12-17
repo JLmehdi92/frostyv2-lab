@@ -100,7 +100,7 @@ void main() {
     );
 
     expect(find.text('\u22122:31'), findsOneWidget);
-    expect(find.bySemanticsLabel('2:31 behind the live'), findsOneWidget);
+    expect(find.bySemanticsLabel('2:31 behind live'), findsOneWidget);
     expect(find.text('2.1s'), findsNothing);
 
     vod.position = const Duration(minutes: 11);

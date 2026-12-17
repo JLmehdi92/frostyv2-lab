@@ -106,8 +106,14 @@ class _SharedChatBannerSlot extends StatelessWidget {
 }
 
 class _RewindChatBanner extends StatelessWidget {
-  const _RewindChatBanner({required this.onBackToLive});
+  const _RewindChatBanner({
+    required this.liveChat,
+    required this.onSwitchChat,
+    required this.onBackToLive,
+  });
 
+  final bool liveChat;
+  final VoidCallback onSwitchChat;
   final VoidCallback onBackToLive;
 
   @override
@@ -125,25 +131,33 @@ class _RewindChatBanner extends StatelessWidget {
           width: OnsetTokens.hairlineWidth,
         ),
       ),
-      child: Row(
-        spacing: 8,
-        children: [
-          Expanded(
-            child: Text(
-              l.liveRewindChatDelayed,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: SheetText.row.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.text,
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            if (constraints.maxWidth >= 360)
+              Expanded(
+                child: Text(
+                  liveChat ? l.liveRewindLiveChat : l.vodReplayTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: SheetText.row.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.text,
+                  ),
+                ),
+              )
+            else
+              const Spacer(),
+            TextButton(
+              onPressed: onSwitchChat,
+              child: Text(liveChat ? l.vodReplayTitle : l.liveRewindLiveChat),
             ),
-          ),
-          TextButton(
-            onPressed: onBackToLive,
-            child: Text(l.liveRewindBackToLive),
-          ),
-        ],
+            TextButton(
+              onPressed: onBackToLive,
+              child: Text(l.liveRewindBackToLive),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -349,6 +363,8 @@ class _ChatState extends State<Chat> {
 
   var _replaying = false;
 
+  var _liveChat = false;
+
   VodChatReplayStore? _replayOf(LiveRewindStore? rewind) {
     if (_isMerged || rewind == null) return null;
     if (rewind.live.userLogin != chatStore.channelName) return null;
@@ -371,7 +387,9 @@ class _ChatState extends State<Chat> {
     final rewind = context.watch<LiveRewindStore?>();
     return Observer(
       builder: (context) {
-        final replay = _replayOf(rewind);
+        final rewound = _replayOf(rewind);
+        if (rewound == null) _liveChat = false;
+        final replay = _liveChat ? null : rewound;
         _followReplay(replay != null);
         final showEmoteMenu = chatStore.assetsStore.showEmoteMenu;
         final tapClosesOverlay =
@@ -491,8 +509,11 @@ class _ChatState extends State<Chat> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (rewind != null && replay != null)
+                          if (rewind != null && rewound != null)
                             _RewindChatBanner(
+                              liveChat: _liveChat,
+                              onSwitchChat: () =>
+                                  setState(() => _liveChat = !_liveChat),
                               onBackToLive: rewind.returnToLive,
                             ),
                           _SharedChatBannerSlot(chatStore: chatStore),
