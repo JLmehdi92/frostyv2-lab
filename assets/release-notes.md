@@ -4,7 +4,7 @@
 
 December 17, 2026
 
-Channel points rewards that ask for a message work again, creator goals show up as soon as you open a channel, and you can share your sub anniversary right from chat.
+Channel points rewards that have a description work again, creator goals show up as soon as you open a channel, and you can share your sub anniversary right from chat.
 
 ### New
 
@@ -28,7 +28,7 @@ Channel points rewards that ask for a message work again, creator goals show up 
 
 ### Fixes
 
-- Rewards that ask for a message no longer fail with a “properties_mismatch” error.
+- Rewards that have a description no longer fail with a “properties_mismatch” error, with or without a message to type.
 - The connection that brings polls, predictions, goals and channel points updates no longer gets cut by Twitch over and over.
 - A reward on cooldown is no longer shown as sold out.
 - The goal-reached notice no longer shows up for goals that were reached long before you opened the channel.

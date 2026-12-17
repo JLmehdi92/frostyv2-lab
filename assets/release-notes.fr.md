@@ -4,7 +4,7 @@
 
 17 décembre 2026
 
-Les récompenses de points de chaîne qui demandent un message fonctionnent à nouveau, les objectifs de la chaîne s’affichent dès l’ouverture du live, et vous pouvez partager votre réabonnement directement depuis le chat.
+Les récompenses de points de chaîne qui ont une description fonctionnent à nouveau, les objectifs de la chaîne s’affichent dès l’ouverture du live, et vous pouvez partager votre réabonnement directement depuis le chat.
 
 ### Nouveautés
 
@@ -28,7 +28,7 @@ Les récompenses de points de chaîne qui demandent un message fonctionnent à n
 
 ### Corrections
 
-- Les récompenses qui demandent un message n’échouent plus avec l’erreur « properties_mismatch ».
+- Les récompenses qui ont une description n’échouent plus avec l’erreur « properties_mismatch », avec ou sans message à saisir.
 - La connexion qui apporte les sondages, les prédictions, les objectifs et les points de chaîne n’est plus coupée sans arrêt par Twitch.
 - Une récompense en recharge n’est plus affichée comme épuisée.
 - La notification « Objectif atteint » ne s’affiche plus pour des objectifs atteints bien avant votre arrivée sur la chaîne.
