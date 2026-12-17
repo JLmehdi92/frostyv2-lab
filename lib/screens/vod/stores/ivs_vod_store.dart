@@ -38,6 +38,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
     @visibleForTesting IvsRecoveryPolicy? recoveryPolicy,
     @visibleForTesting Duration overlayHideDelay = const Duration(seconds: 5),
     @visibleForTesting Duration seekTimeout = const Duration(seconds: 3),
+    @visibleForTesting this.backgroundPauseDelay = const Duration(seconds: 1),
   }) : _backgroundAudio = backgroundAudio ?? BackgroundAudio.shared,
        _audioFocus = audioFocus ?? AudioFocus.shared,
        _knownLength = knownLength,
@@ -103,6 +104,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
             settingsStore.autoPictureInPicture &&
             await SimplePip.isAutoPipAvailable;
         if (_disposed) return;
+        _autoPipArmed = available;
         if (available) {
           pip.setAutoPipMode();
         } else {
@@ -122,6 +124,31 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
   ReactionDisposer? _disposeBackgroundAudio;
   ReactionDisposer? _disposeAudioFocus;
   var _pausedForFocus = false;
+  final Duration backgroundPauseDelay;
+  var _autoPipArmed = false;
+  var _backgroundTrip = 0;
+
+  Future<void> handleAppBackground() async {
+    final trip = ++_backgroundTrip;
+    bool stillAway() =>
+        trip == _backgroundTrip && _wantsHeadphonesForBackground;
+    if (!stillAway()) return;
+    await Future<void>.delayed(backgroundPauseDelay);
+    if (!stillAway()) return;
+    final connected = await _audioFocus.headphonesConnected();
+    if (connected == false && stillAway()) pause();
+  }
+
+  void handleAppResume() => _backgroundTrip++;
+
+  bool get _wantsHeadphonesForBackground =>
+      !_disposed &&
+      _focused &&
+      !paused &&
+      !_isInPipMode &&
+      !_autoPipArmed &&
+      settingsStore.backgroundAudio &&
+      settingsStore.backgroundAudioHeadphonesOnly;
 
   @observable
   var _hasPlayed = false;

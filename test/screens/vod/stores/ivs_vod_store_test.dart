@@ -1453,6 +1453,7 @@ void main() {
           supported: true,
         ),
         audioFocus: AudioFocus(channel: focusChannel, supported: true),
+        backgroundPauseDelay: Duration.zero,
       );
       created = s;
       await s.ready;
@@ -1503,6 +1504,29 @@ void main() {
       await settle();
 
       expect(audioCalls, isEmpty);
+    });
+
+    test('headphones only: the speaker pauses it in the background', () async {
+      settingsStore
+        ..backgroundAudio = true
+        ..backgroundAudioHeadphonesOnly = true;
+      var headphones = false;
+      messenger.setMockMethodCallHandler(focusChannel, (call) async {
+        focusCalls.add(call.method);
+        if (call.method == 'headphonesConnected') return headphones;
+        return call.method == 'request' ? true : null;
+      });
+      store = await start();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      await settle();
+
+      headphones = true;
+      await store.handleAppBackground();
+      expect(native.callsNamed('pause'), isEmpty);
+
+      headphones = false;
+      await store.handleAppBackground();
+      expect(native.callsNamed('pause'), hasLength(1));
     });
 
     test('the sound is held while it plays, and let go', () async {
