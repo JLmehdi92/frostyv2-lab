@@ -1502,7 +1502,7 @@ abstract class AppLocalizations {
   /// What a screen reader says for that pill. time is M:SS or H:MM:SS.
   ///
   /// In en, this message translates to:
-  /// **'{time} behind live'**
+  /// **'{time} behind the live edge'**
   String liveRewindBehindSemantics({required String time});
 
   /// Snackbar when the recording of the live could not be played, so the viewer stays on the live.

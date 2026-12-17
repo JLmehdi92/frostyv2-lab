@@ -875,7 +875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveRewindBehindSemantics({required String time}) {
-    return '$time behind live';
+    return '$time behind the live edge';
   }
 
   @override

@@ -1125,6 +1125,7 @@ class _BackToLiveButton extends StatelessWidget {
         button: true,
         enabled: !busy,
         label: label,
+        onTap: onPressed,
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
