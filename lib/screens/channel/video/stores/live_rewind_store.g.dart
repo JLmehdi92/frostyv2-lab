@@ -49,6 +49,26 @@ mixin _$LiveRewindStore on LiveRewindStoreBase, Store {
     });
   }
 
+  late final _$_fadingAtom = Atom(
+    name: 'LiveRewindStoreBase._fading',
+    context: context,
+  );
+
+  bool get fading {
+    _$_fadingAtom.reportRead();
+    return super._fading;
+  }
+
+  @override
+  bool get _fading => fading;
+
+  @override
+  set _fading(bool value) {
+    _$_fadingAtom.reportWrite(value, super._fading, () {
+      super._fading = value;
+    });
+  }
+
   late final _$_vodAtom = Atom(
     name: 'LiveRewindStoreBase._vod',
     context: context,

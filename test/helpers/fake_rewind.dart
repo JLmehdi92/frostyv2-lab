@@ -59,6 +59,13 @@ class FakeRewindLive implements RewindableLive {
     calls.add('toggleMute');
     muted = !muted;
   }
+
+  @override
+  void setVolume(double value) {
+    calls.add('volume:$value');
+    volume = value;
+    muted = false;
+  }
 }
 
 class FakeRewindVod extends Mock implements VodPlayerController {
@@ -123,7 +130,7 @@ class FakeRewindVod extends Mock implements VodPlayerController {
   bool get ended => status == VodPlaybackStatus.ended;
 
   @override
-  double get volume => 1;
+  double volume = 1;
 
   @override
   void togglePlay() =>

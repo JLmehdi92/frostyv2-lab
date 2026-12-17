@@ -25,6 +25,7 @@ abstract interface class RewindableLive {
   void setSilenced(bool silenced);
   void reassertAutoPip();
   void toggleMute();
+  void setVolume(double volume);
 }
 
 typedef RewindVodFactory =
@@ -57,6 +58,12 @@ abstract class LiveRewindStoreBase with Store {
   static const lengthRefresh = Duration(seconds: 60);
   static const enterTimeout = Duration(seconds: 12);
   static const returnTimeout = Duration(seconds: 8);
+  static const checkDelay = Duration(seconds: 5);
+  static const retryDelay = Duration(seconds: 60);
+  static const retryCap = Duration(minutes: 8);
+  static const nativeStale = Duration(seconds: 20);
+  static const frameGrace = Duration(seconds: 1);
+  static const fadeDuration = Duration(milliseconds: 180);
 
   final RewindableLive live;
   final TwitchVodService vodService;
@@ -66,11 +73,16 @@ abstract class LiveRewindStoreBase with Store {
 
   VoidCallback? onUnavailable;
 
+  var covered = false;
+
   @readonly
   var _mode = RewindMode.live;
 
   @readonly
   var _eligible = false;
+
+  @readonly
+  var _fading = false;
 
   @readonly
   VodPlayerController? _vod;
@@ -81,36 +93,56 @@ abstract class LiveRewindStoreBase with Store {
   bool get vodVisible =>
       _mode == RewindMode.rewound || _mode == RewindMode.returning;
 
+  String? get vodId => _source?.vodId;
+
   String? _checkedStreamId;
   String? _rewoundStreamId;
   var _checkEpoch = 0;
   var _modeEpoch = 0;
   var _disposed = false;
+  var _retryIn = retryDelay;
+  var _returnRetried = false;
   ({String vodId, String mediaUrl})? _source;
 
   Duration _anchorLength = Duration.zero;
   DateTime _anchorAt = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime? _endedAt;
   Duration _latencyAtEntry = Duration.zero;
+  Duration _nativeSeen = Duration.zero;
+  DateTime? _nativeGrewAt;
+  final _tick = Observable(0);
 
   Timer? _modeTimeout;
   Timer? _refreshTimer;
+  Timer? _checkTimer;
+  Timer? _ticker;
+  Timer? _graceTimer;
+  Timer? _fadeTimer;
   ReactionDisposer? _disposeBroadcast;
   ReactionDisposer? _disposeVodStatus;
   ReactionDisposer? _disposeVodPosition;
   ReactionDisposer? _disposeLivePlaying;
   ReactionDisposer? _disposeReplayPosition;
 
-  Duration get _elapsed => (_endedAt ?? _now()).difference(_anchorAt);
+  Duration get _elapsed {
+    _tick.value;
+    return (_endedAt ?? _now()).difference(_anchorAt);
+  }
 
   Duration get _projectedEnd => _anchorLength + _elapsed;
 
   Duration get liveEdge => _projectedEnd + recordingLag - _latencyAtEntry;
 
   Duration get _vodEnd {
-    final native = _vod?.duration ?? Duration.zero;
     final projected = _projectedEnd;
-    return native > Duration.zero && native < projected ? native : projected;
+    final native = _vod?.duration ?? Duration.zero;
+    if (native > _nativeSeen) {
+      if (_nativeSeen > Duration.zero) _nativeGrewAt = _now();
+      _nativeSeen = native;
+    }
+    final grewAt = _nativeGrewAt;
+    final fresh = grewAt != null && _now().difference(grewAt) <= nativeStale;
+    return fresh && native < projected ? native : projected;
   }
 
   Duration get _playableEnd => _vodEnd - endGuard;
@@ -126,31 +158,56 @@ abstract class LiveRewindStoreBase with Store {
       _endedAt ??= _now();
       _checkedStreamId = null;
       _checkEpoch++;
+      _checkTimer?.cancel();
       if (_eligible) runInAction(() => _eligible = false);
       return;
     }
-    if (_mode != RewindMode.live && id != _rewoundStreamId) returnToLive();
+    if (vodVisible && _endedAt != null) {
+      _anchor(_projectedEnd);
+      _endedAt = null;
+    }
+    if (_mode != RewindMode.live && id != _rewoundStreamId) {
+      covered ? dropToLive(resume: false) : returnToLive();
+    }
     if (!framed || id == _checkedStreamId) return;
-    unawaited(_check(id));
+    _checkedStreamId = id;
+    _retryIn = retryDelay;
+    _scheduleCheck(id, checkDelay);
   }
 
-  Future<void> _check(String streamId) async {
+  void _scheduleCheck(String streamId, Duration after) {
+    _checkTimer?.cancel();
     final epoch = ++_checkEpoch;
-    _checkedStreamId = streamId;
+    _checkTimer = Timer(after, () => unawaited(_check(streamId, epoch)));
+  }
+
+  Future<void> _check(String streamId, int epoch) async {
+    if (_disposed || epoch != _checkEpoch) return;
     _source = null;
     runInAction(() => _eligible = false);
+    var retry = true;
     try {
       final archive = await vodService.getLiveArchive(live.userLogin);
       final vodId = archive?.vodId;
-      if (vodId == null || archive?.streamId != streamId) return;
-      final url = await vodService.getVodUsherUrl(vodId: vodId);
-      final playlist = await vodService.openRecordingPlaylist(url);
-      if (playlist == null || _disposed || epoch != _checkEpoch) return;
-      _source = (vodId: vodId, mediaUrl: playlist.mediaUrl);
-      runInAction(() => _eligible = true);
+      if (vodId != null && archive?.streamId == streamId) {
+        final url = await vodService.getVodUsherUrl(vodId: vodId);
+        final playlist = await vodService.openRecordingPlaylist(url);
+        if (_disposed || epoch != _checkEpoch) return;
+        if (playlist != null) {
+          _source = (vodId: vodId, mediaUrl: playlist.mediaUrl);
+          runInAction(() => _eligible = true);
+          return;
+        }
+      }
+    } on VodForbiddenException {
+      retry = false;
     } catch (e) {
       debugPrint('LiveRewindStore eligibility: ${e.runtimeType}');
     }
+    if (_disposed || epoch != _checkEpoch || !retry) return;
+    final wait = _retryIn;
+    _retryIn = wait * 2 > retryCap ? retryCap : wait * 2;
+    _scheduleCheck(streamId, wait);
   }
 
   @action
@@ -159,6 +216,8 @@ abstract class LiveRewindStoreBase with Store {
     if (!_eligible || source == null || _mode != RewindMode.live) return;
     _mode = RewindMode.entering;
     _endedAt = null;
+    _nativeSeen = Duration.zero;
+    _nativeGrewAt = null;
     _rewoundStreamId = live.streamId;
     final epoch = ++_modeEpoch;
     final length = await vodService.recordingLength(source.mediaUrl);
@@ -225,6 +284,10 @@ abstract class LiveRewindStoreBase with Store {
     if (!live.paused) live.handlePausePlay();
     _startReplay();
     _refreshTimer = Timer.periodic(lengthRefresh, (_) => _refreshLength());
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => runInAction(() => _tick.value++),
+    );
   }
 
   void _startReplay() {
@@ -278,23 +341,66 @@ abstract class LiveRewindStoreBase with Store {
         _modeEpoch++;
         _releaseVod();
         _mode = RewindMode.live;
-      case RewindMode.rewound when _endedAt != null:
+        live.reassertAutoPip();
+      case RewindMode.rewound when _endedAt != null && live.streamId == null:
         live.setFocusSuppressed(false);
         _finishReturn();
       case RewindMode.rewound:
         _mode = RewindMode.returning;
         _modeEpoch++;
         _refreshTimer?.cancel();
+        _returnRetried = false;
         live
           ..setSilenced(true)
           ..setFocusSuppressed(false)
           ..resumeAtLive();
-        _disposeLivePlaying = reaction((_) => live.paused, (bool paused) {
-          if (!paused) _finishReturn();
-        });
-        _modeTimeout = Timer(returnTimeout, _finishReturn);
+        _watchLivePlaying();
+        _modeTimeout = Timer(returnTimeout, _returnTimedOut);
       case RewindMode.live || RewindMode.returning:
     }
+  }
+
+  void _watchLivePlaying() {
+    var playing = false;
+    int? playingFrom;
+    _disposeLivePlaying = reaction(
+      (_) => (playing: !live.paused, latency: live.latencyMs),
+      (state) {
+        if (!state.playing) {
+          playing = false;
+          _graceTimer?.cancel();
+          return;
+        }
+        if (!playing) {
+          playing = true;
+          playingFrom = state.latency;
+          _graceTimer?.cancel();
+          _graceTimer = Timer(frameGrace, _fadeOut);
+          return;
+        }
+        if (state.latency != playingFrom) _fadeOut();
+      },
+      fireImmediately: true,
+    );
+  }
+
+  void _returnTimedOut() {
+    if (_mode != RewindMode.returning || _fading) return;
+    if (_returnRetried) {
+      _finishReturn();
+      return;
+    }
+    _returnRetried = true;
+    live.resumeAtLive();
+    _modeTimeout = Timer(returnTimeout, _returnTimedOut);
+  }
+
+  void _fadeOut() {
+    if (_mode != RewindMode.returning || _fading) return;
+    _modeTimeout?.cancel();
+    _graceTimer?.cancel();
+    runInAction(() => _fading = true);
+    _fadeTimer = Timer(fadeDuration, _finishReturn);
   }
 
   void _finishReturn() {
@@ -314,26 +420,28 @@ abstract class LiveRewindStoreBase with Store {
     if (was != RewindMode.entering) _carrySound();
     _releaseVod();
     _mode = RewindMode.live;
-    switch (was) {
-      case RewindMode.live || RewindMode.entering:
-        return;
-      case RewindMode.returning:
-        live.setSilenced(false);
-      case RewindMode.rewound:
-        live.setFocusSuppressed(false);
-        if (resume && _endedAt == null) live.resumeAtLive();
+    if (was == RewindMode.returning) live.setSilenced(false);
+    if (covered) return;
+    if (was == RewindMode.rewound) {
+      live.setFocusSuppressed(false);
+      if (resume && _endedAt == null) live.resumeAtLive();
     }
     live.reassertAutoPip();
   }
 
   void _carrySound() {
     final vod = _vod;
-    if (vod != null && vod.muted != live.muted) live.toggleMute();
+    if (vod == null) return;
+    if (vod.volume != live.volume) live.setVolume(vod.volume);
+    if (vod.muted != live.muted) live.toggleMute();
   }
 
   void _releaseVod() {
     _modeTimeout?.cancel();
     _refreshTimer?.cancel();
+    _ticker?.cancel();
+    _graceTimer?.cancel();
+    _fadeTimer?.cancel();
     _disposeVodStatus?.call();
     _disposeVodPosition?.call();
     _disposeLivePlaying?.call();
@@ -347,6 +455,7 @@ abstract class LiveRewindStoreBase with Store {
     runInAction(() {
       _vod = null;
       _replay = null;
+      _fading = false;
     });
     vod?.dispose();
     replay?.dispose();
@@ -355,6 +464,7 @@ abstract class LiveRewindStoreBase with Store {
   void _abort() {
     _releaseVod();
     runInAction(() => _mode = RewindMode.live);
+    if (!covered) live.reassertAutoPip();
     onUnavailable?.call();
   }
 
@@ -362,6 +472,7 @@ abstract class LiveRewindStoreBase with Store {
     if (_disposed) return;
     _disposed = true;
     _disposeBroadcast?.call();
+    _checkTimer?.cancel();
     final was = _mode;
     _releaseVod();
     if (was == RewindMode.rewound) live.setFocusSuppressed(false);

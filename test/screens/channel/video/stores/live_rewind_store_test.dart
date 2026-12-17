@@ -1,5 +1,6 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobx/mobx.dart' show autorun;
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
@@ -56,7 +57,7 @@ void main() {
 
   LiveRewindStore eligibleStore(FakeAsync async) {
     final store = build();
-    async.flushMicrotasks();
+    advance(async, LiveRewindStoreBase.checkDelay);
     expect(store.eligible, isTrue);
     return store;
   }
@@ -71,6 +72,12 @@ void main() {
     return store;
   }
 
+  void liveBack(FakeAsync async) {
+    live.paused = false;
+    live.latencyMs = 2900;
+    advance(async, LiveRewindStoreBase.fadeDuration);
+  }
+
   group('eligibility', () {
     test('asked once per broadcast, after the first frame', () {
       fakeAsync((async) {
@@ -83,7 +90,12 @@ void main() {
         live.latencyMs = 2500;
         async.flushMicrotasks();
         live.latencyMs = 2400;
-        async.flushMicrotasks();
+        advance(
+          async,
+          LiveRewindStoreBase.checkDelay - const Duration(seconds: 1),
+        );
+        verifyNever(() => service.getLiveArchive(any()));
+        advance(async, const Duration(seconds: 1));
 
         verify(() => service.getLiveArchive('streamer')).called(1);
         verify(() => service.openRecordingPlaylist(rewindUsherUrl)).called(1);
@@ -98,8 +110,10 @@ void main() {
           () => service.getVodUsherUrl(vodId: '2961346106'),
         ).thenThrow(const VodForbiddenException('vod_manifest_restricted'));
         final refused = build();
-        async.flushMicrotasks();
+        advance(async, LiveRewindStoreBase.checkDelay);
         expect(refused.eligible, isFalse);
+        advance(async, const Duration(minutes: 30));
+        verify(() => service.getLiveArchive('streamer')).called(1);
         refused.dispose();
 
         when(
@@ -109,7 +123,7 @@ void main() {
           () => service.openRecordingPlaylist(rewindUsherUrl),
         ).thenAnswer((_) async => null);
         final closed = build();
-        async.flushMicrotasks();
+        advance(async, LiveRewindStoreBase.checkDelay);
         expect(closed.eligible, isFalse);
         closed.dispose();
 
@@ -117,7 +131,7 @@ void main() {
           () => service.getLiveArchive('streamer'),
         ).thenAnswer((_) async => const LiveArchive(streamId: '319796132854'));
         final noVods = build();
-        async.flushMicrotasks();
+        advance(async, LiveRewindStoreBase.checkDelay);
         expect(noVods.eligible, isFalse);
         noVods.dispose();
       });
@@ -134,10 +148,53 @@ void main() {
         ).thenThrow(const VodForbiddenException(null));
 
         live.streamId = '400';
-        async.flushMicrotasks();
+        advance(async, LiveRewindStoreBase.checkDelay);
 
         expect(store.eligible, isFalse);
         verify(() => service.getLiveArchive('streamer')).called(2);
+        store.dispose();
+      });
+    });
+
+    test('a stream with no recording yet is asked again, less often', () {
+      fakeAsync((async) {
+        when(
+          () => service.getLiveArchive('streamer'),
+        ).thenAnswer((_) async => const LiveArchive(streamId: '319796132854'));
+        final store = build();
+        advance(async, LiveRewindStoreBase.checkDelay);
+        expect(store.eligible, isFalse);
+        verify(() => service.getLiveArchive('streamer')).called(1);
+
+        advance(async, LiveRewindStoreBase.retryDelay);
+        verify(() => service.getLiveArchive('streamer')).called(1);
+
+        stubEligibleRewind(service);
+        advance(async, LiveRewindStoreBase.retryDelay);
+        expect(store.eligible, isFalse);
+        advance(async, LiveRewindStoreBase.retryDelay);
+
+        verify(() => service.getLiveArchive('streamer')).called(1);
+        expect(store.eligible, isTrue);
+        advance(async, const Duration(minutes: 30));
+        verifyNever(() => service.getLiveArchive(any()));
+        store.dispose();
+      });
+    });
+
+    test('a failed request is tried again', () {
+      fakeAsync((async) {
+        when(
+          () => service.getLiveArchive('streamer'),
+        ).thenThrow(Exception('offline'));
+        final store = build();
+        advance(async, LiveRewindStoreBase.checkDelay);
+        expect(store.eligible, isFalse);
+
+        stubEligibleRewind(service);
+        advance(async, LiveRewindStoreBase.retryDelay);
+
+        expect(store.eligible, isTrue);
         store.dispose();
       });
     });
@@ -238,7 +295,22 @@ void main() {
         expect(store.eligible, isFalse);
         expect(vods.single.disposed, isTrue);
         expect(unavailable, hasLength(1));
-        expect(live.calls, isEmpty);
+        expect(live.calls, ['reassertAutoPip']);
+        store.dispose();
+      });
+    });
+
+    test('going back before the recording plays gives auto-PiP back', () {
+      fakeAsync((async) {
+        final store = eligibleStore(async);
+        store.rewind();
+        async.flushMicrotasks();
+
+        store.returnToLive();
+
+        expect(store.mode, RewindMode.live);
+        expect(vods.single.disposed, isTrue);
+        expect(live.calls, ['reassertAutoPip']);
         store.dispose();
       });
     });
@@ -373,6 +445,57 @@ void main() {
       });
     });
 
+    test('the live edge moves on while the recording is paused', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        final edges = <Duration>[];
+        final stop = autorun((_) => edges.add(store.liveEdge));
+
+        advance(async, const Duration(seconds: 3));
+
+        expect(edges, hasLength(4));
+        expect(edges.last - edges.first, const Duration(seconds: 3));
+        stop();
+        store.dispose();
+      });
+    });
+
+    test('a broadcast back on air after a drop goes on as before', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        live.streamId = null;
+        advance(async, const Duration(minutes: 1));
+        final edge = store.liveEdge;
+
+        live.streamId = '319796132854';
+        advance(async, const Duration(seconds: 10));
+
+        expect(store.mode, RewindMode.rewound);
+        expect(store.liveEdge, edge + const Duration(seconds: 10));
+
+        store.returnToLive();
+        expect(store.mode, RewindMode.returning);
+        expect(live.calls, contains('resumeAtLive'));
+        store.dispose();
+      });
+    });
+
+    test('a new broadcast behind another screen drops without playing', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async)..covered = true;
+
+        live.streamId = '999';
+        async.flushMicrotasks();
+
+        expect(store.mode, RewindMode.live);
+        expect(vods.single.disposed, isTrue);
+        expect(live.calls, isNot(contains('resumeAtLive')));
+        expect(live.calls, isNot(contains('suppress:false')));
+        expect(live.calls, isNot(contains('reassertAutoPip')));
+        store.dispose();
+      });
+    });
+
     test('a new broadcast sends the viewer back to live', () {
       fakeAsync((async) {
         final store = rewoundStore(async);
@@ -417,7 +540,7 @@ void main() {
         expect(store.replay, same(replay));
         verifyNever(replay.dispose);
 
-        live.paused = false;
+        liveBack(async);
         expect(store.replay, isNull);
         verify(replay.dispose).called(1);
         store.dispose();
@@ -436,8 +559,16 @@ void main() {
         expect(vod.disposed, isFalse);
 
         live.paused = false;
+        expect(store.fading, isFalse);
+        live.latencyMs = 2900;
+        expect(store.fading, isTrue);
+        expect(store.vodVisible, isTrue);
+        expect(vod.disposed, isFalse);
+
+        advance(async, LiveRewindStoreBase.fadeDuration);
 
         expect(store.mode, RewindMode.live);
+        expect(store.fading, isFalse);
         expect(store.vodVisible, isFalse);
         expect(vod.disposed, isTrue);
         expect(live.calls, [
@@ -451,10 +582,33 @@ void main() {
       });
     });
 
-    test('a live slow to come back is shown anyway', () {
+    test('a live that plays without a new latency still fades in', () {
       fakeAsync((async) {
         final store = rewoundStore(async);
         store.returnToLive();
+        live.paused = false;
+
+        advance(async, LiveRewindStoreBase.frameGrace);
+        expect(store.fading, isTrue);
+        advance(async, LiveRewindStoreBase.fadeDuration);
+
+        expect(store.mode, RewindMode.live);
+        store.dispose();
+      });
+    });
+
+    test('a live slow to come back is asked again, then shown anyway', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        store.returnToLive();
+
+        advance(async, LiveRewindStoreBase.returnTimeout);
+        expect(store.mode, RewindMode.returning);
+        expect(vods.single.disposed, isFalse);
+        expect(
+          live.calls.where((call) => call == 'resumeAtLive'),
+          hasLength(2),
+        );
 
         advance(async, LiveRewindStoreBase.returnTimeout);
 
@@ -469,6 +623,8 @@ void main() {
       fakeAsync((async) {
         final store = rewoundStore(async);
         final vod = vods.single;
+        vod.nativeDuration = vod.startAt + const Duration(seconds: 8);
+        vod.position = vod.startAt + const Duration(seconds: 1);
         vod.nativeDuration = vod.startAt + const Duration(seconds: 10);
 
         vod.position = vod.startAt + const Duration(seconds: 3);
@@ -476,6 +632,43 @@ void main() {
 
         vod.position = vod.startAt + const Duration(seconds: 5);
         expect(store.mode, RewindMode.returning);
+        store.dispose();
+      });
+    });
+
+    test('a length the player never updates is not trusted', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        final vod = vods.single;
+        vod.nativeDuration = vod.startAt + LiveRewindStoreBase.endGuard;
+
+        for (var second = 1; second <= 30; second++) {
+          advance(async, const Duration(seconds: 1));
+          vod.position = vod.startAt + Duration(seconds: second);
+        }
+        expect(store.mode, RewindMode.rewound);
+
+        store.skip(-LiveRewindStoreBase.rewindStep);
+        store.skip(LiveRewindStoreBase.rewindStep);
+        expect(store.mode, RewindMode.rewound);
+        expect(vod.seeks.last, vod.startAt + const Duration(seconds: 30));
+        store.dispose();
+      });
+    });
+
+    test('a length that stopped growing is dropped after a while', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        final vod = vods.single;
+        vod.nativeDuration = vod.startAt + const Duration(seconds: 12);
+        vod.position = vod.startAt;
+        vod.nativeDuration = vod.startAt + const Duration(seconds: 14);
+        vod.position = vod.startAt + const Duration(seconds: 1);
+
+        advance(async, LiveRewindStoreBase.nativeStale);
+        vod.position = vod.startAt + const Duration(seconds: 9);
+
+        expect(store.mode, RewindMode.rewound);
         store.dispose();
       });
     });
@@ -522,11 +715,14 @@ void main() {
     test('the sound chosen while rewound carries back to the live', () {
       fakeAsync((async) {
         final store = rewoundStore(async);
-        vods.single.toggleMute();
+        vods.single
+          ..toggleMute()
+          ..volume = 0.5;
 
         store.returnToLive();
-        live.paused = false;
+        liveBack(async);
 
+        expect(live.volume, 0.5);
         expect(live.muted, isTrue);
         expect(live.calls, contains('toggleMute'));
         store.dispose();
@@ -537,7 +733,7 @@ void main() {
       fakeAsync((async) {
         final store = rewoundStore(async);
         store.returnToLive();
-        live.paused = false;
+        liveBack(async);
 
         store.rewind();
         async.flushMicrotasks();
