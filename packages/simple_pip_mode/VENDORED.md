@@ -21,8 +21,8 @@ these versions.
 French entry.
 
 `lib/simple_pip.dart` also answers `false` instead of throwing when Android
-refuses `enterPipMode`, `setAutoPipMode`, `setPipLayout` or `setIsPlaying`
-(a `PlatformException`: below Android 12 for `setAutoPipMode`, or an activity
+refuses `enterPipMode`, `setAutoPipMode` or `setIsPlaying` (a
+`PlatformException`: below Android 12 for `setAutoPipMode`, or an activity
 Android will not give picture-in-picture params). ONSET calls them without
 awaiting, so the refusal was an uncaught error in Crashlytics.
 `test/packages/simple_pip_mode/simple_pip_test.dart` covers it.
