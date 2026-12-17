@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -380,7 +381,9 @@ class _VideoChatState extends State<VideoChat>
       id: vodId,
       title: '',
       lengthSeconds: 0,
-      createdAt: DateTime.now(),
+      createdAt:
+          DateTime.tryParse(_videoStore.streamInfo?.startedAt ?? '') ??
+          clock.now(),
       viewCount: 0,
       ownerId: widget.userId,
       ownerLogin: widget.userLogin,
@@ -1070,7 +1073,8 @@ class _VideoChatState extends State<VideoChat>
   final _pipKey = GlobalKey<PipWidgetState>();
 
   void _pauseForOtherPlayer() {
-    final vod = _rewoundVod;
+    final rewind = _rewind?..covered = true;
+    final vod = rewind?.mode == RewindMode.rewound ? rewind?.vod : null;
     if (vod != null) {
       _playingBeforeFocusLoss = !vod.paused;
       vod
@@ -1078,11 +1082,12 @@ class _VideoChatState extends State<VideoChat>
         ..pause();
       return;
     }
-    _rewind?.dropToLive(resume: false);
     final store = _videoStore;
     if (store is IvsVideoStore) store.setFocusSuppressed(true);
-    _playingBeforeFocusLoss = !store.paused;
-    if (_playingBeforeFocusLoss) store.handlePausePlay();
+    _playingBeforeFocusLoss =
+        !store.paused || rewind?.mode == RewindMode.returning;
+    if (!store.paused) store.handlePausePlay();
+    rewind?.dropToLive(resume: false);
   }
 
   void _resumeAfterOtherPlayer() {
@@ -1090,6 +1095,7 @@ class _VideoChatState extends State<VideoChat>
     // this one (popUntil), and must finish disposing first.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _rewind?.covered = false;
       final vod = _rewoundVod;
       if (vod != null) {
         vod.setFocused(true);
@@ -1183,6 +1189,7 @@ class _VideoChatState extends State<VideoChat>
     super.didChangeAppLifecycleState(state);
 
     if (state == AppLifecycleState.resumed) {
+      if (_rewoundVod case final IvsVodStore vod) vod.handleAppResume();
       _videoStore.handleAppResume();
       _hypeTrainStore?.handleAppResume();
       _highlightsStore?.handleAppResume();
@@ -1191,7 +1198,9 @@ class _VideoChatState extends State<VideoChat>
       }
       unawaited(_eventsStore.resume());
     } else if (state == AppLifecycleState.paused) {
-      if (_videoStore case final IvsVideoStore store) {
+      if (_rewoundVod case final IvsVodStore vod) {
+        unawaited(vod.handleAppBackground());
+      } else if (_videoStore case final IvsVideoStore store) {
         unawaited(store.handleAppBackground());
       }
       // Points and celebrations matter only on screen.
@@ -1676,8 +1685,9 @@ class _VideoChatState extends State<VideoChat>
               final rewind = _rewind;
               final rewound = _rewoundVod;
               final show =
-                  settingsStore.showLatency &&
-                  (_videoStore.streamInfo != null || rewound != null) &&
+                  (settingsStore.showLatency &&
+                          _videoStore.streamInfo != null ||
+                      rewound != null) &&
                   !_videoStore.isInPipMode;
               if (!show) return const SizedBox.shrink();
               // While the controls are hidden a tap there brings them

@@ -166,7 +166,33 @@ void main() {
     expect(code, contains('_rewind?.dispose();if(!_handedOff){'));
     expect(
       code,
-      contains('_rewind?.dropToLive(resume:false);finalstore=_videoStore;'),
+      contains(
+        'if(!store.paused)store.handlePausePlay();'
+        'rewind?.dropToLive(resume:false);',
+      ),
+    );
+    expect(code, contains('finalrewind=_rewind?..covered=true;'));
+    expect(code, contains('_rewind?.covered=false;'));
+    expect(
+      code,
+      contains(
+        'if(_rewoundVodcasefinalIvsVodStorevod){'
+        'unawaited(vod.handleAppBackground());',
+      ),
+    );
+    expect(
+      code,
+      contains(
+        'DateTime.tryParse(_videoStore.streamInfo?.startedAt??\'\')??'
+        'clock.now(),',
+      ),
+    );
+    expect(
+      code,
+      contains(
+        '(settingsStore.showLatency&&_videoStore.streamInfo!=null||'
+        'rewound!=null)&&',
+      ),
     );
   });
 
