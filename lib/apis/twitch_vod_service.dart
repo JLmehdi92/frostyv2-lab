@@ -33,6 +33,24 @@ class VodForbiddenException extends ApiException {
   final String? reason;
 }
 
+@immutable
+class LiveArchive {
+  const LiveArchive({required this.streamId, this.vodId});
+
+  final String streamId;
+
+  final String? vodId;
+}
+
+@immutable
+class RecordingPlaylist {
+  const RecordingPlaylist({required this.mediaUrl, required this.length});
+
+  final String mediaUrl;
+
+  final Duration length;
+}
+
 /// Why usher refused a VOD playlist.
 enum VodPlaybackProblem {
   subscriberOnly,
@@ -179,6 +197,18 @@ class TwitchVodService extends BaseApiClient {
   static const _updateViewedVideoMutation =
       'mutation UpdateUserViewedVideo(\$input: UpdateUserViewedVideoInput!) '
       '{ updateUserViewedVideo(input: \$input) { video { id } } }';
+
+  static const _liveArchiveQuery =
+      'query LiveArchive(\$login: String!) { user(login: \$login) { '
+      'stream { id archiveVideo { id status } } } }';
+
+  static final _login = RegExp(r'^[a-z0-9_]{1,25}$');
+
+  static final _totalSecs = RegExp(r'#EXT-X-TWITCH-TOTAL-SECS:([0-9.]+)');
+
+  static final _bandwidth = RegExp(r'BANDWIDTH=([0-9]+)');
+
+  static const _headBytes = 'bytes=0-2047';
 
   static const _tokenQuery =
       'query VodToken(\$id: ID!) { videoPlaybackAccessToken(id: \$id, '
@@ -721,6 +751,86 @@ class TwitchVodService extends BaseApiClient {
         .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
         .join('&');
     return '$_usherVodBase/$id.m3u8?$query';
+  }
+
+  Future<LiveArchive?> getLiveArchive(String login) async {
+    final name = login.toLowerCase();
+    if (!_login.hasMatch(name)) return null;
+    final data = await _gql('LiveArchive', _liveArchiveQuery, {'login': name});
+    final user = data['user'];
+    final stream = user is Map ? user['stream'] : null;
+    if (stream is! Map || stream['id'] is! String) return null;
+    final archive = stream['archiveVideo'];
+    final recording =
+        archive is Map &&
+        archive['status'] == 'RECORDING' &&
+        archive['id'] is String;
+    return LiveArchive(
+      streamId: stream['id'] as String,
+      vodId: recording ? tryNormalizeVodId(archive['id'] as String) : null,
+    );
+  }
+
+  Future<RecordingPlaylist?> openRecordingPlaylist(String url) async {
+    if (Uri.tryParse(url)?.host != 'usher.ttvnw.net') return null;
+    try {
+      final response = await _http.get<String>(
+        url,
+        options: Options(
+          validateStatus: (_) => true,
+          responseType: ResponseType.plain,
+        ),
+      );
+      final status = response.statusCode ?? 0;
+      if (status < 200 || status >= 300) return null;
+      final mediaUrl = _lightestMedia(response.data ?? '');
+      if (mediaUrl == null) return null;
+      final length = await recordingLength(mediaUrl);
+      if (length == null) return null;
+      return RecordingPlaylist(mediaUrl: mediaUrl, length: length);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Duration?> recordingLength(String mediaUrl) async {
+    if (Uri.tryParse(mediaUrl)?.scheme != 'https') return null;
+    try {
+      final response = await _http.get<String>(
+        mediaUrl,
+        options: Options(
+          headers: {'Range': _headBytes},
+          responseType: ResponseType.plain,
+        ),
+      );
+      final seconds = double.tryParse(
+        _totalSecs.firstMatch(response.data ?? '')?.group(1) ?? '',
+      );
+      if (seconds == null || seconds <= 0) return null;
+      return Duration(milliseconds: (seconds * 1000).round());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String? _lightestMedia(String master) {
+    String? best;
+    int? bestBandwidth;
+    int? pending;
+    for (final line in const LineSplitter().convert(master)) {
+      if (line.startsWith('#EXT-X-STREAM-INF:')) {
+        pending = int.tryParse(_bandwidth.firstMatch(line)?.group(1) ?? '');
+      } else if (line.isNotEmpty && !line.startsWith('#')) {
+        if (Uri.tryParse(line)?.scheme == 'https' &&
+            (bestBandwidth == null ||
+                (pending != null && pending < bestBandwidth))) {
+          best = line;
+          bestBandwidth = pending ?? bestBandwidth ?? 0;
+        }
+        pending = null;
+      }
+    }
+    return best;
   }
 
   /// Asks usher why a playlist is refused. Never throws and never logs the
