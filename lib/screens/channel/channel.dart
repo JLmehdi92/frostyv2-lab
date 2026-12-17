@@ -81,6 +81,7 @@ import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/channel_videos.dart';
 import 'package:onset/screens/vod/stores/ivs_vod_store.dart';
+import 'package:onset/screens/vod/stores/vod_chat_replay_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 import 'package:onset/screens/vod/vod_screen.dart';
 import 'package:onset/services/playback_focus.dart';
@@ -372,6 +373,35 @@ class _VideoChatState extends State<VideoChat>
     vod != null ? vod.handleVideoTap() : _videoStore.handleVideoTap();
   }
 
+  VodChatReplayStore _buildReplay(String vodId) {
+    final auth = context.authStore;
+    final chat = _primaryChatStore;
+    final vod = Vod(
+      id: vodId,
+      title: '',
+      lengthSeconds: 0,
+      createdAt: DateTime.now(),
+      viewCount: 0,
+      ownerId: widget.userId,
+      ownerLogin: widget.userLogin,
+      ownerDisplayName: widget.userName,
+      type: VodType.archive,
+      isRecording: true,
+    );
+    if (chat == null) return createVodChatReplay(context, vod);
+    return VodChatReplayStore(
+      vod: vod,
+      vodService: context.twitchVodService,
+      assetsStore: chat.assetsStore,
+      settings: context.settingsStore,
+      headers: auth.headersTwitch,
+      viewerLogin: auth.user.details?.login,
+      blockedLogins: () =>
+          auth.user.blockedUsers.map((u) => u.userLogin).toList(),
+      ownsAssets: false,
+    );
+  }
+
   LiveRewindStore _buildRewind(IvsVideoStore live) {
     final vods = context.twitchVodService;
     final settings = context.settingsStore;
@@ -384,6 +414,7 @@ class _VideoChatState extends State<VideoChat>
           settingsStore: settings,
           startAt: startAt,
         ),
+        createReplay: _buildReplay,
       )
       ..onUnavailable = () {
         if (!mounted) return;
@@ -2307,17 +2338,20 @@ class _VideoChatState extends State<VideoChat>
       // deep, and threading a store through ChatTabs and ChatBottomBar purely
       // to show a balance would couple every layer in between to it.
       value: _eventsStore,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: PanelAvoidScope(
-              holder: _panelAvoid,
-              // Above the Scaffold, which removes the keyboard from its body.
-              child: ChannelKeyboardScope(child: videoChat),
+      child: Provider<LiveRewindStore?>.value(
+        value: _rewind,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: PanelAvoidScope(
+                holder: _panelAvoid,
+                // Above the Scaffold, which removes the keyboard from its body.
+                child: ChannelKeyboardScope(child: videoChat),
+              ),
             ),
-          ),
-          Positioned.fill(child: CelebrationOverlay(store: _eventsStore)),
-        ],
+            Positioned.fill(child: CelebrationOverlay(store: _eventsStore)),
+          ],
+        ),
       ),
     );
 

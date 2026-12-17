@@ -69,6 +69,26 @@ mixin _$LiveRewindStore on LiveRewindStoreBase, Store {
     });
   }
 
+  late final _$_replayAtom = Atom(
+    name: 'LiveRewindStoreBase._replay',
+    context: context,
+  );
+
+  VodChatReplayStore? get replay {
+    _$_replayAtom.reportRead();
+    return super._replay;
+  }
+
+  @override
+  VodChatReplayStore? get _replay => replay;
+
+  @override
+  set _replay(VodChatReplayStore? value) {
+    _$_replayAtom.reportWrite(value, super._replay, () {
+      super._replay = value;
+    });
+  }
+
   late final _$rewindAsyncAction = AsyncAction(
     'LiveRewindStoreBase.rewind',
     context: context,

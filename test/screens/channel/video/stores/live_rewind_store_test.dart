@@ -3,9 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
+import 'package:onset/screens/vod/stores/vod_chat_replay_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 
 import '../../../../helpers/fake_rewind.dart';
+
+class _MockReplay extends Mock implements VodChatReplayStore {}
 
 void main() {
   late MockRewindVodService service;
@@ -13,6 +16,7 @@ void main() {
   late DateTime now;
   late List<FakeRewindVod> vods;
   late List<String> unavailable;
+  late List<(String, _MockReplay)> replays;
 
   setUp(() {
     service = MockRewindVodService();
@@ -20,6 +24,7 @@ void main() {
     now = DateTime.utc(2026, 12, 17, 17);
     vods = [];
     unavailable = [];
+    replays = [];
     stubEligibleRewind(service);
   });
 
@@ -34,6 +39,11 @@ void main() {
         return vod;
       },
       now: () => now,
+      createReplay: (vodId) {
+        final replay = _MockReplay();
+        replays.add((vodId, replay));
+        return replay;
+      },
     );
     store.onUnavailable = () => unavailable.add('unavailable');
     return store;
@@ -371,6 +381,45 @@ void main() {
         async.flushMicrotasks();
 
         expect(store.mode, RewindMode.returning);
+        store.dispose();
+      });
+    });
+  });
+
+  group('chat replay', () {
+    test('follows the recording from its first frame', () {
+      fakeAsync((async) {
+        final store = eligibleStore(async);
+        store.rewind();
+        async.flushMicrotasks();
+        expect(store.replay, isNull);
+
+        vods.single.status = VodPlaybackStatus.playing;
+        final (vodId, replay) = replays.single;
+        expect(vodId, '2961346106');
+        expect(store.replay, same(replay));
+        verify(() => replay.onPositionSecond(vods.single.startAt.inSeconds));
+
+        vods.single.position += const Duration(seconds: 1);
+        verify(
+          () => replay.onPositionSecond(vods.single.startAt.inSeconds + 1),
+        );
+        store.dispose();
+      });
+    });
+
+    test('stays until the live plays, then goes', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        final replay = replays.single.$2;
+
+        store.returnToLive();
+        expect(store.replay, same(replay));
+        verifyNever(replay.dispose);
+
+        live.paused = false;
+        expect(store.replay, isNull);
+        verify(replay.dispose).called(1);
         store.dispose();
       });
     });

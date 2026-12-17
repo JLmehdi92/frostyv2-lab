@@ -150,6 +150,13 @@ void main() {
     );
     expect(code, contains('finalrewind?=>LiveRewindVideo(key:_videoKey,'));
     expect(code, contains('rewind:_rewind,'));
+    expect(
+      code,
+      contains('Provider<LiveRewindStore?>.value(value:_rewind,child:Stack('),
+    );
+    expect(code, contains('createReplay:_buildReplay,'));
+    expect(code, contains('assetsStore:chat.assetsStore,'));
+    expect(code, contains('ownsAssets:false,'));
     expect(code, contains('boolget_canSwitchToBroadcast=>!_rewinding&&'));
     expect(
       code,

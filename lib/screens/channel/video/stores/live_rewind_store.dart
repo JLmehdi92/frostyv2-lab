@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mobx/mobx.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
+import 'package:onset/screens/vod/stores/vod_chat_replay_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 
 part 'live_rewind_store.g.dart';
@@ -29,6 +30,8 @@ abstract interface class RewindableLive {
 typedef RewindVodFactory =
     VodPlayerController Function(String vodId, Duration startAt);
 
+typedef RewindReplayFactory = VodChatReplayStore Function(String vodId);
+
 class LiveRewindStore = LiveRewindStoreBase with _$LiveRewindStore;
 
 abstract class LiveRewindStoreBase with Store {
@@ -36,6 +39,7 @@ abstract class LiveRewindStoreBase with Store {
     required this.live,
     required this.vodService,
     required this.createVod,
+    this.createReplay,
     DateTime Function()? now,
   }) : _now = now ?? clock.now {
     _disposeBroadcast = reaction(
@@ -57,6 +61,7 @@ abstract class LiveRewindStoreBase with Store {
   final RewindableLive live;
   final TwitchVodService vodService;
   final RewindVodFactory createVod;
+  final RewindReplayFactory? createReplay;
   final DateTime Function() _now;
 
   VoidCallback? onUnavailable;
@@ -69,6 +74,9 @@ abstract class LiveRewindStoreBase with Store {
 
   @readonly
   VodPlayerController? _vod;
+
+  @readonly
+  VodChatReplayStore? _replay;
 
   bool get vodVisible =>
       _mode == RewindMode.rewound || _mode == RewindMode.returning;
@@ -91,6 +99,7 @@ abstract class LiveRewindStoreBase with Store {
   ReactionDisposer? _disposeVodStatus;
   ReactionDisposer? _disposeVodPosition;
   ReactionDisposer? _disposeLivePlaying;
+  ReactionDisposer? _disposeReplayPosition;
 
   Duration get _elapsed => (_endedAt ?? _now()).difference(_anchorAt);
 
@@ -214,7 +223,22 @@ abstract class LiveRewindStoreBase with Store {
     runInAction(() => _mode = RewindMode.rewound);
     live.setFocusSuppressed(true);
     if (!live.paused) live.handlePausePlay();
+    _startReplay();
     _refreshTimer = Timer.periodic(lengthRefresh, (_) => _refreshLength());
+  }
+
+  void _startReplay() {
+    final source = _source;
+    final vod = _vod;
+    final create = createReplay;
+    if (source == null || vod == null || create == null) return;
+    final replay = create(source.vodId);
+    runInAction(() => _replay = replay);
+    _disposeReplayPosition = reaction(
+      (_) => vod.positionSeconds,
+      replay.onPositionSecond,
+      fireImmediately: true,
+    );
   }
 
   Future<void> _refreshLength() async {
@@ -313,12 +337,19 @@ abstract class LiveRewindStoreBase with Store {
     _disposeVodStatus?.call();
     _disposeVodPosition?.call();
     _disposeLivePlaying?.call();
+    _disposeReplayPosition?.call();
     _disposeVodStatus = null;
     _disposeVodPosition = null;
     _disposeLivePlaying = null;
+    _disposeReplayPosition = null;
     final vod = _vod;
-    runInAction(() => _vod = null);
+    final replay = _replay;
+    runInAction(() {
+      _vod = null;
+      _replay = null;
+    });
     vod?.dispose();
+    replay?.dispose();
   }
 
   void _abort() {
