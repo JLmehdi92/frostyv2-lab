@@ -3040,6 +3040,95 @@ void main() {
     });
   });
 
+  group('live rewind hooks', () {
+    test('the broadcast id is the stream info\'s', () async {
+      final store = await createStore();
+      for (var i = 0; i < 5 && store.streamInfo == null; i++) {
+        await settle();
+      }
+
+      expect(store.streamId, store.streamInfo?.id);
+      expect(store.streamId, isNotNull);
+    });
+
+    test(
+      'back to live reloads the live edge however short the pause',
+      () async {
+        final store = await createStore();
+        await native.emit({'type': 'state', 'state': 'PLAYING'});
+        store.handlePausePlay();
+        await native.emit({'type': 'state', 'state': 'IDLE'});
+        await settle();
+        native.playerCalls.clear();
+
+        store.resumeAtLive();
+        for (var i = 0; i < 5 && native.callsNamed('load').isEmpty; i++) {
+          await settle();
+        }
+
+        expect(native.callsNamed('load'), hasLength(1));
+        expect(native.callsNamed('play'), isEmpty);
+        expect(store.liveJumps, 1);
+      },
+    );
+
+    test('silenced keeps the viewer\'s own mute untouched', () async {
+      final store = await createStore();
+
+      store.setSilenced(true);
+      await settle();
+      expect(store.muted, isFalse);
+      expect(
+        (native.callsNamed('setMuted').last.arguments as Map)['muted'],
+        isTrue,
+      );
+
+      native.playerCalls.clear();
+      await native.emit({
+        'type': 'qualities',
+        'list': ['1080p60'],
+      });
+      await settle();
+      expect(
+        (native.callsNamed('setMuted').single.arguments as Map)['muted'],
+        isTrue,
+      );
+
+      store.setSilenced(false);
+      await settle();
+      expect(
+        (native.callsNamed('setMuted').last.arguments as Map)['muted'],
+        isFalse,
+      );
+    });
+
+    test('a viewer who muted stays muted after the silence', () async {
+      final store = await createStore();
+      store.toggleMute();
+      store.setSilenced(true);
+      store.setSilenced(false);
+      await settle();
+
+      expect(store.muted, isTrue);
+      expect(
+        (native.callsNamed('setMuted').last.arguments as Map)['muted'],
+        isTrue,
+      );
+    });
+
+    test('nobody rewinding: a load sends no sound call', () async {
+      await createStore();
+      await native.emit({
+        'type': 'qualities',
+        'list': ['1080p60'],
+      });
+      await settle();
+
+      expect(native.callsNamed('setMuted'), isEmpty);
+      expect(native.callsNamed('setVolume'), isEmpty);
+    });
+  });
+
   group('live state over EventSub', () {
     late Map<String, StreamController<EventSubTopicEvent>> topics;
 

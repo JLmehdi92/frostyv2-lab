@@ -26,6 +26,7 @@ import 'package:onset/screens/channel/video/live_state_watcher.dart';
 import 'package:onset/screens/channel/video/player_controller.dart';
 import 'package:onset/screens/channel/video/quality_selection.dart';
 import 'package:onset/screens/channel/video/stores/caption_store.dart';
+import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
 import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/audio_focus.dart';
@@ -51,7 +52,12 @@ enum IvsPlaybackStatus { loading, playing, reconnecting, offline, failed }
 /// surface so the existing overlay/channel can use it unchanged.
 abstract class IvsVideoStoreBase
     with Store
-    implements PlayerController, StreamInfoStatus, StreamPushTarget {
+    implements
+        PlayerController,
+        StreamInfoStatus,
+        StreamPushTarget,
+        RewindableLive {
+  @override
   final String userLogin;
   final String userId;
   final TwitchApi twitchApi;
@@ -731,10 +737,29 @@ abstract class IvsVideoStoreBase
 
   /// Keeps this stream silent while another player has focus: automatic
   /// playback after a load or a reconnect is paused again.
+  @override
   void setFocusSuppressed(bool suppressed) => _focusSuppressed = suppressed;
+
+  @override
+  String? get streamId => _streamInfo?.id;
+
+  @override
+  void resumeAtLive() {
+    _markDisturbed();
+    unawaited(_jumpToLive(resume: true));
+  }
+
+  var _silenced = false;
+
+  @override
+  void setSilenced(bool silenced) {
+    _silenced = silenced;
+    unawaited(_invoke('setMuted', {'muted': _muted || silenced}));
+  }
 
   /// Applies the auto-PiP choice again, e.g. after a VOD screen on top of
   /// this stream turned auto-PiP off when it closed.
+  @override
   void reassertAutoPip() {
     if (Platform.isAndroid) unawaited(_applyAutoPip());
   }
@@ -903,7 +928,9 @@ abstract class IvsVideoStoreBase
           _paused = true;
           _pausedAt ??= _now();
         }
-        if (Platform.isAndroid) pip.setIsPlaying(!_paused);
+        if (Platform.isAndroid && !_focusSuppressed) {
+          pip.setIsPlaying(!_paused);
+        }
         break;
       case 'qualities':
         final list = (e['list'] as List).map((q) => q.toString()).toList();
@@ -1345,7 +1372,7 @@ abstract class IvsVideoStoreBase
   @action
   void toggleMute() {
     _muted = !_muted;
-    unawaited(_invoke('setMuted', {'muted': _muted}));
+    unawaited(_invoke('setMuted', {'muted': _muted || _silenced}));
   }
 
   /// Sets the player volume (0..1). Changing the volume unmutes, like most
@@ -1363,8 +1390,8 @@ abstract class IvsVideoStoreBase
   /// Re-applies the sound choice after every load (the native player should
   /// keep it, but this guards against a reset).
   void _resendSound() {
-    if (!_muted && _volume == 1.0) return;
-    unawaited(_invoke('setMuted', {'muted': _muted}));
+    if (!_muted && !_silenced && _volume == 1.0) return;
+    unawaited(_invoke('setMuted', {'muted': _muted || _silenced}));
     unawaited(_invoke('setVolume', {'volume': _volume}));
   }
 
