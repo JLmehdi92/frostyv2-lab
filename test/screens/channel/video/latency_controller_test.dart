@@ -609,8 +609,8 @@ void main() {
         feed(6000, 120, lowLatency: false, bufferMs: 5000),
         everyElement(1.0),
       );
-      expect(controller.status.phase, AutoLatencyPhase.held);
-      expect(controller.status.reason, AutoLatencyReason.notLowLatency);
+      expect(controller.status.phase, AutoLatencyPhase.stopped);
+      expect(controller.status.reason, AutoLatencyReason.stallsAfterDrain);
 
       controller.reset();
       expect(
@@ -626,9 +626,50 @@ void main() {
       now = now.add(LatencyController.strikeWindow);
       controller.onStall();
 
+      expect(controller.status.targetMs, 1300);
+      expect(
+        controller.status.reason,
+        isNot(AutoLatencyReason.stallsAfterCatchUp),
+      );
       expect(
         feed(6000, 120, lowLatency: false, bufferMs: 5000),
         everyElement(1.0),
+      );
+      expect(controller.status.targetMs, 1300);
+      expect(controller.status.phase, AutoLatencyPhase.stopped);
+      expect(controller.status.reason, AutoLatencyReason.stallsAfterDrain);
+    });
+
+    test('a stall the viewer caused never ends the drain', () {
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      controller.onStall(viewer: true);
+
+      expect(
+        feed(6000, 40, lowLatency: false, bufferMs: 5000).last,
+        LatencyController.drainRate,
+      );
+      expect(controller.status.phase, AutoLatencyPhase.draining);
+    });
+
+    test('a stall after a hold during the drain never ends it', () {
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      controller.hold(AutoLatencyReason.paused);
+      controller.onStall();
+
+      expect(
+        feed(6000, 40, lowLatency: false, bufferMs: 5000).last,
+        LatencyController.drainRate,
+      );
+    });
+
+    test('a viewer stall right after a catch-up is still a strike', () {
+      feed(3000, 30);
+      expect(controller.rate, LatencyController.catchUpRate);
+      controller.onStall(viewer: true);
+
+      expect(
+        controller.status.targetMs,
+        1300 + LatencyController.strikeBackoffMs,
       );
     });
 
@@ -856,6 +897,21 @@ void main() {
         L10n.english,
       ),
       'draining 1.03× (stalls after catching up)',
+    );
+  });
+
+  test('describeAutoLatency says the drain stopped after its stalls', () {
+    expect(
+      describeAutoLatency(
+        const AutoLatencyStatus(
+          phase: AutoLatencyPhase.stopped,
+          rate: 1.0,
+          targetMs: 1300,
+          reason: AutoLatencyReason.stallsAfterDrain,
+        ),
+        L10n.english,
+      ),
+      'stopped: stalls while draining',
     );
   });
 

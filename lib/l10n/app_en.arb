@@ -5289,6 +5289,10 @@
   "@latencyReasonStalls": {
     "description": "Why auto latency stopped: playing faster kept causing stalls. Lower case."
   },
+  "latencyReasonDrainStalls": "stalls while draining",
+  "@latencyReasonDrainStalls": {
+    "description": "Why auto latency stopped: on a stream without low latency, draining the buffer caused a stall, so it stays off for the stream. Lower case."
+  },
   "latencyReasonStuckFast": "the player stayed at {rate}×",
   "@latencyReasonStuckFast": {
     "description": "Why auto latency stopped: the player stayed fast after normal speed was asked for. rate has two decimals.",

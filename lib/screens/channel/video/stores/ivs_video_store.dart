@@ -1015,7 +1015,7 @@ abstract class IvsVideoStoreBase
         _rebufferCount++;
         // A stall of the stream that played (not of a load under way).
         if (playerConfig.autoLatency && _hasPlayed && !_recovering) {
-          _autoLatency.onStall();
+          _autoLatency.onStall(viewer: _viewerStall);
           _publishAutoLatencyStatus();
           if (playerConfig.buffer == BufferProfile.ultra && !_viewerStall) {
             _bufferFallback.onUltraRebuffer();

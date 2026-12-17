@@ -6298,6 +6298,12 @@ abstract class AppLocalizations {
   /// **'stalls after catching up'**
   String get latencyReasonStalls;
 
+  /// Why auto latency stopped: on a stream without low latency, draining the buffer caused a stall, so it stays off for the stream. Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'stalls while draining'**
+  String get latencyReasonDrainStalls;
+
   /// Why auto latency stopped: the player stayed fast after normal speed was asked for. rate has two decimals.
   ///
   /// In en, this message translates to:

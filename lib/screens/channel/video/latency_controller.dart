@@ -9,7 +9,8 @@ enum AutoLatencyPhase {
   off,
 
   /// Gave up for this stream (the player refused or did not keep the rate,
-  /// or catching up kept causing stalls) until a manual refresh.
+  /// or catching up or the drain kept causing stalls) until a manual
+  /// refresh.
   stopped,
 
   /// Not allowed to catch up now: paused, ad, reconnecting, no buffer or
@@ -18,7 +19,9 @@ enum AutoLatencyPhase {
 
   /// Stopped (after stalls) or on a stream without low latency: drains a
   /// clearly excessive buffer at [LatencyController.drainRate], like the SDK
-  /// speed-up this replaces.
+  /// speed-up this replaces. On a stream without low latency it keeps two
+  /// segments ([LatencyController.normalLatencyFloorMs]) and turns off for
+  /// the stream once it causes a stall.
   draining,
 
   /// Waiting for the connection to have been calm long enough.
@@ -65,6 +68,9 @@ enum AutoLatencyReason {
 
   /// Catching up kept causing stalls.
   stallsAfterCatchUp,
+
+  /// The drain of a stream without low latency caused a stall.
+  stallsAfterDrain,
 
   /// The player stayed fast after 1.0x was asked for
   /// ([AutoLatencyStatus.reasonRate] says how fast).
@@ -152,9 +158,12 @@ class AutoLatencyStatus {
 /// (it would reset any other rate). Where the catch-up does not run for long
 /// (stopped after stalls, a stream without low latency) a timid drain takes
 /// the SDK's place: [drainRate] only when the latency is [drainAboveMs] past
-/// the base [targetMs] with buffer above the floor, never after a stall in the last
-/// [calmAfterStall], never after the player refused or did not keep a rate,
-/// and never during an ad (the SDK leaves its own speed-up alone during ads
+/// the base [targetMs] with buffer above the floor, never after a stall in
+/// the last [calmAfterStall], never after the player refused or did not keep
+/// a rate, on a stream without low latency never below
+/// [normalLatencyFloorMs] nor again after a stall it caused (one the viewer
+/// did not cause, during it or within [strikeWindow]) until a refresh, and
+/// never during an ad (the SDK leaves its own speed-up alone during ads
 /// too: `MediaPlayer::checkBufferSpeedUp` skips while its ad flag is set).
 ///
 /// Pure Dart with an injectable clock: the store feeds it the native ticks
@@ -352,11 +361,15 @@ class LatencyController {
   }
 
   /// The player rebuffered: back to 1.0x at once, and wait for a longer calm.
-  void onStall() {
+  /// A stall the [viewer] caused (a pause, a seek, the mini player) never
+  /// turns off the drain of a stream without low latency.
+  void onStall({bool viewer = false}) {
     if (!enabled) return;
     _lastStallAt = _now();
     final drainAt = _normalDrainAt;
-    if (drainAt != null && _now().difference(drainAt) <= strikeWindow) {
+    if (!viewer &&
+        drainAt != null &&
+        _now().difference(drainAt) <= strikeWindow) {
       _normalDrainOff = true;
     }
     _stallFree = Duration.zero;
@@ -398,6 +411,7 @@ class LatencyController {
     if (!enabled) return;
     _holdFor(reason);
     _lastCatchUpEnd = null;
+    _normalDrainAt = null;
   }
 
   /// The native player refused the rate: stop for the stream.
@@ -529,6 +543,11 @@ class LatencyController {
       _toNormalRate();
       if (_stopped) {
         _setStopped();
+      } else if (!lowLatency && _normalDrainOff) {
+        _setPhase(
+          AutoLatencyPhase.stopped,
+          reason: AutoLatencyReason.stallsAfterDrain,
+        );
       } else {
         _setPhase(
           AutoLatencyPhase.held,
@@ -762,6 +781,7 @@ String autoLatencyReasonText(
   AutoLatencyReason.rateRefused => l.latencyReasonRateRefused,
   AutoLatencyReason.rateNotKept => l.latencyReasonRateNotKept,
   AutoLatencyReason.stallsAfterCatchUp => l.latencyReasonStalls,
+  AutoLatencyReason.stallsAfterDrain => l.latencyReasonDrainStalls,
   AutoLatencyReason.stuckFast => l.latencyReasonStuckFast(
     rate: _rateText(rate ?? 1),
   ),

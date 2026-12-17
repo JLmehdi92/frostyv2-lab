@@ -1028,6 +1028,7 @@
   "latencyReasonRateRefused": "le lecteur a refusé la vitesse",
   "latencyReasonRateNotKept": "le lecteur n’a pas tenu la vitesse",
   "latencyReasonStalls": "blocages après le rattrapage",
+  "latencyReasonDrainStalls": "blocages pendant la résorption",
   "latencyReasonStuckFast": "le lecteur est resté à {rate}\u00a0×",
   "latencyReasonNotBackToNormal": "le lecteur n’est pas revenu à {rate}\u00a0×",
   "latencyBufferFallback": "Standard jusqu’à {time} (blocages en «\u00a0Ultra\u00a0»)",
