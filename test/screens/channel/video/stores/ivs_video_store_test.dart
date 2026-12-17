@@ -807,6 +807,35 @@ void main() {
       expect(native.callsNamed('load'), isEmpty, reason: 'never a reload');
     });
 
+    test('a network stall during the drain stops it for the stream', () async {
+      store = await playing();
+      await tick(6000, 30, bufferMs: 5000, lowLatency: false);
+      expect(rates().last, LatencyController.drainRate);
+
+      await native.emit({'type': 'rebuffering'});
+      await tick(6000, 40, bufferMs: 5000, lowLatency: false);
+
+      expect(rates().last, 1.0);
+      expect(store.autoLatencyStatus?.phase, AutoLatencyPhase.stopped);
+      expect(
+        store.autoLatencyStatus?.reason,
+        AutoLatencyReason.stallsAfterDrain,
+      );
+    });
+
+    test('a stall the viewer caused leaves the drain on', () async {
+      store = await playing();
+      await tick(6000, 30, bufferMs: 5000, lowLatency: false);
+      expect(rates().last, LatencyController.drainRate);
+
+      store.setMinimized(true);
+      await native.emit({'type': 'rebuffering'});
+      await tick(6000, 40, bufferMs: 5000, lowLatency: false);
+
+      expect(rates().last, LatencyController.drainRate);
+      expect(store.autoLatencyStatus?.phase, AutoLatencyPhase.draining);
+    });
+
     test('a long stall without buffer to spend still reloads', () async {
       store = await playing();
       await tick(1300, 20);

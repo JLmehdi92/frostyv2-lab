@@ -4117,6 +4117,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latencyReasonStalls => 'stalls after catching up';
 
   @override
+  String get latencyReasonDrainStalls => 'stalls while draining';
+
+  @override
   String latencyReasonStuckFast({required String rate}) {
     return 'the player stayed at $rate×';
   }

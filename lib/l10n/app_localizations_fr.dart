@@ -4180,6 +4180,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get latencyReasonStalls => 'blocages après le rattrapage';
 
   @override
+  String get latencyReasonDrainStalls => 'blocages pendant la résorption';
+
+  @override
   String latencyReasonStuckFast({required String rate}) {
     return 'le lecteur est resté à $rate ×';
   }

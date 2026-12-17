@@ -141,7 +141,10 @@ channel screen (`lib/screens/channel/channel.dart`) depend on.
   picture-in-picture and the mini player too); the player is then created
   without the SDK speed-up, which would reset the rate. Where the catch-up
   does not run (stopped after stalls, a stream without low latency), a
-  1.03x drain of a clearly excessive buffer takes the SDK's place. With
+  1.03x drain of a clearly excessive buffer takes the SDK's place. On a
+  stream without low latency it keeps two segments (4 s) and turns off
+  for the stream after it causes a stall (not one the viewer caused),
+  until a refresh. With
   Ultra buffering, repeated network stalls make the next streams use
   Standard for a while (`lib/screens/channel/video/buffer_fallback.dart`).
   `LiveEdgeGuard` (`lib/screens/channel/video/live_edge_guard.dart`) stays
