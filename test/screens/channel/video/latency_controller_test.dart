@@ -379,8 +379,7 @@ void main() {
     test('far behind it never goes above the catch-up rate', () {
       final rates = <double>[
         ...feed(5000, 8, bufferMs: 6000),
-        for (var ms = 5000; ms > 1300; ms -= 50)
-          ...feed(ms, 1, bufferMs: 6000),
+        for (var ms = 5000; ms > 1300; ms -= 50) ...feed(ms, 1, bufferMs: 6000),
         ...feed(1300, 5, bufferMs: 6000),
       ];
 
@@ -594,36 +593,70 @@ void main() {
     });
 
     test('drain stalls on a stream without low latency are never strikes', () {
-      for (var i = 0; i < LatencyController.maxStrikes + 1; i++) {
-        final rates = feed(6000, 30, lowLatency: false, bufferMs: 4000);
-        expect(rates.last, LatencyController.drainRate, reason: 'drain $i');
-        controller.onStall();
-        expect(controller.status.targetMs, 1300, reason: 'stall $i');
-      }
-
-      // Nor a stall soon after a drain ended.
-      feed(6000, 30, lowLatency: false, bufferMs: 4000);
-      feed(6000, 5, lowLatency: false, bufferMs: 1900);
-      expect(controller.rate, 1.0);
+      final rates = feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      expect(rates.last, LatencyController.drainRate);
       controller.onStall();
 
       expect(controller.status.targetMs, 1300);
       expect(controller.status.phase, isNot(AutoLatencyPhase.stopped));
     });
 
-    test('once stopped, a stream without low latency keeps its 2 s floor', () {
+    test('a stall during a drain without low latency ends it for good', () {
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      controller.onStall();
+
+      expect(
+        feed(6000, 120, lowLatency: false, bufferMs: 5000),
+        everyElement(1.0),
+      );
+      expect(controller.status.phase, AutoLatencyPhase.held);
+      expect(controller.status.reason, AutoLatencyReason.notLowLatency);
+
+      controller.reset();
+      expect(
+        feed(6000, 30, lowLatency: false, bufferMs: 5000).last,
+        LatencyController.drainRate,
+      );
+    });
+
+    test('a stall soon after a drain without low latency ends it too', () {
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      feed(6000, 3, lowLatency: false, bufferMs: 3900);
+      expect(controller.rate, 1.0);
+      now = now.add(LatencyController.strikeWindow);
+      controller.onStall();
+
+      expect(
+        feed(6000, 120, lowLatency: false, bufferMs: 5000),
+        everyElement(1.0),
+      );
+    });
+
+    test('a stall long after a drain without low latency does not', () {
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      feed(6000, 30, lowLatency: false, bufferMs: 3900);
+      controller.onStall();
+
+      expect(
+        feed(6000, 40, lowLatency: false, bufferMs: 5000).last,
+        LatencyController.drainRate,
+      );
+    });
+
+    test('once stopped, a stream without low latency keeps its 4 s floor', () {
       strikeOut();
 
-      // The default 1.8 s buffer: plenty above the low-latency floor, not
-      // above the normal one.
-      expect(feed(6000, 60, lowLatency: false), everyElement(1.0));
+      expect(
+        feed(6000, 60, lowLatency: false, bufferMs: 4200),
+        everyElement(1.0),
+      );
       expect(controller.status.phase, AutoLatencyPhase.stopped);
 
       expect(
-        feed(6000, 10, lowLatency: false, bufferMs: 4000).last,
+        feed(6000, 10, lowLatency: false, bufferMs: 5000).last,
         LatencyController.drainRate,
       );
-      feed(6000, 5, lowLatency: false, bufferMs: 1900);
+      feed(6000, 5, lowLatency: false, bufferMs: 3900);
       expect(controller.rate, 1.0);
     });
 
@@ -634,16 +667,16 @@ void main() {
       expect(controller.rate, 1.0);
     });
 
-    test('a stream without low latency drains to the normal buffer', () {
-      final rates = feed(6000, 30, lowLatency: false, bufferMs: 4000);
+    test('a stream without low latency keeps two segments of buffer', () {
+      final rates = feed(6000, 30, lowLatency: false, bufferMs: 5000);
       expect(rates.last, LatencyController.drainRate);
 
-      feed(6000, 5, lowLatency: false, bufferMs: 1900);
+      feed(6000, 5, lowLatency: false, bufferMs: 3900);
       expect(controller.rate, 1.0);
       expect(controller.status.reason, AutoLatencyReason.notLowLatency);
 
       expect(
-        feed(6000, 30, lowLatency: false, bufferMs: 2200),
+        feed(6000, 30, lowLatency: false, bufferMs: 4200),
         everyElement(1.0),
         reason: 'not enough buffer above the normal-latency floor',
       );
@@ -684,7 +717,7 @@ void main() {
     });
 
     test('the watchdog also ends a drain', () {
-      feed(6000, 30, lowLatency: false, bufferMs: 4000);
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
       expect(controller.rate, LatencyController.drainRate);
 
       now = now.add(const Duration(seconds: 4));

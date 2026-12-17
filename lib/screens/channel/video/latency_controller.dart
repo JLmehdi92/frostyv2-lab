@@ -263,9 +263,8 @@ class LatencyController {
   /// ...and stops once it is within this of it, or at the floor.
   static const drainStopAboveMs = 600;
 
-  /// The floor of a stream without low latency: the IVS normal-latency
-  /// minimum buffer (2.0 s in the SDK schema).
-  static const normalLatencyFloorMs = 2000;
+  /// The floor of a stream without low latency: two of its 2 s segments.
+  static const normalLatencyFloorMs = 4000;
 
   /// How long an ad holds the controller at least (and at most): the cue's
   /// duration is not trusted beyond that.
@@ -303,6 +302,8 @@ class LatencyController {
   /// refused or not kept.
   var _drainable = false;
   DateTime? _lastStallAt;
+  DateTime? _normalDrainAt;
+  var _normalDrainOff = false;
   var _rate = 1.0;
   late AutoLatencyPhase _phase;
   AutoLatencyReason? _reason;
@@ -344,6 +345,8 @@ class LatencyController {
     _stopped = false;
     _stopReason = null;
     _drainable = false;
+    _normalDrainAt = null;
+    _normalDrainOff = false;
     _notHeld = 0;
     if (enabled) _setPhase(AutoLatencyPhase.settling);
   }
@@ -352,6 +355,10 @@ class LatencyController {
   void onStall() {
     if (!enabled) return;
     _lastStallAt = _now();
+    final drainAt = _normalDrainAt;
+    if (drainAt != null && _now().difference(drainAt) <= strikeWindow) {
+      _normalDrainOff = true;
+    }
     _stallFree = Duration.zero;
     if (_stopped) {
       _toNormalRate();
@@ -533,7 +540,9 @@ class LatencyController {
     final lastStall = _lastStallAt;
     final calm =
         lastStall == null || now.difference(lastStall) >= calmAfterStall;
-    if (!calm || _latencies.length < smoothing) {
+    if (!calm ||
+        _latencies.length < smoothing ||
+        (!lowLatency && _normalDrainOff)) {
       rest();
       return _rate;
     }
@@ -542,6 +551,7 @@ class LatencyController {
     final floor = lowLatency ? bufferFloorMs : normalLatencyFloorMs;
     final target = targetMs;
     if (_rate > 1) {
+      if (!lowLatency) _normalDrainAt = now;
       if (_rateNotKept(nativeRate)) return _rate;
       if (buffer <= floor ||
           (lowLatency && latency <= target + drainStopAboveMs)) {
@@ -552,6 +562,7 @@ class LatencyController {
     if (buffer > floor + bufferHeadroomMs &&
         (!lowLatency || latency > target + drainAboveMs)) {
       _rate = drainRate;
+      if (!lowLatency) _normalDrainAt = now;
       _notHeld = 0;
       _setPhase(
         AutoLatencyPhase.draining,
