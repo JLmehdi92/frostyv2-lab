@@ -1369,6 +1369,7 @@ abstract class IvsVideoStoreBase
   @readonly
   var _volume = 1.0;
 
+  @override
   @action
   void toggleMute() {
     _muted = !_muted;

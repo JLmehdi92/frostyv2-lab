@@ -23,6 +23,7 @@ abstract interface class RewindableLive {
   void resumeAtLive();
   void setSilenced(bool silenced);
   void reassertAutoPip();
+  void toggleMute();
 }
 
 typedef RewindVodFactory =
@@ -275,16 +276,18 @@ abstract class LiveRewindStoreBase with Store {
   void _finishReturn() {
     if (_mode == RewindMode.live) return;
     if (_mode == RewindMode.returning) live.setSilenced(false);
+    _carrySound();
     _releaseVod();
     runInAction(() => _mode = RewindMode.live);
     live.reassertAutoPip();
   }
 
   @action
-  void dropToLive() {
+  void dropToLive({bool resume = true}) {
     final was = _mode;
     if (was == RewindMode.live) return;
     _modeEpoch++;
+    if (was != RewindMode.entering) _carrySound();
     _releaseVod();
     _mode = RewindMode.live;
     switch (was) {
@@ -294,9 +297,14 @@ abstract class LiveRewindStoreBase with Store {
         live.setSilenced(false);
       case RewindMode.rewound:
         live.setFocusSuppressed(false);
-        if (_endedAt == null) live.resumeAtLive();
+        if (resume && _endedAt == null) live.resumeAtLive();
     }
     live.reassertAutoPip();
+  }
+
+  void _carrySound() {
+    final vod = _vod;
+    if (vod != null && vod.muted != live.muted) live.toggleMute();
   }
 
   void _releaseVod() {

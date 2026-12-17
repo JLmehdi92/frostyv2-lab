@@ -17,6 +17,8 @@ enum PlayerGlyphKind {
   muted,
   pip,
   refresh,
+  back10,
+  forward10,
   rotate,
   fullscreen,
   more,
@@ -267,6 +269,45 @@ class _PlayerGlyphPainter extends CustomPainter {
               ..moveTo(20, 5)
               ..lineTo(20, 11)
               ..lineTo(14, 11),
+            stroke,
+          );
+      case PlayerGlyphKind.back10:
+        canvas
+          ..drawPath(
+            Path()
+              ..moveTo(4.6, 9)
+              ..arcToPoint(
+                const Offset(4, 12),
+                radius: const Radius.circular(8),
+                largeArc: true,
+              ),
+            stroke,
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(4, 4.5)
+              ..lineTo(4, 9)
+              ..lineTo(8.5, 9),
+            stroke,
+          );
+      case PlayerGlyphKind.forward10:
+        canvas
+          ..drawPath(
+            Path()
+              ..moveTo(19.4, 9)
+              ..arcToPoint(
+                const Offset(20, 12),
+                radius: const Radius.circular(8),
+                largeArc: true,
+                clockwise: false,
+              ),
+            stroke,
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(20, 4.5)
+              ..lineTo(20, 9)
+              ..lineTo(15.5, 9),
             stroke,
           );
       case PlayerGlyphKind.rotate:

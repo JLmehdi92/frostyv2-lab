@@ -126,7 +126,13 @@ void main() {
         '_videoStore.setContentGate(_contentGate);',
       ),
     );
-    expect(code, contains('onPipAction:(_)=>pipPlayPause(_videoStore),'));
+    expect(
+      code,
+      contains(
+        'onPipAction:(_){finalvod=_rewoundVod;'
+        'vod!=null?vod.togglePlay():pipPlayPause(_videoStore);},',
+      ),
+    );
     expect(
       code,
       contains(
@@ -135,6 +141,26 @@ void main() {
     );
     // A fallback engine starts where the warning stands.
     expect(code, contains('..setContentGate(_contentGate);'));
+  });
+
+  test('live rewind: IVS only, one video slot, the live kept safe', () {
+    expect(
+      code,
+      contains('if(storeisIvsVideoStore)_rewind=_buildRewind(store);'),
+    );
+    expect(code, contains('finalrewind?=>LiveRewindVideo(key:_videoKey,'));
+    expect(code, contains('rewind:_rewind,'));
+    expect(code, contains('boolget_canSwitchToBroadcast=>!_rewinding&&'));
+    expect(
+      code,
+      contains('if(storeis!IvsVideoStore)returnfalse;_rewind?.dropToLive();'),
+    );
+    expect(code, contains('_rewind?.dispose();_rewind=null;store.dispose();'));
+    expect(code, contains('_rewind?.dispose();if(!_handedOff){'));
+    expect(
+      code,
+      contains('_rewind?.dropToLive(resume:false);finalstore=_videoStore;'),
+    );
   });
 
   test('the video stats are drawn in every layout', () {

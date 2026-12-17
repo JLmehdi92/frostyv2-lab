@@ -20,11 +20,14 @@ import 'package:onset/screens/channel/video/player_glyph.dart';
 import 'package:onset/screens/channel/video/pop_out.dart';
 import 'package:onset/screens/channel/video/quality_selection.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
+import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
 import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
 import 'package:onset/screens/home/top/categories/category_streams.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/channel_videos.dart';
+import 'package:onset/screens/vod/vod_player_controller.dart';
 import 'package:onset/screens/vod/vod_screen.dart';
+import 'package:onset/screens/vod/widgets/vod_seek_bar.dart';
 import 'package:onset/services/cast_bridge.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
@@ -168,6 +171,8 @@ class VideoOverlay extends StatelessWidget {
 
   final VoidCallback? onOpenFollowedChannels;
 
+  final LiveRewindStore? rewind;
+
   /// The room the top row keeps for the latency pill.
   static const latencySlotKey = ValueKey('latency-slot');
 
@@ -179,6 +184,7 @@ class VideoOverlay extends StatelessWidget {
     this.onLongPressStats,
     this.latestBroadcast,
     this.onOpenFollowedChannels,
+    this.rewind,
   });
 
   @override
@@ -260,13 +266,16 @@ class VideoOverlay extends StatelessWidget {
         ? Observer(
             builder: (context) {
               final ivs = videoStore as IvsVideoStore;
+              final vod = _rewoundVod;
+              final muted = vod?.muted ?? ivs.muted;
+              final silent = vod == null
+                  ? _isSilent(ivs)
+                  : vod.muted || vod.volume == 0;
               return _PlayerButton(
-                tooltip: ivs.muted ? l.livePlayerUnmute : l.livePlayerMute,
-                glyph: _isSilent(ivs)
-                    ? PlayerGlyphKind.muted
-                    : PlayerGlyphKind.volume,
+                tooltip: muted ? l.livePlayerUnmute : l.livePlayerMute,
+                glyph: silent ? PlayerGlyphKind.muted : PlayerGlyphKind.volume,
                 below: false,
-                onPressed: ivs.toggleMute,
+                onPressed: vod?.toggleMute ?? ivs.toggleMute,
               );
             },
           )
@@ -358,6 +367,8 @@ class VideoOverlay extends StatelessWidget {
         final offlineChannelInfo = videoStore.offlineChannelInfo;
         final landscape = metrics.landscape;
         final fullScreen = videoStore.settingsStore.fullScreen;
+        final rewind = this.rewind;
+        final rewound = _rewoundVod;
 
         final scrims = [
           Positioned(
@@ -371,12 +382,12 @@ class VideoOverlay extends StatelessWidget {
             bottom: 0,
             left: 0,
             right: 0,
-            height: metrics.bottomScrim,
+            height: metrics.bottomScrim + (rewound == null ? 0 : _seekBand),
             child: DecoratedBox(decoration: _scrim(fromTop: false)),
           ),
         ];
 
-        if (streamInfo == null) {
+        if (streamInfo == null && rewound == null) {
           final login = offlineChannelInfo?.broadcasterLogin ?? '';
           final name = offlineChannelInfo == null
               ? null
@@ -492,8 +503,8 @@ class VideoOverlay extends StatelessWidget {
             landscape &&
             !fullScreen &&
             (TabletInfoBelow.maybeOf(context) ?? true);
-        final title = tabletColumn ? '' : streamInfo.title.trim();
-        final category = landscape ? streamInfo.gameName : '';
+        final title = tabletColumn ? '' : streamInfo?.title.trim() ?? '';
+        final category = landscape ? streamInfo?.gameName ?? '' : '';
         final showLatency = settingsStore.showLatency;
 
         return Stack(
@@ -512,7 +523,7 @@ class VideoOverlay extends StatelessWidget {
                       glyph: PlayerGlyphKind.sidebar,
                       onPressed: open,
                     ),
-                  if (showIdentity)
+                  if (showIdentity && streamInfo != null)
                     Expanded(
                       child: _ChannelIdentity(
                         login: streamInfo.userLogin,
@@ -536,34 +547,37 @@ class VideoOverlay extends StatelessWidget {
                     )
                   else
                     const Spacer(),
-                  CreateClipButton(
-                    broadcasterId: streamInfo.userId,
-                    channelLogin: streamInfo.userLogin,
-                    channelName: getReadableName(
-                      streamInfo.userName,
-                      streamInfo.userLogin,
-                    ),
-                    gameName: streamInfo.gameName,
-                    color: _Over.text,
-                    icon: const PlayerGlyph(
-                      PlayerGlyphKind.clip,
+                  if (streamInfo != null && rewound == null)
+                    CreateClipButton(
+                      broadcasterId: streamInfo.userId,
+                      channelLogin: streamInfo.userLogin,
+                      channelName: getReadableName(
+                        streamInfo.userName,
+                        streamInfo.userLogin,
+                      ),
+                      gameName: streamInfo.gameName,
                       color: _Over.text,
-                      shadow: true,
+                      icon: const PlayerGlyph(
+                        PlayerGlyphKind.clip,
+                        color: _Over.text,
+                        shadow: true,
+                      ),
+                      // Lit while its panel is open.
+                      activeIcon: PlayerGlyph(
+                        PlayerGlyphKind.clip,
+                        color: context.onsetColors.live,
+                      ),
                     ),
-                    // Lit while its panel is open.
-                    activeIcon: PlayerGlyph(
-                      PlayerGlyphKind.clip,
-                      color: context.onsetColors.live,
-                    ),
-                  ),
                   videosButton,
                   if (landscape) shareButton,
                   if (fullScreen && landscape) chatOverlayButton,
                   if (landscape) fillScreenButton,
-                  if (videoStore case final IvsVideoStore ivs)
+                  if (videoStore case final IvsVideoStore ivs
+                      when streamInfo != null)
                     CastButton(
                       media: () => liveCastMedia(ivs, streamInfo),
                       onCastStarted: () {
+                        rewind?.dropToLive(resume: false);
                         if (!ivs.paused) ivs.handlePausePlay();
                       },
                       onCastStopped: () {
@@ -590,6 +604,7 @@ class VideoOverlay extends StatelessWidget {
                       width: LatencyPill.slotWidth(
                         context,
                         large: metrics.large,
+                        rewound: rewound != null,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -597,12 +612,64 @@ class VideoOverlay extends StatelessWidget {
                 ],
               ),
             ),
-            Center(
-              child: _PlayPauseButton(
-                paused: videoStore.paused,
-                onPressed: videoStore.handlePausePlay,
+            if (rewind != null && rewound != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: metrics.top + 44,
+                bottom: metrics.bottom + 44 + _seekBand,
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 28,
+                    children: [
+                      _PlayerButton(
+                        tooltip: l.playerBack10,
+                        glyph: PlayerGlyphKind.back10,
+                        glyphSize: 26,
+                        below: false,
+                        onPressed: () =>
+                            rewind.skip(-LiveRewindStoreBase.rewindStep),
+                      ),
+                      _PlayPauseButton(
+                        paused: rewound.paused,
+                        onPressed: rewound.togglePlay,
+                      ),
+                      _PlayerButton(
+                        tooltip: l.playerForward10,
+                        glyph: PlayerGlyphKind.forward10,
+                        glyphSize: 26,
+                        below: false,
+                        onPressed: () =>
+                            rewind.skip(LiveRewindStoreBase.rewindStep),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Center(
+                child: _PlayPauseButton(
+                  paused: videoStore.paused,
+                  onPressed: videoStore.handlePausePlay,
+                ),
               ),
-            ),
+            if (rewind != null && rewound != null)
+              Positioned(
+                left: metrics.bottomLeft - 8,
+                right: metrics.right + 8,
+                bottom: metrics.bottom + 44 - 2,
+                height: _seekBand,
+                child: VodSeekBar(
+                  position: rewound.position,
+                  duration: rewind.liveEdge,
+                  buffered: rewound.buffered,
+                  onSeek: rewind.seekTo,
+                  onScrubbing: (scrubbing) {
+                    if (scrubbing) rewound.showOverlay();
+                  },
+                ),
+              ),
             Positioned(
               left: metrics.bottomLeft,
               right: metrics.right,
@@ -610,27 +677,43 @@ class VideoOverlay extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: _LongPressListener(
-                      onLongPress: onLongPressStats,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _LiveStats(
-                          startedAt: streamInfo.startedAt,
-                          viewers: streamInfo.viewerCount,
-                          large: metrics.large,
-                          animate: videoStore.overlayVisible,
-                          onTapViewers: () =>
-                              _openChatters(context, streamInfo.userLogin),
-                        ),
-                      ),
-                    ),
+                    child: rewind != null && rewound != null
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: _BackToLiveButton(
+                              onPressed: rewind.returnToLive,
+                            ),
+                          )
+                        : _LongPressListener(
+                            onLongPress: onLongPressStats,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _LiveStats(
+                                startedAt: streamInfo!.startedAt,
+                                viewers: streamInfo.viewerCount,
+                                large: metrics.large,
+                                animate: videoStore.overlayVisible,
+                                onTapViewers: () => _openChatters(
+                                  context,
+                                  streamInfo.userLogin,
+                                ),
+                              ),
+                            ),
+                          ),
                   ),
                   // Portrait has no room for one more button next to the
                   // stream info; mute stays in the settings sheet there.
                   if (landscape) muteButton,
                   if (landscape && metrics.large) sideChatButton,
+                  if (rewind != null && rewound == null && rewind.eligible)
+                    _PlayerButton(
+                      tooltip: l.liveRewind,
+                      glyph: PlayerGlyphKind.back10,
+                      below: false,
+                      onPressed: () => unawaited(rewind.rewind()),
+                    ),
                   pipButton,
-                  refreshButton,
+                  if (rewound == null) refreshButton,
                   // On iPad, hide the rotate button on the overlay
                   // Flutter doesn't allow programmatic rotation on iPad unless multitasking is disabled.
                   if (!isIPad()) rotateButton,
@@ -642,6 +725,13 @@ class VideoOverlay extends StatelessWidget {
         );
       },
     );
+  }
+
+  static const _seekBand = 40.0;
+
+  VodPlayerController? get _rewoundVod {
+    final rewind = this.rewind;
+    return rewind != null && rewind.vodVisible ? rewind.vod : null;
   }
 
   String get _channelUrl => 'https://www.twitch.tv/${chatStore.channelName}';
@@ -805,7 +895,12 @@ class VideoOverlay extends StatelessWidget {
                     ),
                   ],
                   if (Platform.isAndroid)
-                    ..._playbackRows(context, videoStore, screenContext),
+                    ..._playbackRows(
+                      context,
+                      videoStore,
+                      screenContext,
+                      rewind,
+                    ),
                   SheetRow(
                     glyph: SheetGlyphKind.share,
                     label: context.l10n.livePlayerShareChannel,
@@ -826,6 +921,7 @@ List<Widget> _playbackRows(
   BuildContext context,
   PlayerController videoStore,
   BuildContext screenContext,
+  LiveRewindStore? rewind,
 ) {
   final l = context.l10n;
   final settings = videoStore.settingsStore;
@@ -846,7 +942,15 @@ List<Widget> _playbackRows(
           onTap: () {
             settings.markFeatureSeen(NewFeature.floatingPlayer.name);
             Navigator.pop(context);
-            unawaited(popOutLive(screenContext, ivs));
+            unawaited(
+              popOutLive(
+                screenContext,
+                ivs,
+                leaving: rewind == null
+                    ? null
+                    : () => rewind.dropToLive(resume: false),
+              ),
+            );
           },
         ),
       ),
@@ -920,6 +1024,66 @@ class _PlayerButton extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           icon: PlayerGlyph(glyph, color: color, size: glyphSize, shadow: true),
+        ),
+      ),
+    );
+  }
+}
+
+class _BackToLiveButton extends StatelessWidget {
+  const _BackToLiveButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: context.l10n.liveRewindBackToLive,
+      preferBelow: false,
+      child: SizedBox(
+        height: 44,
+        child: Center(
+          child: Material(
+            color: const Color(0x61000000),
+            shape: const StadiumBorder(
+              side: BorderSide(
+                color: Color(0x29FFFFFF),
+                width: OnsetTokens.hairlineWidth,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: SizedBox(
+                  height: 32,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: context.onsetColors.live,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      Text(
+                        context.l10n.liveRewindLive,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _Over.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

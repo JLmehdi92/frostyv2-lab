@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -7,12 +9,16 @@ import 'package:onset/models/vod.dart';
 import 'package:onset/screens/channel/chat/stores/chat_store.dart';
 import 'package:onset/screens/channel/tablet_video_column.dart';
 import 'package:onset/screens/channel/video/latency_pill.dart';
+import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
 import 'package:onset/screens/channel/video/video_overlay.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
+import 'package:onset/screens/vod/vod_player_controller.dart';
+import 'package:onset/screens/vod/widgets/vod_seek_bar.dart';
 import 'package:onset/theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../../helpers/fake_player.dart';
+import '../../../helpers/fake_rewind.dart';
 import '../../../helpers/l10n.dart';
 import '../../../helpers/no_mask_blur.dart';
 
@@ -44,6 +50,7 @@ void main() {
     bool dark = true,
     bool? infoBelow,
     Vod? latestBroadcast,
+    LiveRewindStore? rewind,
   }) async {
     tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;
@@ -54,6 +61,7 @@ void main() {
       chatStore: chat,
       settingsStore: player.settingsStore,
       latestBroadcast: latestBroadcast,
+      rewind: rewind,
     );
     await tester.pumpWidget(
       Provider<TwitchApi>.value(
@@ -306,6 +314,187 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     await done(tester);
+  });
+
+  group('live rewind', () {
+    late MockRewindVodService service;
+    late List<FakeRewindVod> vods;
+    final stores = <LiveRewindStore>[];
+
+    setUp(() {
+      service = MockRewindVodService();
+      vods = [];
+      stores.clear();
+    });
+
+    Future<void> finish(WidgetTester tester) async {
+      for (final store in stores) {
+        store.dispose();
+      }
+      await done(tester);
+    }
+
+    LiveRewindStore rewindStore() {
+      final store = LiveRewindStore(
+        live: FakeRewindLive(),
+        vodService: service,
+        createVod: (_, startAt) {
+          final vod = FakeRewindVod(startAt);
+          vods.add(vod);
+          return vod;
+        },
+      );
+      stores.add(store);
+      return store;
+    }
+
+    testWidgets('no rewind button while the live cannot be rewound', (
+      tester,
+    ) async {
+      when(
+        () => service.getLiveArchive('streamer'),
+      ).thenAnswer((_) async => null);
+      final player = FakePlayer(stream: fakeStream());
+      await pump(
+        tester,
+        player,
+        screen: const Size(390, 844),
+        video: const Size(390, 220),
+      );
+      expect(find.byTooltip('Rewind'), findsNothing);
+
+      await pump(
+        tester,
+        player,
+        screen: const Size(390, 844),
+        video: const Size(390, 220),
+        rewind: rewindStore(),
+      );
+      await tester.pump();
+      expect(find.byTooltip('Rewind'), findsNothing);
+      await finish(tester);
+    });
+
+    testWidgets('the rewind button sits in the bottom row once eligible', (
+      tester,
+    ) async {
+      stubEligibleRewind(service);
+      final player = FakePlayer(stream: fakeStream());
+      final rewind = rewindStore();
+      await pump(
+        tester,
+        player,
+        screen: const Size(360, 780),
+        video: const Size(360, 202),
+        rewind: rewind,
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final button = tester.getRect(find.byTooltip('Rewind'));
+      final pip = tester.getRect(find.byTooltip('Enter picture-in-picture'));
+      expect(button.center.dy, closeTo(pip.center.dy, 0.01));
+      expect(button.right, lessThanOrEqualTo(pip.left + 0.01));
+
+      await tester.tap(find.byTooltip('Rewind'));
+      await tester.pump();
+      expect(rewind.mode, RewindMode.entering);
+      expect(vods, hasLength(1));
+      await finish(tester);
+    });
+
+    testWidgets('rewound: the bar, the skips and the way back to live', (
+      tester,
+    ) async {
+      stubEligibleRewind(service);
+      final player = FakePlayer(stream: fakeStream());
+      final rewind = rewindStore();
+      for (final (screen, video) in [
+        (const Size(360, 780), const Size(360, 202)),
+        (const Size(844, 390), const Size(844, 390)),
+      ]) {
+        await pump(
+          tester,
+          player,
+          screen: screen,
+          video: video,
+          rewind: rewind,
+        );
+        await tester.pump();
+        if (rewind.mode == RewindMode.live) {
+          unawaited(rewind.rewind());
+          await tester.pump();
+          vods.last.status = VodPlaybackStatus.playing;
+          await tester.pump();
+        }
+
+        expect(tester.takeException(), isNull);
+        for (final tip in [
+          'Rewind 10 seconds',
+          'Skip ahead 10 seconds',
+          'Back to live',
+          'Pause',
+          'Back',
+        ]) {
+          expect(find.byTooltip(tip), findsOneWidget, reason: tip);
+        }
+        for (final tip in ['Rewind', 'Clip', 'Refresh', 'Stream uptime']) {
+          expect(find.byTooltip(tip), findsNothing, reason: tip);
+        }
+        expect(find.byType(VodSeekBar), findsOneWidget);
+        final slot = tester.getSize(find.byKey(VideoOverlay.latencySlotKey));
+        expect(
+          slot.width,
+          LatencyPill.slotWidth(
+            tester.element(find.byKey(VideoOverlay.latencySlotKey)),
+            large: PlayerChromeMetrics.of(
+              tester.element(find.byType(VideoOverlay)),
+            ).large,
+            rewound: true,
+          ),
+        );
+      }
+
+      final vod = vods.single;
+      await tester.tap(find.byTooltip('Rewind 10 seconds'));
+      expect(vod.seeks.last, vod.startAt - LiveRewindStoreBase.rewindStep);
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pump();
+      expect(find.byTooltip('Play'), findsOneWidget);
+      expect(player.calls, isNot(contains('pausePlay')));
+
+      await tester.tap(find.byTooltip('Back to live'));
+      await tester.pump();
+      expect(rewind.mode, RewindMode.returning);
+      await finish(tester);
+    });
+
+    testWidgets('rewound after the broadcast ended: still the recording', (
+      tester,
+    ) async {
+      stubEligibleRewind(service);
+      final player = FakePlayer(stream: fakeStream());
+      final rewind = rewindStore();
+      await pump(
+        tester,
+        player,
+        screen: const Size(390, 844),
+        video: const Size(390, 220),
+        rewind: rewind,
+      );
+      await tester.pump();
+      unawaited(rewind.rewind());
+      await tester.pump();
+      vods.single.status = VodPlaybackStatus.playing;
+      player.stream = null;
+      player.offlineChannel = fakeOfflineChannel;
+      await tester.pump();
+
+      expect(find.byType(VodSeekBar), findsOneWidget);
+      expect(find.byTooltip('Back to live'), findsOneWidget);
+      expect(find.text('Last stream'), findsNothing);
+      await finish(tester);
+    });
   });
 
   group('phone landscape full screen', () {

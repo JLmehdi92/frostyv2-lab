@@ -97,12 +97,12 @@ mixin _$LiveRewindStore on LiveRewindStoreBase, Store {
   }
 
   @override
-  void dropToLive() {
+  void dropToLive({bool resume = true}) {
     final _$actionInfo = _$LiveRewindStoreBaseActionController.startAction(
       name: 'LiveRewindStoreBase.dropToLive',
     );
     try {
-      return super.dropToLive();
+      return super.dropToLive(resume: resume);
     } finally {
       _$LiveRewindStoreBaseActionController.endAction(_$actionInfo);
     }

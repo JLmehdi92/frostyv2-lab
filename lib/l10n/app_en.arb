@@ -1131,6 +1131,46 @@
   "@liveCatchUpJumpToLive": {
     "description": "Live catch-up option (Settings › Video): skip to live after a stall. Also in the live video stats."
   },
+  "liveRewind": "Rewind",
+  "@liveRewind": {
+    "description": "The live player's button (bottom row, beside Picture-in-picture) that goes back in the live: 10 seconds, or as close to the live as its recording allows. Tooltip and screen reader label."
+  },
+  "liveRewindLive": "Live",
+  "@liveRewindLive": {
+    "description": "The button over a rewound live that goes back to the live edge. One short word."
+  },
+  "liveRewindBackToLive": "Back to live",
+  "@liveRewindBackToLive": {
+    "description": "Tooltip of the « Live » button over a rewound live, and the action of the banner above the chat while the live is rewound."
+  },
+  "liveRewindBehind": "\u2212{time}",
+  "@liveRewindBehind": {
+    "description": "The pill over a rewound live (where the latency usually is): how far behind the live the viewer is. A minus sign (U+2212), then the time as M:SS or H:MM:SS.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2:31"
+      }
+    }
+  },
+  "liveRewindBehindSemantics": "{time} behind live",
+  "@liveRewindBehindSemantics": {
+    "description": "What a screen reader says for that pill. time is M:SS or H:MM:SS.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2:31"
+      }
+    }
+  },
+  "liveRewindUnavailable": "Couldn't rewind this live.",
+  "@liveRewindUnavailable": {
+    "description": "Snackbar when the recording of the live could not be played, so the viewer stays on the live."
+  },
+  "liveRewindChatDelayed": "Watching on delay",
+  "@liveRewindChatDelayed": {
+    "description": "The banner above the chat while the live is rewound: the chat replays what was said at that moment of the live. Followed by the « Back to live » action. Short, one line."
+  },
   "settingsBufferProfile": "Buffer profile",
   "@settingsBufferProfile": {
     "description": "Settings › Video › Low-latency player: how much video the player keeps ahead."

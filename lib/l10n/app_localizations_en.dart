@@ -860,6 +860,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveCatchUpJumpToLive => 'Jump to live';
 
   @override
+  String get liveRewind => 'Rewind';
+
+  @override
+  String get liveRewindLive => 'Live';
+
+  @override
+  String get liveRewindBackToLive => 'Back to live';
+
+  @override
+  String liveRewindBehind({required String time}) {
+    return '−$time';
+  }
+
+  @override
+  String liveRewindBehindSemantics({required String time}) {
+    return '$time behind live';
+  }
+
+  @override
+  String get liveRewindUnavailable => 'Couldn\'t rewind this live.';
+
+  @override
+  String get liveRewindChatDelayed => 'Watching on delay';
+
+  @override
   String get settingsBufferProfile => 'Buffer profile';
 
   @override

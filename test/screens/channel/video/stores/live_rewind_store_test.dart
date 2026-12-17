@@ -1,144 +1,26 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobx/mobx.dart' show Observable, runInAction;
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 
-class _MockVodService extends Mock implements TwitchVodService {}
-
-class _FakeLive implements RewindableLive {
-  final _streamId = Observable<String?>('319796132854');
-  final _paused = Observable(false);
-  final _latencyMs = Observable<int?>(3000);
-  final calls = <String>[];
-
-  @override
-  String get userLogin => 'streamer';
-
-  @override
-  String? get streamId => _streamId.value;
-  set streamId(String? value) => runInAction(() => _streamId.value = value);
-
-  @override
-  bool get paused => _paused.value;
-  set paused(bool value) => runInAction(() => _paused.value = value);
-
-  @override
-  int? get latencyMs => _latencyMs.value;
-  set latencyMs(int? value) => runInAction(() => _latencyMs.value = value);
-
-  @override
-  String streamQuality = '720p60';
-
-  @override
-  bool muted = false;
-
-  @override
-  double volume = 1;
-
-  @override
-  void setFocusSuppressed(bool suppressed) => calls.add('suppress:$suppressed');
-
-  @override
-  void handlePausePlay() {
-    calls.add('pausePlay');
-    paused = !paused;
-  }
-
-  @override
-  void resumeAtLive() => calls.add('resumeAtLive');
-
-  @override
-  void setSilenced(bool silenced) => calls.add('silenced:$silenced');
-
-  @override
-  void reassertAutoPip() => calls.add('reassertAutoPip');
-}
-
-class _FakeVod extends Mock implements VodPlayerController {
-  _FakeVod(this.startAt) : _position = Observable(startAt);
-
-  final Duration startAt;
-  final _status = Observable(VodPlaybackStatus.loading);
-  final Observable<Duration> _position;
-  final seeks = <Duration>[];
-  final picked = <String>[];
-  var disposed = false;
-  var muteToggles = 0;
-  Duration nativeDuration = Duration.zero;
-
-  @override
-  VodPlaybackStatus get status => _status.value;
-  set status(VodPlaybackStatus value) =>
-      runInAction(() => _status.value = value);
-
-  @override
-  Duration get position => _position.value;
-  set position(Duration value) => runInAction(() => _position.value = value);
-
-  @override
-  int get positionSeconds => _position.value.inSeconds;
-
-  @override
-  Duration get duration => nativeDuration;
-
-  @override
-  bool get paused =>
-      status != VodPlaybackStatus.playing &&
-      status != VodPlaybackStatus.buffering;
-
-  @override
-  void seekTo(Duration target) {
-    seeks.add(target);
-    position = target;
-  }
-
-  @override
-  void seekBy(Duration delta) => seekTo(position + delta);
-
-  @override
-  void setQuality(String quality) => picked.add(quality);
-
-  @override
-  void toggleMute() => muteToggles++;
-
-  @override
-  void dispose() => disposed = true;
-}
-
-const _length = Duration(seconds: 1000);
-const _mediaUrl = 'https://cdn.example/audio_only/index-dvr.m3u8';
-const _usherUrl = 'https://usher.ttvnw.net/vod/2961346106.m3u8?sig=s';
+import '../../../../helpers/fake_rewind.dart';
 
 void main() {
-  late _MockVodService service;
-  late _FakeLive live;
+  late MockRewindVodService service;
+  late FakeRewindLive live;
   late DateTime now;
-  late List<_FakeVod> vods;
+  late List<FakeRewindVod> vods;
   late List<String> unavailable;
 
   setUp(() {
-    service = _MockVodService();
-    live = _FakeLive();
+    service = MockRewindVodService();
+    live = FakeRewindLive();
     now = DateTime.utc(2026, 12, 17, 17);
     vods = [];
     unavailable = [];
-    when(() => service.getLiveArchive('streamer')).thenAnswer(
-      (_) async =>
-          const LiveArchive(streamId: '319796132854', vodId: '2961346106'),
-    );
-    when(
-      () => service.getVodUsherUrl(vodId: '2961346106'),
-    ).thenAnswer((_) async => _usherUrl);
-    when(() => service.openRecordingPlaylist(_usherUrl)).thenAnswer(
-      (_) async =>
-          const RecordingPlaylist(mediaUrl: _mediaUrl, length: _length),
-    );
-    when(
-      () => service.recordingLength(_mediaUrl),
-    ).thenAnswer((_) async => _length);
+    stubEligibleRewind(service);
   });
 
   LiveRewindStore build() {
@@ -147,7 +29,7 @@ void main() {
       vodService: service,
       createVod: (vodId, startAt) {
         expect(vodId, '2961346106');
-        final vod = _FakeVod(startAt);
+        final vod = FakeRewindVod(startAt);
         vods.add(vod);
         return vod;
       },
@@ -194,7 +76,7 @@ void main() {
         async.flushMicrotasks();
 
         verify(() => service.getLiveArchive('streamer')).called(1);
-        verify(() => service.openRecordingPlaylist(_usherUrl)).called(1);
+        verify(() => service.openRecordingPlaylist(rewindUsherUrl)).called(1);
         expect(store.eligible, isTrue);
         store.dispose();
       });
@@ -212,9 +94,9 @@ void main() {
 
         when(
           () => service.getVodUsherUrl(vodId: '2961346106'),
-        ).thenAnswer((_) async => _usherUrl);
+        ).thenAnswer((_) async => rewindUsherUrl);
         when(
-          () => service.openRecordingPlaylist(_usherUrl),
+          () => service.openRecordingPlaylist(rewindUsherUrl),
         ).thenAnswer((_) async => null);
         final closed = build();
         async.flushMicrotasks();
@@ -277,7 +159,7 @@ void main() {
         final vod = vods.single;
         expect(
           vod.startAt,
-          _length +
+          rewindLength +
               LiveRewindStoreBase.recordingLag -
               const Duration(seconds: 15) -
               LiveRewindStoreBase.rewindStep,
@@ -296,7 +178,10 @@ void main() {
         store.rewind();
         async.flushMicrotasks();
 
-        expect(vods.single.startAt, _length - LiveRewindStoreBase.endGuard);
+        expect(
+          vods.single.startAt,
+          rewindLength - LiveRewindStoreBase.endGuard,
+        );
         store.dispose();
       });
     });
@@ -366,7 +251,7 @@ void main() {
     test('no length, no rewind', () {
       fakeAsync((async) {
         when(
-          () => service.recordingLength(_mediaUrl),
+          () => service.recordingLength(rewindMediaUrl),
         ).thenAnswer((_) async => null);
         final store = eligibleStore(async);
         store.rewind();
@@ -435,22 +320,22 @@ void main() {
         final store = rewoundStore(async);
         final edge = store.liveEdge;
         when(
-          () => service.recordingLength(_mediaUrl),
-        ).thenAnswer((_) async => _length + const Duration(minutes: 1));
+          () => service.recordingLength(rewindMediaUrl),
+        ).thenAnswer((_) async => rewindLength + const Duration(minutes: 1));
 
         advance(async, LiveRewindStoreBase.lengthRefresh);
         async.flushMicrotasks();
         expect(store.liveEdge, edge + LiveRewindStoreBase.lengthRefresh);
 
         when(
-          () => service.recordingLength(_mediaUrl),
-        ).thenAnswer((_) async => _length + const Duration(minutes: 3));
+          () => service.recordingLength(rewindMediaUrl),
+        ).thenAnswer((_) async => rewindLength + const Duration(minutes: 3));
         advance(async, LiveRewindStoreBase.lengthRefresh);
         async.flushMicrotasks();
 
         expect(
           store.liveEdge,
-          _length +
+          rewindLength +
               const Duration(minutes: 3) +
               LiveRewindStoreBase.recordingLag -
               const Duration(seconds: 3),
@@ -569,6 +454,32 @@ void main() {
           'resumeAtLive',
           'reassertAutoPip',
         ]);
+        store.dispose();
+      });
+    });
+
+    test('a player that takes the live over drops without resuming it', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+
+        store.dropToLive(resume: false);
+
+        expect(store.mode, RewindMode.live);
+        expect(live.calls, ['suppress:false', 'reassertAutoPip']);
+        store.dispose();
+      });
+    });
+
+    test('the sound chosen while rewound carries back to the live', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        vods.single.toggleMute();
+
+        store.returnToLive();
+        live.paused = false;
+
+        expect(live.muted, isTrue);
+        expect(live.calls, contains('toggleMute'));
         store.dispose();
       });
     });

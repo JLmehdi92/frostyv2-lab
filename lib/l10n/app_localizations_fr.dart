@@ -875,6 +875,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveCatchUpJumpToLive => 'Revenir au direct';
 
   @override
+  String get liveRewind => 'Revenir en arrière';
+
+  @override
+  String get liveRewindLive => 'Direct';
+
+  @override
+  String get liveRewindBackToLive => 'Revenir au direct';
+
+  @override
+  String liveRewindBehind({required String time}) {
+    return '−$time';
+  }
+
+  @override
+  String liveRewindBehindSemantics({required String time}) {
+    return '$time de retard sur le direct';
+  }
+
+  @override
+  String get liveRewindUnavailable =>
+      'Impossible de revenir en arrière sur ce live.';
+
+  @override
+  String get liveRewindChatDelayed => 'Lecture en différé';
+
+  @override
   String get settingsBufferProfile => 'Profil de mémoire tampon';
 
   @override
