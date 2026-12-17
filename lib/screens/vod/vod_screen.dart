@@ -479,6 +479,10 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       settingsStore: _settings,
       startAt: startAt ?? Duration.zero,
       knownLength: Duration(seconds: vod.lengthSeconds),
+      mediaTitle: vod.ownerDisplayName.isEmpty
+          ? vod.ownerLogin
+          : vod.ownerDisplayName,
+      mediaSubtitle: vod.title,
     );
     void fallback() {
       if (!mounted || !identical(_player, store)) return;

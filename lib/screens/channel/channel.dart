@@ -413,6 +413,8 @@ class _VideoChatState extends State<VideoChat>
           vodService: vods,
           settingsStore: settings,
           startAt: startAt,
+          mediaTitle: getReadableName(widget.userName, widget.userLogin),
+          mediaSubtitle: live.streamInfo?.title.trim() ?? '',
         ),
         createReplay: _buildReplay,
       )

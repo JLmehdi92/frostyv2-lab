@@ -1914,6 +1914,22 @@ void main() {
       (_) {},
     );
 
+    test('a player on top takes the notification over', () async {
+      settingsStore.backgroundAudio = true;
+      store = await createStore(backgroundAudio: audio);
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      await settle();
+      expect(audioCalls.last.method, 'show');
+
+      store.setFocusSuppressed(true);
+      await settle();
+      expect(audioCalls.last.method, 'hide');
+
+      store.setFocusSuppressed(false);
+      await settle();
+      expect(audioCalls.last.method, 'show');
+    });
+
     test('off by default: no notification', () async {
       store = await createStore(backgroundAudio: audio);
       await native.emit({'type': 'state', 'state': 'PLAYING'});

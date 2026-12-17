@@ -452,6 +452,7 @@ abstract class IvsVideoStoreBase
         show:
             settingsStore.backgroundAudio &&
             !_audioNotificationStopped &&
+            !_focusSuppressed &&
             (_status == IvsPlaybackStatus.playing ||
                 _status == IvsPlaybackStatus.reconnecting),
         playing: !_paused,
@@ -697,7 +698,9 @@ abstract class IvsVideoStoreBase
   }
 
   /// True while another player (a VOD on top) has playback focus.
-  var _focusSuppressed = false;
+  bool get _focusSuppressed => _suppressed.value;
+
+  final _suppressed = Observable(false);
 
   /// Where the mature-content warning stands (observable without codegen:
   /// the auto-PiP autorun follows it).
@@ -738,7 +741,8 @@ abstract class IvsVideoStoreBase
   /// Keeps this stream silent while another player has focus: automatic
   /// playback after a load or a reconnect is paused again.
   @override
-  void setFocusSuppressed(bool suppressed) => _focusSuppressed = suppressed;
+  void setFocusSuppressed(bool suppressed) =>
+      runInAction(() => _suppressed.value = suppressed);
 
   @override
   String? get streamId => _streamInfo?.id;
