@@ -1153,7 +1153,7 @@
       }
     }
   },
-  "liveRewindBehindSemantics": "{time} behind live",
+  "liveRewindBehindSemantics": "{time} behind the live",
   "@liveRewindBehindSemantics": {
     "description": "What a screen reader says for that pill. time is M:SS or H:MM:SS.",
     "placeholders": {
