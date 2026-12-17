@@ -76,6 +76,72 @@ void main() {
     });
   });
 
+  group('live and recorded names', () {
+    test('a live pick carries over to the recording', () {
+      expect(
+        pickInitialQuality(
+          available: const ['1080p60', '720p60', '480p', '360p', 'Audio Only'],
+          defaultToHighest: false,
+          lastQuality: '480p30',
+        ),
+        '480p',
+      );
+      expect(
+        pickInitialQuality(
+          available: const ['1080p60', '480p30', 'audio_only'],
+          defaultToHighest: false,
+          lastQuality: '480p',
+        ),
+        '480p30',
+      );
+    });
+
+    test('audio only matches whatever the player calls it', () {
+      expect(
+        pickInitialQuality(
+          available: const ['1080p60', 'Audio Only'],
+          defaultToHighest: false,
+          lastQuality: 'audio_only',
+          keepAudioOnly: true,
+        ),
+        'Audio Only',
+      );
+      expect(qualityLabel('Audio Only', L10n.english), 'Audio only');
+      expect(isAudioOnlyQuality('Audio Only'), isTrue);
+      expect(isAudioOnlyQuality('480p'), isFalse);
+    });
+
+    test('a 60 fps pick never lands on 30 fps', () {
+      expect(
+        pickInitialQuality(
+          available: const ['720p60', '720p'],
+          defaultToHighest: false,
+          lastQuality: '720p60',
+        ),
+        '720p60',
+      );
+    });
+
+    test('highest skips the portrait renditions', () {
+      expect(
+        pickInitialQuality(
+          available: const ['1080p60-portrait', '1080p60', '720p60'],
+          defaultToHighest: true,
+          lastQuality: null,
+        ),
+        '1080p60',
+      );
+      expect(
+        pickInitialQuality(
+          available: const ['720p60-portrait'],
+          defaultToHighest: true,
+          lastQuality: null,
+        ),
+        '720p60-portrait',
+      );
+    });
+  });
+
   group('audio only', () {
     test('is shown with a readable name', () {
       expect(qualityLabel('audio_only', L10n.english), 'Audio only');
