@@ -3132,6 +3132,23 @@ void main() {
       );
     });
 
+    test('a volume change while silenced stays silent', () async {
+      final store = await createStore();
+      store.toggleMute();
+      store.setSilenced(true);
+      await settle();
+      native.playerCalls.clear();
+
+      store.setVolume(0.5);
+      await settle();
+
+      expect(store.muted, isFalse);
+      expect(
+        (native.callsNamed('setMuted').single.arguments as Map)['muted'],
+        isTrue,
+      );
+    });
+
     test('nobody rewinding: a load sends no sound call', () async {
       await createStore();
       await native.emit({

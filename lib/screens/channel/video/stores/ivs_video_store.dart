@@ -1382,13 +1382,14 @@ abstract class IvsVideoStoreBase
 
   /// Sets the player volume (0..1). Changing the volume unmutes, like most
   /// players.
+  @override
   @action
   void setVolume(double volume) {
     _volume = volume.clamp(0.0, 1.0);
     unawaited(_invoke('setVolume', {'volume': _volume}));
     if (_muted) {
       _muted = false;
-      unawaited(_invoke('setMuted', {'muted': false}));
+      unawaited(_invoke('setMuted', {'muted': _silenced}));
     }
   }
 
