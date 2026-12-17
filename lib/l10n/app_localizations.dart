@@ -1508,7 +1508,7 @@ abstract class AppLocalizations {
   /// Snackbar when the recording of the live could not be played, so the viewer stays on the live.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t rewind this live.'**
+  /// **'Couldn’t rewind this live.'**
   String get liveRewindUnavailable;
 
   /// The banner above the chat while the live is rewound: the chat replays what was said at that moment of the live. Followed by the « Back to live » action. Short, one line.

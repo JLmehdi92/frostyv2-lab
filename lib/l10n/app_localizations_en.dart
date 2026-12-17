@@ -879,7 +879,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get liveRewindUnavailable => 'Couldn\'t rewind this live.';
+  String get liveRewindUnavailable => 'Couldn’t rewind this live.';
 
   @override
   String get liveRewindChatDelayed => 'Watching on delay';

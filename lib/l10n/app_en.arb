@@ -1163,7 +1163,7 @@
       }
     }
   },
-  "liveRewindUnavailable": "Couldn't rewind this live.",
+  "liveRewindUnavailable": "Couldn’t rewind this live.",
   "@liveRewindUnavailable": {
     "description": "Snackbar when the recording of the live could not be played, so the viewer stays on the live."
   },
