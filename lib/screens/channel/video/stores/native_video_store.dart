@@ -110,8 +110,7 @@ abstract class NativeVideoStoreBase
                bufferSize: 8 * 1024 * 1024,
              ),
            ),
-       _streamService =
-           streamService ?? TwitchStreamService(PlaybackPreloader.http) {
+       _streamService = streamService ?? TwitchStreamService(PlaybackPreloader.http) {
     // Same renewal hook as the IVS engine: a refused web token should mint a
     // replacement instead of silently downgrading playback.
     _streamService.onWebTokenRejected = authStore.renewTwitchWebToken;
@@ -310,8 +309,7 @@ abstract class NativeVideoStoreBase
 
   @override
   void handleAppResume() {
-    if (!settingsStore.showVideo)
-      unawaited(updateStreamInfo(forceUpdate: true));
+    if (!settingsStore.showVideo) unawaited(updateStreamInfo(forceUpdate: true));
   }
 
   @override

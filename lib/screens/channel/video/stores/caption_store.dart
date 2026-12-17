@@ -67,8 +67,7 @@ abstract class CaptionStoreBase with Store {
 
   /// A new load: the player is asked for captions again when they are on.
   void onLoad() {
-    if (settings.showCaptions)
-      unawaited(invoke('setCaptions', {'enabled': true}));
+    if (settings.showCaptions) unawaited(invoke('setCaptions', {'enabled': true}));
   }
 
   /// Handles a caption event from the native player; false for any other.
