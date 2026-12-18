@@ -777,10 +777,15 @@ class VideoOverlay extends StatelessWidget {
         if (route is PopupRoute) sheet = route;
         return true;
       });
-      final stop = when((_) => rewind.vod != rewound, () {
-        final route = sheet;
-        if (route != null && route.isActive) navigator.removeRoute(route);
-      });
+      final stop = when(
+        (_) => rewind.vod != rewound,
+        () => WidgetsBinding.instance
+          ..addPostFrameCallback((_) {
+            final route = sheet;
+            if (route != null && route.isActive) navigator.removeRoute(route);
+          })
+          ..scheduleFrame(),
+      );
       unawaited(closed.whenComplete(stop.call));
       return;
     }
