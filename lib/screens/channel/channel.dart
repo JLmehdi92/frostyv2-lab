@@ -11,6 +11,7 @@ import 'package:onset/apis/twitch_chat_history_service.dart';
 import 'package:onset/apis/twitch_chat_rules_service.dart';
 import 'package:onset/apis/twitch_community_service.dart';
 import 'package:onset/apis/twitch_points_service.dart';
+import 'package:onset/apis/twitch_spade_service.dart';
 import 'package:onset/apis/twitch_viewer_actions_service.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/apis/twitch_watch_streak_service.dart';
@@ -85,6 +86,7 @@ import 'package:onset/screens/vod/stores/ivs_vod_store.dart';
 import 'package:onset/screens/vod/stores/vod_chat_replay_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 import 'package:onset/screens/vod/vod_screen.dart';
+import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/stores/whisper_store.dart';
@@ -357,6 +359,9 @@ class _VideoChatState extends State<VideoChat>
   }();
 
   late PlayerController _videoStore = _buildPlayerController();
+
+  MinuteWatchedTracker? _minuteWatchedTracker;
+  ReactionDisposer? _disposeMinuteWatchedReaction;
 
   LiveRewindStore? _rewind;
 
@@ -958,6 +963,8 @@ class _VideoChatState extends State<VideoChat>
       (_) => _infoStore.viewerChanged(),
     );
 
+    _startMinuteWatchedTracking();
+
     // If the native engine fails to load the stream (offline, geo-block, or a
     // Twitch API change), fall back to the WebView engine for this session so
     // the player never dies silently.
@@ -1140,6 +1147,32 @@ class _VideoChatState extends State<VideoChat>
       if (!mounted || _route?.isCurrent != true) return;
       _reassertScreenState();
     });
+  }
+
+  void _startMinuteWatchedTracking() {
+    final store = _videoStore;
+    if (store is! IvsVideoStore) return;
+    final auth = context.authStore;
+    final spade = context.read<TwitchSpadeService>();
+    _disposeMinuteWatchedReaction = reaction<StreamTwitch?>(
+      (_) => auth.isLoggedIn ? store.streamInfo : null,
+      (info) {
+        _minuteWatchedTracker?.dispose();
+        _minuteWatchedTracker = null;
+        if (info == null) return;
+        _minuteWatchedTracker = MinuteWatchedTracker(
+          spadeService: spade,
+          channelId: widget.userId,
+          channelLogin: widget.userLogin,
+          viewerLogin: () => auth.user.details?.login ?? '',
+          viewerUserId: () => auth.user.details?.id ?? '',
+          broadcastId: () => store.streamInfo?.id ?? '',
+          gameName: () => store.streamInfo?.gameName ?? '',
+          gameId: () => store.streamInfo?.gameId ?? '',
+        )..start();
+      },
+      fireImmediately: true,
+    );
   }
 
   void _watchStreamEnd() {
@@ -2454,6 +2487,8 @@ class _VideoChatState extends State<VideoChat>
     unawaited(_privateCallouts?.cancel());
     unawaited(_predictionWins?.cancel());
     _eventsStore.dispose();
+    _disposeMinuteWatchedReaction?.call();
+    _minuteWatchedTracker?.dispose();
     _viewerReaction?.call();
     _followPrompts.dispose();
     _freePreview?.dispose();
