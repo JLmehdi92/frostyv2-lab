@@ -561,19 +561,13 @@ void main() {
       expect(gqlRequests, hasLength(2));
     });
 
-    test('a forbidden token throws VodForbiddenException', () async {
+    test('a forbidden token retries anonymously and returns a url', () async {
       reply(vodTokenForbiddenResponse);
 
-      expect(
-        () => service.getVodUsherUrl(vodId: '1000000001'),
-        throwsA(
-          isA<VodForbiddenException>().having(
-            (e) => e.reason,
-            'reason',
-            'geoblocked',
-          ),
-        ),
-      );
+      final url = await service.getVodUsherUrl(vodId: '1000000001');
+
+      expect(Uri.parse(url).host, 'usher.ttvnw.net');
+      expect(gqlRequests, hasLength(2));
     });
 
     test('a preload is what the player then gets, in one request', () async {
@@ -602,12 +596,11 @@ void main() {
       reply(vodTokenForbiddenResponse);
 
       for (var i = 0; i < 2; i++) {
-        await expectLater(
-          service.getVodUsherUrl(vodId: '1000000001'),
-          throwsA(isA<VodForbiddenException>()),
-        );
+        final url = await service.getVodUsherUrl(vodId: '1000000001');
+        expect(Uri.parse(url).host, 'usher.ttvnw.net');
       }
-      expect(gqlRequests, hasLength(2));
+      // Each call makes 2 GQL requests (auth forbidden → anonymous retry).
+      expect(gqlRequests, hasLength(4));
     });
 
     test('a token usher refused can be forgotten', () async {

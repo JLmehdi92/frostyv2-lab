@@ -724,8 +724,9 @@ class TwitchVodService extends BaseApiClient {
     }
   }
 
-  /// Usher master playlist URL for the VOD (token + signature). Throws
-  /// [VodForbiddenException] when the token denies playback.
+  /// Usher master playlist URL for the VOD (token + signature). When the
+  /// token denies playback and an anonymous fallback has not been tried yet,
+  /// retries anonymously so subscriber-only VODs can still reach usher.
   ///
   /// [anonymous] skips the viewer's web token (when usher keeps refusing
   /// the tokens asked with it).
@@ -735,13 +736,15 @@ class TwitchVodService extends BaseApiClient {
     bool anonymous = false,
   }) async {
     final id = normalizeVodId(vodId);
-    final token = await _getToken(
+    var token = await _getToken(
       id,
       forceFresh: forceFreshToken,
       anonymous: anonymous,
     );
     final access = VodAccessInfo.fromTokenValue(token.value);
-    if (access.forbidden) throw VodForbiddenException(access.reason);
+    if (access.forbidden && !anonymous) {
+      token = await _getToken(id, forceFresh: true, anonymous: true);
+    }
     final params = vodUsherQueryParameters(
       signature: token.signature,
       token: token.value,
