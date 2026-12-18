@@ -341,6 +341,7 @@ class LatencyController {
   void onLoad() {
     _toNormalRate();
     _lastCatchUpEnd = null;
+    _normalDrainAt = null;
     _adUntil = null;
     _restartCalm(startSettle);
     if (_active) _setPhase(AutoLatencyPhase.settling);

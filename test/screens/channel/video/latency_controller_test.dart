@@ -662,6 +662,21 @@ void main() {
       );
     });
 
+    test('a stall right after a reload never ends the drain', () {
+      feed(6000, 30, lowLatency: false, bufferMs: 5000);
+      controller.onLoad();
+      controller.onStall();
+
+      expect(
+        feed(6000, 120, lowLatency: false, bufferMs: 5000).last,
+        LatencyController.drainRate,
+      );
+      expect(
+        controller.status.reason,
+        isNot(AutoLatencyReason.stallsAfterDrain),
+      );
+    });
+
     test('a viewer stall right after a catch-up is still a strike', () {
       feed(3000, 30);
       expect(controller.rate, LatencyController.catchUpRate);
