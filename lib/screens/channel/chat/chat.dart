@@ -132,32 +132,56 @@ class _RewindChatBanner extends StatelessWidget {
         ),
       ),
       child: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            if (constraints.maxWidth >= 360)
-              Expanded(
-                child: Text(
-                  liveChat ? l.liveRewindLiveChat : l.vodReplayTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: SheetText.row.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.text,
+        builder: (context, constraints) {
+          final narrow = constraints.maxWidth < 300;
+          final buttons =
+              [
+                (
+                  liveChat ? l.vodReplayTitle : l.liveRewindLiveChat,
+                  onSwitchChat,
+                ),
+                (l.liveRewindBackToLive, onBackToLive),
+              ].map(
+                (action) => TextButton(
+                  onPressed: action.$2,
+                  child: Text(
+                    action.$1,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              )
-            else
-              const Spacer(),
-            TextButton(
-              onPressed: onSwitchChat,
-              child: Text(liveChat ? l.vodReplayTitle : l.liveRewindLiveChat),
-            ),
-            TextButton(
-              onPressed: onBackToLive,
-              child: Text(l.liveRewindBackToLive),
-            ),
-          ],
-        ),
+              );
+          if (narrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: buttons.toList(),
+            );
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (constraints.maxWidth >= 480)
+                Expanded(
+                  child: Text(
+                    liveChat ? l.liveRewindLiveChat : l.vodReplayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SheetText.row.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colors.text,
+                    ),
+                  ),
+                ),
+              Flexible(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  children: buttons.toList(),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

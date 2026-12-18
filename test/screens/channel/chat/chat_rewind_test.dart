@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/vod.dart';
 import 'package:onset/models/vod_comment.dart';
 import 'package:onset/screens/channel/chat/chat.dart';
@@ -18,6 +19,7 @@ import 'package:provider/provider.dart';
 
 import '../../../helpers/chat_widget_harness.dart';
 import '../../../helpers/fake_rewind.dart';
+import '../../../helpers/l10n.dart';
 
 void main() {
   late MockRewindVodService service;
@@ -42,6 +44,8 @@ void main() {
   Future<(LiveRewindStore, Chat)> pump(
     WidgetTester tester, {
     String channel = 'streamer',
+    Size? size,
+    Locale locale = en,
   }) async {
     final chatStore = chatWidgetStore(settings: settings);
     when(() => chatStore.channelName).thenReturn(channel);
@@ -74,18 +78,28 @@ void main() {
       ),
     );
     final chat = Chat(chatStore: chatStore, onAddChat: () {});
-    await tester.pumpWidget(
-      Provider<ChannelEventsStore?>.value(
-        value: null,
-        child: Provider<LiveRewindStore?>.value(
-          value: rewind,
-          child: MaterialApp(
+    Widget provide(Widget app) => Provider<ChannelEventsStore?>.value(
+      value: null,
+      child: Provider<LiveRewindStore?>.value(value: rewind, child: app),
+    );
+    if (size != null) {
+      await pumpLocalized(
+        tester,
+        Scaffold(body: chat),
+        locale: locale,
+        size: size,
+        wrap: provide,
+      );
+    } else {
+      await tester.pumpWidget(
+        provide(
+          MaterialApp(
             theme: const OnsetThemes(colorSchemeSeed: OnsetTokens.accent).dark,
             home: Scaffold(body: chat),
           ),
         ),
-      ),
-    );
+      );
+    }
     await tester.pump(LiveRewindStoreBase.checkDelay);
     return (rewind, chat);
   }
@@ -146,6 +160,56 @@ void main() {
 
     expect(find.byType(VodChatReplay), findsNothing);
     expect(find.text('Chat replay'), findsNothing);
+    rewind.dispose();
+  });
+
+  for (final locale in [fr, en]) {
+    for (final width in [170.0, 236.0, 320.0, 393.0]) {
+      testWidgets(
+        'the banner fits ${width.toInt()} dp in ${locale.languageCode}',
+        (tester) async {
+          final (rewind, _) = await pump(
+            tester,
+            size: Size(width, 700),
+            locale: locale,
+          );
+          await rewindNow(tester, rewind);
+          final l = lookupAppLocalizations(locale);
+
+          Future<void> expectReachable(String label) async {
+            final button = find.widgetWithText(TextButton, label);
+            expect(button.hitTestable(), findsOneWidget);
+            expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+            expect(tester.getRect(button).right, lessThanOrEqualTo(width));
+          }
+
+          expect(tester.takeException(), isNull);
+          expect(find.text(l.vodReplayTitle), findsNothing);
+          await expectReachable(l.liveRewindLiveChat);
+          await expectReachable(l.liveRewindBackToLive);
+
+          await tester.tap(find.text(l.liveRewindLiveChat));
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.text(l.liveRewindLiveChat), findsNothing);
+          await expectReachable(l.vodReplayTitle);
+          await expectReachable(l.liveRewindBackToLive);
+          rewind.dispose();
+        },
+      );
+    }
+  }
+
+  testWidgets('a tablet\'s chat keeps the banner\'s title', (tester) async {
+    final (rewind, _) = await pump(
+      tester,
+      size: const Size(820, 700),
+      locale: fr,
+    );
+    await rewindNow(tester, rewind);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Rediffusion du chat'), findsOneWidget);
     rewind.dispose();
   });
 }
