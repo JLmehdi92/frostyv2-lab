@@ -759,15 +759,25 @@ class TwitchVodService extends BaseApiClient {
       anonymous: anonymous,
     );
     final access = VodAccessInfo.fromTokenValue(token.value);
-    if (access.forbidden && !anonymous) {
-      token = await _getToken(id, forceFresh: true, anonymous: true);
-      final retryAccess = VodAccessInfo.fromTokenValue(token.value);
-      if (retryAccess.forbidden) {
+    if (access.forbidden) {
+      if (!anonymous) {
+        token = await _getToken(id, forceFresh: true, anonymous: true);
+        final retryAccess = VodAccessInfo.fromTokenValue(token.value);
+        if (!retryAccess.forbidden) {
+          // Anonymous token worked — continue to build usher URL below.
+        } else {
+          final embedUrl = await _tryEmbedToken(id);
+          if (embedUrl != null) return embedUrl;
+          final bypassUrl = await _tryVodCdnBypass(id);
+          if (bypassUrl != null) return bypassUrl;
+          throw VodForbiddenException(retryAccess.reason);
+        }
+      } else {
         final embedUrl = await _tryEmbedToken(id);
         if (embedUrl != null) return embedUrl;
         final bypassUrl = await _tryVodCdnBypass(id);
         if (bypassUrl != null) return bypassUrl;
-        throw VodForbiddenException(retryAccess.reason);
+        throw VodForbiddenException(access.reason);
       }
     }
     final params = vodUsherQueryParameters(
@@ -885,7 +895,8 @@ class TwitchVodService extends BaseApiClient {
     final uri = Uri.tryParse(url);
     if (uri == null) return null;
     if (uri.host != 'usher.ttvnw.net') {
-      if (uri.path.endsWith('.m3u8')) {
+      if (uri.path.endsWith('.m3u8') &&
+          uri.host.endsWith('.cloudfront.net')) {
         final length = await recordingLength(url);
         if (length == null) return null;
         return RecordingPlaylist(mediaUrl: url, length: length);

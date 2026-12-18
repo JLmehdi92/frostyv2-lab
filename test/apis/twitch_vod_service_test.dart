@@ -569,7 +569,7 @@ void main() {
         service.getVodUsherUrl(vodId: '1000000001'),
         throwsA(isA<VodForbiddenException>()),
       );
-      expect(gqlRequests, hasLength(2));
+      expect(gqlRequests, hasLength(4));
     });
 
     test('a forbidden token retries anonymously and succeeds when free',
@@ -631,7 +631,7 @@ void main() {
           throwsA(isA<VodForbiddenException>()),
         );
       }
-      expect(gqlRequests, hasLength(4));
+      expect(gqlRequests, hasLength(8));
     });
 
     test('a token usher refused can be forgotten', () async {
