@@ -204,6 +204,7 @@ abstract class LiveRewindStoreBase with Store {
       }
     } on VodForbiddenException {
       retry = false;
+      debugPrint('LiveRewindStore eligibility: VodForbiddenException');
     } catch (e) {
       debugPrint('LiveRewindStore eligibility: ${e.runtimeType}');
     }

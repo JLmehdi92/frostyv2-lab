@@ -561,19 +561,43 @@ void main() {
       expect(gqlRequests, hasLength(2));
     });
 
-    test('a forbidden token throws VodForbiddenException', () async {
+    test('a forbidden token retries anonymously and throws when still forbidden',
+        () async {
       reply(vodTokenForbiddenResponse);
 
-      expect(
-        () => service.getVodUsherUrl(vodId: '1000000001'),
-        throwsA(
-          isA<VodForbiddenException>().having(
-            (e) => e.reason,
-            'reason',
-            'geoblocked',
-          ),
+      await expectLater(
+        service.getVodUsherUrl(vodId: '1000000001'),
+        throwsA(isA<VodForbiddenException>()),
+      );
+      expect(gqlRequests, hasLength(2));
+    });
+
+    test('a forbidden token retries anonymously and succeeds when free',
+        () async {
+      var calls = 0;
+      final seqDio = Dio(BaseOptions());
+      final seqRequests = <RequestOptions>[];
+      seqDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) {
+            seqRequests.add(o);
+            h.resolve(
+              Response(
+                requestOptions: o,
+                statusCode: 200,
+                data: ++calls == 1
+                    ? vodTokenForbiddenResponse
+                    : vodTokenResponse,
+              ),
+            );
+          },
         ),
       );
+      final seqService = TwitchVodService(seqDio);
+
+      final url = await seqService.getVodUsherUrl(vodId: '1000000001');
+      expect(Uri.parse(url).host, 'usher.ttvnw.net');
+      expect(seqRequests, hasLength(2));
     });
 
     test('a preload is what the player then gets, in one request', () async {
@@ -607,7 +631,7 @@ void main() {
           throwsA(isA<VodForbiddenException>()),
         );
       }
-      expect(gqlRequests, hasLength(2));
+      expect(gqlRequests, hasLength(4));
     });
 
     test('a token usher refused can be forgotten', () async {
