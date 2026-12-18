@@ -133,7 +133,7 @@ class _RewindChatBanner extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final narrow = constraints.maxWidth < 300;
+          final narrow = constraints.maxWidth < 260;
           final buttons =
               [
                 (
@@ -158,10 +158,13 @@ class _RewindChatBanner extends StatelessWidget {
               children: buttons.toList(),
             );
           }
+          final titled = constraints.maxWidth >= 480;
           return Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: titled
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.end,
             children: [
-              if (constraints.maxWidth >= 480)
+              if (titled)
                 Expanded(
                   child: Text(
                     liveChat ? l.liveRewindLiveChat : l.vodReplayTitle,
