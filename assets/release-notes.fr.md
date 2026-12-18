@@ -1,5 +1,31 @@
 <!-- Notes de version d’ONSET en français : la traduction de release-notes.md, version pour version (mêmes versions, sections, points et étiquettes [Android]/[iOS]). -->
 
+## v1.3.3
+
+18 décembre 2026
+
+Vous pouvez rembobiner un live, les VOD réservées aux abonnés se lisent pour tout le monde, et les séries de visionnage ne se cassent plus avec le lecteur natif.
+
+### Nouveautés
+
+- **Rembobinage du live** : touchez le bouton rembobiner sur un live pour revenir jusqu’à deux minutes en arrière. La barre de lecture indique le décalage avec le direct, et vous pouvez glisser vers n’importe quel moment de l’enregistrement. Touchez le bouton « direct » pour revenir. Le chat rejoue les messages du moment rembobiné, avec une bannière pour basculer entre la rediffusion et le chat en direct. Le lecteur rembobiné continue hors de l’appli avec sa propre notification, et l’audio en arrière-plan suit le réglage « écouteurs uniquement ».
+- **Les VOD réservées aux abonnés s’ouvrent pour tout le monde** : les VOD qui étaient verrouillées derrière un abonnement se lisent maintenant sans.
+
+### Améliorations
+
+- Les séries de visionnage et les points de chaîne comptent quand vous regardez avec le lecteur natif. ONSET envoie le même signal de minute regardée que l’appli officielle, donc vos séries restent actives et les points de chaîne continuent de s’accumuler.
+- Les commandes du rembobinage ont leur propre feuille de réglages, des boutons d’avance, un indicateur de chargement pendant que l’enregistrement charge, et une bulle de lecture qui montre le temps derrière le direct.
+- La bannière de rembobinage s’adapte à chaque largeur de chat latéral : boutons empilés quand c’est étroit, en ligne sinon.
+- Un enregistrement qui échoue disparaît sans bloquer le live.
+- Les streams sans faible latence gardent deux segments et arrêtent le drainage après un blocage.
+
+### Corrections
+
+- Un blocage juste après un rechargement ne fait plus tomber le drainage.
+- Le live reste silencieux derrière un autre écran pendant le retour d’un rembobinage.
+- Un framerate IVS aberrant est traité comme inconnu au lieu de faire planter la superposition de stats.
+- La feuille de réglages de l’enregistrement se ferme après le frame qui l’a relâchée.
+
 ## v1.3.2
 
 17 décembre 2026

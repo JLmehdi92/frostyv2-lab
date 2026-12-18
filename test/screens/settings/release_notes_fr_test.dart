@@ -85,7 +85,7 @@ void main() {
 
     test('are read as French: dates and section kinds', () {
       final entry = parseReleaseEntries(french).entries.first;
-      expect(entry.date, '17 décembre 2026');
+      expect(entry.date, '18 décembre 2026');
       expect(
         [for (final section in entry.sections) section.kind],
         [

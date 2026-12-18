@@ -1,5 +1,31 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
+## v1.3.3
+
+December 18, 2026
+
+You can rewind a live stream, subscriber-only VODs play for everyone, and watch streaks no longer break when you use the native player.
+
+### New
+
+- **Live rewind:** tap the rewind button on a live stream to jump back up to two minutes. The seek bar shows how far behind live you are, and you can scrub to any moment in the recording. Tap the live chip to go back. Chat replays the messages from the rewound moment, with a banner to switch between the replay and the live chat. The rewound player keeps playing outside the app with its own media notification, and background audio follows the headphones-only setting.
+- **Subscriber-only VODs open for everyone:** VODs that were locked behind a subscription now play without one.
+
+### Improvements
+
+- Watch streaks and channel points now count when you watch with the native player. ONSET sends the same minute-watched signal as the official app, so your streaks stay alive and channel points keep adding up.
+- The rewind controls have their own settings sheet, skip buttons, a busy indicator while the recording loads, and a seek bubble that shows time behind live.
+- The rewind banner fits every side chat width: stacked buttons when narrow, wrapping ones otherwise.
+- A failed recording drops silently instead of blocking the stream.
+- Streams without low latency keep two segments and stop the drain after a stall.
+
+### Fixes
+
+- A stall right after a reload no longer drops the drain.
+- The live stays quiet behind another screen while it comes back from a rewind.
+- An implausible IVS frame rate is treated as unknown instead of crashing the stats overlay.
+- The recording's settings sheet closes after the frame that released it.
+
 ## v1.3.2
 
 December 17, 2026
