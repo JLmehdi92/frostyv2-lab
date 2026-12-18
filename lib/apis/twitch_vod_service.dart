@@ -743,6 +743,8 @@ class TwitchVodService extends BaseApiClient {
     final access = VodAccessInfo.fromTokenValue(token.value);
     if (access.forbidden && !anonymous) {
       token = await _getToken(id, forceFresh: true, anonymous: true);
+      final retryAccess = VodAccessInfo.fromTokenValue(token.value);
+      if (retryAccess.forbidden) throw VodForbiddenException(retryAccess.reason);
     }
     final params = vodUsherQueryParameters(
       signature: token.signature,

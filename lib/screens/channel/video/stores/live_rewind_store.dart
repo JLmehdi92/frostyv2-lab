@@ -188,6 +188,7 @@ abstract class LiveRewindStoreBase with Store {
     if (_disposed || epoch != _checkEpoch) return;
     _source = null;
     runInAction(() => _eligible = false);
+    var retry = true;
     try {
       final archive = await vodService.getLiveArchive(live.userLogin);
       final vodId = archive?.vodId;
@@ -202,11 +203,12 @@ abstract class LiveRewindStoreBase with Store {
         }
       }
     } on VodForbiddenException {
+      retry = false;
       debugPrint('LiveRewindStore eligibility: VodForbiddenException');
     } catch (e) {
       debugPrint('LiveRewindStore eligibility: ${e.runtimeType}');
     }
-    if (_disposed || epoch != _checkEpoch) return;
+    if (_disposed || epoch != _checkEpoch || !retry) return;
     final wait = _retryIn;
     _retryIn = wait * 2 > retryCap ? retryCap : wait * 2;
     _scheduleCheck(streamId, wait);
