@@ -215,6 +215,24 @@ class TwitchVodService extends BaseApiClient {
       'params: {platform: "web", playerBackend: "mediaplayer", '
       'playerType: "site"}) { value signature } }';
 
+  static const _embedTokenQuery =
+      'query VodToken(\$id: ID!) { videoPlaybackAccessToken(id: \$id, '
+      'params: {platform: "web", playerBackend: "mediaplayer", '
+      'playerType: "embed"}) { value signature } }';
+
+  static const _vodMetaQuery =
+      'query VodMeta(\$id: ID!) { video(id: \$id) { '
+      'broadcastType createdAt seekPreviewsURL owner { login } } }';
+
+  static const _bypassQualities = [
+    'chunked',
+    '1080p60',
+    '720p60',
+    '480p30',
+    '360p30',
+    '160p30',
+  ];
+
   final Dio _http;
   final PlaybackTokenCache _tokens;
 
@@ -744,7 +762,13 @@ class TwitchVodService extends BaseApiClient {
     if (access.forbidden && !anonymous) {
       token = await _getToken(id, forceFresh: true, anonymous: true);
       final retryAccess = VodAccessInfo.fromTokenValue(token.value);
-      if (retryAccess.forbidden) throw VodForbiddenException(retryAccess.reason);
+      if (retryAccess.forbidden) {
+        final embedUrl = await _tryEmbedToken(id);
+        if (embedUrl != null) return embedUrl;
+        final bypassUrl = await _tryVodCdnBypass(id);
+        if (bypassUrl != null) return bypassUrl;
+        throw VodForbiddenException(retryAccess.reason);
+      }
     }
     final params = vodUsherQueryParameters(
       signature: token.signature,
@@ -755,6 +779,88 @@ class TwitchVodService extends BaseApiClient {
         .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
         .join('&');
     return '$_usherVodBase/$id.m3u8?$query';
+  }
+
+  Future<String?> _tryEmbedToken(String id) async {
+    try {
+      final data = await _gql(
+        'VodToken',
+        _embedTokenQuery,
+        {'id': id},
+      );
+      final token = data['videoPlaybackAccessToken'];
+      if (token is! Map || token['value'] is! String) return null;
+      final value = token['value'] as String;
+      final signature = token['signature'] as String? ?? '';
+      if (VodAccessInfo.fromTokenValue(value).forbidden) return null;
+      final params = vodUsherQueryParameters(
+        signature: signature,
+        token: value,
+        p: DateTime.now().microsecondsSinceEpoch % 10000000,
+      );
+      final query = params.entries
+          .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
+          .join('&');
+      return '$_usherVodBase/$id.m3u8?$query';
+    } catch (e) {
+      debugPrint('Embed token bypass failed: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  Future<String?> _tryVodCdnBypass(String id) async {
+    try {
+      final data = await _gql('VodMeta', _vodMetaQuery, {'id': id});
+      final video = data['video'];
+      if (video is! Map) return null;
+      final previewsUrl = video['seekPreviewsURL'] as String?;
+      final broadcastType = video['broadcastType'] as String?;
+      final createdAt = video['createdAt'] as String?;
+      final owner = video['owner'] is Map
+          ? (video['owner'] as Map)['login'] as String?
+          : null;
+      if (previewsUrl == null || broadcastType == null) return null;
+      final previewUri = Uri.tryParse(previewsUrl);
+      if (previewUri == null) return null;
+      final domain = previewUri.host;
+      final segments = previewUri.pathSegments;
+      final storyIdx = segments.indexWhere((s) => s.contains('storyboards'));
+      if (storyIdx < 1) return null;
+      final vodSpecialId = segments[storyIdx - 1];
+      final isOldUpload = broadcastType == 'upload' &&
+          createdAt != null &&
+          DateTime.tryParse(createdAt)
+                  ?.isBefore(DateTime.now().subtract(const Duration(days: 7))) ==
+              true;
+      for (final quality in _bypassQualities) {
+        final String url;
+        switch (broadcastType) {
+          case 'highlight':
+            url =
+                'https://$domain/$vodSpecialId/$quality/highlight-$id.m3u8';
+          case 'upload' when isOldUpload && owner != null:
+            url =
+                'https://$domain/$owner/$id/$vodSpecialId/$quality/index-dvr.m3u8';
+          default:
+            url =
+                'https://$domain/$vodSpecialId/$quality/index-dvr.m3u8';
+        }
+        try {
+          final response = await _http.head<void>(
+            url,
+            options: Options(validateStatus: (_) => true),
+          );
+          final status = response.statusCode ?? 0;
+          if (status >= 200 && status < 300) return url;
+        } catch (_) {
+          continue;
+        }
+      }
+      return null;
+    } catch (e) {
+      debugPrint('CDN bypass failed: ${e.runtimeType}');
+      return null;
+    }
   }
 
   Future<LiveArchive?> getLiveArchive(String login) async {
@@ -776,7 +882,16 @@ class TwitchVodService extends BaseApiClient {
   }
 
   Future<RecordingPlaylist?> openRecordingPlaylist(String url) async {
-    if (Uri.tryParse(url)?.host != 'usher.ttvnw.net') return null;
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    if (uri.host != 'usher.ttvnw.net') {
+      if (uri.path.endsWith('.m3u8')) {
+        final length = await recordingLength(url);
+        if (length == null) return null;
+        return RecordingPlaylist(mediaUrl: url, length: length);
+      }
+      return null;
+    }
     try {
       final response = await _http.get<String>(
         url,
