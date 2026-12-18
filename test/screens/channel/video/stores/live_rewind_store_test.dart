@@ -496,6 +496,44 @@ void main() {
       });
     });
 
+    test('a recording that fails behind another screen drops silently', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async)..covered = true;
+
+        vods.single.status = VodPlaybackStatus.failed;
+        async.flushMicrotasks();
+
+        expect(store.mode, RewindMode.live);
+        expect(vods.single.disposed, isTrue);
+        expect(live.calls, isNot(contains('resumeAtLive')));
+        expect(live.calls, isNot(contains('suppress:false')));
+        store.dispose();
+      });
+    });
+
+    test('the session keeps its recording while eligibility is checked again', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        expect(store.vodId, '2961346106');
+        when(
+          () => service.getLiveArchive('streamer'),
+        ).thenAnswer((_) async => throw Exception('offline'));
+
+        live.streamId = null;
+        advance(async, const Duration(minutes: 1));
+        live.streamId = '319796132854';
+        advance(async, LiveRewindStoreBase.checkDelay);
+
+        expect(store.mode, RewindMode.rewound);
+        expect(store.vodId, '2961346106');
+
+        store.returnToLive();
+        liveBack(async);
+        expect(store.vodId, isNull);
+        store.dispose();
+      });
+    });
+
     test('a new broadcast sends the viewer back to live', () {
       fakeAsync((async) {
         final store = rewoundStore(async);

@@ -93,7 +93,7 @@ abstract class LiveRewindStoreBase with Store {
   bool get vodVisible =>
       _mode == RewindMode.rewound || _mode == RewindMode.returning;
 
-  String? get vodId => _source?.vodId;
+  String? get vodId => _vod == null ? null : _session?.vodId;
 
   String? _checkedStreamId;
   String? _rewoundStreamId;
@@ -103,6 +103,7 @@ abstract class LiveRewindStoreBase with Store {
   var _retryIn = retryDelay;
   var _returnRetried = false;
   ({String vodId, String mediaUrl})? _source;
+  ({String vodId, String mediaUrl})? _session;
 
   Duration _anchorLength = Duration.zero;
   DateTime _anchorAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -215,6 +216,7 @@ abstract class LiveRewindStoreBase with Store {
     final source = _source;
     if (!_eligible || source == null || _mode != RewindMode.live) return;
     _mode = RewindMode.entering;
+    _session = source;
     _endedAt = null;
     _nativeSeen = Duration.zero;
     _nativeGrewAt = null;
@@ -272,7 +274,7 @@ abstract class LiveRewindStoreBase with Store {
             VodPlaybackStatus.problem ||
             VodPlaybackStatus.ended,
       ):
-        returnToLive();
+        covered ? dropToLive(resume: false) : returnToLive();
       default:
     }
   }
@@ -291,7 +293,7 @@ abstract class LiveRewindStoreBase with Store {
   }
 
   void _startReplay() {
-    final source = _source;
+    final source = _session;
     final vod = _vod;
     final create = createReplay;
     if (source == null || vod == null || create == null) return;
@@ -305,7 +307,7 @@ abstract class LiveRewindStoreBase with Store {
   }
 
   Future<void> _refreshLength() async {
-    final source = _source;
+    final source = _session;
     if (source == null || _endedAt != null) return;
     final epoch = _modeEpoch;
     final length = await vodService.recordingLength(source.mediaUrl);
