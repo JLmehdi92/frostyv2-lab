@@ -426,6 +426,13 @@ class _VideoChatState extends State<VideoChat>
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(content: Text(context.l10n.liveRewindUnavailable)),
         );
+      }
+      ..onSettled = () {
+        if (mounted &&
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.paused) {
+          _backgroundFrontPlayer();
+        }
       };
   }
 
@@ -1198,11 +1205,7 @@ class _VideoChatState extends State<VideoChat>
       }
       unawaited(_eventsStore.resume());
     } else if (state == AppLifecycleState.paused) {
-      if (_rewoundVod case final IvsVodStore vod) {
-        unawaited(vod.handleAppBackground());
-      } else if (_videoStore case final IvsVideoStore store) {
-        unawaited(store.handleAppBackground());
-      }
+      _backgroundFrontPlayer();
       // Points and celebrations matter only on screen.
       _eventsStore.pause();
       _hypeTrainStore?.handleAppBackground();
@@ -1211,6 +1214,14 @@ class _VideoChatState extends State<VideoChat>
         tab.chatStore?.handleAppBackground();
       }
       unawaited(_liveProgress.save(report: true));
+    }
+  }
+
+  void _backgroundFrontPlayer() {
+    if (_rewoundVod case final IvsVodStore vod) {
+      unawaited(vod.handleAppBackground());
+    } else if (_videoStore case final IvsVideoStore store) {
+      unawaited(store.handleAppBackground());
     }
   }
 

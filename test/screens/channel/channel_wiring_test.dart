@@ -183,6 +183,15 @@ void main() {
     expect(
       code,
       contains(
+        '..onSettled=(){'
+        'if(mounted&&WidgetsBinding.instance.lifecycleState=='
+        'AppLifecycleState.paused){_backgroundFrontPlayer();}};',
+      ),
+    );
+    expect(count('_backgroundFrontPlayer();'), 2);
+    expect(
+      code,
+      contains(
         'DateTime.tryParse(_videoStore.streamInfo?.startedAt??\'\')??'
         'clock.now(),',
       ),

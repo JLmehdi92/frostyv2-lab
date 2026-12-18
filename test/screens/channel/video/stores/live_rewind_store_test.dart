@@ -511,28 +511,31 @@ void main() {
       });
     });
 
-    test('the session keeps its recording while eligibility is checked again', () {
-      fakeAsync((async) {
-        final store = rewoundStore(async);
-        expect(store.vodId, '2961346106');
-        when(
-          () => service.getLiveArchive('streamer'),
-        ).thenAnswer((_) async => throw Exception('offline'));
+    test(
+      'the session keeps its recording while eligibility is checked again',
+      () {
+        fakeAsync((async) {
+          final store = rewoundStore(async);
+          expect(store.vodId, '2961346106');
+          when(
+            () => service.getLiveArchive('streamer'),
+          ).thenAnswer((_) async => throw Exception('offline'));
 
-        live.streamId = null;
-        advance(async, const Duration(minutes: 1));
-        live.streamId = '319796132854';
-        advance(async, LiveRewindStoreBase.checkDelay);
+          live.streamId = null;
+          advance(async, const Duration(minutes: 1));
+          live.streamId = '319796132854';
+          advance(async, LiveRewindStoreBase.checkDelay);
 
-        expect(store.mode, RewindMode.rewound);
-        expect(store.vodId, '2961346106');
+          expect(store.mode, RewindMode.rewound);
+          expect(store.vodId, '2961346106');
 
-        store.returnToLive();
-        liveBack(async);
-        expect(store.vodId, isNull);
-        store.dispose();
-      });
-    });
+          store.returnToLive();
+          liveBack(async);
+          expect(store.vodId, isNull);
+          store.dispose();
+        });
+      },
+    );
 
     test('a new broadcast sends the viewer back to live', () {
       fakeAsync((async) {
@@ -583,6 +586,26 @@ void main() {
         verify(replay.dispose).called(1);
         store.dispose();
       });
+    });
+  });
+
+  test('says when the player in front changed, once each way', () {
+    fakeAsync((async) {
+      final store = eligibleStore(async);
+      final settled = <RewindMode>[];
+      store.onSettled = () => settled.add(store.mode);
+
+      store.rewind();
+      async.flushMicrotasks();
+      expect(settled, isEmpty);
+      vods.single.status = VodPlaybackStatus.playing;
+      expect(settled, [RewindMode.rewound]);
+
+      store.returnToLive();
+      expect(settled, [RewindMode.rewound]);
+      liveBack(async);
+      expect(settled, [RewindMode.rewound, RewindMode.live]);
+      store.dispose();
     });
   });
 

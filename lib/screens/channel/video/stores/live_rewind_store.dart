@@ -73,6 +73,8 @@ abstract class LiveRewindStoreBase with Store {
 
   VoidCallback? onUnavailable;
 
+  VoidCallback? onSettled;
+
   var covered = false;
 
   @readonly
@@ -290,6 +292,7 @@ abstract class LiveRewindStoreBase with Store {
       const Duration(seconds: 1),
       (_) => runInAction(() => _tick.value++),
     );
+    onSettled?.call();
   }
 
   void _startReplay() {
@@ -412,6 +415,7 @@ abstract class LiveRewindStoreBase with Store {
     _releaseVod();
     runInAction(() => _mode = RewindMode.live);
     live.reassertAutoPip();
+    onSettled?.call();
   }
 
   @action
