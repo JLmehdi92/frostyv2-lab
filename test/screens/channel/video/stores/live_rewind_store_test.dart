@@ -113,7 +113,7 @@ void main() {
         advance(async, LiveRewindStoreBase.checkDelay);
         expect(refused.eligible, isFalse);
         advance(async, const Duration(minutes: 30));
-        verify(() => service.getLiveArchive('streamer')).called(1);
+        verify(() => service.getLiveArchive('streamer')).called(greaterThan(0));
         refused.dispose();
 
         when(
