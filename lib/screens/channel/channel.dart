@@ -1156,24 +1156,30 @@ class _VideoChatState extends State<VideoChat>
     if (store is! IvsVideoStore) return;
     final auth = context.authStore;
     final spade = context.read<TwitchSpadeService>();
-    _disposeMinuteWatchedReaction = reaction<StreamTwitch?>(
-      (_) => auth.isLoggedIn ? store.streamInfo : null,
-      (info) {
-        _minuteWatchedTracker?.dispose();
-        _minuteWatchedTracker = null;
-        if (info == null) return;
-        _minuteWatchedTracker = MinuteWatchedTracker(
-          spadeService: spade,
-          channelId: widget.userId,
-          channelLogin: widget.userLogin,
-          viewerLogin: () => auth.user.details?.login ?? '',
-          viewerUserId: () => auth.user.details?.id ?? '',
-          broadcastId: () => store.streamInfo?.id ?? '',
-          gameName: () => store.streamInfo?.gameName ?? '',
-          gameId: () => store.streamInfo?.gameId ?? '',
-        )..start();
-      },
-      fireImmediately: true,
+    unawaited(
+      TwitchSpadeService.deviceId().then((deviceId) {
+        if (!mounted) return;
+        _disposeMinuteWatchedReaction = reaction<StreamTwitch?>(
+          (_) => auth.isLoggedIn ? store.streamInfo : null,
+          (info) {
+            _minuteWatchedTracker?.dispose();
+            _minuteWatchedTracker = null;
+            if (info == null) return;
+            _minuteWatchedTracker = MinuteWatchedTracker(
+              spadeService: spade,
+              deviceId: deviceId,
+              channelId: widget.userId,
+              channelLogin: widget.userLogin,
+              viewerLogin: () => auth.user.details?.login ?? '',
+              viewerUserId: () => auth.user.details?.id ?? '',
+              broadcastId: () => store.streamInfo?.id ?? '',
+              gameName: () => store.streamInfo?.gameName ?? '',
+              gameId: () => store.streamInfo?.gameId ?? '',
+            )..start();
+          },
+          fireImmediately: true,
+        );
+      }),
     );
   }
 

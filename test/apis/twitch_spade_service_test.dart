@@ -1,9 +1,13 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_spade_service.dart';
+
+class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 void main() {
   late Dio dio;
@@ -55,11 +59,12 @@ void main() {
 
       await service.sendMinuteWatched(
         channelId: '123',
-        broadcastId: 'broadcast-1',
+        broadcastId: '789',
         channelLogin: 'streamer',
         viewerLogin: 'viewer',
         viewerUserId: '456',
         playSessionId: 'session-id',
+        deviceId: 'device-abc',
         game: 'Overwatch',
         gameId: '515025',
       );
@@ -74,12 +79,17 @@ void main() {
       expect(decoded['event'], 'minute-watched');
 
       final props = decoded['properties'] as Map<String, dynamic>;
-      expect(props['channel_id'], '123');
-      expect(props['broadcast_id'], 'broadcast-1');
+      expect(props['channel_id'], 123);
+      expect(props['channel_id'], isA<int>());
+      expect(props['broadcast_id'], 789);
+      expect(props['broadcast_id'], isA<int>());
       expect(props['channel'], 'streamer');
       expect(props['login'], 'viewer');
       expect(props['user_id'], 456);
       expect(props['play_session_id'], 'session-id');
+      expect(props['device_id'], 'device-abc');
+      expect(props['content_mode'], 'live');
+      expect(props['backend'], 'mediaplayer');
       expect(props['game'], 'Overwatch');
       expect(props['game_id'], '515025');
       expect(props['logged_in'], true);
@@ -87,6 +97,31 @@ void main() {
       expect(props['player'], 'site');
       expect(props['platform'], 'web');
       expect(props['client_time'], isA<double>());
+    });
+
+    test('non-numeric channel and broadcast ids serialize as 0', () async {
+      adapter.onPost(
+        'https://spade.twitch.tv/track',
+        (server) => server.reply(204, ''),
+        data: Matchers.any,
+      );
+
+      await service.sendMinuteWatched(
+        channelId: 'abc',
+        broadcastId: '',
+        channelLogin: 'streamer',
+        viewerLogin: 'viewer',
+        viewerUserId: '456',
+        playSessionId: 'session-id',
+        deviceId: 'device-abc',
+      );
+
+      final props =
+          (jsonDecode(utf8.decode(base64Decode(requests.single.data as String)))
+                  as Map<String, dynamic>)['properties']
+              as Map<String, dynamic>;
+      expect(props['channel_id'], 0);
+      expect(props['broadcast_id'], 0);
     });
 
     test('swallows errors silently', () async {
@@ -104,9 +139,56 @@ void main() {
           viewerLogin: 'v',
           viewerUserId: '2',
           playSessionId: 'sid',
+          deviceId: 'device-abc',
         ),
         completes,
       );
+    });
+  });
+
+  group('deviceId', () {
+    late _MockSecureStorage storage;
+
+    setUp(() {
+      storage = _MockSecureStorage();
+    });
+
+    test('returns the already stored id without regenerating it', () async {
+      when(
+        () => storage.read(key: any(named: 'key')),
+      ).thenAnswer((_) async => 'stored-device-id');
+
+      final id = await TwitchSpadeService.deviceId(storage);
+
+      expect(id, 'stored-device-id');
+      verifyNever(
+        () => storage.write(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+        ),
+      );
+    });
+
+    test('generates, persists and reuses an id on first launch', () async {
+      String? saved;
+      when(
+        () => storage.read(key: any(named: 'key')),
+      ).thenAnswer((_) async => saved);
+      when(
+        () => storage.write(key: any(named: 'key'), value: any(named: 'value')),
+      ).thenAnswer((invocation) async {
+        saved = invocation.namedArguments[#value] as String;
+      });
+
+      final first = await TwitchSpadeService.deviceId(storage);
+      expect(first, isNotEmpty);
+      expect(saved, first);
+
+      final second = await TwitchSpadeService.deviceId(storage);
+      expect(second, first);
+      verify(
+        () => storage.write(key: any(named: 'key'), value: any(named: 'value')),
+      ).called(1);
     });
   });
 }

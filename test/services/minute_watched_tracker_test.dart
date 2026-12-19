@@ -21,6 +21,7 @@ void main() {
         viewerLogin: any(named: 'viewerLogin'),
         viewerUserId: any(named: 'viewerUserId'),
         playSessionId: any(named: 'playSessionId'),
+        deviceId: any(named: 'deviceId'),
         game: any(named: 'game'),
         gameId: any(named: 'gameId'),
       ),
@@ -34,9 +35,11 @@ void main() {
     String Function()? viewerLogin,
     String Function()? viewerUserId,
     String Function()? broadcastId,
+    String deviceId = 'device-xyz',
   }) =>
       MinuteWatchedTracker(
         spadeService: spade,
+        deviceId: deviceId,
         channelId: '100',
         channelLogin: 'streamer',
         viewerLogin: viewerLogin ?? () => 'viewer',
@@ -87,6 +90,55 @@ void main() {
     tracker.start();
     expect(callCount, 0);
     tracker.dispose();
+  });
+
+  test('forwards the persistent device id on every send', () {
+    final tracker = buildTracker(deviceId: 'stable-device-1');
+    tracker.start();
+    verify(
+      () => spade.sendMinuteWatched(
+        channelId: any(named: 'channelId'),
+        broadcastId: any(named: 'broadcastId'),
+        channelLogin: any(named: 'channelLogin'),
+        viewerLogin: any(named: 'viewerLogin'),
+        viewerUserId: any(named: 'viewerUserId'),
+        playSessionId: any(named: 'playSessionId'),
+        deviceId: 'stable-device-1',
+        game: any(named: 'game'),
+        gameId: any(named: 'gameId'),
+      ),
+    ).called(1);
+    tracker.dispose();
+  });
+
+  test('two trackers share the device id while play session ids differ', () {
+    final playSessionIds = <String>[];
+    final deviceIds = <String>[];
+    when(
+      () => spade.sendMinuteWatched(
+        channelId: any(named: 'channelId'),
+        broadcastId: any(named: 'broadcastId'),
+        channelLogin: any(named: 'channelLogin'),
+        viewerLogin: any(named: 'viewerLogin'),
+        viewerUserId: any(named: 'viewerUserId'),
+        playSessionId: any(named: 'playSessionId'),
+        deviceId: any(named: 'deviceId'),
+        game: any(named: 'game'),
+        gameId: any(named: 'gameId'),
+      ),
+    ).thenAnswer((invocation) {
+      playSessionIds.add(
+        invocation.namedArguments[#playSessionId] as String,
+      );
+      deviceIds.add(invocation.namedArguments[#deviceId] as String);
+      return Future<void>.value();
+    });
+
+    buildTracker(deviceId: 'shared-device').start();
+    buildTracker(deviceId: 'shared-device').start();
+
+    expect(deviceIds, ['shared-device', 'shared-device']);
+    expect(playSessionIds.toSet().length, 2);
   });
 
   test('periodic timer fires after 60 seconds', () {

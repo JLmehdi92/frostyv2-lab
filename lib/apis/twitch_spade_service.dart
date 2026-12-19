@@ -3,12 +3,25 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:onset/apis/base_api_client.dart';
 
 class TwitchSpadeService extends BaseApiClient {
   TwitchSpadeService(Dio dio) : super(dio, 'https://spade.twitch.tv');
 
+  static const _deviceIdKey = 'spade_device_id';
+
   static final _random = Random.secure();
+
+  static Future<String> deviceId([
+    FlutterSecureStorage storage = const FlutterSecureStorage(),
+  ]) async {
+    final existing = await storage.read(key: _deviceIdKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+    final generated = generatePlaySessionId();
+    await storage.write(key: _deviceIdKey, value: generated);
+    return generated;
+  }
 
   static String generatePlaySessionId() {
     final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
@@ -30,14 +43,15 @@ class TwitchSpadeService extends BaseApiClient {
     required String viewerLogin,
     required String viewerUserId,
     required String playSessionId,
+    required String deviceId,
     String? game,
     String? gameId,
   }) async {
     final payload = {
       'event': 'minute-watched',
       'properties': {
-        'channel_id': channelId,
-        'broadcast_id': broadcastId,
+        'channel_id': int.tryParse(channelId) ?? 0,
+        'broadcast_id': int.tryParse(broadcastId) ?? 0,
         'channel': channelLogin,
         'game': game ?? '',
         'game_id': gameId ?? '',
@@ -47,6 +61,9 @@ class TwitchSpadeService extends BaseApiClient {
         'login': viewerLogin,
         'logged_in': true,
         'play_session_id': playSessionId,
+        'device_id': deviceId,
+        'content_mode': 'live',
+        'backend': 'mediaplayer',
         'platform': 'web',
         'client_time': DateTime.now().millisecondsSinceEpoch / 1000.0,
       },

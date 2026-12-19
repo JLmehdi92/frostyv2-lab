@@ -12,6 +12,7 @@ class MinuteWatchedTracker {
   final String Function()? _broadcastId;
   final String Function()? _gameName;
   final String Function()? _gameId;
+  final String _deviceId;
   final String _playSessionId;
 
   Timer? _timer;
@@ -23,6 +24,7 @@ class MinuteWatchedTracker {
     required String channelLogin,
     required String Function() viewerLogin,
     required String Function() viewerUserId,
+    required String deviceId,
     String Function()? broadcastId,
     String Function()? gameName,
     String Function()? gameId,
@@ -34,6 +36,7 @@ class MinuteWatchedTracker {
        _broadcastId = broadcastId,
        _gameName = gameName,
        _gameId = gameId,
+       _deviceId = deviceId,
        _playSessionId = TwitchSpadeService.generatePlaySessionId();
 
   void start() {
@@ -66,6 +69,7 @@ class MinuteWatchedTracker {
             viewerLogin: login,
             viewerUserId: userId,
             playSessionId: _playSessionId,
+            deviceId: _deviceId,
             game: _gameName?.call(),
             gameId: _gameId?.call(),
           )
