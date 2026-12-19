@@ -60,6 +60,38 @@ https://video-edge-1.ttvnw.net/chunked/index-live.m3u8
     },
   );
 
+  test('sends the persistent device id with the token request', () async {
+    final headers = <Map<String, Object?>>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          headers.add(options.headers);
+          handler.next(options);
+        },
+      ),
+    );
+    adapter.onPost(
+      'https://gql.twitch.tv/gql',
+      (server) => server.reply(200, {
+        'data': {
+          'streamPlaybackAccessToken': {
+            'value': '{"token":"abc"}',
+            'signature': 'deadbeef',
+          },
+        },
+      }),
+      data: Matchers.any,
+    );
+    service = TwitchStreamService(dio, deviceId: () async => 'device-1');
+
+    await expectLater(
+      service.getStreamVariants(userLogin: login),
+      throwsA(anything),
+    );
+
+    expect(headers.first['X-Device-Id'], 'device-1');
+  });
+
   test('throws when no access token is returned (offline channel)', () async {
     adapter.onPost(
       'https://gql.twitch.tv/gql',
