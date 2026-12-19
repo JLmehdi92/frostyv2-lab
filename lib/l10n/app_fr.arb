@@ -1012,6 +1012,7 @@
   "latencyStatsRebuffers": "Blocages",
   "latencyStatsLiveJumps": "Retours au direct",
   "latencyStatsSlowFrames": "Images lentes",
+  "latencyStatsWatch": "Visionnage",
   "latencyAutoOff": "désactivée",
   "latencyAutoWithTarget": "{status} · cible {latency}",
   "latencyAutoStopped": "arrêtée\u00a0: {reason}",

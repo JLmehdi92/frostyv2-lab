@@ -49,15 +49,23 @@ void main() {
     });
   });
 
+  String decodePayload(RequestOptions req) {
+    final data = req.data;
+    final base64 = data is Map
+        ? data['data'] as String
+        : data as String;
+    return utf8.decode(base64Decode(base64));
+  }
+
   group('sendMinuteWatched', () {
-    test('POSTs a base64-encoded JSON payload to /track', () async {
+    test('POSTs a form-urlencoded data= field to /track', () async {
       adapter.onPost(
         'https://spade.twitch.tv/track',
         (server) => server.reply(204, ''),
         data: Matchers.any,
       );
 
-      await service.sendMinuteWatched(
+      final status = await service.sendMinuteWatched(
         channelId: '123',
         broadcastId: '789',
         channelLogin: 'streamer',
@@ -69,13 +77,15 @@ void main() {
         gameId: '515025',
       );
 
+      expect(status, 204);
       expect(requests, hasLength(1));
       final req = requests.single;
-      expect(req.headers['Content-Type'], 'text/plain; charset=utf-8');
+      expect(req.contentType, startsWith('application/x-www-form-urlencoded'));
+      expect(req.data, isA<Map<dynamic, dynamic>>());
+      expect((req.data as Map)['data'], isA<String>());
 
-      final decoded = jsonDecode(
-        utf8.decode(base64Decode(req.data as String)),
-      ) as Map<String, dynamic>;
+      final decoded =
+          jsonDecode(decodePayload(req)) as Map<String, dynamic>;
       expect(decoded['event'], 'minute-watched');
 
       final props = decoded['properties'] as Map<String, dynamic>;
@@ -117,32 +127,51 @@ void main() {
       );
 
       final props =
-          (jsonDecode(utf8.decode(base64Decode(requests.single.data as String)))
+          (jsonDecode(decodePayload(requests.single))
                   as Map<String, dynamic>)['properties']
               as Map<String, dynamic>;
       expect(props['channel_id'], 0);
       expect(props['broadcast_id'], 0);
     });
 
-    test('swallows errors silently', () async {
+    test('returns the non-2xx status so a rejected watch is visible', () async {
+      adapter.onPost(
+        'https://spade.twitch.tv/track',
+        (server) => server.reply(400, ''),
+        data: Matchers.any,
+      );
+
+      final status = await service.sendMinuteWatched(
+        channelId: '1',
+        broadcastId: '',
+        channelLogin: 'x',
+        viewerLogin: 'v',
+        viewerUserId: '2',
+        playSessionId: 'sid',
+        deviceId: 'device-abc',
+      );
+
+      expect(status, 400);
+    });
+
+    test('swallows server and network errors, returning null', () async {
       adapter.onPost(
         'https://spade.twitch.tv/track',
         (server) => server.reply(500, 'error'),
         data: Matchers.any,
       );
 
-      await expectLater(
-        service.sendMinuteWatched(
-          channelId: '1',
-          broadcastId: '',
-          channelLogin: 'x',
-          viewerLogin: 'v',
-          viewerUserId: '2',
-          playSessionId: 'sid',
-          deviceId: 'device-abc',
-        ),
-        completes,
+      final status = await service.sendMinuteWatched(
+        channelId: '1',
+        broadcastId: '',
+        channelLogin: 'x',
+        viewerLogin: 'v',
+        viewerUserId: '2',
+        playSessionId: 'sid',
+        deviceId: 'device-abc',
       );
+
+      expect(status, isNull);
     });
   });
 

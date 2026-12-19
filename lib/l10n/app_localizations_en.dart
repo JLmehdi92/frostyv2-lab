@@ -4028,6 +4028,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latencyStatsSlowFrames => 'Slow frames';
 
   @override
+  String get latencyStatsWatch => 'Watch';
+
+  @override
   String get latencyAutoOff => 'off';
 
   @override

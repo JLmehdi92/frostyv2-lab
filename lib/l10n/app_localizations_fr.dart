@@ -4090,6 +4090,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get latencyStatsSlowFrames => 'Images lentes';
 
   @override
+  String get latencyStatsWatch => 'Visionnage';
+
+  @override
   String get latencyAutoOff => 'désactivée';
 
   @override

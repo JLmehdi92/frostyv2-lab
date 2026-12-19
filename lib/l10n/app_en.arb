@@ -5187,6 +5187,10 @@
   "@latencyStatsSlowFrames": {
     "description": "Stats panel: the row of how many app frames took longer than 16 ms to build and draw over the last 10 seconds."
   },
+  "latencyStatsWatch": "Watch",
+  "@latencyStatsWatch": {
+    "description": "Stats panel: the row showing the HTTP status of the last minute-watched event sent to Twitch (204 means the watch was counted, so channel points and the watch streak advance)."
+  },
   "latencyAutoOff": "off",
   "@latencyAutoOff": {
     "description": "Stats panel, Auto latency row: off for this stream (« désactivée » agrees with « latence »). Lower case."

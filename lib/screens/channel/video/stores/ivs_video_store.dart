@@ -218,6 +218,9 @@ abstract class IvsVideoStoreBase
   @readonly
   IvsStats? _stats;
 
+  @readonly
+  int? _minuteWatchedStatus;
+
   /// Rebuffer events since the stream was opened or the stats were reset.
   @readonly
   var _rebufferCount = 0;
@@ -1408,6 +1411,9 @@ abstract class IvsVideoStoreBase
       debugPrint('IvsVideoStore $method failed: $e');
     }
   }
+
+  @action
+  void setMinuteWatchedStatus(int? status) => _minuteWatchedStatus = status;
 
   /// Shows or hides the video stats panel and turns native stats on/off.
   @action

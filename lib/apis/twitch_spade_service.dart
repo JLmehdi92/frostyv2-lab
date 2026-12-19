@@ -40,7 +40,7 @@ class TwitchSpadeService extends BaseApiClient {
         '${hex(bytes[13])}${hex(bytes[14])}${hex(bytes[15])}';
   }
 
-  Future<void> sendMinuteWatched({
+  Future<int?> sendMinuteWatched({
     required String channelId,
     required String broadcastId,
     required String channelLogin,
@@ -77,13 +77,18 @@ class TwitchSpadeService extends BaseApiClient {
     final encoded = base64Encode(utf8.encode(jsonString));
 
     try {
-      await post<dynamic>(
-        '/track',
-        data: encoded,
-        headers: {'Content-Type': 'text/plain; charset=utf-8'},
+      final response = await dio.post<dynamic>(
+        '$baseUrl/track',
+        data: {'data': encoded},
+        options: Options(
+          contentType: Headers.formUrlEncodedContentType,
+          validateStatus: (status) => status != null && status < 500,
+        ),
       );
+      return response.statusCode;
     } catch (e) {
       if (kDebugMode) debugPrint('Spade minute-watched failed: $e');
+      return null;
     }
   }
 }

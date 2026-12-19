@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,7 +29,7 @@ void main() {
       ),
     ).thenAnswer((_) {
       callCount++;
-      return Future<void>.value();
+      return Future<int?>.value(204);
     });
   });
 
@@ -36,6 +38,7 @@ void main() {
     String Function()? viewerUserId,
     String Function()? broadcastId,
     String deviceId = 'device-xyz',
+    void Function(int? status)? onResult,
   }) =>
       MinuteWatchedTracker(
         spadeService: spade,
@@ -45,6 +48,7 @@ void main() {
         viewerLogin: viewerLogin ?? () => 'viewer',
         viewerUserId: viewerUserId ?? () => '200',
         broadcastId: broadcastId ?? () => 'bcast-1',
+        onResult: onResult,
       );
 
   test('start sends an event immediately', () {
@@ -131,7 +135,7 @@ void main() {
         invocation.namedArguments[#playSessionId] as String,
       );
       deviceIds.add(invocation.namedArguments[#deviceId] as String);
-      return Future<void>.value();
+      return Future<int?>.value(204);
     });
 
     buildTracker(deviceId: 'shared-device').start();
@@ -139,6 +143,40 @@ void main() {
 
     expect(deviceIds, ['shared-device', 'shared-device']);
     expect(playSessionIds.toSet().length, 2);
+  });
+
+  test('reports the spade status through onResult', () async {
+    final statuses = <int?>[];
+    final tracker = buildTracker(onResult: statuses.add);
+    tracker.start();
+    await Future<void>.delayed(Duration.zero);
+    expect(statuses, [204]);
+    tracker.dispose();
+  });
+
+  test('does not report through onResult after dispose', () async {
+    final statuses = <int?>[];
+    final completer = Completer<int?>();
+    when(
+      () => spade.sendMinuteWatched(
+        channelId: any(named: 'channelId'),
+        broadcastId: any(named: 'broadcastId'),
+        channelLogin: any(named: 'channelLogin'),
+        viewerLogin: any(named: 'viewerLogin'),
+        viewerUserId: any(named: 'viewerUserId'),
+        playSessionId: any(named: 'playSessionId'),
+        deviceId: any(named: 'deviceId'),
+        game: any(named: 'game'),
+        gameId: any(named: 'gameId'),
+      ),
+    ).thenAnswer((_) => completer.future);
+
+    final tracker = buildTracker(onResult: statuses.add);
+    tracker.start();
+    tracker.dispose();
+    completer.complete(204);
+    await Future<void>.delayed(Duration.zero);
+    expect(statuses, isEmpty);
   });
 
   test('periodic timer fires after 60 seconds', () {

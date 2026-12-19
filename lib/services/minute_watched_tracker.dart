@@ -14,6 +14,7 @@ class MinuteWatchedTracker {
   final String Function()? _gameId;
   final String _deviceId;
   final String _playSessionId;
+  final void Function(int? status)? _onResult;
 
   Timer? _timer;
   var _disposed = false;
@@ -28,6 +29,7 @@ class MinuteWatchedTracker {
     String Function()? broadcastId,
     String Function()? gameName,
     String Function()? gameId,
+    void Function(int? status)? onResult,
   }) : _spadeService = spadeService,
        _channelId = channelId,
        _channelLogin = channelLogin,
@@ -37,6 +39,7 @@ class MinuteWatchedTracker {
        _gameName = gameName,
        _gameId = gameId,
        _deviceId = deviceId,
+       _onResult = onResult,
        _playSessionId = TwitchSpadeService.generatePlaySessionId();
 
   void start() {
@@ -73,6 +76,9 @@ class MinuteWatchedTracker {
             game: _gameName?.call(),
             gameId: _gameId?.call(),
           )
+          .then((status) {
+            if (!_disposed) _onResult?.call(status);
+          })
           .catchError((Object e) {
             if (kDebugMode) debugPrint('Minute-watched event failed: $e');
           }),

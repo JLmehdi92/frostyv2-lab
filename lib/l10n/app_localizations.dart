@@ -6196,6 +6196,12 @@ abstract class AppLocalizations {
   /// **'Slow frames'**
   String get latencyStatsSlowFrames;
 
+  /// Stats panel: the row showing the HTTP status of the last minute-watched event sent to Twitch (204 means the watch was counted, so channel points and the watch streak advance).
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get latencyStatsWatch;
+
   /// Stats panel, Auto latency row: off for this stream (« désactivée » agrees with « latence »). Lower case.
   ///
   /// In en, this message translates to:
