@@ -1,5 +1,15 @@
 <!-- Notes de version d’ONSET en français : la traduction de release-notes.md, version pour version (mêmes versions, sections, points et étiquettes [Android]/[iOS]). -->
 
+## v1.3.6
+
+19 décembre 2026
+
+Le chat d’une rediffusion peut se placer à côté de la vidéo en paysage, comme le lecteur en direct.
+
+### Améliorations
+
+- Sur une rediffusion en paysage, touchez deux fois la vidéo pour déplacer le chat entre par-dessus la vidéo, à côté d’elle (la vidéo remplit sa colonne, sans être recouverte), et masqué – le même ordre et la même disposition que le lecteur en direct.
+
 ## v1.3.5
 
 19 décembre 2026

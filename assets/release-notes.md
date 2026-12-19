@@ -1,5 +1,15 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
+## v1.3.6
+
+December 19, 2026
+
+On a VOD, the chat can sit beside the video in landscape, like the live player.
+
+### Improvements
+
+- On a VOD in landscape, double-tap the video to move the chat between over the video, beside it (the video fills its column, not covered), and hidden — the same order and layout as the live player.
+
 ## v1.3.5
 
 December 19, 2026

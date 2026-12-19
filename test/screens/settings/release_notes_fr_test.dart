@@ -89,13 +89,13 @@ void main() {
       expect(
         [for (final section in entry.sections) section.kind],
         [
-          ReleaseSectionKind.fixed,
+          ReleaseSectionKind.improved,
         ],
       );
       final l = lookupAppLocalizations(const Locale('fr'));
       expect(
         entry.summary(l),
-        '2 corrections',
+        '1 amélioration',
       );
     });
 
