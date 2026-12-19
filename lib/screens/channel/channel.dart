@@ -364,6 +364,7 @@ class _VideoChatState extends State<VideoChat>
 
   MinuteWatchedTracker? _minuteWatchedTracker;
   ReactionDisposer? _disposeMinuteWatchedReaction;
+  var _minuteWatchedEpoch = 0;
 
   LiveRewindStore? _rewind;
 
@@ -986,6 +987,7 @@ class _VideoChatState extends State<VideoChat>
         _liveProgress.attach(_videoStore);
       });
       _watchStreamEnd();
+      _startMinuteWatchedTracking();
       if (notice != null) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(
@@ -1152,13 +1154,17 @@ class _VideoChatState extends State<VideoChat>
   }
 
   void _startMinuteWatchedTracking() {
+    final epoch = ++_minuteWatchedEpoch;
+    _disposeMinuteWatchedReaction?.call();
+    _disposeMinuteWatchedReaction = null;
+    _minuteWatchedTracker?.dispose();
+    _minuteWatchedTracker = null;
     final store = _videoStore;
-    if (store is! IvsVideoStore) return;
     final auth = context.authStore;
     final spade = context.read<TwitchSpadeService>();
     unawaited(
       TwitchSpadeService.deviceId().then((deviceId) {
-        if (!mounted) return;
+        if (!mounted || epoch != _minuteWatchedEpoch) return;
         _disposeMinuteWatchedReaction = reaction<StreamTwitch?>(
           (_) => auth.isLoggedIn ? store.streamInfo : null,
           (info) {
@@ -1175,6 +1181,11 @@ class _VideoChatState extends State<VideoChat>
               broadcastId: () => store.streamInfo?.id ?? '',
               gameName: () => store.streamInfo?.gameName ?? '',
               gameId: () => store.streamInfo?.gameId ?? '',
+              onResult: (status) {
+                if (store is IvsVideoStore) {
+                  store.setMinuteWatchedStatus(status);
+                }
+              },
             )..start();
           },
           fireImmediately: true,
