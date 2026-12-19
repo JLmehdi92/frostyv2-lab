@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mobx/mobx.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
+import 'package:onset/l10n/enum_labels.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/vod.dart';
 import 'package:onset/models/vod_chapter.dart';
@@ -44,6 +45,7 @@ import 'package:onset/theme.dart';
 import 'package:onset/utils/content_labels.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/pip_callbacks.dart';
+import 'package:onset/widgets/announce.dart';
 import 'package:onset/widgets/draggable_divider.dart';
 import 'package:simple_pip_mode/actions/pip_actions_layout.dart';
 import 'package:simple_pip_mode/pip_widget.dart';
@@ -137,9 +139,6 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   late final TwitchVodService _service = context.twitchVodService;
   late final MiniPlayerStore _miniPlayer = context.miniPlayerStore;
 
-  /// What the double tap on the landscape video shows next, and whether
-  /// the side column on screen is the one it opened (full screen beside
-  /// the chat: no details under a tablet's video).
   late final _chatCycle = LandscapeChatCycle(_settings);
 
   final _pipKey = GlobalKey<PipWidgetState>();
@@ -614,16 +613,15 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// Double-tap in landscape, like live: overlay → side column → hidden.
   void _cycleLandscapeChatMode() {
     HapticFeedback.lightImpact();
     _chatCycle.next();
+    announce(context, _chatCycle.current.label(context.l10n));
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Portrait has one layout: the double tap's side column ends there.
     if (context.isPortrait) _chatCycle.reset();
   }
 
