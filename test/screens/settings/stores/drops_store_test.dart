@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_community_service.dart';
@@ -107,6 +109,33 @@ void main() {
       expect(await pending, DropClaimResult.claimed);
       expect(drops.claimingDropId, isNull);
       verify(() => community.getDropsInventory(authToken: 'tok')).called(1);
+    });
+
+    test('a claim during a refresh loads the list again afterwards', () async {
+      final firstLoad = Completer<DropsInventory?>();
+      var loads = 0;
+      when(
+        () => community.getDropsInventory(authToken: any(named: 'authToken')),
+      ).thenAnswer((_) {
+        loads++;
+        return loads == 1 ? firstLoad.future : Future.value(const DropsInventory());
+      });
+      when(
+        () => community.getAvailableDropCampaigns(
+          authToken: any(named: 'authToken'),
+        ),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => actions.claimDrop(dropInstanceId: 'inst-1', authToken: 'tok'),
+      ).thenAnswer((_) async => DropClaimResult.claimed);
+      final drops = store();
+      final loading = drops.refresh();
+      expect(await drops.claim(ready), DropClaimResult.claimed);
+      firstLoad.complete(const DropsInventory());
+      await loading;
+      await pumpEventQueue();
+      expect(loads, 2);
+      expect(drops.loading, isFalse);
     });
 
     test('a refused claim does not refresh', () async {

@@ -329,7 +329,7 @@ Future<bool> confirmLogout(BuildContext context, AuthStore authStore) async {
 }
 
 /// "Connect with Twitch": Twitch's login page.
-void openLogin(BuildContext context) => Navigator.push(
+Future<void> openLogin(BuildContext context) => Navigator.push(
   context,
   MaterialPageRoute(builder: (context) => LoginWebView()),
 );

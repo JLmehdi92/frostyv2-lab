@@ -125,7 +125,12 @@ class _DropsPageState extends State<DropsPage> {
                 SettingsButton(
                   label: l.commonConnectWithTwitch,
                   tone: SettingsButtonTone.primary,
-                  onPressed: () => openLogin(context),
+                  onPressed: () async {
+                    await openLogin(context);
+                    if (!mounted) return;
+                    setState(() {});
+                    await _store?.refresh();
+                  },
                 ),
               ],
             ),

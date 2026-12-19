@@ -32,6 +32,8 @@ abstract class DropsStoreBase with Store {
   @readonly
   var _loaded = false;
 
+  var _refreshAgain = false;
+
   @readonly
   String? _claimingDropId;
 
@@ -40,7 +42,11 @@ abstract class DropsStoreBase with Store {
   @action
   Future<void> refresh() async {
     final token = _token();
-    if (token == null || token.isEmpty || _loading) return;
+    if (token == null || token.isEmpty) return;
+    if (_loading) {
+      _refreshAgain = true;
+      return;
+    }
     _loading = true;
     try {
       final (inventory, campaigns) = await (
@@ -61,6 +67,10 @@ abstract class DropsStoreBase with Store {
         _loading = false;
         _loaded = true;
       });
+    }
+    if (_refreshAgain) {
+      _refreshAgain = false;
+      await refresh();
     }
   }
 
