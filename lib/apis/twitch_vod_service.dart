@@ -754,9 +754,6 @@ class TwitchVodService extends BaseApiClient {
       anonymous: anonymous,
     );
     var access = VodAccessInfo.fromTokenValue(token.value);
-    // Subscriber-only VODs are not forbidden: the token allows playback but
-    // restricts every bitrate, so usher refuses each one. Both mean this
-    // viewer cannot play through usher and must fall back to the CDN.
     var blocked = access.forbidden || access.restrictedBitrates.isNotEmpty;
     if (blocked && !anonymous) {
       token = await _getToken(id, forceFresh: true, anonymous: true);
@@ -785,7 +782,7 @@ class TwitchVodService extends BaseApiClient {
       final video = data['video'];
       if (video is! Map) return null;
       final previewsUrl = video['seekPreviewsURL'] as String?;
-      final broadcastType = video['broadcastType'] as String?;
+      final broadcastType = (video['broadcastType'] as String?)?.toLowerCase();
       final createdAt = video['createdAt'] as String?;
       final owner = video['owner'] is Map
           ? (video['owner'] as Map)['login'] as String?
@@ -1213,7 +1210,8 @@ class TwitchVodService extends BaseApiClient {
     );
     // A refused token is not kept: once the video opens to the viewer
     // (subscribed, unblocked), the next try must ask again.
-    if (!VodAccessInfo.fromTokenValue(value).forbidden) {
+    final info = VodAccessInfo.fromTokenValue(value);
+    if (!info.forbidden && info.restrictedBitrates.isEmpty) {
       _tokens.put(key, accessToken);
     }
     return accessToken;

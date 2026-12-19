@@ -158,14 +158,14 @@ A big update.
     });
   });
 
-  test('the bundled release notes hold the 1.3.4, 1.3.3, 1.3.2, 1.3.1, 1.3.0, '
+  test('the bundled release notes hold the 1.3.5, 1.3.3, 1.3.2, 1.3.1, 1.3.0, '
       '1.2.0, 1.1.0 and 1.0.0 entries', () {
     final bundled = File('assets/release-notes.md').readAsStringSync();
     // The comment for writers stays first.
     expect(bundled.trimLeft(), startsWith('<!--'));
     final entries = parseReleaseEntries(bundled).entries;
     expect(entries, hasLength(8));
-    expect(entries.first.version, '1.3.4');
+    expect(entries.first.version, '1.3.5');
     expect(entries[1].version, '1.3.3');
     expect(entries[2].version, '1.3.2');
     expect(entries[3].version, '1.3.1');

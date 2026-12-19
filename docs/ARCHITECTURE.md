@@ -163,6 +163,11 @@ channel screen (`lib/screens/channel/channel.dart`) depend on.
   or `WebVodStore` (WebView) in `lib/screens/vod/stores/`. Clips play on their
   own media_kit player (`lib/screens/clips/clip_media_backend.dart`, driven by
   `lib/screens/clips/stores/clip_player_store.dart`).
+- **Subscriber-only VODs.** `TwitchVodService.getVodUsherUrl`
+  (`lib/apis/twitch_vod_service.dart`) detects a blocked VOD (the token is
+  forbidden, or every bitrate is in `restricted_bitrates`) and falls back to a
+  direct CloudFront playlist built from the VOD's `seekPreviewsURL` metadata,
+  so these VODs and live rewind on such channels keep working.
 - **One audible player.** `PlaybackFocus` (`lib/services/playback_focus.dart`)
   pauses the player underneath when a live or VOD screen opens on top.
 

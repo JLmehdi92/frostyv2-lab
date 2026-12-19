@@ -633,6 +633,44 @@ void main() {
       );
     });
 
+    test('a subscriber-only highlight uses the highlight cdn path', () async {
+      final seqDio = Dio(BaseOptions());
+      seqDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) {
+            final body = o.method == 'POST' ? '${o.data}' : '';
+            if (o.method == 'HEAD') {
+              final ok = o.uri.path.contains('/highlight-1000000001.m3u8');
+              h.resolve(Response(requestOptions: o, statusCode: ok ? 200 : 404));
+            } else if (body.contains('VodMeta')) {
+              h.resolve(
+                Response(
+                  requestOptions: o,
+                  statusCode: 200,
+                  data: vodMetaHighlightResponse,
+                ),
+              );
+            } else {
+              h.resolve(
+                Response(
+                  requestOptions: o,
+                  statusCode: 200,
+                  data: vodTokenSubOnlyResponse,
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final seqService = TwitchVodService(seqDio);
+
+      final url = await seqService.getVodUsherUrl(vodId: '1000000001');
+      expect(
+        url,
+        'https://d3stzm2eumvgb4.cloudfront.net/abc_streamer_1/chunked/highlight-1000000001.m3u8',
+      );
+    });
+
     test('a preload is what the player then gets, in one request', () async {
       reply(vodTokenResponse);
 

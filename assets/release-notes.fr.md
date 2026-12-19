@@ -1,6 +1,6 @@
 <!-- Notes de version d’ONSET en français : la traduction de release-notes.md, version pour version (mêmes versions, sections, points et étiquettes [Android]/[iOS]). -->
 
-## v1.3.4
+## v1.3.5
 
 19 décembre 2026
 
@@ -8,7 +8,7 @@ Les VOD réservées aux abonnés et le rembobinage du live fonctionnent pour de 
 
 ### Corrections
 
-- Les VOD réservées aux abonnés qui affichaient encore « vous devez vous abonner » se lisent maintenant. Le lecteur essaie un autre mode d'accès, puis se rabat sur un lien direct si nécessaire.
+- Les VOD réservées aux abonnés qui affichaient encore « vous devez vous abonner » se lisent maintenant, par un lien direct quand Twitch les verrouille.
 - Le rembobinage du live est à nouveau disponible sur les chaînes dont les VOD sont réservées aux abonnés. Il ne se désactive plus définitivement après un premier échec.
 
 ## v1.3.3
@@ -19,8 +19,8 @@ Vous pouvez rembobiner un live, les VOD réservées aux abonnés se lisent pour 
 
 ### Nouveautés
 
-- **Rembobinage du live** : touchez le bouton rembobiner sur un live pour revenir jusqu’à deux minutes en arrière. La barre de lecture indique le décalage avec le direct, et vous pouvez glisser vers n’importe quel moment de l’enregistrement. Touchez le bouton « direct » pour revenir. Le chat rejoue les messages du moment rembobiné, avec une bannière pour basculer entre la rediffusion et le chat en direct. Le lecteur rembobiné continue hors de l’appli avec sa propre notification, et l’audio en arrière-plan suit le réglage « écouteurs uniquement ».
-- **Les VOD réservées aux abonnés s’ouvrent pour tout le monde** : les VOD qui étaient verrouillées derrière un abonnement se lisent maintenant sans.
+- **Rembobinage du live** : touchez le bouton rembobiner sur un live pour revenir jusqu’à deux minutes en arrière. La barre de lecture indique le décalage avec le direct, et vous pouvez glisser vers n’importe quel moment de l’enregistrement. Touchez le bouton « direct » pour revenir. Le chat rejoue les messages du moment rembobiné, avec une bannière pour basculer entre la rediffusion et le chat en direct. Le lecteur rembobiné continue hors de l’appli avec sa propre notification, et l’audio en arrière-plan suit le réglage « écouteurs uniquement ».
+- **Les VOD réservées aux abonnés s’ouvrent pour tout le monde** : les VOD qui étaient verrouillées derrière un abonnement se lisent maintenant sans.
 
 ### Améliorations
 

@@ -1,6 +1,6 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
-## v1.3.4
+## v1.3.5
 
 December 19, 2026
 
@@ -8,7 +8,7 @@ Subscriber-only VODs and live rewind now work reliably.
 
 ### Fixes
 
-- Subscriber-only VODs that still showed "you must subscribe" now play. The player tries a different access method, then falls back to a direct link if needed.
+- Subscriber-only VODs that still showed “you must subscribe” now play, through a direct link when Twitch locks them.
 - Live rewind is available again on channels whose VODs are subscriber-only. It no longer gives up permanently after one failed attempt.
 
 ## v1.3.3
@@ -35,7 +35,7 @@ You can rewind a live stream, subscriber-only VODs play for everyone, and watch 
 - A stall right after a reload no longer drops the drain.
 - The live stays quiet behind another screen while it comes back from a rewind.
 - An implausible IVS frame rate is treated as unknown instead of crashing the stats overlay.
-- The recording's settings sheet closes after the frame that released it.
+- The recording’s settings sheet closes after the frame that released it.
 
 ## v1.3.2
 

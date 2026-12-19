@@ -224,6 +224,19 @@ const vodMetaResponse = {
   },
 };
 
+/// Metadata for a HIGHLIGHT, whose CDN path differs from an archive's.
+const vodMetaHighlightResponse = {
+  'data': {
+    'video': {
+      'broadcastType': 'HIGHLIGHT',
+      'createdAt': '2026-10-12T17:33:44Z',
+      'seekPreviewsURL':
+          'https://d3stzm2eumvgb4.cloudfront.net/abc_streamer_1/storyboards/1000000001-info.json',
+      'owner': {'login': 'streamer'},
+    },
+  },
+};
+
 /// A token asked with the viewer's web token: it names the viewer.
 const vodTokenAuthValue =
     '{"authorization":{"forbidden":false,"reason":""},'
