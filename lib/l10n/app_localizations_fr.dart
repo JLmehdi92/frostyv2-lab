@@ -9215,6 +9215,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'La présentation s’affichera de nouveau.';
 
   @override
+  String get settingsAutoClaimBonus =>
+      'Récupérer le coffre bonus automatiquement';
+
+  @override
+  String get settingsAutoClaimBonusDetail =>
+      'Quand le coffre bonus apparaît, ONSET le récupère pour vous sans toucher l’écran.';
+
+  @override
   String get feedbackPromptTitle => 'ONSET vous plaît ?';
 
   @override

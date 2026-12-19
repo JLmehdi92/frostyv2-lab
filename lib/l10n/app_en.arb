@@ -11566,6 +11566,14 @@
   "@settingsPointsIntroReset": {
     "description": "Snackbar after Show the channel points intro again."
   },
+  "settingsAutoClaimBonus": "Claim the bonus chest automatically",
+  "@settingsAutoClaimBonus": {
+    "description": "Settings › Chat › Channel points: switch that collects the periodic bonus chest on its own when it appears, like the 7TV/FFZ browser extensions."
+  },
+  "settingsAutoClaimBonusDetail": "When the bonus chest appears, ONSET collects it for you without a tap.",
+  "@settingsAutoClaimBonusDetail": {
+    "description": "Settings › Chat: the line under Claim the bonus chest automatically."
+  },
   "feedbackPromptTitle": "Enjoying ONSET?",
   "@feedbackPromptTitle": {
     "description": "The one-time feedback prompt's title (after a dozen app opens)."

@@ -62,6 +62,7 @@ SettingsStore _$SettingsStoreFromJson(
   ..dataSaver = json['dataSaver'] as bool? ?? false
   ..followedVideosSeenAt = json['followedVideosSeenAt'] as String? ?? ''
   ..pointsIntroSeen = json['pointsIntroSeen'] as bool? ?? false
+  ..autoClaimChannelPoints = json['autoClaimChannelPoints'] as bool? ?? false
   ..appOpens = (json['appOpens'] as num?)?.toInt() ?? 0
   ..feedbackPromptAtOpen = (json['feedbackPromptAtOpen'] as num?)?.toInt() ?? 0
   ..feedbackPromptDone = json['feedbackPromptDone'] as bool? ?? false
@@ -310,6 +311,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'dataSaver': instance.dataSaver,
   'followedVideosSeenAt': instance.followedVideosSeenAt,
   'pointsIntroSeen': instance.pointsIntroSeen,
+  'autoClaimChannelPoints': instance.autoClaimChannelPoints,
   'appOpens': instance.appOpens,
   'feedbackPromptAtOpen': instance.feedbackPromptAtOpen,
   'feedbackPromptDone': instance.feedbackPromptDone,
@@ -880,6 +882,28 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     _$pointsIntroSeenAtom.reportWrite(value, super.pointsIntroSeen, () {
       super.pointsIntroSeen = value;
     });
+  }
+
+  late final _$autoClaimChannelPointsAtom = Atom(
+    name: '_SettingsStoreBase.autoClaimChannelPoints',
+    context: context,
+  );
+
+  @override
+  bool get autoClaimChannelPoints {
+    _$autoClaimChannelPointsAtom.reportRead();
+    return super.autoClaimChannelPoints;
+  }
+
+  @override
+  set autoClaimChannelPoints(bool value) {
+    _$autoClaimChannelPointsAtom.reportWrite(
+      value,
+      super.autoClaimChannelPoints,
+      () {
+        super.autoClaimChannelPoints = value;
+      },
+    );
   }
 
   late final _$appOpensAtom = Atom(
@@ -3229,6 +3253,7 @@ clipDiscovery: ${clipDiscovery},
 dataSaver: ${dataSaver},
 followedVideosSeenAt: ${followedVideosSeenAt},
 pointsIntroSeen: ${pointsIntroSeen},
+autoClaimChannelPoints: ${autoClaimChannelPoints},
 appOpens: ${appOpens},
 feedbackPromptAtOpen: ${feedbackPromptAtOpen},
 feedbackPromptDone: ${feedbackPromptDone},

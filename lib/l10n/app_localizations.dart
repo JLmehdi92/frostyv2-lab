@@ -11939,6 +11939,18 @@ abstract class AppLocalizations {
   /// **'The intro will show again.'**
   String get settingsPointsIntroReset;
 
+  /// Settings › Chat › Channel points: switch that collects the periodic bonus chest on its own when it appears, like the 7TV/FFZ browser extensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim the bonus chest automatically'**
+  String get settingsAutoClaimBonus;
+
+  /// Settings › Chat: the line under Claim the bonus chest automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'When the bonus chest appears, ONSET collects it for you without a tap.'**
+  String get settingsAutoClaimBonusDetail;
+
   /// The one-time feedback prompt's title (after a dozen app opens).
   ///
   /// In en, this message translates to:

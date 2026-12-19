@@ -187,6 +187,8 @@ class _VideoChatState extends State<VideoChat>
     channelName: widget.userName,
     isChannelLive: () => _videoStore.streamInfo != null,
     paidPromotionOf: context.read<TwitchVodService?>()?.streamHasPaidPromotion,
+    shouldAutoClaimBonus: () =>
+        context.settingsStore.autoClaimChannelPoints,
   );
 
   /// Whether the viewer follows this channel and, beside a tablet's video,

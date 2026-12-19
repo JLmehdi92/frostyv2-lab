@@ -149,6 +149,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var pointsIntroSeen = false;
 
+  @JsonKey(defaultValue: false)
+  @observable
+  var autoClaimChannelPoints = false;
+
   @JsonKey(defaultValue: 0)
   @observable
   var appOpens = 0;
