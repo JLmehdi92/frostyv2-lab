@@ -1,5 +1,16 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
+## v1.3.4
+
+December 19, 2026
+
+Subscriber-only VODs and live rewind now work reliably.
+
+### Fixes
+
+- Subscriber-only VODs that still showed "you must subscribe" now play. The player tries a different access method, then falls back to a direct link if needed.
+- Live rewind is available again on channels whose VODs are subscriber-only. It no longer gives up permanently after one failed attempt.
+
 ## v1.3.3
 
 December 18, 2026
