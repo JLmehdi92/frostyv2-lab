@@ -74,7 +74,7 @@ void main() {
   });
 
   test('empty and failed answers', () async {
-    answer(inventory: const DropsInventory(), campaigns: null);
+    answer(inventory: const DropsInventory());
     final drops = store();
     await drops.refresh();
     expect(drops.inventory!.inProgress, isEmpty);
