@@ -715,11 +715,10 @@ abstract class ChannelEventsStoreBase with Store {
       return;
     }
     final result = await claimBonus();
-    // Busy means a manual action held the lock and nothing was sent: let the
-    // next refresh that still sees this chest try again.
-    if (result.rawCode == PointsActionResult.busyCode) {
-      _autoClaimedChestIds.remove(claimId);
-    }
+    final kept = result.status == PointsActionStatus.success ||
+        result.status == PointsActionStatus.integrityRefused ||
+        result.status == PointsActionStatus.tvSessionRefused;
+    if (!kept) _autoClaimedChestIds.remove(claimId);
   }
 
   /// Reads the viewer's watch streak (on connect and when the panel opens),

@@ -9084,11 +9084,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPointsIntroReset => 'The intro will show again.';
 
   @override
-  String get settingsAutoClaimBonus => 'Claim the bonus chest automatically';
+  String get settingsAutoClaimBonus => 'Collect the bonus automatically';
 
   @override
   String get settingsAutoClaimBonusDetail =>
-      'When the bonus chest appears, ONSET collects it for you without a tap.';
+      'When the bonus appears, ONSET collects it for you without a tap.';
 
   @override
   String get feedbackPromptTitle => 'Enjoying ONSET?';

@@ -1644,6 +1644,33 @@ void main() {
       verifyClaimed(1);
     });
 
+    test('a chest that failed on a recoverable error is tried again', () async {
+      whenChest('chest');
+      var calls = 0;
+      when(
+        () => points.claimBonus(
+          channelId: any(named: 'channelId'),
+          claimId: any(named: 'claimId'),
+          authToken: any(named: 'authToken'),
+        ),
+      ).thenAnswer((_) async {
+        calls++;
+        return calls == 1 ? 'request_failed' : null;
+      });
+      final store = build(
+        viewerId: '7',
+        tokenProvider: () async => 'tok',
+        shouldAutoClaimBonus: () => true,
+      );
+
+      await store.refreshPoints();
+      await pumpEventQueue();
+      await store.refreshPoints();
+      await pumpEventQueue();
+
+      verifyClaimed(2);
+    });
+
     test('a different chest is claimed again', () async {
       whenChest('chest-1');
       final store = build(
