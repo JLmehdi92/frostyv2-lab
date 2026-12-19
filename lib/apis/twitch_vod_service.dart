@@ -215,11 +215,6 @@ class TwitchVodService extends BaseApiClient {
       'params: {platform: "web", playerBackend: "mediaplayer", '
       'playerType: "site"}) { value signature } }';
 
-  static const _embedTokenQuery =
-      'query VodToken(\$id: ID!) { videoPlaybackAccessToken(id: \$id, '
-      'params: {platform: "web", playerBackend: "mediaplayer", '
-      'playerType: "embed"}) { value signature } }';
-
   static const _vodMetaQuery =
       'query VodMeta(\$id: ID!) { video(id: \$id) { '
       'broadcastType createdAt seekPreviewsURL owner { login } } }';
@@ -758,27 +753,20 @@ class TwitchVodService extends BaseApiClient {
       forceFresh: forceFreshToken,
       anonymous: anonymous,
     );
-    final access = VodAccessInfo.fromTokenValue(token.value);
-    if (access.forbidden) {
-      if (!anonymous) {
-        token = await _getToken(id, forceFresh: true, anonymous: true);
-        final retryAccess = VodAccessInfo.fromTokenValue(token.value);
-        if (!retryAccess.forbidden) {
-          // Anonymous token worked — continue to build usher URL below.
-        } else {
-          final embedUrl = await _tryEmbedToken(id);
-          if (embedUrl != null) return embedUrl;
-          final bypassUrl = await _tryVodCdnBypass(id);
-          if (bypassUrl != null) return bypassUrl;
-          throw VodForbiddenException(retryAccess.reason);
-        }
-      } else {
-        final embedUrl = await _tryEmbedToken(id);
-        if (embedUrl != null) return embedUrl;
-        final bypassUrl = await _tryVodCdnBypass(id);
-        if (bypassUrl != null) return bypassUrl;
-        throw VodForbiddenException(access.reason);
-      }
+    var access = VodAccessInfo.fromTokenValue(token.value);
+    // Subscriber-only VODs are not forbidden: the token allows playback but
+    // restricts every bitrate, so usher refuses each one. Both mean this
+    // viewer cannot play through usher and must fall back to the CDN.
+    var blocked = access.forbidden || access.restrictedBitrates.isNotEmpty;
+    if (blocked && !anonymous) {
+      token = await _getToken(id, forceFresh: true, anonymous: true);
+      access = VodAccessInfo.fromTokenValue(token.value);
+      blocked = access.forbidden || access.restrictedBitrates.isNotEmpty;
+    }
+    if (blocked) {
+      final bypassUrl = await _tryVodCdnBypass(id);
+      if (bypassUrl != null) return bypassUrl;
+      throw VodForbiddenException(access.reason);
     }
     final params = vodUsherQueryParameters(
       signature: token.signature,
@@ -789,33 +777,6 @@ class TwitchVodService extends BaseApiClient {
         .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
         .join('&');
     return '$_usherVodBase/$id.m3u8?$query';
-  }
-
-  Future<String?> _tryEmbedToken(String id) async {
-    try {
-      final data = await _gql(
-        'VodToken',
-        _embedTokenQuery,
-        {'id': id},
-      );
-      final token = data['videoPlaybackAccessToken'];
-      if (token is! Map || token['value'] is! String) return null;
-      final value = token['value'] as String;
-      final signature = token['signature'] as String? ?? '';
-      if (VodAccessInfo.fromTokenValue(value).forbidden) return null;
-      final params = vodUsherQueryParameters(
-        signature: signature,
-        token: value,
-        p: DateTime.now().microsecondsSinceEpoch % 10000000,
-      );
-      final query = params.entries
-          .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
-          .join('&');
-      return '$_usherVodBase/$id.m3u8?$query';
-    } catch (e) {
-      debugPrint('Embed token bypass failed: ${e.runtimeType}');
-      return null;
-    }
   }
 
   Future<String?> _tryVodCdnBypass(String id) async {

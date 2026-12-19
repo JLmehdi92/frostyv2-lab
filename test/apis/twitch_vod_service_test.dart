@@ -569,7 +569,7 @@ void main() {
         service.getVodUsherUrl(vodId: '1000000001'),
         throwsA(isA<VodForbiddenException>()),
       );
-      expect(gqlRequests, hasLength(4));
+      expect(gqlRequests, hasLength(3));
     });
 
     test('a forbidden token retries anonymously and succeeds when free',
@@ -598,6 +598,39 @@ void main() {
       final url = await seqService.getVodUsherUrl(vodId: '1000000001');
       expect(Uri.parse(url).host, 'usher.ttvnw.net');
       expect(seqRequests, hasLength(2));
+    });
+
+    test('a subscriber-only vod falls back to the cdn, not forbidden', () async {
+      final seqDio = Dio(BaseOptions());
+      seqDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) {
+            final body = o.method == 'POST' ? '${o.data}' : '';
+            if (o.method == 'HEAD') {
+              h.resolve(Response(requestOptions: o, statusCode: 200));
+            } else if (body.contains('VodMeta')) {
+              h.resolve(
+                Response(requestOptions: o, statusCode: 200, data: vodMetaResponse),
+              );
+            } else {
+              h.resolve(
+                Response(
+                  requestOptions: o,
+                  statusCode: 200,
+                  data: vodTokenSubOnlyResponse,
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final seqService = TwitchVodService(seqDio);
+
+      final url = await seqService.getVodUsherUrl(vodId: '1000000001');
+      expect(
+        url,
+        'https://d3stzm2eumvgb4.cloudfront.net/abc_streamer_1/chunked/index-dvr.m3u8',
+      );
     });
 
     test('a preload is what the player then gets, in one request', () async {
@@ -631,7 +664,7 @@ void main() {
           throwsA(isA<VodForbiddenException>()),
         );
       }
-      expect(gqlRequests, hasLength(8));
+      expect(gqlRequests, hasLength(6));
     });
 
     test('a token usher refused can be forgotten', () async {

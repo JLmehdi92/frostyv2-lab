@@ -194,6 +194,36 @@ const vodTokenForbiddenValue =
     '"chansub":{"restricted_bitrates":["chunked","720p60"]},'
     '"expires":4102444800,"vod_id":1000000001}';
 
+/// A subscriber-only VOD: playback is not forbidden, but every bitrate is
+/// restricted, so usher refuses a non-subscriber on each one.
+const vodTokenSubOnlyValue =
+    '{"authorization":{"forbidden":false,"reason":""},'
+    '"chansub":{"restricted_bitrates":'
+    '["chunked","1080p60","720p60","480p30","360p30","160p30"]},'
+    '"expires":4102444800,"vod_id":1000000001,"version":3}';
+
+const vodTokenSubOnlyResponse = {
+  'data': {
+    'videoPlaybackAccessToken': {
+      'value': vodTokenSubOnlyValue,
+      'signature': 'subsig',
+    },
+  },
+};
+
+/// The metadata query answer, with the storyboards URL the CDN bypass reads.
+const vodMetaResponse = {
+  'data': {
+    'video': {
+      'broadcastType': 'ARCHIVE',
+      'createdAt': '2026-10-12T17:33:44Z',
+      'seekPreviewsURL':
+          'https://d3stzm2eumvgb4.cloudfront.net/abc_streamer_1/storyboards/1000000001-info.json',
+      'owner': {'login': 'streamer'},
+    },
+  },
+};
+
 /// A token asked with the viewer's web token: it names the viewer.
 const vodTokenAuthValue =
     '{"authorization":{"forbidden":false,"reason":""},'
