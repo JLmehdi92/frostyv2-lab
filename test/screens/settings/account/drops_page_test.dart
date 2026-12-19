@@ -23,7 +23,6 @@ void main() {
   String? token;
   late Map<String, Object?> inventoryBody;
   late Map<String, Object?>? campaignsBody;
-  late Map<String, Object?> sessionBody;
 
   setUp(() {
     community = _Community();
@@ -40,8 +39,7 @@ void main() {
         ),
       ],
     );
-    campaignsBody = availableCampaignsResponse();
-    sessionBody = dropSessionResponse();
+    campaignsBody = rewardCampaignsResponse();
     when(
       () => community.getDropsInventory(authToken: any(named: 'authToken')),
     ).thenAnswer((_) async => DropsInventory.tryParse(inventoryBody));
@@ -49,13 +47,9 @@ void main() {
       () => community.getAvailableDropCampaigns(
         authToken: any(named: 'authToken'),
       ),
-    ).thenAnswer((_) async => DropCampaign.listFromCurrentUser(campaignsBody));
-    when(
-      () => community.getCurrentDropSession(
-        userId: any(named: 'userId'),
-        authToken: any(named: 'authToken'),
-      ),
-    ).thenAnswer((_) async => DropSession.tryParse(sessionBody));
+    ).thenAnswer(
+      (_) async => DropCampaign.listFromRewardCampaigns(campaignsBody),
+    );
   });
 
   Future<void> pump(
@@ -73,7 +67,6 @@ void main() {
             community: community,
             actions: actions,
             token: () => token,
-            viewerId: () => '42',
           ),
         ),
       ),
@@ -110,6 +103,16 @@ void main() {
             );
             expect(tester.takeException(), isNull);
             expect(find.text('Season Rewards'), findsNWidgets(2));
+            expect(
+              find.text(
+                locale == fr ? 'Regarder 120\u00a0min' : 'Watch 120 min',
+              ),
+              findsOneWidget,
+            );
+            expect(
+              find.text(locale == fr ? '1\u00a0abonnement' : '1 subscription'),
+              findsOneWidget,
+            );
             if (locale == fr) expect(englishLeaks(tester), isEmpty);
           },
         );
@@ -117,27 +120,13 @@ void main() {
     }
   }
 
-  testWidgets('inventory shows progress, rewards and the session', (
-    tester,
-  ) async {
+  testWidgets('inventory shows progress and rewards', (tester) async {
     await pump(tester);
-    expect(
-      find.text('Twitch is counting your Drops on: shroud · World of Warcraft'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Twitch is counting'), findsNothing);
     expect(find.text('16% of 90 minutes'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Old Badge'), 200);
     expect(find.text('Pet'), findsOneWidget);
     expect(find.text('Connection required'), findsOneWidget);
-  });
-
-  testWidgets('no session says so', (tester) async {
-    sessionBody = dropSessionResponse(active: false);
-    await pump(tester, locale: fr);
-    expect(
-      find.text('Twitch ne compte vos Drops sur aucune chaîne en ce moment.'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('hours are whole hours', (tester) async {

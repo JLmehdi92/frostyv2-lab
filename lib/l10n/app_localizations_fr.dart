@@ -11260,16 +11260,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dropsOpenOnTwitch => 'Ouvrir sur twitch.tv';
 
   @override
-  String dropsSessionOn({required String channel, required String game}) {
-    return 'Twitch compte vos Drops sur : $channel · $game';
+  String dropsSessionHere({required int current, required int required}) {
+    return 'Twitch compte vos Drops ici · $current/$required min';
   }
 
   @override
-  String dropsSessionOnChannel({required String channel}) {
-    return 'Twitch compte vos Drops sur : $channel';
+  String dropsSessionElsewhere({required String channel}) {
+    return 'Twitch compte vos Drops sur $channel';
   }
 
   @override
   String get dropsSessionNone =>
-      'Twitch ne compte vos Drops sur aucune chaîne en ce moment.';
+      'Twitch ne compte vos Drops sur aucune chaîne en ce moment';
+
+  @override
+  String dropsRequirementWatch({required int minutes}) {
+    return 'Regarder $minutes min';
+  }
+
+  @override
+  String dropsRequirementSubs({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abonnements',
+      one: '$count abonnement',
+    );
+    return '$_temp0';
+  }
 }

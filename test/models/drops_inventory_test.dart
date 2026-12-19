@@ -78,66 +78,87 @@ void main() {
     });
   });
 
-  group('DropCampaign.listFromCurrentUser', () {
-    test('reads the open campaigns', () {
-      final campaigns = DropCampaign.listFromCurrentUser(
-        availableCampaignsResponse(),
+  group('DropCampaign.listFromRewardCampaigns', () {
+    test('reads the open reward campaigns', () {
+      final [first, sitewide] = DropCampaign.listFromRewardCampaigns(
+        rewardCampaignsResponse(),
       )!;
-      expect(campaigns.map((c) => c.id), ['campaign-1', 'c2']);
-      expect(campaigns.last.isAccountConnected, isFalse);
-      expect(campaigns.first.detailsUrl!.host, 'www.twitch.tv');
+      expect(first.id, 'reward-1');
+      expect(first.name, 'Season Rewards');
+      expect(first.gameName, 'World of Warcraft');
+      expect(first.imageUrl!.path, '/reward-1.png');
+      expect(first.detailsUrl.toString(), 'https://example.com/reward-1');
+      expect(first.startAt, DateTime.utc(2026, 12));
+      expect(first.endAt, DateTime.utc(2026, 12, 31));
+      expect(first.offer, const CommunityDropsOffer.watch(120));
+      expect(sitewide.gameName, isEmpty);
+      expect(sitewide.offer, const CommunityDropsOffer.subs(1));
     });
 
-    test('null list is empty, a missing user is unreadable', () {
+    test('falls back to the about page', () {
+      final campaign = DropCampaign.listFromRewardCampaigns(
+        rewardCampaignsResponse([
+          {...rewardCampaign(), 'externalURL': null},
+        ]),
+      )!.single;
+      expect(campaign.detailsUrl.toString(), 'https://example.com/about');
+    });
+
+    test('an unreadable answer is null', () {
+      expect(DropCampaign.listFromRewardCampaigns(null), isNull);
       expect(
-        DropCampaign.listFromCurrentUser({
-          'data': {
-            'currentUser': {'dropCampaigns': null},
-          },
-        }),
-        isEmpty,
-      );
-      expect(DropCampaign.listFromCurrentUser({'data': {}}), isNull);
-      expect(
-        DropCampaign.listFromCurrentUser({
-          'data': {
-            'currentUser': {'dropCampaigns': 'x'},
-          },
+        DropCampaign.listFromRewardCampaigns({
+          'errors': [
+            {'message': 'failed integrity check'},
+          ],
+          'data': null,
         }),
         isNull,
+      );
+      expect(
+        DropCampaign.listFromRewardCampaigns(rewardCampaignsResponse([])),
+        isEmpty,
       );
     });
   });
 
   group('DropSession.tryParse', () {
-    test('reads the channel and game counted', () {
+    test('reads the channel and minutes counted', () {
       final (known, session) = DropSession.tryParse(dropSessionResponse());
       expect(known, isTrue);
       expect(session!.channelId, '123');
       expect(session.channelLogin, 'shroud');
-      expect(session.gameName, 'World of Warcraft');
+      expect(session.currentMinutes, 12);
+      expect(session.requiredMinutes, 60);
     });
 
-    test('no session is known and empty', () {
-      final (known, session) = DropSession.tryParse(
-        dropSessionResponse(active: false),
+    test('an empty session is known and none', () {
+      expect(DropSession.tryParse(dropSessionResponse(active: false)), (
+        true,
+        null,
+      ));
+      expect(
+        DropSession.tryParse({
+          'data': {
+            'currentUser': {'dropCurrentSession': null},
+          },
+        }),
+        (true, null),
       );
-      expect(known, isTrue);
-      expect(session, isNull);
     });
 
     test('an unreadable answer is unknown', () {
       expect(DropSession.tryParse(null), (false, null));
       expect(
         DropSession.tryParse({
-          'data': {'user': null},
+          'data': {'currentUser': null},
         }),
         (false, null),
       );
       expect(
         DropSession.tryParse({
           'data': {
-            'user': {'id': '1'},
+            'currentUser': {'id': '1'},
           },
         }),
         (false, null),

@@ -14022,23 +14022,23 @@
   "@dropsOpenOnTwitch": {
     "description": "Row at the bottom of the Drops page that opens Twitch’s own Drops inventory."
   },
-  "dropsSessionOn": "Twitch is counting your Drops on: {channel} · {game}",
-  "@dropsSessionOn": {
-    "description": "Top of the Drops page: the channel and game Twitch currently counts the viewer’s Drop watch time on.",
+  "dropsSessionHere": "Twitch is counting your Drops here · {current}/{required} min",
+  "@dropsSessionHere": {
+    "description": "In the channel’s Drops card: Twitch counts the viewer’s Drop watch time on this channel; current and required are minutes.",
     "placeholders": {
-      "channel": {
-        "type": "String",
-        "example": "shroud"
+      "current": {
+        "type": "int",
+        "example": "12"
       },
-      "game": {
-        "type": "String",
-        "example": "World of Warcraft"
+      "required": {
+        "type": "int",
+        "example": "60"
       }
     }
   },
-  "dropsSessionOnChannel": "Twitch is counting your Drops on: {channel}",
-  "@dropsSessionOnChannel": {
-    "description": "Same as dropsSessionOn when Twitch names no game.",
+  "dropsSessionElsewhere": "Twitch is counting your Drops on {channel}",
+  "@dropsSessionElsewhere": {
+    "description": "In the channel’s Drops card: Twitch counts the viewer’s Drop watch time on another channel, named by its login.",
     "placeholders": {
       "channel": {
         "type": "String",
@@ -14046,8 +14046,28 @@
       }
     }
   },
-  "dropsSessionNone": "Twitch isn’t counting Drops for you right now.",
+  "dropsSessionNone": "Twitch isn’t counting Drops for you right now",
   "@dropsSessionNone": {
-    "description": "Top of the Drops page when Twitch counts no Drop watch time for the viewer."
+    "description": "In the channel’s Drops card when Twitch counts no Drop watch time for the viewer."
+  },
+  "dropsRequirementWatch": "Watch {minutes} min",
+  "@dropsRequirementWatch": {
+    "description": "Under a campaign on the All campaigns tab: the watch time it asks for, in minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "dropsRequirementSubs": "{count, plural, one{{count} subscription} other{{count} subscriptions}}",
+  "@dropsRequirementSubs": {
+    "description": "Under a campaign on the All campaigns tab: the number of subscriptions it asks for.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
   }
 }

@@ -526,6 +526,9 @@ class _PanelState extends State<_Panel> {
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                             child: DropsCard(
                               campaigns: events.dropCampaigns,
+                              channelId: events.channelId,
+                              sessionKnown: events.dropSessionKnown,
+                              session: events.dropSession,
                               claimingDropId: events.claimingDropId,
                               onClaim: (drop) => _claimDrop(events, drop),
                               onLinkAccount: (url) => launchUrl(

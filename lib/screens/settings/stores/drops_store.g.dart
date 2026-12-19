@@ -9,46 +9,6 @@ part of 'drops_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$DropsStore on DropsStoreBase, Store {
-  late final _$_sessionKnownAtom = Atom(
-    name: 'DropsStoreBase._sessionKnown',
-    context: context,
-  );
-
-  bool get sessionKnown {
-    _$_sessionKnownAtom.reportRead();
-    return super._sessionKnown;
-  }
-
-  @override
-  bool get _sessionKnown => sessionKnown;
-
-  @override
-  set _sessionKnown(bool value) {
-    _$_sessionKnownAtom.reportWrite(value, super._sessionKnown, () {
-      super._sessionKnown = value;
-    });
-  }
-
-  late final _$_sessionAtom = Atom(
-    name: 'DropsStoreBase._session',
-    context: context,
-  );
-
-  DropSession? get session {
-    _$_sessionAtom.reportRead();
-    return super._session;
-  }
-
-  @override
-  DropSession? get _session => session;
-
-  @override
-  set _session(DropSession? value) {
-    _$_sessionAtom.reportWrite(value, super._session, () {
-      super._session = value;
-    });
-  }
-
   late final _$_inventoryAtom = Atom(
     name: 'DropsStoreBase._inventory',
     context: context,

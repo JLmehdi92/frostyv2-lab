@@ -54,6 +54,12 @@ void main() {
         authToken: any(named: 'authToken'),
       ),
     ).thenAnswer((_) async => DropCampaign.listFrom(body));
+    when(
+      () => community.getCurrentDropSession(
+        channelId: any(named: 'channelId'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) async => DropSession.tryParse(dropSessionResponse()));
     final store = ChannelEventsStore(
       channelId: '42',
       channelLogin: 'streamer',

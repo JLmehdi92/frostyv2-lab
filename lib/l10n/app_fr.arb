@@ -2361,7 +2361,9 @@
   "dropsConnectionRequired": "Connexion requise",
   "dropsCampaignDates": "Du {start} au {end}",
   "dropsOpenOnTwitch": "Ouvrir sur twitch.tv",
-  "dropsSessionOn": "Twitch compte vos Drops sur\u00a0: {channel} · {game}",
-  "dropsSessionOnChannel": "Twitch compte vos Drops sur\u00a0: {channel}",
-  "dropsSessionNone": "Twitch ne compte vos Drops sur aucune chaîne en ce moment."
+  "dropsSessionHere": "Twitch compte vos Drops ici · {current}/{required}\u00a0min",
+  "dropsSessionElsewhere": "Twitch compte vos Drops sur {channel}",
+  "dropsSessionNone": "Twitch ne compte vos Drops sur aucune chaîne en ce moment",
+  "dropsRequirementWatch": "Regarder {minutes}\u00a0min",
+  "dropsRequirementSubs": "{count, plural, one{{count}\u00a0abonnement} other{{count}\u00a0abonnements}}"
 }

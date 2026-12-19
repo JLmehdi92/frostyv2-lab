@@ -183,28 +183,31 @@ class TwitchCommunityService extends BaseApiClient {
       'totalCount benefit { id name game { id name } imageAssetURL '
       'accountLinkURL } }$_dropCampaignFragments';
 
-  static const _availableCampaignsQuery =
-      'query UserDropAvailableCampaignsQuery { currentUser { id '
-      'dropCampaigns { __typename ...DropCampaignModelFragment } } }  '
-      'fragment DropCampaignModelFragment on DropCampaign { id name game { '
-      'id name boxArtURL(width: 285, height: 380) } owner { name } imageURL '
-      'accountLinkURL detailsURL startAt endAt status self { '
-      'isAccountConnected } summary { isPermanentlyDismissible } }';
+  static const _rewardCampaignsQuery =
+      'query RewardCampaignsAvailableToUser { rewardCampaignsAvailableToUser { '
+      'id name brand startsAt '
+      'endsAt status summary instructions externalURL aboutURL isSitewide '
+      'game { id displayName } image { image1xURL } unlockRequirements { '
+      'subsGoal minuteWatchedGoal } rewards { id name bannerImage { '
+      'image1xURL } thumbnailImage { image1xURL } earnableUntil '
+      'redemptionInstructions redemptionURL } } }';
 
   static const _currentDropSessionQuery =
-      'query CurrentDropSession(\$userId: ID!) { user(id: \$userId) { '
-      'dropCurrentSession { channel { id name } game { id name } } } }';
+      'query CurrentDropSession(\$channelID: ID!) { currentUser { '
+      'dropCurrentSession(channelID: \$channelID) { channel { id name } '
+      'game { id displayName } currentMinutesWatched requiredMinutesWatched '
+      'dropID } } }';
 
   Future<(bool, DropSession?)> getCurrentDropSession({
-    required String userId,
+    required String channelId,
     required String authToken,
   }) async {
-    if (authToken.isEmpty || !_numericId.hasMatch(userId)) {
+    if (authToken.isEmpty || !_numericId.hasMatch(channelId)) {
       return (false, null);
     }
     return DropSession.tryParse(
       await _ask('CurrentDropSession', _currentDropSessionQuery, {
-        'userId': userId,
+        'channelID': channelId,
       }, authToken: authToken),
     );
   }
@@ -225,10 +228,10 @@ class TwitchCommunityService extends BaseApiClient {
     required String authToken,
   }) async {
     if (authToken.isEmpty) return null;
-    return DropCampaign.listFromCurrentUser(
+    return DropCampaign.listFromRewardCampaigns(
       await _ask(
-        'UserDropAvailableCampaignsQuery',
-        _availableCampaignsQuery,
+        'RewardCampaignsAvailableToUser',
+        _rewardCampaignsQuery,
         const {},
         authToken: authToken,
       ),

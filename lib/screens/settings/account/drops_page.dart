@@ -50,7 +50,6 @@ class _DropsPageState extends State<DropsPage> {
           community: community,
           actions: context.read<TwitchViewerActionsService?>(),
           token: () => widget.authStore.twitchWebToken,
-          viewerId: () => widget.authStore.user.details?.id,
         ),
         null => null,
       };
@@ -186,19 +185,7 @@ class _DropsPageState extends State<DropsPage> {
     if (inventory == null) {
       return [_message(context, SettingsGlyphKind.error, l.dropsLoadFailed)];
     }
-    final session = store.session;
     return [
-      if (store.sessionKnown)
-        _message(context, SettingsGlyphKind.play, switch (session) {
-          null => l.dropsSessionNone,
-          DropSession(gameName: '') => l.dropsSessionOnChannel(
-            channel: _channel(session),
-          ),
-          _ => l.dropsSessionOn(
-            channel: _channel(session),
-            game: session.gameName,
-          ),
-        }, accent: session != null),
       _section(
         context,
         l.dropsInProgress,
@@ -239,9 +226,6 @@ class _DropsPageState extends State<DropsPage> {
         ),
     ];
   }
-
-  static String _channel(DropSession session) =>
-      session.channelLogin.isEmpty ? session.channelId : session.channelLogin;
 
   List<Widget> _campaigns(BuildContext context, DropsStore store) {
     final l = context.l10n;
@@ -293,19 +277,15 @@ class _DropsPageState extends State<DropsPage> {
   static Widget _message(
     BuildContext context,
     SettingsGlyphKind glyph,
-    String text, {
-    bool accent = false,
-  }) {
+    String text,
+  ) {
     final colors = SettingsColors.of(context);
     return SettingsCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         spacing: 12,
         children: [
-          SettingsGlyph(
-            glyph,
-            color: accent ? SettingsColors.accentOf(context) : colors.secondary,
-          ),
+          SettingsGlyph(glyph, color: colors.secondary),
           Expanded(
             child: Text(
               text,
@@ -634,6 +614,26 @@ class _CampaignCard extends StatelessWidget {
                     else if (ends != null)
                       Text(
                         l.dropsEndsOn(date: _date(context, ends)),
+                        style: SettingsText.detail.copyWith(
+                          color: colors.secondary,
+                        ),
+                      ),
+                    if (switch (campaign.offer) {
+                          CommunityDropsOffer(
+                            kind: CommunityDropsOfferKind.watch,
+                            :final amount,
+                          ) =>
+                            l.dropsRequirementWatch(minutes: amount),
+                          CommunityDropsOffer(
+                            kind: CommunityDropsOfferKind.subs,
+                            :final amount,
+                          ) =>
+                            l.dropsRequirementSubs(count: amount),
+                          _ => null,
+                        }
+                        case final requirement?)
+                      Text(
+                        requirement,
                         style: SettingsText.detail.copyWith(
                           color: colors.secondary,
                         ),

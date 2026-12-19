@@ -14452,23 +14452,35 @@ abstract class AppLocalizations {
   /// **'Open on twitch.tv'**
   String get dropsOpenOnTwitch;
 
-  /// Top of the Drops page: the channel and game Twitch currently counts the viewer’s Drop watch time on.
+  /// In the channel’s Drops card: Twitch counts the viewer’s Drop watch time on this channel; current and required are minutes.
   ///
   /// In en, this message translates to:
-  /// **'Twitch is counting your Drops on: {channel} · {game}'**
-  String dropsSessionOn({required String channel, required String game});
+  /// **'Twitch is counting your Drops here · {current}/{required} min'**
+  String dropsSessionHere({required int current, required int required});
 
-  /// Same as dropsSessionOn when Twitch names no game.
+  /// In the channel’s Drops card: Twitch counts the viewer’s Drop watch time on another channel, named by its login.
   ///
   /// In en, this message translates to:
-  /// **'Twitch is counting your Drops on: {channel}'**
-  String dropsSessionOnChannel({required String channel});
+  /// **'Twitch is counting your Drops on {channel}'**
+  String dropsSessionElsewhere({required String channel});
 
-  /// Top of the Drops page when Twitch counts no Drop watch time for the viewer.
+  /// In the channel’s Drops card when Twitch counts no Drop watch time for the viewer.
   ///
   /// In en, this message translates to:
-  /// **'Twitch isn’t counting Drops for you right now.'**
+  /// **'Twitch isn’t counting Drops for you right now'**
   String get dropsSessionNone;
+
+  /// Under a campaign on the All campaigns tab: the watch time it asks for, in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch {minutes} min'**
+  String dropsRequirementWatch({required int minutes});
+
+  /// Under a campaign on the All campaigns tab: the number of subscriptions it asks for.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} subscription} other{{count} subscriptions}}'**
+  String dropsRequirementSubs({required int count});
 }
 
 class _AppLocalizationsDelegate

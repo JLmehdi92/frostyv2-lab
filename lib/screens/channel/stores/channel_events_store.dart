@@ -208,6 +208,12 @@ abstract class ChannelEventsStoreBase with Store {
   @readonly
   String? _claimingDropId;
 
+  @readonly
+  var _dropSessionKnown = false;
+
+  @readonly
+  DropSession? _dropSession;
+
   DateTime? _dropsAskedAt;
 
   static const _dropsFreshFor = Duration(minutes: 1);
@@ -228,16 +234,31 @@ abstract class ChannelEventsStoreBase with Store {
       return;
     }
     _dropsAskedAt = clock.now();
+    final token = await _tokenProvider?.call();
     final campaigns = await service.getDropCampaigns(
       channelId: channelId,
-      authToken: await _tokenProvider?.call(),
+      authToken: token,
     );
     if (campaigns == null) {
       _dropsAskedAt = null;
       return;
     }
-    runInAction(() => _dropCampaigns = campaigns);
-    if (isChannelLive?.call() == false) return;
+    final live = isChannelLive?.call() != false;
+    final (
+      known,
+      session,
+    ) = live && campaigns.isNotEmpty && token != null && token.isNotEmpty
+        ? await service.getCurrentDropSession(
+            channelId: channelId,
+            authToken: token,
+          )
+        : (false, null);
+    runInAction(() {
+      _dropCampaigns = campaigns;
+      _dropSessionKnown = known;
+      _dropSession = session;
+    });
+    if (!live) return;
     for (final campaign in campaigns) {
       if (_announcedDropCampaigns.add(campaign.id) &&
           !_communityDrops.isClosed) {
@@ -715,7 +736,8 @@ abstract class ChannelEventsStoreBase with Store {
       return;
     }
     final result = await claimBonus();
-    final kept = result.status == PointsActionStatus.success ||
+    final kept =
+        result.status == PointsActionStatus.success ||
         result.status == PointsActionStatus.integrityRefused ||
         result.status == PointsActionStatus.tvSessionRefused;
     if (!kept) _autoClaimedChestIds.remove(claimId);

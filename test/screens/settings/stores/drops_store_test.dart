@@ -16,12 +16,8 @@ void main() {
   late _Actions actions;
   String? token;
 
-  DropsStore store() => DropsStore(
-    community: community,
-    actions: actions,
-    token: () => token,
-    viewerId: () => '42',
-  );
+  DropsStore store() =>
+      DropsStore(community: community, actions: actions, token: () => token);
 
   void answer({DropsInventory? inventory, List<DropCampaign>? campaigns}) {
     when(
@@ -32,12 +28,6 @@ void main() {
         authToken: any(named: 'authToken'),
       ),
     ).thenAnswer((_) async => campaigns);
-    when(
-      () => community.getCurrentDropSession(
-        userId: any(named: 'userId'),
-        authToken: any(named: 'authToken'),
-      ),
-    ).thenAnswer((_) async => DropSession.tryParse(dropSessionResponse()));
   }
 
   setUp(() {
@@ -55,10 +45,12 @@ void main() {
     verifyZeroInteractions(community);
   });
 
-  test('loads the inventory, the campaigns and the session', () async {
+  test('loads the inventory and the campaigns', () async {
     answer(
       inventory: DropsInventory.tryParse(inventoryResponse()),
-      campaigns: DropCampaign.listFromCurrentUser(availableCampaignsResponse()),
+      campaigns: DropCampaign.listFromRewardCampaigns(
+        rewardCampaignsResponse(),
+      ),
     );
     final drops = store();
     await drops.refresh();
@@ -66,11 +58,12 @@ void main() {
     expect(drops.loading, isFalse);
     expect(drops.inventory!.inProgress, hasLength(1));
     expect(drops.campaigns, hasLength(2));
-    expect(drops.sessionKnown, isTrue);
-    expect(drops.session!.channelLogin, 'shroud');
-    verify(
-      () => community.getCurrentDropSession(userId: '42', authToken: 'tok'),
-    ).called(1);
+    verifyNever(
+      () => community.getCurrentDropSession(
+        channelId: any(named: 'channelId'),
+        authToken: any(named: 'authToken'),
+      ),
+    );
   });
 
   test('empty and failed answers', () async {

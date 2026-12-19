@@ -312,28 +312,77 @@ Map<String, Object?> inventoryResponse({
   },
 };
 
-Map<String, Object?> availableCampaignsResponse([
+Map<String, Object?> rewardCampaign({
+  String id = 'reward-1',
+  String name = 'Season Rewards',
+  Map<String, Object?>? game = const {
+    'id': '18122',
+    'displayName': 'World of Warcraft',
+  },
+  int minutes = 120,
+  int subs = 0,
+}) => {
+  'id': id,
+  'name': name,
+  'brand': 'Blizzard',
+  'startsAt': '2026-12-01T00:00:00Z',
+  'endsAt': '2026-12-31T00:00:00Z',
+  'status': 'ACTIVE',
+  'summary': 'Watch to earn',
+  'instructions': '',
+  'externalURL': 'https://example.com/$id',
+  'aboutURL': 'https://example.com/about',
+  'isSitewide': game == null,
+  'game': game,
+  'image': {'image1xURL': 'https://static-cdn.jtvnw.net/$id.png'},
+  'unlockRequirements': {'subsGoal': subs, 'minuteWatchedGoal': minutes},
+  'rewards': [
+    {
+      'id': '$id-reward',
+      'name': 'Pet',
+      'bannerImage': {'image1xURL': 'https://static-cdn.jtvnw.net/b.png'},
+      'thumbnailImage': {'image1xURL': 'https://static-cdn.jtvnw.net/t.png'},
+      'earnableUntil': '2026-12-31T00:00:00Z',
+      'redemptionInstructions': '',
+      'redemptionURL': 'https://example.com/redeem',
+    },
+  ],
+};
+
+Map<String, Object?> rewardCampaignsResponse([
   List<Map<String, Object?>>? campaigns,
 ]) => {
   'data': {
-    'currentUser': {
-      'id': '42',
-      'dropCampaigns':
-          campaigns ??
-          [inventoryCampaign(), inventoryCampaign(id: 'c2', connected: false)],
-    },
+    'rewardCampaignsAvailableToUser':
+        campaigns ??
+        [
+          rewardCampaign(),
+          rewardCampaign(id: 'reward-2', game: null, minutes: 0, subs: 1),
+        ],
   },
 };
 
-Map<String, Object?> dropSessionResponse({bool active = true}) => {
+Map<String, Object?> dropSessionResponse({
+  bool active = true,
+  String channelId = '123',
+}) => {
   'data': {
-    'user': {
+    'currentUser': {
       'dropCurrentSession': active
           ? {
-              'channel': {'id': '123', 'name': 'shroud'},
-              'game': {'id': '18122', 'name': 'World of Warcraft'},
+              'channel': {'id': channelId, 'name': 'shroud'},
+              'game': {'id': '18122', 'displayName': 'World of Warcraft'},
+              'currentMinutesWatched': 12,
+              'requiredMinutesWatched': 60,
+              'dropID': 'drop-1',
             }
-          : null,
+          : {
+              'channel': null,
+              'game': null,
+              'currentMinutesWatched': 0,
+              'requiredMinutesWatched': 0,
+              'dropID': '',
+            },
     },
   },
 };

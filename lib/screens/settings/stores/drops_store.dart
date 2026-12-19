@@ -12,22 +12,13 @@ abstract class DropsStoreBase with Store {
     required TwitchCommunityService community,
     required TwitchViewerActionsService? actions,
     required String? Function() token,
-    required String? Function() viewerId,
   }) : _community = community,
        _actions = actions,
-       _token = token,
-       _viewerId = viewerId;
+       _token = token;
 
   final TwitchCommunityService _community;
   final TwitchViewerActionsService? _actions;
   final String? Function() _token;
-  final String? Function() _viewerId;
-
-  @readonly
-  var _sessionKnown = false;
-
-  @readonly
-  DropSession? _session;
 
   @readonly
   DropsInventory? _inventory;
@@ -52,26 +43,18 @@ abstract class DropsStoreBase with Store {
     if (token == null || token.isEmpty || _loading) return;
     _loading = true;
     try {
-      final (inventory, campaigns, (known, session)) = await (
+      final (inventory, campaigns) = await (
         _community.getDropsInventory(authToken: token),
         _community.getAvailableDropCampaigns(authToken: token),
-        _community.getCurrentDropSession(
-          userId: _viewerId() ?? '',
-          authToken: token,
-        ),
       ).wait;
       runInAction(() {
         _inventory = inventory;
         _campaigns = campaigns;
-        _sessionKnown = known;
-        _session = session;
       });
     } catch (_) {
       runInAction(() {
         _inventory = null;
         _campaigns = null;
-        _sessionKnown = false;
-        _session = null;
       });
     } finally {
       runInAction(() {

@@ -33,12 +33,18 @@ class DropsCard extends StatelessWidget {
   const DropsCard({
     super.key,
     required this.campaigns,
+    required this.channelId,
+    this.sessionKnown = false,
+    this.session,
     this.claimingDropId,
     this.onClaim,
     this.onLinkAccount,
   });
 
   final List<DropCampaign> campaigns;
+  final String channelId;
+  final bool sessionKnown;
+  final DropSession? session;
   final String? claimingDropId;
   final ValueChanged<TimedDrop>? onClaim;
   final ValueChanged<Uri>? onLinkAccount;
@@ -92,6 +98,20 @@ class DropsCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (sessionKnown)
+              Text(switch (session) {
+                null => l.dropsSessionNone,
+                final DropSession counted when counted.channelId == channelId =>
+                  l.dropsSessionHere(
+                    current: counted.currentMinutes,
+                    required: counted.requiredMinutes,
+                  ),
+                final DropSession counted => l.dropsSessionElsewhere(
+                  channel: counted.channelLogin.isEmpty
+                      ? counted.channelId
+                      : counted.channelLogin,
+                ),
+              }, style: _style(colors.secondary, 12, FontWeight.w600)),
             for (final campaign in campaigns) _campaign(context, campaign),
             Text(
               signedOut ? l.dropsSignInForProgress : l.dropsProgressNote,
