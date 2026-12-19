@@ -14349,6 +14349,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timeout length for a right swipe'**
   String get modToolsSwipeTimeoutLength;
+
+  /// Title of the in-app page listing the viewer’s Twitch Drops, opened from Settings › Account.
+  ///
+  /// In en, this message translates to:
+  /// **'Drops and rewards'**
+  String get settingsPageDrops;
+
+  /// Screen-reader name of the two-option switch at the top of the Drops page (Inventory, All campaigns).
+  ///
+  /// In en, this message translates to:
+  /// **'Drops view'**
+  String get dropsTabsLabel;
+
+  /// Option of the Drops page’s switch: the viewer’s Drops in progress and the rewards obtained.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get dropsTabInventory;
+
+  /// Option of the Drops page’s switch: every open Drops campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'All campaigns'**
+  String get dropsTabCampaigns;
+
+  /// Group label above the Drops campaigns the viewer is making progress on.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get dropsInProgress;
+
+  /// Group label above the Drops rewards the viewer already received.
+  ///
+  /// In en, this message translates to:
+  /// **'Obtained'**
+  String get dropsObtained;
+
+  /// Shown in the In progress group when the viewer has no Drop in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'No Drops in progress.'**
+  String get dropsNoneInProgress;
+
+  /// Shown in the Obtained group when the viewer has no reward yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards obtained yet.'**
+  String get dropsNoneObtained;
+
+  /// Shown on the All campaigns tab when Twitch lists no campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'No open campaigns right now.'**
+  String get dropsNoCampaigns;
+
+  /// Error message. Shown on the Drops page when Twitch did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load your Drops. Pull down to refresh.'**
+  String get dropsLoadFailed;
+
+  /// Under a Drop’s progress bar: how much of the required watch time is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of {hours, plural, one{{hours} hour} other{{hours} hours}}'**
+  String dropsWatchHours({required int percent, required int hours});
+
+  /// Under a Drop’s progress bar when the required watch time is not whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of {minutes, plural, one{{minutes} minute} other{{minutes} minutes}}'**
+  String dropsWatchMinutes({required int percent, required int minutes});
+
+  /// Screen-reader value of a Drop’s progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String dropsProgressValue({required int percent});
+
+  /// Screen-reader label of the Claim button of a Drop; the name is the reward’s.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim {name}'**
+  String dropsClaimName({required String name});
+
+  /// Badge on an obtained reward whose game account is not linked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection required'**
+  String get dropsConnectionRequired;
+
+  /// Under a campaign on the All campaigns tab: its start and end dates, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end}'**
+  String dropsCampaignDates({required String start, required String end});
+
+  /// Row at the bottom of the Drops page that opens Twitch’s own Drops inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on twitch.tv'**
+  String get dropsOpenOnTwitch;
+
+  /// Top of the Drops page: the channel and game Twitch currently counts the viewer’s Drop watch time on.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch is counting your Drops on: {channel} · {game}'**
+  String dropsSessionOn({required String channel, required String game});
+
+  /// Same as dropsSessionOn when Twitch names no game.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch is counting your Drops on: {channel}'**
+  String dropsSessionOnChannel({required String channel});
+
+  /// Top of the Drops page when Twitch counts no Drop watch time for the viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch isn’t counting Drops for you right now.'**
+  String get dropsSessionNone;
 }
 
 class _AppLocalizationsDelegate

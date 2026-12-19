@@ -11013,4 +11013,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modToolsSwipeTimeoutLength => 'Timeout length for a right swipe';
+
+  @override
+  String get settingsPageDrops => 'Drops and rewards';
+
+  @override
+  String get dropsTabsLabel => 'Drops view';
+
+  @override
+  String get dropsTabInventory => 'Inventory';
+
+  @override
+  String get dropsTabCampaigns => 'All campaigns';
+
+  @override
+  String get dropsInProgress => 'In progress';
+
+  @override
+  String get dropsObtained => 'Obtained';
+
+  @override
+  String get dropsNoneInProgress => 'No Drops in progress.';
+
+  @override
+  String get dropsNoneObtained => 'No rewards obtained yet.';
+
+  @override
+  String get dropsNoCampaigns => 'No open campaigns right now.';
+
+  @override
+  String get dropsLoadFailed =>
+      'Couldn’t load your Drops. Pull down to refresh.';
+
+  @override
+  String dropsWatchHours({required int percent, required int hours}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '$hours hour',
+    );
+    return '$percent% of $_temp0';
+  }
+
+  @override
+  String dropsWatchMinutes({required int percent, required int minutes}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '$minutes minute',
+    );
+    return '$percent% of $_temp0';
+  }
+
+  @override
+  String dropsProgressValue({required int percent}) {
+    return '$percent%';
+  }
+
+  @override
+  String dropsClaimName({required String name}) {
+    return 'Claim $name';
+  }
+
+  @override
+  String get dropsConnectionRequired => 'Connection required';
+
+  @override
+  String dropsCampaignDates({required String start, required String end}) {
+    return 'From $start to $end';
+  }
+
+  @override
+  String get dropsOpenOnTwitch => 'Open on twitch.tv';
+
+  @override
+  String dropsSessionOn({required String channel, required String game}) {
+    return 'Twitch is counting your Drops on: $channel · $game';
+  }
+
+  @override
+  String dropsSessionOnChannel({required String channel}) {
+    return 'Twitch is counting your Drops on: $channel';
+  }
+
+  @override
+  String get dropsSessionNone =>
+      'Twitch isn’t counting Drops for you right now.';
 }
