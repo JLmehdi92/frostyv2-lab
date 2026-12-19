@@ -11,16 +11,22 @@ class TwitchSpadeService extends BaseApiClient {
 
   static const _deviceIdKey = 'spade_device_id';
 
+  static const _storageTimeout = Duration(seconds: 3);
+
   static final _random = Random.secure();
 
   static Future<String> deviceId([
     FlutterSecureStorage storage = const FlutterSecureStorage(),
   ]) async {
     try {
-      final existing = await storage.read(key: _deviceIdKey);
+      final existing = await storage
+          .read(key: _deviceIdKey)
+          .timeout(_storageTimeout);
       if (existing != null && existing.isNotEmpty) return existing;
       final generated = generatePlaySessionId();
-      await storage.write(key: _deviceIdKey, value: generated);
+      await storage
+          .write(key: _deviceIdKey, value: generated)
+          .timeout(_storageTimeout);
       return generated;
     } catch (_) {
       return generatePlaySessionId();
@@ -80,15 +86,12 @@ class TwitchSpadeService extends BaseApiClient {
       final response = await dio.post<dynamic>(
         '$baseUrl/track',
         data: {'data': encoded},
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-          validateStatus: (status) => status != null && status < 500,
-        ),
+        options: Options(contentType: Headers.formUrlEncodedContentType),
       );
       return response.statusCode;
     } catch (e) {
       if (kDebugMode) debugPrint('Spade minute-watched failed: $e');
-      return null;
+      return e is DioException ? e.response?.statusCode ?? 0 : 0;
     }
   }
 }

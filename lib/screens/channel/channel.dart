@@ -1165,12 +1165,12 @@ class _VideoChatState extends State<VideoChat>
     unawaited(
       TwitchSpadeService.deviceId().then((deviceId) {
         if (!mounted || epoch != _minuteWatchedEpoch) return;
-        _disposeMinuteWatchedReaction = reaction<StreamTwitch?>(
-          (_) => auth.isLoggedIn ? store.streamInfo : null,
-          (info) {
+        _disposeMinuteWatchedReaction = reaction<String?>(
+          (_) => auth.isLoggedIn ? store.streamInfo?.id : null,
+          (broadcastId) {
             _minuteWatchedTracker?.dispose();
             _minuteWatchedTracker = null;
-            if (info == null) return;
+            if (broadcastId == null) return;
             _minuteWatchedTracker = MinuteWatchedTracker(
               spadeService: spade,
               deviceId: deviceId,

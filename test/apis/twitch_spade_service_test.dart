@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -154,7 +156,7 @@ void main() {
       expect(status, 400);
     });
 
-    test('swallows server and network errors, returning null', () async {
+    test('returns a server error status instead of throwing', () async {
       adapter.onPost(
         'https://spade.twitch.tv/track',
         (server) => server.reply(500, 'error'),
@@ -171,7 +173,33 @@ void main() {
         deviceId: 'device-abc',
       );
 
-      expect(status, isNull);
+      expect(status, 500);
+    });
+
+    test('returns 0 when twitch cannot be reached', () async {
+      adapter.onPost(
+        'https://spade.twitch.tv/track',
+        (server) => server.throws(
+          0,
+          DioException(
+            requestOptions: RequestOptions(),
+            type: DioExceptionType.connectionError,
+          ),
+        ),
+        data: Matchers.any,
+      );
+
+      final status = await service.sendMinuteWatched(
+        channelId: '1',
+        broadcastId: '',
+        channelLogin: 'x',
+        viewerLogin: 'v',
+        viewerUserId: '2',
+        playSessionId: 'sid',
+        deviceId: 'device-abc',
+      );
+
+      expect(status, 0);
     });
   });
 
@@ -228,6 +256,21 @@ void main() {
       final id = await TwitchSpadeService.deviceId(storage);
 
       expect(id, isNotEmpty);
+    });
+
+    test('falls back to an id when storage never answers', () {
+      fakeAsync((async) {
+        when(
+          () => storage.read(key: any(named: 'key')),
+        ).thenAnswer((_) => Completer<String?>().future);
+
+        String? id;
+        TwitchSpadeService.deviceId(storage).then((value) => id = value);
+        async.elapse(const Duration(seconds: 5));
+
+        expect(id, isNotNull);
+        expect(id, isNotEmpty);
+      });
     });
   });
 }

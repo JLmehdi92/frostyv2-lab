@@ -158,8 +158,7 @@ class _IvsStatsPanelState extends State<IvsStatsPanel> {
                 (l.latencyStatsRebuffers, '${store.rebufferCount}'),
                 (l.latencyStatsLiveJumps, '${store.liveJumps}'),
                 (l.latencyStatsSlowFrames, '$_slowCount'),
-                if (store.minuteWatchedStatus case final status?)
-                  (l.latencyStatsWatch, '$status'),
+                (l.latencyStatsWatch, '${store.minuteWatchedStatus ?? '—'}'),
               ];
 
               return Column(
