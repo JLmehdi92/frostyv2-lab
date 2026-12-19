@@ -174,6 +174,8 @@ class DropCampaign {
   final Uri? imageUrl;
   final Uri? accountLinkUrl;
   final Uri? detailsUrl;
+  final Uri? boxArtUrl;
+  final DateTime? startAt;
   final DateTime? endAt;
   final bool? isAccountConnected;
   final List<TimedDrop> drops;
@@ -185,6 +187,8 @@ class DropCampaign {
     this.imageUrl,
     this.accountLinkUrl,
     this.detailsUrl,
+    this.boxArtUrl,
+    this.startAt,
     this.endAt,
     this.isAccountConnected,
     this.drops = const [],
@@ -212,10 +216,15 @@ class DropCampaign {
       return errors is List && errors.isNotEmpty ? null : const [];
     }
     if (campaigns is! List) return null;
-    return [
-      for (final raw in campaigns)
-        ?tryParse(raw),
-    ];
+    return [for (final raw in campaigns) ?tryParse(raw)];
+  }
+
+  static List<DropCampaign>? listFromCurrentUser(Object? body) {
+    final user = _currentUser(body);
+    if (user == null) return null;
+    final campaigns = user['dropCampaigns'];
+    if (campaigns is! List) return campaigns == null ? const [] : null;
+    return [for (final raw in campaigns) ?tryParse(raw)];
   }
 
   static DropCampaign? tryParse(Object? raw) {
@@ -234,20 +243,135 @@ class DropCampaign {
       imageUrl: _uri(raw['imageURL']),
       accountLinkUrl: _uri(raw['accountLinkURL']),
       detailsUrl: _uri(raw['detailsURL']),
-      endAt: raw['endAt'] is String
-          ? DateTime.tryParse(raw['endAt'] as String)
-          : null,
+      boxArtUrl: game is Map ? _uri(game['boxArtURL']) : null,
+      startAt: _date(raw['startAt']),
+      endAt: _date(raw['endAt']),
       isAccountConnected: self is Map && self['isAccountConnected'] is bool
           ? self['isAccountConnected'] as bool
           : null,
       drops: [
         if (drops is List)
-          for (final drop in drops)
-            ?TimedDrop.tryParse(drop),
+          for (final drop in drops) ?TimedDrop.tryParse(drop),
       ],
     );
   }
 }
+
+class DropReward {
+  final String id;
+  final String name;
+  final String gameName;
+  final Uri? imageUrl;
+  final Uri? accountLinkUrl;
+  final DateTime? lastAwardedAt;
+  final bool isConnected;
+
+  const DropReward({
+    required this.id,
+    required this.name,
+    this.gameName = '',
+    this.imageUrl,
+    this.accountLinkUrl,
+    this.lastAwardedAt,
+    this.isConnected = true,
+  });
+
+  static DropReward? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final benefit = raw['benefit'];
+    if (benefit is! Map) return null;
+    final id = benefit['id'];
+    if (id is! String || id.isEmpty) return null;
+    final name = benefit['name'];
+    final game = benefit['game'];
+    final gameName = game is Map ? game['name'] : null;
+    return DropReward(
+      id: id,
+      name: name is String ? name.trim() : '',
+      gameName: gameName is String ? gameName.trim() : '',
+      imageUrl: _uri(benefit['imageAssetURL']),
+      accountLinkUrl: _uri(benefit['accountLinkURL']),
+      lastAwardedAt: _date(raw['lastAwardedAt']),
+      isConnected: raw['isConnected'] != false,
+    );
+  }
+}
+
+class DropsInventory {
+  final List<DropCampaign> inProgress;
+  final List<DropReward> obtained;
+
+  const DropsInventory({this.inProgress = const [], this.obtained = const []});
+
+  static DropsInventory? tryParse(Object? body) {
+    final inventory = _currentUser(body)?['inventory'];
+    if (inventory is! Map) return null;
+    final campaigns = inventory['dropCampaignsInProgress'];
+    final rewards = inventory['gameEventDrops'];
+    final obtained = [
+      if (rewards is List)
+        for (final raw in rewards) ?DropReward.tryParse(raw),
+    ];
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    obtained.sort(
+      (a, b) => (b.lastAwardedAt ?? epoch).compareTo(a.lastAwardedAt ?? epoch),
+    );
+    return DropsInventory(
+      inProgress: [
+        if (campaigns is List)
+          for (final raw in campaigns) ?DropCampaign.tryParse(raw),
+      ],
+      obtained: obtained,
+    );
+  }
+}
+
+class DropSession {
+  final String channelId;
+  final String channelLogin;
+  final String gameName;
+
+  const DropSession({
+    required this.channelId,
+    this.channelLogin = '',
+    this.gameName = '',
+  });
+
+  static (bool, DropSession?) tryParse(Object? body) {
+    if (body is! Map) return (false, null);
+    final data = body['data'];
+    final user = data is Map ? data['user'] : null;
+    if (user is! Map || !user.containsKey('dropCurrentSession')) {
+      return (false, null);
+    }
+    final session = user['dropCurrentSession'];
+    if (session is! Map) return (true, null);
+    final channel = session['channel'];
+    final id = channel is Map ? channel['id'] : null;
+    if (id is! String || id.isEmpty) return (true, null);
+    final login = channel is Map ? channel['name'] : null;
+    final game = session['game'];
+    final gameName = game is Map ? game['name'] : null;
+    return (
+      true,
+      DropSession(
+        channelId: id,
+        channelLogin: login is String ? login : '',
+        gameName: gameName is String ? gameName.trim() : '',
+      ),
+    );
+  }
+}
+
+Map<Object?, Object?>? _currentUser(Object? body) {
+  if (body is! Map) return null;
+  final data = body['data'];
+  final user = data is Map ? data['currentUser'] : null;
+  return user is Map ? user : null;
+}
+
+DateTime? _date(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;
 
 Uri? _uri(Object? value) {
   if (value is! String) return null;
