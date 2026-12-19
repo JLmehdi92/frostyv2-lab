@@ -476,15 +476,19 @@ class _ProgressCard extends StatelessWidget {
         ),
         if (state == DropState.claimable)
           claiming
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+              ? Semantics(
+                  label: l.dropsClaimName(name: drop.rewardName),
+                  child: const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 )
               : Semantics(
                   container: true,
                   button: true,
                   label: l.dropsClaimName(name: drop.rewardName),
                   excludeSemantics: true,
+                  onTap: claimingDropId == null ? () => onClaim(drop) : null,
                   child: SettingsButton(
                     key: DropsPage.claimKey(drop.id),
                     label: l.dropsClaim,
