@@ -190,5 +190,15 @@ void main() {
         () => storage.write(key: any(named: 'key'), value: any(named: 'value')),
       ).called(1);
     });
+
+    test('falls back to an id without throwing when storage fails', () async {
+      when(
+        () => storage.read(key: any(named: 'key')),
+      ).thenThrow(Exception('keystore unavailable'));
+
+      final id = await TwitchSpadeService.deviceId(storage);
+
+      expect(id, isNotEmpty);
+    });
   });
 }

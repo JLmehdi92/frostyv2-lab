@@ -16,11 +16,15 @@ class TwitchSpadeService extends BaseApiClient {
   static Future<String> deviceId([
     FlutterSecureStorage storage = const FlutterSecureStorage(),
   ]) async {
-    final existing = await storage.read(key: _deviceIdKey);
-    if (existing != null && existing.isNotEmpty) return existing;
-    final generated = generatePlaySessionId();
-    await storage.write(key: _deviceIdKey, value: generated);
-    return generated;
+    try {
+      final existing = await storage.read(key: _deviceIdKey);
+      if (existing != null && existing.isNotEmpty) return existing;
+      final generated = generatePlaySessionId();
+      await storage.write(key: _deviceIdKey, value: generated);
+      return generated;
+    } catch (_) {
+      return generatePlaySessionId();
+    }
   }
 
   static String generatePlaySessionId() {
