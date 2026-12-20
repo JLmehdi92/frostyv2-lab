@@ -9832,7 +9832,7 @@
   "@pointsNoRewards": {
     "description": "The channel points sheet when the channel has neither rewards nor a prediction."
   },
-  "pointsStreakNote": "Twitch counts streaks. Watching in this app may not count toward them.",
+  "pointsStreakNote": "Twitch counts streaks. Watch each of the channel’s streams to keep yours going.",
   "@pointsStreakNote": {
     "description": "Under the watch streak in the channel points sheet."
   },
@@ -11554,7 +11554,7 @@
   "@pointsEarnSubscriber": {
     "description": "How to earn points: the subscriber multiplier."
   },
-  "pointsEarnNote": "Each channel sets its own amounts. Watching in this app may not count everywhere it would on Twitch.",
+  "pointsEarnNote": "Each channel sets its own amounts.",
   "@pointsEarnNote": {
     "description": "How to earn points: the note at the end."
   },

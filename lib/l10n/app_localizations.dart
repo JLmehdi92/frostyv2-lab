@@ -10361,7 +10361,7 @@ abstract class AppLocalizations {
   /// Under the watch streak in the channel points sheet.
   ///
   /// In en, this message translates to:
-  /// **'Twitch counts streaks. Watching in this app may not count toward them.'**
+  /// **'Twitch counts streaks. Watch each of the channel’s streams to keep yours going.'**
   String get pointsStreakNote;
 
   /// A toggle under the watch streak card that shows or hides a short explanation of how Twitch counts streaks.
@@ -11924,7 +11924,7 @@ abstract class AppLocalizations {
   /// How to earn points: the note at the end.
   ///
   /// In en, this message translates to:
-  /// **'Each channel sets its own amounts. Watching in this app may not count everywhere it would on Twitch.'**
+  /// **'Each channel sets its own amounts.'**
   String get pointsEarnNote;
 
   /// Settings › Chat › Channel points: brings back the intro card in the points sheet.

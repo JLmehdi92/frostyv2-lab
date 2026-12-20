@@ -85,8 +85,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('4/5'), findsOneWidget);
-    // Said, so a streak that stops growing here is not a surprise.
-    expect(find.textContaining('may not count'), findsOneWidget);
+    expect(
+      find.text(
+        'Twitch counts streaks. Watch each of the channel’s streams to keep '
+        'yours going.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('may not count'), findsNothing);
   });
 
   testWidgets('a suspended streak on an offline channel', (tester) async {
@@ -104,7 +110,7 @@ void main() {
     await pump(tester, null);
 
     expect(find.textContaining('Watch Streak'), findsNothing);
-    expect(find.textContaining('may not count'), findsNothing);
+    expect(find.textContaining('Twitch counts streaks'), findsNothing);
     expect(find.byKey(WatchStreakCard.helpKey), findsOneWidget);
   });
 

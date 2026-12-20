@@ -7751,7 +7751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointsStreakNote =>
-      'Twitch counts streaks. Watching in this app may not count toward them.';
+      'Twitch counts streaks. Watch each of the channel’s streams to keep yours going.';
 
   @override
   String get streakHelpTitle => 'Where’s my streak?';
@@ -9073,8 +9073,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscribers earn more for everything above.';
 
   @override
-  String get pointsEarnNote =>
-      'Each channel sets its own amounts. Watching in this app may not count everywhere it would on Twitch.';
+  String get pointsEarnNote => 'Each channel sets its own amounts.';
 
   @override
   String get settingsReplayPointsIntro => 'Show the channel points intro again';

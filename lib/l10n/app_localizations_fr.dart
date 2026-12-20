@@ -7858,7 +7858,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pointsStreakNote =>
-      'C’est Twitch qui gère les séries : regarder dans cette application peut ne pas compter.';
+      'C’est Twitch qui compte les séries : regardez chaque live de la chaîne pour garder la vôtre.';
 
   @override
   String get streakHelpTitle => 'Où est ma série de visionnage ?';
@@ -9202,8 +9202,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les abonnés gagnent davantage pour tout ce qui précède.';
 
   @override
-  String get pointsEarnNote =>
-      'Chaque chaîne fixe ses propres montants. Regarder depuis cette application ne compte pas forcément autant que sur Twitch.';
+  String get pointsEarnNote => 'Chaque chaîne fixe ses propres montants.';
 
   @override
   String get settingsReplayPointsIntro =>
