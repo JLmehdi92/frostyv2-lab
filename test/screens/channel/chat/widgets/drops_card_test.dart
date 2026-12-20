@@ -95,6 +95,55 @@ void main() {
     expect(find.text('90 minutes left'), findsNothing);
   });
 
+  testWidgets('each drop shows its inventory minutes, the session on top', (
+    tester,
+  ) async {
+    const inventory = DropsInventory(
+      inProgress: [
+        DropCampaign(
+          id: 'campaign-2',
+          name: 'Season Rewards',
+          drops: [
+            TimedDrop(
+              id: 'drop-b',
+              rewardName: 'Spray',
+              requiredMinutes: 120,
+              progress: DropProgress(minutesWatched: 60),
+            ),
+          ],
+        ),
+      ],
+    );
+    Future<void> show(DropSession? session) => pumpLocalized(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: DropsCard(
+            campaigns: campaigns,
+            channelId: '42',
+            sessionKnown: true,
+            session: session,
+            inventory: inventory,
+          ),
+        ),
+      ),
+      locale: en,
+    );
+
+    await show(null);
+    await tester.pump();
+    expect(find.text('60 minutes left'), findsOneWidget);
+    expect(find.text('90 minutes left'), findsNothing);
+
+    await show(
+      DropSession.tryParse(
+        dropSessionResponse(channelId: '42', dropId: 'drop-b', minutes: 70),
+      ).$2,
+    );
+    await tester.pump();
+    expect(find.text('50 minutes left'), findsOneWidget);
+  });
+
   testWidgets('the note no longer says ONSET may not count', (tester) async {
     await pumpLocalized(
       tester,

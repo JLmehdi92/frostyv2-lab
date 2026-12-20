@@ -529,6 +529,7 @@ class _PanelState extends State<_Panel> {
                               channelId: events.channelId,
                               sessionKnown: events.dropSessionKnown,
                               session: events.dropSession,
+                              inventory: events.dropsInventory,
                               claimingDropId: events.claimingDropId,
                               onClaim: (drop) => _claimDrop(events, drop),
                               onLinkAccount: (url) => launchUrl(

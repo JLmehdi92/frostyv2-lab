@@ -36,6 +36,7 @@ class DropsCard extends StatelessWidget {
     required this.channelId,
     this.sessionKnown = false,
     this.session,
+    this.inventory,
     this.claimingDropId,
     this.onClaim,
     this.onLinkAccount,
@@ -45,9 +46,16 @@ class DropsCard extends StatelessWidget {
   final String channelId;
   final bool sessionKnown;
   final DropSession? session;
+  final DropsInventory? inventory;
+
   final String? claimingDropId;
   final ValueChanged<TimedDrop>? onClaim;
   final ValueChanged<Uri>? onLinkAccount;
+
+  Map<String, TimedDrop> get _inventoryDrops => {
+    for (final campaign in inventory?.inProgress ?? const <DropCampaign>[])
+      for (final drop in campaign.drops) drop.id: drop,
+  };
 
   static ValueKey<String> claimKey(String dropId) =>
       ValueKey('drops-claim-$dropId');
@@ -128,6 +136,7 @@ class DropsCard extends StatelessWidget {
     final l = context.l10n;
     final ends = campaign.endAt;
     final link = campaign.accountLinkUrl;
+    final inventoryDrops = _inventoryDrops;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
@@ -148,7 +157,10 @@ class DropsCard extends StatelessWidget {
             style: _style(colors.secondary, 12, FontWeight.w400),
           ),
         for (final drop in campaign.drops)
-          _drop(context, drop.countedBy(session)),
+          _drop(
+            context,
+            drop.progressFrom(inventoryDrops[drop.id]).countedBy(session),
+          ),
         if (campaign.isAccountConnected == false && link != null)
           Align(
             alignment: AlignmentDirectional.centerStart,

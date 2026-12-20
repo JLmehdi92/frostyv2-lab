@@ -214,6 +214,9 @@ abstract class ChannelEventsStoreBase with Store {
   @readonly
   DropSession? _dropSession;
 
+  @readonly
+  DropsInventory? _dropsInventory;
+
   DateTime? _dropsAskedAt;
 
   static const _dropsFreshFor = Duration(minutes: 1);
@@ -244,19 +247,22 @@ abstract class ChannelEventsStoreBase with Store {
       return;
     }
     final live = isChannelLive?.call() != false;
-    final (
-      known,
-      session,
-    ) = live && campaigns.isNotEmpty && token != null && token.isNotEmpty
-        ? await service.getCurrentDropSession(
-            channelId: channelId,
-            authToken: token,
-          )
-        : (false, null);
+    final ((bool, DropSession?), DropsInventory?) answers =
+        live && campaigns.isNotEmpty && token != null && token.isNotEmpty
+        ? await (
+            service.getCurrentDropSession(
+              channelId: channelId,
+              authToken: token,
+            ),
+            service.getDropsInventory(authToken: token),
+          ).wait
+        : ((false, null), null);
+    final ((known, session), inventory) = answers;
     runInAction(() {
       _dropCampaigns = campaigns;
       _dropSessionKnown = known;
       _dropSession = session;
+      _dropsInventory = inventory;
     });
     if (!live) return;
     for (final campaign in campaigns) {

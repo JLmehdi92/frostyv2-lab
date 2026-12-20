@@ -50,6 +50,9 @@ void main() {
         authToken: any(named: 'authToken'),
       ),
     ).thenAnswer((_) async => DropSession.tryParse(dropSessionResponse()));
+    when(
+      () => community.getDropsInventory(authToken: any(named: 'authToken')),
+    ).thenAnswer((_) async => DropsInventory.tryParse(inventoryResponse()));
   });
 
   ChannelEventsStore build({String? token = 'webtok', bool live = true}) =>
@@ -78,6 +81,16 @@ void main() {
     store.dispose();
   });
 
+  test('reads the inventory with the session, for fresher progress', () async {
+    final store = build();
+
+    await store.refreshDrops();
+
+    expect(store.dropsInventory!.inProgress, hasLength(1));
+    verify(() => community.getDropsInventory(authToken: 'webtok')).called(1);
+    store.dispose();
+  });
+
   for (final (label, live, token, empty) in [
     ('offline', false, 'webtok', false),
     ('signed out', true, null, false),
@@ -96,6 +109,10 @@ void main() {
           channelId: any(named: 'channelId'),
           authToken: any(named: 'authToken'),
         ),
+      );
+      expect(store.dropsInventory, isNull);
+      verifyNever(
+        () => community.getDropsInventory(authToken: any(named: 'authToken')),
       );
       store.dispose();
     });

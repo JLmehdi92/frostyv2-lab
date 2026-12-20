@@ -180,6 +180,26 @@ mixin _$ChannelEventsStore on ChannelEventsStoreBase, Store {
     });
   }
 
+  late final _$_dropsInventoryAtom = Atom(
+    name: 'ChannelEventsStoreBase._dropsInventory',
+    context: context,
+  );
+
+  DropsInventory? get dropsInventory {
+    _$_dropsInventoryAtom.reportRead();
+    return super._dropsInventory;
+  }
+
+  @override
+  DropsInventory? get _dropsInventory => dropsInventory;
+
+  @override
+  set _dropsInventory(DropsInventory? value) {
+    _$_dropsInventoryAtom.reportWrite(value, super._dropsInventory, () {
+      super._dropsInventory = value;
+    });
+  }
+
   late final _$_weeklyRewardsAtom = Atom(
     name: 'ChannelEventsStoreBase._weeklyRewards',
     context: context,

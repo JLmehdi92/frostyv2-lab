@@ -145,6 +145,20 @@ class TimedDrop {
     return (requiredMinutes - watched).clamp(0, requiredMinutes);
   }
 
+  TimedDrop progressFrom(TimedDrop? fresher) {
+    final progress = fresher?.progress;
+    if (fresher == null || fresher.id != id || progress == null) return this;
+    return TimedDrop(
+      id: id,
+      rewardName: rewardName,
+      rewardImageUrl: rewardImageUrl,
+      requiredMinutes: requiredMinutes,
+      requiredSubs: requiredSubs,
+      requiredTurboSubs: requiredTurboSubs,
+      progress: progress,
+    );
+  }
+
   TimedDrop countedBy(DropSession? session) {
     final progress = this.progress;
     if (session == null ||

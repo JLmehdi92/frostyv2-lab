@@ -153,6 +153,36 @@ void main() {
     });
   });
 
+  group('TimedDrop.progressFrom', () {
+    final spray = DropCampaign.listFrom(
+      signedInDropCampaignsResponse(),
+    )!.single.drops.singleWhere((drop) => drop.id == 'drop-b');
+    TimedDrop fresher({String id = 'drop-b', DropProgress? progress}) =>
+        TimedDrop(
+          id: id,
+          rewardName: 'Spray',
+          requiredMinutes: 120,
+          progress: progress ?? const DropProgress(minutesWatched: 60),
+        );
+
+    test('takes the inventory progress of the same drop', () {
+      final updated = spray.progressFrom(fresher());
+      expect(updated.progress!.minutesWatched, 60);
+      expect(updated.minutesLeft, 60);
+      expect(updated.rewardName, spray.rewardName);
+      expect(updated.requiredMinutes, 120);
+    });
+
+    test('ignores another drop, no progress and no inventory', () {
+      expect(spray.progressFrom(fresher(id: 'drop-a')), same(spray));
+      expect(
+        spray.progressFrom(const TimedDrop(id: 'drop-b', rewardName: 'Spray')),
+        same(spray),
+      );
+      expect(spray.progressFrom(null), same(spray));
+    });
+  });
+
   group('DropSession.tryParse', () {
     test('reads the channel and minutes counted', () {
       final (known, session) = DropSession.tryParse(dropSessionResponse());
