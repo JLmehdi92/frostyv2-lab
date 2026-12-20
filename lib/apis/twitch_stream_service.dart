@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onset/apis/base_api_client.dart';
-import 'package:onset/apis/twitch_spade_service.dart';
 import 'package:onset/constants.dart';
 import 'package:onset/models/hls_variant.dart';
 import 'package:onset/models/playback_access_token.dart';
@@ -65,21 +64,10 @@ class TwitchStreamService extends BaseApiClient {
 
   final _previewEnds = <String, DateTime>{};
 
-  TwitchStreamService(
-    Dio dio, {
-    PlaybackTokenCache? tokenCache,
-    Future<String> Function()? deviceId,
-  }) : _http = dio,
-       _tokenCache = tokenCache,
-       _deviceId = deviceId ?? _sharedDeviceId,
-       super(dio, '');
-
-  final Future<String> Function() _deviceId;
-
-  static Future<String>? _storedDeviceId;
-
-  static Future<String> _sharedDeviceId() =>
-      _storedDeviceId ??= TwitchSpadeService.deviceId();
+  TwitchStreamService(Dio dio, {PlaybackTokenCache? tokenCache})
+    : _http = dio,
+      _tokenCache = tokenCache,
+      super(dio, '');
 
   /// Called (not awaited) when Twitch refuses the authenticated
   /// `PlaybackAccessToken` request with a 401.
@@ -404,11 +392,10 @@ class TwitchStreamService extends BaseApiClient {
     String login,
     String query,
     String? authToken,
-  ) async => post<JsonMap>(
+  ) => post<JsonMap>(
     kTwitchGqlUrl,
     headers: {
       'Client-ID': kTwitchWebClientId,
-      'X-Device-Id': await _deviceId(),
       if (authToken != null) 'Authorization': 'OAuth $authToken',
     },
     data: accessTokenRequest(login, query),

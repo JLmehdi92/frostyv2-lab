@@ -60,7 +60,7 @@ https://video-edge-1.ttvnw.net/chunked/index-live.m3u8
     },
   );
 
-  test('sends the persistent device id with the token request', () async {
+  test('sends no device id with the token request', () async {
     final headers = <Map<String, Object?>>[];
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -82,14 +82,17 @@ https://video-edge-1.ttvnw.net/chunked/index-live.m3u8
       }),
       data: Matchers.any,
     );
-    service = TwitchStreamService(dio, deviceId: () async => 'device-1');
+    service = TwitchStreamService(dio);
 
     await expectLater(
       service.getStreamVariants(userLogin: login),
       throwsA(anything),
     );
 
-    expect(headers.first['X-Device-Id'], 'device-1');
+    expect(
+      headers.first.keys.map((key) => key.toLowerCase()),
+      isNot(contains('x-device-id')),
+    );
   });
 
   test('throws when no access token is returned (offline channel)', () async {
