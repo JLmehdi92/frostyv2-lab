@@ -80,6 +80,7 @@ import 'package:onset/services/telemetry.dart';
 import 'package:onset/services/telemetry_consent.dart';
 import 'package:onset/stores/global_assets_store.dart';
 import 'package:onset/stores/mini_player_store.dart';
+import 'package:onset/stores/update_offer_store.dart';
 import 'package:onset/stores/whisper_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
@@ -478,6 +479,9 @@ void main() async {
         Provider<MiniPlayerStore>(create: (_) => MiniPlayerStore()),
         // In-app updates; silent in builds without UPDATE_REPO.
         Provider<OnsetUpdater>(create: (_) => OnsetUpdater()),
+        ProxyProvider<OnsetUpdater, UpdateOfferStore>(
+          update: (_, updater, offers) => offers ?? UpdateOfferStore(updater),
+        ),
       ],
       child: MyApp(firstRun: firstRun, launchInfo: await launchInfo),
     ),

@@ -3188,12 +3188,6 @@ abstract class AppLocalizations {
   /// **'Couldn’t download the update.'**
   String get updateDownloadFailed;
 
-  /// Update dialog: the build installed now (in a line with the size and the check).
-  ///
-  /// In en, this message translates to:
-  /// **'Installed: build {build}'**
-  String updateInstalledBuild({required int build});
-
   /// Update dialog: the download size, in megabytes.
   ///
   /// In en, this message translates to:
@@ -3211,18 +3205,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update available'**
   String get updateAvailable;
-
-  /// Update dialog: the small capitals above the title.
-  ///
-  /// In en, this message translates to:
-  /// **'NEW BUILD'**
-  String get updateNewBuild;
-
-  /// Update dialog: the build that can be installed.
-  ///
-  /// In en, this message translates to:
-  /// **'ONSET build {build} is ready.'**
-  String updateReady({required int build});
 
   /// Update dialog: downloads and installs the update.
   ///
@@ -3253,6 +3235,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{received} / {total} MB'**
   String updateProgress({required double received, required double total});
+
+  /// Update sheet: the line under ONSET, next to its icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-latency Twitch'**
+  String get updateTagline;
+
+  /// Update sheet: small capitals over the installed build number.
+  ///
+  /// In en, this message translates to:
+  /// **'INSTALLED'**
+  String get updateStatInstalled;
+
+  /// Update sheet: small capitals over the new build number.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get updateStatNew;
+
+  /// Update sheet: small capitals over the download size.
+  ///
+  /// In en, this message translates to:
+  /// **'SIZE'**
+  String get updateStatSize;
+
+  /// Update sheet: what a screen reader calls the progress ring that stops the download.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the download'**
+  String get updateStop;
+
+  /// Update sheet and chat pill: how much of the update is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String updatePercent({required int percent});
+
+  /// The small chat pill that says an ONSET update is ready, next to the ONSET icon (shown in capitals).
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updatePill;
 
   /// What a screen reader says for a stream card's preview picture. name is the channel's display name.
   ///

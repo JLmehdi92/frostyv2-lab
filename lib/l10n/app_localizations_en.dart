@@ -1879,11 +1879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateDownloadFailed => 'Couldn’t download the update.';
 
   @override
-  String updateInstalledBuild({required int build}) {
-    return 'Installed: build $build';
-  }
-
-  @override
   String updateSize({required double megabytes}) {
     final intl.NumberFormat megabytesNumberFormat =
         intl.NumberFormat.decimalPatternDigits(
@@ -1900,14 +1895,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateAvailable => 'Update available';
-
-  @override
-  String get updateNewBuild => 'NEW BUILD';
-
-  @override
-  String updateReady({required int build}) {
-    return 'ONSET build $build is ready.';
-  }
 
   @override
   String get updateNow => 'Update';
@@ -1938,6 +1925,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$receivedString / $totalString MB';
   }
+
+  @override
+  String get updateTagline => 'Low-latency Twitch';
+
+  @override
+  String get updateStatInstalled => 'INSTALLED';
+
+  @override
+  String get updateStatNew => 'NEW';
+
+  @override
+  String get updateStatSize => 'SIZE';
+
+  @override
+  String get updateStop => 'Stop the download';
+
+  @override
+  String updatePercent({required int percent}) {
+    return '$percent%';
+  }
+
+  @override
+  String get updatePill => 'Update';
 
   @override
   String streamPreviewSemantics({required String name}) {

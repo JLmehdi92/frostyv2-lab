@@ -1983,12 +1983,12 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => updater.check()).called(1);
       expect(find.text(english.languagePromptTitle), findsOneWidget);
-      expect(find.text('Update available'), findsNothing);
+      expect(find.text(english.updateTagline), findsNothing);
 
       await tester.tap(find.text(english.languagePromptConfirm));
       await tester.pumpAndSettle();
       expect(find.text(english.languagePromptTitle), findsNothing);
-      expect(find.text('Update available'), findsWidgets);
+      expect(find.text(english.updateTagline), findsWidgets);
       await close(tester);
     });
 

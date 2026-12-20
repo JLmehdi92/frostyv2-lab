@@ -2405,16 +2405,6 @@
   "@updateDownloadFailed": {
     "description": "Error message. Snackbar when the update could not be downloaded."
   },
-  "updateInstalledBuild": "Installed: build {build}",
-  "@updateInstalledBuild": {
-    "description": "Update dialog: the build installed now (in a line with the size and the check).",
-    "placeholders": {
-      "build": {
-        "type": "int",
-        "example": "68"
-      }
-    }
-  },
   "updateSize": "{megabytes} MB",
   "@updateSize": {
     "description": "Update dialog: the download size, in megabytes.",
@@ -2436,20 +2426,6 @@
   "updateAvailable": "Update available",
   "@updateAvailable": {
     "description": "Update dialog: its title, and what a screen reader calls it."
-  },
-  "updateNewBuild": "NEW BUILD",
-  "@updateNewBuild": {
-    "description": "Update dialog: the small capitals above the title."
-  },
-  "updateReady": "ONSET build {build} is ready.",
-  "@updateReady": {
-    "description": "Update dialog: the build that can be installed.",
-    "placeholders": {
-      "build": {
-        "type": "int",
-        "example": "69"
-      }
-    }
   },
   "updateNow": "Update",
   "@updateNow": {
@@ -2488,6 +2464,40 @@
         }
       }
     }
+  },
+  "updateTagline": "Low-latency Twitch",
+  "@updateTagline": {
+    "description": "Update sheet: the line under ONSET, next to its icon."
+  },
+  "updateStatInstalled": "INSTALLED",
+  "@updateStatInstalled": {
+    "description": "Update sheet: small capitals over the installed build number."
+  },
+  "updateStatNew": "NEW",
+  "@updateStatNew": {
+    "description": "Update sheet: small capitals over the new build number."
+  },
+  "updateStatSize": "SIZE",
+  "@updateStatSize": {
+    "description": "Update sheet: small capitals over the download size."
+  },
+  "updateStop": "Stop the download",
+  "@updateStop": {
+    "description": "Update sheet: what a screen reader calls the progress ring that stops the download."
+  },
+  "updatePercent": "{percent}%",
+  "@updatePercent": {
+    "description": "Update sheet and chat pill: how much of the update is downloaded.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "updatePill": "Update",
+  "@updatePill": {
+    "description": "The small chat pill that says an ONSET update is ready, next to the ONSET icon (shown in capitals)."
   },
   "streamPreviewSemantics": "{name} stream preview",
   "@streamPreviewSemantics": {

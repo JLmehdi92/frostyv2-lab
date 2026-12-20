@@ -89,6 +89,7 @@ import 'package:onset/screens/vod/vod_screen.dart';
 import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
+import 'package:onset/stores/update_offer_store.dart';
 import 'package:onset/stores/whisper_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
@@ -1879,6 +1880,7 @@ class _VideoChatState extends State<VideoChat>
                     ? () => _eventsStore.bannerGoals
                     : null,
                 onDismissGoal: _eventsStore.dismissGoal,
+                updates: context.read<UpdateOfferStore?>(),
               ),
             ),
             Observer(

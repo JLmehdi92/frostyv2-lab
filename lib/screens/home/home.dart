@@ -238,6 +238,10 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     }
     _whispers = _whisperStore.incoming.listen(_onWhisper);
     _disposeAccount = reaction((_) => _whisperStore.me, _onAccount);
+    _disposePlace = reaction(
+      (_) => (_homeStore.section, _homeStore.feed),
+      (_) => unawaited(offerPendingUpdate()),
+    );
     OnsetShell.routeObserver.addListener(_onRoutes);
     _lifecycle = AppLifecycleListener(onResume: _checkPip);
     // Nothing plays under the launch intro (the clips may be the start tab).
@@ -302,6 +306,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   var _feedbackPending = true;
 
   void _inFront() {
+    unawaited(offerPendingUpdate());
     if (_orientationPending) {
       _orientationPending = false;
       SystemChrome.setPreferredOrientations([]);
@@ -337,6 +342,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
       }
     } finally {
       _greeting = false;
+      unawaited(offerPendingUpdate());
     }
   }
 
@@ -426,6 +432,14 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _whisperNotice;
 
   late final ReactionDisposer _disposeAccount;
+  late final ReactionDisposer _disposePlace;
+
+  @override
+  bool get canOfferUpdateNow =>
+      !_covered &&
+      !_greeting &&
+      !(_homeStore.section == ShellSection.home &&
+          _isVideoFeed(_homeStore.feed));
 
   /// Another account (or none): the previous one's notice goes.
   void _onAccount(String? _) {
@@ -767,6 +781,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     _miniPlayer.setShellChrome(null);
     _whispers?.cancel();
     _disposeAccount();
+    _disposePlace();
     _search?.dispose();
     _homeStore.dispose();
     _liveFeed?.dispose();
