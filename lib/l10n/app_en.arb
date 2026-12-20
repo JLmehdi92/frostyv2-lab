@@ -12477,9 +12477,9 @@
   "@dropsSignInForProgress": {
     "description": "Line in the Drops card for a logged-out viewer."
   },
-  "dropsProgressNote": "Twitch counts Drop progress from its own player, so watching in ONSET may not add to it. You can only earn progress in one channel at a time.",
+  "dropsProgressNote": "You can only earn Drop progress in one channel at a time.",
   "@dropsProgressNote": {
-    "description": "Note in the Drops card explaining how Twitch counts Drop progress."
+    "description": "Note at the bottom of the Drops card: Twitch counts Drop progress in one channel at a time."
   },
   "dropsLinkAccount": "Link your game account",
   "@dropsLinkAccount": {

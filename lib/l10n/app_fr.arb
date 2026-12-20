@@ -2118,7 +2118,7 @@
   "dropsClaimed": "Récupéré",
   "dropsLocked": "Se débloque après le Drop précédent",
   "dropsSignInForProgress": "Connectez-vous pour voir votre progression et récupérer les récompenses.",
-  "dropsProgressNote": "Twitch compte la progression des Drops depuis son propre lecteur\u00a0: regarder dans ONSET peut ne pas la faire avancer. Vous ne progressez que sur une chaîne à la fois.",
+  "dropsProgressNote": "Vous ne progressez que sur une chaîne à la fois.",
   "dropsLinkAccount": "Associer votre compte de jeu",
   "dropClaimResult": "{status, select, claimed{Récompense récupérée.} alreadyClaimed{Vous avez déjà récupéré cette récompense.} needsAccountLink{Associez d’abord votre compte de jeu, puis réessayez.} expired{Ce Drop a expiré.} limitReached{Vous avez atteint la limite de cette récompense.} integrityRefused{Le contrôle anti-robot de Twitch a refusé cette action. Connectez une session Twitch dans Paramètres › Compte, puis réessayez.} signedOut{Reconnectez-vous pour la récupérer depuis ONSET.} refused{Twitch a refusé cette récupération.} other{Impossible de joindre Twitch. Réessayez.}}",
   "communityDropsWatch": "{minutes, plural, one{{channel} a activé les Drops pour la communauté\u202f! Regardez pendant {minutes} minute pour récupérer la récompense.} other{{channel} a activé les Drops pour la communauté\u202f! Regardez pendant {minutes} minutes pour récupérer la récompense.}}",

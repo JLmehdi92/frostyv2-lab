@@ -67,6 +67,52 @@ void main() {
     }
   }
 
+  testWidgets('the drop Twitch is counting shows its live minutes', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: DropsCard(
+            campaigns: campaigns,
+            channelId: '42',
+            sessionKnown: true,
+            session: DropSession.tryParse(
+              dropSessionResponse(
+                channelId: '42',
+                dropId: 'drop-b',
+                minutes: 50,
+              ),
+            ).$2,
+          ),
+        ),
+      ),
+      locale: en,
+    );
+    await tester.pump();
+    expect(find.text('70 minutes left'), findsOneWidget);
+    expect(find.text('90 minutes left'), findsNothing);
+  });
+
+  testWidgets('the note no longer says ONSET may not count', (tester) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: DropsCard(campaigns: campaigns, channelId: '42'),
+        ),
+      ),
+      locale: en,
+    );
+    await tester.pump();
+    expect(
+      find.text('You can only earn Drop progress in one channel at a time.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('may not add to it'), findsNothing);
+  });
+
   testWidgets('an unknown session shows no line', (tester) async {
     await pumpLocalized(
       tester,

@@ -147,7 +147,8 @@ class DropsCard extends StatelessWidget {
             ),
             style: _style(colors.secondary, 12, FontWeight.w400),
           ),
-        for (final drop in campaign.drops) _drop(context, drop),
+        for (final drop in campaign.drops)
+          _drop(context, drop.countedBy(session)),
         if (campaign.isAccountConnected == false && link != null)
           Align(
             alignment: AlignmentDirectional.centerStart,

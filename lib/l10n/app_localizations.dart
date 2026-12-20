@@ -12971,10 +12971,10 @@ abstract class AppLocalizations {
   /// **'Log in to see your progress and claim rewards.'**
   String get dropsSignInForProgress;
 
-  /// Note in the Drops card explaining how Twitch counts Drop progress.
+  /// Note at the bottom of the Drops card: Twitch counts Drop progress in one channel at a time.
   ///
   /// In en, this message translates to:
-  /// **'Twitch counts Drop progress from its own player, so watching in ONSET may not add to it. You can only earn progress in one channel at a time.'**
+  /// **'You can only earn Drop progress in one channel at a time.'**
   String get dropsProgressNote;
 
   /// Button in the Drops card that opens the publisher’s page to link a game account, needed before claiming.

@@ -122,6 +122,37 @@ void main() {
     });
   });
 
+  group('TimedDrop.countedBy', () {
+    final drops = DropCampaign.listFrom(
+      signedInDropCampaignsResponse(),
+    )!.single.drops;
+    final spray = drops.singleWhere((drop) => drop.id == 'drop-b');
+    final banner = drops.singleWhere((drop) => drop.id == 'drop-a');
+    DropSession session({String dropId = 'drop-b', int minutes = 50}) =>
+        DropSession.tryParse(
+          dropSessionResponse(dropId: dropId, minutes: minutes),
+        ).$2!;
+
+    test('takes the live minutes of the drop Twitch is counting', () {
+      final counted = spray.countedBy(session());
+      expect(counted.progress!.minutesWatched, 50);
+      expect(counted.minutesLeft, 70);
+      expect(counted.state, DropState.inProgress);
+    });
+
+    test('keeps the rest of the progress as Twitch sent it', () {
+      final counted = banner.countedBy(session(dropId: 'drop-a', minutes: 70));
+      expect(counted.progress!.dropInstanceId, 'instance-a');
+      expect(counted.state, DropState.claimable);
+    });
+
+    test('ignores another drop, fewer minutes and no session', () {
+      expect(spray.countedBy(session(dropId: 'drop-a')), same(spray));
+      expect(spray.countedBy(session(minutes: 10)), same(spray));
+      expect(spray.countedBy(null), same(spray));
+    });
+  });
+
   group('DropSession.tryParse', () {
     test('reads the channel and minutes counted', () {
       final (known, session) = DropSession.tryParse(dropSessionResponse());
@@ -130,6 +161,7 @@ void main() {
       expect(session.channelLogin, 'shroud');
       expect(session.currentMinutes, 12);
       expect(session.requiredMinutes, 60);
+      expect(session.dropId, 'drop-1');
     });
 
     test('an empty session is known and none', () {

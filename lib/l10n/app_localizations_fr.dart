@@ -9959,7 +9959,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dropsProgressNote =>
-      'Twitch compte la progression des Drops depuis son propre lecteur : regarder dans ONSET peut ne pas la faire avancer. Vous ne progressez que sur une chaîne à la fois.';
+      'Vous ne progressez que sur une chaîne à la fois.';
 
   @override
   String get dropsLinkAccount => 'Associer votre compte de jeu';

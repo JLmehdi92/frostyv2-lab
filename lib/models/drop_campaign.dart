@@ -145,6 +145,31 @@ class TimedDrop {
     return (requiredMinutes - watched).clamp(0, requiredMinutes);
   }
 
+  TimedDrop countedBy(DropSession? session) {
+    final progress = this.progress;
+    if (session == null ||
+        session.dropId != id ||
+        progress == null ||
+        session.currentMinutes <= progress.minutesWatched) {
+      return this;
+    }
+    return TimedDrop(
+      id: id,
+      rewardName: rewardName,
+      rewardImageUrl: rewardImageUrl,
+      requiredMinutes: requiredMinutes,
+      requiredSubs: requiredSubs,
+      requiredTurboSubs: requiredTurboSubs,
+      progress: DropProgress(
+        minutesWatched: session.currentMinutes,
+        subs: progress.subs,
+        preconditionsMet: progress.preconditionsMet,
+        isClaimed: progress.isClaimed,
+        dropInstanceId: progress.dropInstanceId,
+      ),
+    );
+  }
+
   static TimedDrop? tryParse(Object? raw) {
     if (raw is! Map) return null;
     final id = raw['id'];
@@ -370,12 +395,14 @@ class DropSession {
   final String channelLogin;
   final int currentMinutes;
   final int requiredMinutes;
+  final String dropId;
 
   const DropSession({
     required this.channelId,
     this.channelLogin = '',
     this.currentMinutes = 0,
     this.requiredMinutes = 0,
+    this.dropId = '',
   });
 
   static (bool, DropSession?) tryParse(Object? body) {
@@ -399,6 +426,7 @@ class DropSession {
         channelLogin: login is String ? login : '',
         currentMinutes: _count(session['currentMinutesWatched']),
         requiredMinutes: _count(session['requiredMinutesWatched']),
+        dropId: dropId,
       ),
     );
   }

@@ -365,6 +365,8 @@ Map<String, Object?> rewardCampaignsResponse([
 Map<String, Object?> dropSessionResponse({
   bool active = true,
   String channelId = '123',
+  String dropId = 'drop-1',
+  int minutes = 12,
 }) => {
   'data': {
     'currentUser': {
@@ -372,9 +374,9 @@ Map<String, Object?> dropSessionResponse({
           ? {
               'channel': {'id': channelId, 'name': 'shroud'},
               'game': {'id': '18122', 'displayName': 'World of Warcraft'},
-              'currentMinutesWatched': 12,
+              'currentMinutesWatched': minutes,
               'requiredMinutesWatched': 60,
-              'dropID': 'drop-1',
+              'dropID': dropId,
             }
           : {
               'channel': null,

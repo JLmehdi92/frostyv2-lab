@@ -9812,7 +9812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropsProgressNote =>
-      'Twitch counts Drop progress from its own player, so watching in ONSET may not add to it. You can only earn progress in one channel at a time.';
+      'You can only earn Drop progress in one channel at a time.';
 
   @override
   String get dropsLinkAccount => 'Link your game account';
