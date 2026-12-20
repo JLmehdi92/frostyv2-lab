@@ -7758,7 +7758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streakHelpBody =>
-      'Twitch counts the live streams you watch in a row on this channel. A streak shows up here once Twitch has counted it, which can take a few minutes after a stream starts. If you miss a stream, the streak is suspended until the next one, and watching that one live saves it.';
+      'Twitch counts the live streams you watch in a row on this channel. A streak shows up here once Twitch has counted it, which can take a few minutes after a stream starts. If you miss a stream, the streak is suspended until the next one, and watching that one live saves it. A channel can also turn streaks off, and then none starts there.';
 
   @override
   String get pointsBonusBlocked =>

@@ -7865,7 +7865,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get streakHelpBody =>
-      'Twitch compte les lives que vous regardez à la suite sur cette chaîne. Une série s’affiche ici une fois comptée par Twitch, ce qui peut prendre quelques minutes après le début d’un live. Si vous manquez un live, la série est suspendue jusqu’au suivant, et le regarder en direct la sauve.';
+      'Twitch compte les lives que vous regardez à la suite sur cette chaîne. Une série s’affiche ici une fois comptée par Twitch, ce qui peut prendre quelques minutes après le début d’un live. Si vous manquez un live, la série est suspendue jusqu’au suivant, et le regarder en direct la sauve. Une chaîne peut aussi désactiver les séries : aucune ne démarre alors chez elle.';
 
   @override
   String get pointsBonusBlocked =>

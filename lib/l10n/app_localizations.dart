@@ -10373,7 +10373,7 @@ abstract class AppLocalizations {
   /// The explanation shown when the viewer opens “Where’s my streak?”.
   ///
   /// In en, this message translates to:
-  /// **'Twitch counts the live streams you watch in a row on this channel. A streak shows up here once Twitch has counted it, which can take a few minutes after a stream starts. If you miss a stream, the streak is suspended until the next one, and watching that one live saves it.'**
+  /// **'Twitch counts the live streams you watch in a row on this channel. A streak shows up here once Twitch has counted it, which can take a few minutes after a stream starts. If you miss a stream, the streak is suspended until the next one, and watching that one live saves it. A channel can also turn streaks off, and then none starts there.'**
   String get streakHelpBody;
 
   /// Error message. The channel points sheet when Twitch refuses the bonus to the app.

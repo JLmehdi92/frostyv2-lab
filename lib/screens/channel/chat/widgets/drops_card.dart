@@ -106,7 +106,13 @@ class DropsCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (sessionKnown)
+            if (sessionKnown &&
+                (session?.channelId != channelId ||
+                    campaigns.any(
+                      (campaign) => campaign.drops.any(
+                        (drop) => drop.id == session?.dropId,
+                      ),
+                    )))
               Text(switch (session) {
                 null => l.dropsSessionNone,
                 final DropSession counted when counted.channelId == channelId =>

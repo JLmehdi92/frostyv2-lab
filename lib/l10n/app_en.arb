@@ -9840,7 +9840,7 @@
   "@streakHelpTitle": {
     "description": "A toggle under the watch streak card that shows or hides a short explanation of how Twitch counts streaks."
   },
-  "streakHelpBody": "Twitch counts the live streams you watch in a row on this channel. A streak shows up here once Twitch has counted it, which can take a few minutes after a stream starts. If you miss a stream, the streak is suspended until the next one, and watching that one live saves it.",
+  "streakHelpBody": "Twitch counts the live streams you watch in a row on this channel. A streak shows up here once Twitch has counted it, which can take a few minutes after a stream starts. If you miss a stream, the streak is suspended until the next one, and watching that one live saves it. A channel can also turn streaks off, and then none starts there.",
   "@streakHelpBody": {
     "description": "The explanation shown when the viewer opens “Where’s my streak?”."
   },

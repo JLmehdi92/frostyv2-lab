@@ -12,7 +12,9 @@ void main() {
   final states = <(String, DropSession?, String, String)>[
     (
       'here',
-      DropSession.tryParse(dropSessionResponse(channelId: '42')).$2,
+      DropSession.tryParse(
+        dropSessionResponse(channelId: '42', dropId: 'drop-a'),
+      ).$2,
       'Twitch is counting your Drops here · 12/60 min',
       'Twitch compte vos Drops ici · 12/60\u00a0min',
     ),
@@ -66,6 +68,33 @@ void main() {
       }
     }
   }
+
+  testWidgets('a session for a drop the card does not show gives no minutes', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: DropsCard(
+            campaigns: campaigns,
+            channelId: '42',
+            sessionKnown: true,
+            session: DropSession.tryParse(
+              dropSessionResponse(
+                channelId: '42',
+                dropId: 'old-drop',
+                minutes: 9088,
+              ),
+            ).$2,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('9088'), findsNothing);
+    expect(find.textContaining('Twitch compte vos Drops'), findsNothing);
+  });
 
   testWidgets('the drop Twitch is counting shows its live minutes', (
     tester,
