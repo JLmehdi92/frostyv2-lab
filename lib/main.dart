@@ -97,8 +97,12 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+void keepTouchHighlights() =>
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  keepTouchHighlights();
   registerFontLicenses();
 
   // Whether this is a cold start (the launch intro plays only then). Asked
