@@ -715,6 +715,7 @@ double _megabytes(int bytes) => bytes / (1024 * 1024);
 mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
   OnsetUpdater? _updater;
   AppLifecycleListener? _updateLifecycle;
+  Timer? _updateTimer;
   var _updateBusy = false;
 
   @override
@@ -726,6 +727,15 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
     if (!updater.enabled) return;
     _updater = updater;
     _updateLifecycle = AppLifecycleListener(onResume: _checkForUpdate);
+    _updateTimer = Timer.periodic(
+      OnsetUpdater.checkInterval + const Duration(minutes: 1),
+      (_) {
+        final state = WidgetsBinding.instance.lifecycleState;
+        if (state == null || state == AppLifecycleState.resumed) {
+          unawaited(_checkForUpdate());
+        }
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
   }
 
@@ -738,7 +748,7 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
       final result = await updater.check();
       if (result is UpdateAvailable) found = result;
     } catch (e) {
-      // An update is never worth an error screen: the next resume retries.
+      // An update is never worth an error screen: the next check retries.
       debugPrint('Update check failed: ${e.runtimeType}');
     } finally {
       _updateBusy = false;
@@ -792,6 +802,7 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
 
   @override
   void dispose() {
+    _updateTimer?.cancel();
     _updateLifecycle?.dispose();
     super.dispose();
   }

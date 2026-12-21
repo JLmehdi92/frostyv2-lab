@@ -451,6 +451,55 @@ void main() {
       expect(find.text('Low-latency Twitch'), findsNothing);
     });
 
+    testWidgets(
+      'checks again once the 15 minutes are over while the app is open',
+      (tester) async {
+        when(() => updater.check()).thenAnswer((_) async => const UpToDate());
+        await pumpWatcher(tester, provided: updater);
+        await tester.pumpAndSettle();
+        verify(() => updater.check()).called(1);
+
+        when(
+          () => updater.check(),
+        ).thenAnswer((_) async => const UpdateAvailable(_release, 2020));
+        await tester.pump(const Duration(minutes: 15));
+        verifyNever(() => updater.check());
+        await tester.pump(const Duration(minutes: 1));
+        await tester.pumpAndSettle();
+        verify(() => updater.check()).called(1);
+        expect(find.text('Low-latency Twitch'), findsOneWidget);
+      },
+    );
+
+    testWidgets('no timed check while the app is in the background', (
+      tester,
+    ) async {
+      when(() => updater.check()).thenAnswer((_) async => const UpToDate());
+      await pumpWatcher(tester, provided: updater);
+      await tester.pumpAndSettle();
+      verify(() => updater.check()).called(1);
+
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(const Duration(minutes: 31));
+      verifyNever(() => updater.check());
+
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      verify(() => updater.check()).called(1);
+    });
+
     testWidgets('a check that throws does not stop the next one', (
       tester,
     ) async {

@@ -224,7 +224,7 @@ APKs taken from this repository's releases.
 
 **How do updates work?**
 ONSET looks for a newer build when it starts and when it comes back to the
-foreground (at most every 6 hours once it is up to date). When one exists it
+foreground, then every 15 minutes while it is open. When one exists it
 shows **Update available**. The first time you tap **Update**, ONSET asks
 to be allowed to install apps: tap **Open settings**, turn on *Allow from this
 source*, and come back. ONSET then downloads the update, checks its SHA-256

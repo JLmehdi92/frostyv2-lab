@@ -50,7 +50,7 @@ class UpdateInstallException implements Exception {
 /// made while the repository is private also carries `UPDATE_TOKEN`; one made
 /// while it is public has none and reads the public releases anonymously.
 class OnsetUpdater {
-  static const checkInterval = Duration(hours: 6);
+  static const checkInterval = Duration(minutes: 15);
   static const postponeFor = Duration(hours: 24);
 
   static const _lastCheckKey = 'onset_update_last_check';
