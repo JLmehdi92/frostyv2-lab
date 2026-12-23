@@ -164,7 +164,21 @@ class _PanelState extends State<_Panel> {
   Future<void> _shareStreak(ChannelEventsStore events) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
+    final chat = widget.chatStore;
+    String? message;
+    if (chat != null) {
+      message = await showDialog<String>(
+        context: context,
+        builder: (_) =>
+            ResubShareDialog(chatStore: chat, title: l.streakShareDialogTitle),
+      );
+      if (message == null) return;
+    }
     final outcome = await events.shareWatchStreak();
+    final text = message?.trim() ?? '';
+    if (outcome == ViewerActionOutcome.done && text.isNotEmpty) {
+      chat?.sendMessage(text);
+    }
     if (outcome == null || messenger == null || !messenger.mounted) return;
     messenger
       ..hideCurrentSnackBar()

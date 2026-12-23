@@ -12289,6 +12289,10 @@
   "@streakShareInChat": {
     "description": "The watch streak card's button, shown when Twitch lets the viewer share a milestone they just reached: posts it in the channel's chat."
   },
+  "streakShareDialogTitle": "Share your watch streak in chat?",
+  "@streakShareDialogTitle": {
+    "description": "Channel points sheet: title of the dialog that asks for an optional message before sharing the watch streak in chat."
+  },
   "streakSharedInChat": "Your watch streak was shared in chat.",
   "@streakSharedInChat": {
     "description": "Snack bar once the viewer's watch streak milestone was shared in chat."

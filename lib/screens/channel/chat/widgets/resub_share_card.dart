@@ -481,9 +481,10 @@ class _RollInState extends State<_RollIn> {
 }
 
 class ResubShareDialog extends StatefulWidget {
-  const ResubShareDialog({super.key, this.chatStore});
+  const ResubShareDialog({super.key, this.chatStore, this.title});
 
   final ChatStore? chatStore;
+  final String? title;
 
   static const messageKey = ValueKey('resub-share-message');
   static const sendKey = ValueKey('resub-share-send');
@@ -513,7 +514,7 @@ class _ResubShareDialogState extends State<ResubShareDialog> {
       maxLength: TwitchViewerActionsService.maxResubMessageLength,
     );
     return OnsetDialog(
-      title: l.resubShareDialogTitle,
+      title: widget.title ?? l.resubShareDialogTitle,
       content: switch (widget.chatStore) {
         null => field,
         final chatStore => Observer(

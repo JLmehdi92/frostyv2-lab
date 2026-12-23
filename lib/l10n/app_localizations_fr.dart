@@ -9800,6 +9800,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get streakShareInChat => 'Partager dans le chat';
 
   @override
+  String get streakShareDialogTitle =>
+      'Partager votre série de visionnage dans le chat ?';
+
+  @override
   String get streakSharedInChat =>
       'Votre série de visionnage a été partagée dans le chat.';
 

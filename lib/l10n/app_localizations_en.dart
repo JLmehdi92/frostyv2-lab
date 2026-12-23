@@ -9658,6 +9658,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streakShareInChat => 'Share in chat';
 
   @override
+  String get streakShareDialogTitle => 'Share your watch streak in chat?';
+
+  @override
   String get streakSharedInChat => 'Your watch streak was shared in chat.';
 
   @override

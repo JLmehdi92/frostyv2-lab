@@ -2092,6 +2092,7 @@
   "pollVotedFor": "Vous avez voté pour {choice}",
   "viewerActionResult": "{status, select, done{C’est fait.} refused{Twitch a refusé.} integrityRefused{Le contrôle anti-robot de Twitch a refusé cette action. Connectez une session Twitch dans Paramètres › Compte, puis réessayez.} signedOut{Reconnectez-vous pour le faire depuis ONSET.} other{Impossible de joindre Twitch. Réessayez.}}",
   "streakShareInChat": "Partager dans le chat",
+  "streakShareDialogTitle": "Partager votre série de visionnage dans le chat\u202f?",
   "streakSharedInChat": "Votre série de visionnage a été partagée dans le chat.",
   "chatWarningTitle": "Confirmer la lecture de l’avertissement\u202f?",
   "chatWarningBody": "Un modérateur vous a adressé un avertissement dans ce chat. Lisez-le dans le chat, puis confirmez sa lecture pour écrire à nouveau.",

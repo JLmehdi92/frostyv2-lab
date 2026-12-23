@@ -12815,6 +12815,12 @@ abstract class AppLocalizations {
   /// **'Share in chat'**
   String get streakShareInChat;
 
+  /// Channel points sheet: title of the dialog that asks for an optional message before sharing the watch streak in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your watch streak in chat?'**
+  String get streakShareDialogTitle;
+
   /// Snack bar once the viewer's watch streak milestone was shared in chat.
   ///
   /// In en, this message translates to:
