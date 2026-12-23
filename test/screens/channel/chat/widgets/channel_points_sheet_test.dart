@@ -191,20 +191,31 @@ void main() {
   );
 
   group('rewards', () {
-    testWidgets('only an affordable custom reward can be tapped', (
+    testWidgets('only an affordable reward this app can spend on is tapped', (
       tester,
     ) async {
       await pump(
         tester,
         const CommunityPointsContext(
           balance: 1000,
-          rewards: [_builtIn, _hydrate, _pricey],
+          rewards: [
+            _builtIn,
+            _hydrate,
+            _pricey,
+            PointsReward(
+              id: 'random',
+              title: 'Unlock a random sub emote',
+              cost: 50,
+              automaticType: 'RANDOM_SUB_EMOTE_UNLOCK',
+            ),
+          ],
         ),
       );
 
       expect(tile(tester, 'Hydrate'), isNotNull);
       expect(tile(tester, 'Pick a game'), isNull);
-      expect(tile(tester, 'Highlight my message'), isNull);
+      expect(tile(tester, 'Highlight my message'), isNotNull);
+      expect(tile(tester, 'Unlock a random sub emote'), isNull);
     });
 
     testWidgets('a reward on cooldown counts down, then can be redeemed', (
