@@ -1640,6 +1640,18 @@ abstract class AppLocalizations {
   /// **'Keeps a playing video in a floating window when you leave the app.'**
   String get settingsAutoPipDetail;
 
+  /// Settings › Video › Playback: switch that makes the back button shrink a live stream into the in-app mini player instead of closing it (Android).
+  ///
+  /// In en, this message translates to:
+  /// **'Back button opens the mini player'**
+  String get settingsMiniPlayerOnBack;
+
+  /// Settings › Video › Playback: what « Back button opens the mini player » does.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps a live stream playing in a small window while you browse the app.'**
+  String get settingsMiniPlayerOnBackDetail;
+
   /// Settings › Video: the group about the controls drawn over the video.
   ///
   /// In en, this message translates to:

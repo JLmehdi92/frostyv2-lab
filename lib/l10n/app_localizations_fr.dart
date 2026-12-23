@@ -973,6 +973,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Garde une vidéo en cours de lecture dans une fenêtre flottante quand vous quittez l’application.';
 
   @override
+  String get settingsMiniPlayerOnBack =>
+      'Le bouton retour ouvre le mini-lecteur';
+
+  @override
+  String get settingsMiniPlayerOnBackDetail =>
+      'Garde un live en lecture dans une petite fenêtre pendant que vous naviguez dans l’application.';
+
+  @override
   String get settingsOverlay => 'Interface du lecteur';
 
   @override

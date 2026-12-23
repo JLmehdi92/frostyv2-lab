@@ -289,6 +289,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultBackgroundAudio = false;
   static const defaultBackgroundAudioHeadphonesOnly = false;
   static const defaultAutoPictureInPicture = true;
+  static const defaultMiniPlayerOnBack = true;
   static const defaultPlayerEngine = PlayerEngine.ivs;
   static const defaultLiveCatchUpMode = LiveCatchUpMode.speedUp;
 
@@ -394,6 +395,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var autoPictureInPicture = defaultAutoPictureInPicture;
 
+  @JsonKey(defaultValue: defaultMiniPlayerOnBack)
+  @observable
+  var miniPlayerOnBack = defaultMiniPlayerOnBack;
+
   @JsonKey(
     defaultValue: defaultPlayerEngine,
     unknownEnumValue: PlayerEngine.ivs,
@@ -463,6 +468,7 @@ abstract class _SettingsStoreBase with Store {
     backgroundAudio = defaultBackgroundAudio;
     backgroundAudioHeadphonesOnly = defaultBackgroundAudioHeadphonesOnly;
     autoPictureInPicture = defaultAutoPictureInPicture;
+    miniPlayerOnBack = defaultMiniPlayerOnBack;
     playerEngine = defaultPlayerEngine;
     liveCatchUpMode = defaultLiveCatchUpMode;
     bufferProfile = defaultBufferProfile;

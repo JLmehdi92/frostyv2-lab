@@ -188,8 +188,7 @@ class _VideoChatState extends State<VideoChat>
     channelName: widget.userName,
     isChannelLive: () => _videoStore.streamInfo != null,
     paidPromotionOf: context.read<TwitchVodService?>()?.streamHasPaidPromotion,
-    shouldAutoClaimBonus: () =>
-        context.settingsStore.autoClaimChannelPoints,
+    shouldAutoClaimBonus: () => context.settingsStore.autoClaimChannelPoints,
   );
 
   /// Whether the viewer follows this channel and, beside a tablet's video,
@@ -1388,6 +1387,17 @@ class _VideoChatState extends State<VideoChat>
     if (_handOffToMiniPlayer()) Navigator.of(context).pop();
   }
 
+  void _leaveFromBack() {
+    final settings = context.settingsStore;
+    if (settings.miniPlayerOnBack &&
+        settings.showVideo &&
+        !_playbackPaused &&
+        _videoStore.streamInfo != null) {
+      _handOffToMiniPlayer();
+    }
+    Navigator.of(context).pop();
+  }
+
   bool _handOffToMiniPlayer() {
     if (!_contentGate.allowsLeaving) return false;
     final store = _videoStore;
@@ -1860,6 +1870,7 @@ class _VideoChatState extends State<VideoChat>
               child: ChatTabs(
                 key: _chatKey,
                 chatTabsStore: _chatTabsStore,
+                onBack: _leaveFromBack,
                 // In chat-only mode, account for the blurred AppBar height
                 listPadding: chatOnly
                     ? EdgeInsets.only(top: context.safePaddingTop)
@@ -2055,6 +2066,14 @@ class _VideoChatState extends State<VideoChat>
                                 Stack(
                                   children: [
                                     _buildPipGestureWrapper(child: player),
+                                    if (!settingsStore.showOverlay)
+                                      PopScope(
+                                        canPop: Platform.isIOS,
+                                        onPopInvokedWithResult: (didPop, _) {
+                                          if (!didPop) _leaveFromBack();
+                                        },
+                                        child: const SizedBox.shrink(),
+                                      ),
                                     if (settingsStore.showOverlay)
                                       LayoutBuilder(
                                         builder: (context, constraints) {

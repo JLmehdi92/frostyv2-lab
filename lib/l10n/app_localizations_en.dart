@@ -956,6 +956,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keeps a playing video in a floating window when you leave the app.';
 
   @override
+  String get settingsMiniPlayerOnBack => 'Back button opens the mini player';
+
+  @override
+  String get settingsMiniPlayerOnBackDetail =>
+      'Keeps a live stream playing in a small window while you browse the app.';
+
+  @override
   String get settingsOverlay => 'Overlay';
 
   @override

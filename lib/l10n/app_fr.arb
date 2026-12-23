@@ -255,6 +255,8 @@
   "settingsBackgroundAudioHeadphonesOnlyDetail": "Met le live en pause quand vous quittez l’application sans casque ni écouteurs connectés.",
   "settingsAutoPip": "Picture-in-picture automatique",
   "settingsAutoPipDetail": "Garde une vidéo en cours de lecture dans une fenêtre flottante quand vous quittez l’application.",
+  "settingsMiniPlayerOnBack": "Le bouton retour ouvre le mini-lecteur",
+  "settingsMiniPlayerOnBackDetail": "Garde un live en lecture dans une petite fenêtre pendant que vous naviguez dans l’application.",
   "settingsOverlay": "Interface du lecteur",
   "settingsCustomOverlay": "Utiliser l’interface de lecteur personnalisée",
   "settingsCustomOverlayDetail": "Remplace l’interface web par défaut de Twitch par une version adaptée aux mobiles.",

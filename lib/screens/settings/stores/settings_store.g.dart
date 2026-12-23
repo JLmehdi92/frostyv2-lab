@@ -127,6 +127,7 @@ SettingsStore _$SettingsStoreFromJson(
   ..backgroundAudioHeadphonesOnly =
       json['backgroundAudioHeadphonesOnly'] as bool? ?? false
   ..autoPictureInPicture = json['autoPictureInPicture'] as bool? ?? true
+  ..miniPlayerOnBack = json['miniPlayerOnBack'] as bool? ?? true
   ..playerEngine =
       $enumDecodeNullable(
         _$PlayerEngineEnumMap,
@@ -339,6 +340,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'backgroundAudio': instance.backgroundAudio,
   'backgroundAudioHeadphonesOnly': instance.backgroundAudioHeadphonesOnly,
   'autoPictureInPicture': instance.autoPictureInPicture,
+  'miniPlayerOnBack': instance.miniPlayerOnBack,
   'playerEngine': _$PlayerEngineEnumMap[instance.playerEngine]!,
   'liveCatchUpMode': _$LiveCatchUpModeEnumMap[instance.liveCatchUpMode]!,
   'bufferProfile': _$BufferProfileEnumMap[instance.bufferProfile]!,
@@ -1422,6 +1424,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
         super.autoPictureInPicture = value;
       },
     );
+  }
+
+  late final _$miniPlayerOnBackAtom = Atom(
+    name: '_SettingsStoreBase.miniPlayerOnBack',
+    context: context,
+  );
+
+  @override
+  bool get miniPlayerOnBack {
+    _$miniPlayerOnBackAtom.reportRead();
+    return super.miniPlayerOnBack;
+  }
+
+  @override
+  set miniPlayerOnBack(bool value) {
+    _$miniPlayerOnBackAtom.reportWrite(value, super.miniPlayerOnBack, () {
+      super.miniPlayerOnBack = value;
+    });
   }
 
   late final _$playerEngineAtom = Atom(
@@ -3281,6 +3301,7 @@ keepScreenAwake: ${keepScreenAwake},
 backgroundAudio: ${backgroundAudio},
 backgroundAudioHeadphonesOnly: ${backgroundAudioHeadphonesOnly},
 autoPictureInPicture: ${autoPictureInPicture},
+miniPlayerOnBack: ${miniPlayerOnBack},
 playerEngine: ${playerEngine},
 liveCatchUpMode: ${liveCatchUpMode},
 bufferProfile: ${bufferProfile},

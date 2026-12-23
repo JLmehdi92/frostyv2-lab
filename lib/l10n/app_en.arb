@@ -1261,6 +1261,14 @@
   "@settingsAutoPipDetail": {
     "description": "Settings › Video › Playback: what « Automatic picture-in-picture » does."
   },
+  "settingsMiniPlayerOnBack": "Back button opens the mini player",
+  "@settingsMiniPlayerOnBack": {
+    "description": "Settings › Video › Playback: switch that makes the back button shrink a live stream into the in-app mini player instead of closing it (Android)."
+  },
+  "settingsMiniPlayerOnBackDetail": "Keeps a live stream playing in a small window while you browse the app.",
+  "@settingsMiniPlayerOnBackDetail": {
+    "description": "Settings › Video › Playback: what « Back button opens the mini player » does."
+  },
   "settingsOverlay": "Overlay",
   "@settingsOverlay": {
     "description": "Settings › Video: the group about the controls drawn over the video."
