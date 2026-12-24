@@ -13780,6 +13780,7 @@
     "placeholders": {
       "seconds": {
         "type": "double",
+        "example": "18.5",
         "format": "decimalPatternDigits",
         "optionalParameters": {
           "decimalDigits": 1
@@ -14154,7 +14155,8 @@
     "description": "Multistream screen: button on a tile that closes that channel's stream.",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "String",
+        "example": "xQc"
       }
     }
   },
@@ -14163,7 +14165,8 @@
     "description": "Multistream screen: screen-reader label of a silent tile; tapping it gives that stream the sound.",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "String",
+        "example": "xQc"
       }
     }
   },
@@ -14172,7 +14175,8 @@
     "description": "Multistream screen: screen-reader label of the tile whose sound is playing.",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "String",
+        "example": "xQc"
       }
     }
   },
