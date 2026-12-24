@@ -154,6 +154,42 @@ void main() {
       ]);
     });
 
+    test(
+      'no error means published, even when Twitch leaves the clip out',
+      () async {
+        reply({
+          'data': {
+            'publishClip': {'clip': null, 'error': null},
+          },
+        });
+        final result = await service.publishClip(
+          slug: _slug,
+          title: 'x',
+          segments: const [(offset: 0.0, duration: 10.0)],
+          authToken: 't',
+        );
+        expect(result.succeeded, isTrue);
+        expect(result.value, _slug);
+      },
+    );
+
+    test('a Twitch service error keeps its words', () async {
+      reply({
+        'errors': [
+          {'message': 'service error'},
+        ],
+        'data': {'publishClip': null},
+      });
+      final result = await service.publishClip(
+        slug: _slug,
+        title: 'x',
+        segments: const [(offset: 0.0, duration: 10.0)],
+        authToken: 't',
+      );
+      expect(result.outcome, AccountEditOutcome.failed);
+      expect(result.code, 'service error');
+    });
+
     test('Twitch’s error is a refusal', () async {
       reply({
         'data': {

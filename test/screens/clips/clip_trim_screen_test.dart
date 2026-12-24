@@ -317,4 +317,35 @@ void main() {
       reason: 'the title keeps focus',
     );
   });
+
+  for (final (name, outcome, code, text) in const [
+    (
+      'a Twitch failure',
+      AccountEditOutcome.failed,
+      'service error',
+      'Twitch refused: service error',
+    ),
+    (
+      'an ended session',
+      AccountEditOutcome.signedOut,
+      null,
+      'Log in again to publish your clip.',
+    ),
+    (
+      'an integrity refusal',
+      AccountEditOutcome.integrityRefused,
+      null,
+      'Twitch refused this change from the app. Make it on twitch.tv instead.',
+    ),
+  ]) {
+    testWidgets('$name is told apart from the others', (tester) async {
+      answer = AccountEditResult(outcome, code: code);
+      await pump(tester);
+
+      await tester.tap(find.byKey(ClipTrimScreen.publishKey));
+      await tester.pumpAndSettle();
+
+      expect(find.text(text), findsOneWidget);
+    });
+  }
 }

@@ -14710,6 +14710,12 @@ abstract class AppLocalizations {
   /// **'Happy holidays'**
   String get festiveGreeting;
 
+  /// Clip trim editor: shown when the viewer's twitch.tv session has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in again to publish your clip.'**
+  String get clipTrimSignedOut;
+
   /// Clip trim editor: shown when Twitch refuses because the clip's editing window is over.
   ///
   /// In en, this message translates to:

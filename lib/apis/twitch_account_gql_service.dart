@@ -427,9 +427,10 @@ class TwitchAccountGqlService extends BaseApiClient {
     }
     final clip = result.value?['clip'];
     final saved = clip is Map ? clip['slug'] : null;
-    return saved is String
-        ? AccountEditResult(AccountEditOutcome.done, value: saved)
-        : const AccountEditResult.failed();
+    return AccountEditResult(
+      AccountEditOutcome.done,
+      value: saved is String ? saved : slug,
+    );
   }
 
   Future<AccountEditResult<String>> renameClip({
@@ -617,6 +618,12 @@ class TwitchAccountGqlService extends BaseApiClient {
       return _resultOf(body, field);
     } on UnauthorizedException {
       return const AccountEditResult.signedOut();
+    } on ApiException catch (e) {
+      final status = e.statusCode;
+      return AccountEditResult(
+        AccountEditOutcome.failed,
+        code: status == null ? null : 'HTTP $status',
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('$operation failed: $e');
       return const AccountEditResult.failed();
@@ -632,11 +639,10 @@ class TwitchAccountGqlService extends BaseApiClient {
     if (errors is List && errors.isNotEmpty) {
       final text = errors
           .map((e) => e is Map ? '${e['message']}' : '$e')
-          .join(' ')
-          .toLowerCase();
-      return text.contains('integrity')
+          .join(' ');
+      return text.toLowerCase().contains('integrity')
           ? const AccountEditResult(AccountEditOutcome.integrityRefused)
-          : const AccountEditResult.failed();
+          : AccountEditResult(AccountEditOutcome.failed, code: text);
     }
     final data = body['data'];
     final payload = data is Map ? data[field] : null;

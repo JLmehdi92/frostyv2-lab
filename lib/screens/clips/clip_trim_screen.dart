@@ -7,6 +7,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/apis/twitch_account_gql_service.dart';
 import 'package:onset/apis/twitch_clip_service.dart';
 import 'package:onset/l10n/l10n.dart';
+import 'package:onset/models/profile_edit.dart';
 import 'package:onset/screens/clips/clip_media_backend.dart';
 import 'package:onset/screens/clips/stores/clip_trim_store.dart';
 import 'package:onset/screens/vod/vod_time.dart';
@@ -99,11 +100,14 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
           content: Text(
             published
                 ? l.clipTrimPublished
-                : reason == 'EDITING_WINDOW_EXPIRED'
-                ? l.clipTrimTooOld
-                : reason != null
-                ? l.clipTrimRefused(reason: reason)
-                : l.clipTrimFailed,
+                : switch ((store.refusal, reason)) {
+                    (AccountEditOutcome.signedOut, _) => l.clipTrimSignedOut,
+                    (AccountEditOutcome.integrityRefused, _) =>
+                      l.editProfileIntegrity,
+                    (_, 'EDITING_WINDOW_EXPIRED') => l.clipTrimTooOld,
+                    (_, final reason?) => l.clipTrimRefused(reason: reason),
+                    _ => l.clipTrimFailed,
+                  },
           ),
         ),
       );

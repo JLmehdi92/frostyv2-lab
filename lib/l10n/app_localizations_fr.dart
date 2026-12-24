@@ -11433,6 +11433,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get festiveGreeting => 'Joyeuses fêtes';
 
   @override
+  String get clipTrimSignedOut => 'Reconnectez-vous pour publier votre clip.';
+
+  @override
   String get clipTrimTooOld =>
       'Ce clip est trop ancien pour être découpé : Twitch ne le permet que peu de temps après sa création.';
 

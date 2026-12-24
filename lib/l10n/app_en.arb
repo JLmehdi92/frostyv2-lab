@@ -14257,6 +14257,10 @@
   "@festiveGreeting": {
     "description": "Shown in small spaced capitals under the logo during the holiday launch animation."
   },
+  "clipTrimSignedOut": "Log in again to publish your clip.",
+  "@clipTrimSignedOut": {
+    "description": "Clip trim editor: shown when the viewer's twitch.tv session has ended."
+  },
   "clipTrimTooOld": "This clip is too old to trim: Twitch only allows it shortly after the clip is made.",
   "@clipTrimTooOld": {
     "description": "Clip trim editor: shown when Twitch refuses because the clip's editing window is over."
