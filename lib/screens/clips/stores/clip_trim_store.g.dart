@@ -30,6 +30,20 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
     () => super.kept,
     name: 'ClipTrimStoreBase.kept',
   )).value;
+  Computed<double>? _$publishedLengthComputed;
+
+  @override
+  double get publishedLength => (_$publishedLengthComputed ??= Computed<double>(
+    () => super.publishedLength,
+    name: 'ClipTrimStoreBase.publishedLength',
+  )).value;
+  Computed<bool>? _$canCutComputed;
+
+  @override
+  bool get canCut => (_$canCutComputed ??= Computed<bool>(
+    () => super.canCut,
+    name: 'ClipTrimStoreBase.canCut',
+  )).value;
   Computed<List<({double duration, double offset})>>? _$segmentsComputed;
 
   @override
@@ -426,6 +440,8 @@ title: ${title},
 length: ${length},
 hasCut: ${hasCut},
 kept: ${kept},
+publishedLength: ${publishedLength},
+canCut: ${canCut},
 segments: ${segments},
 canPublish: ${canPublish}
     ''';
