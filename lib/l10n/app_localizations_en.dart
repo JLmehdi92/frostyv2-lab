@@ -4189,9 +4189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clipCreateThumbnail => 'Clip thumbnail';
 
   @override
-  String get clipCreateEditorTitle => 'Edit clip';
-
-  @override
   String get clipCreateFailedMissingScope =>
       'Your Twitch login doesn’t allow creating clips.';
 
@@ -10896,8 +10893,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clipCreateTrim => 'Trim';
 
   @override
-  String get clipCreateTrimDetail =>
-      'Choose the moment in the twitch.tv clip editor';
+  String get clipTrimTitle => 'Trim clip';
+
+  @override
+  String clipTrimLength({required double seconds}) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
+  }
+
+  @override
+  String get clipTrimTitleLabel => 'Title';
+
+  @override
+  String get clipTrimPublish => 'Publish';
+
+  @override
+  String get clipTrimPublished => 'Your clip was trimmed.';
+
+  @override
+  String get clipTrimFailed => 'Twitch couldn’t save the trim. Try again.';
+
+  @override
+  String get clipTrimUnavailable =>
+      'Twitch hasn’t made this clip’s recording available yet.';
+
+  @override
+  String get clipTrimStart => 'Clip start';
+
+  @override
+  String get clipTrimEnd => 'Clip end';
+
+  @override
+  String get clipTrimSelection => 'Clip moment, drag to move it';
+
+  @override
+  String get clipCreateTrimDetail => 'Choose the exact moment to keep';
 
   @override
   String get editProfileAvatarChange => 'Change profile picture';

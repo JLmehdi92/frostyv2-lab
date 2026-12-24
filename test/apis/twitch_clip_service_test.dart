@@ -185,6 +185,95 @@ void main() {
     });
   });
 
+  group('getClipSource', () {
+    const slug = 'InexpensiveHotGrouseNerfBlueBlaster--wdg-mRtFp79lgSC';
+
+    Map<String, Object?> source({
+      Object? key = 'raw-key',
+      List<Object?>? renditions,
+    }) => {
+      'data': {
+        'clip': {
+          'title': 'What a play',
+          'durationSeconds': 18,
+          'rawMediaKey': key,
+          'rawMediaRelativeOffset': 44.65,
+        },
+        'rawMedia': {
+          'status': 'CREATED',
+          'renditions':
+              renditions ??
+              [
+                {
+                  'quality': '720',
+                  'frameRate': 30,
+                  'sourceURL':
+                      'https://d1ndex63qxojbr.cloudfront.net/r/720.mp4',
+                },
+                {
+                  'quality': '1080',
+                  'frameRate': 60,
+                  'sourceURL':
+                      'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4',
+                },
+              ],
+        },
+      },
+    };
+
+    test('reads the clip, then the whole recording it was cut from', () async {
+      reply(source());
+
+      final clip = await service.getClipSource(slug);
+
+      expect(clip.title, 'What a play');
+      expect(clip.url, 'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4');
+      expect(clip.start, 44.65);
+      expect(clip.length, 18);
+      expect(requests, hasLength(2));
+      expect((requests.first.data as Map)['variables'], {'slug': slug});
+      expect((requests.last.data as Map)['variables'], {'id': 'raw-key'});
+      expect((requests.last.data as Map)['query'], contains('rawMedia(id:'));
+    });
+
+    test('a clip without its recording cannot be trimmed', () async {
+      reply(source(key: null));
+
+      await expectLater(
+        service.getClipSource(slug),
+        throwsA(isA<ApiException>()),
+      );
+      expect(requests, hasLength(1));
+    });
+
+    test('a recording off Twitch is refused', () async {
+      reply(
+        source(
+          renditions: [
+            {
+              'quality': '1080',
+              'frameRate': 60,
+              'sourceURL': 'https://evil.example/a.mp4',
+            },
+          ],
+        ),
+      );
+
+      await expectLater(
+        service.getClipSource(slug),
+        throwsA(isA<ApiException>()),
+      );
+    });
+
+    test('a bad slug never reaches Twitch', () async {
+      await expectLater(
+        service.getClipSource('../x'),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requests, isEmpty);
+    });
+  });
+
   group('getClipPlayback', () {
     const slug = 'InexpensiveHotGrouseNerfBlueBlaster--wdg-mRtFp79lgSC';
 

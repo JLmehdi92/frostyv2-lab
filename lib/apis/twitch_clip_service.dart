@@ -87,6 +87,14 @@ class TwitchClipService extends BaseApiClient {
       'videoQualities { quality frameRate sourceURL } '
       'assets { type videoQualities { quality frameRate sourceURL } } } }';
 
+  static const _sourceQuery =
+      'query ClipSource(\$slug: ID!) { clip(slug: \$slug) { title '
+      'durationSeconds rawMediaKey rawMediaRelativeOffset } }';
+
+  static const _rawMediaQuery =
+      'query ClipRawMedia(\$id: ID!) { rawMedia(id: \$id) { status '
+      'renditions { quality frameRate sourceURL } } }';
+
   static const _clipExtrasQuery =
       'query ClipExtras(\$slug: ID!) { clip(slug: \$slug) { id '
       'isAutoCurated assets { type aspectRatio } } }';
@@ -429,6 +437,37 @@ class TwitchClipService extends BaseApiClient {
         await entry.delete();
       }
     }
+  }
+
+  Future<ClipSource> getClipSource(String slug) async {
+    _checkSlug(slug);
+    final data = await _gql('ClipSource', _sourceQuery, {'slug': slug});
+    final clip = data['clip'];
+    if (clip is! Map) throw const NotFoundException('Clip not found');
+    final key = clip['rawMediaKey'];
+    final start = clip['rawMediaRelativeOffset'];
+    final length = clip['durationSeconds'];
+    if (key is! String || key.isEmpty || start is! num || length is! num) {
+      throw const ApiException('No recording for this clip');
+    }
+    final raw = (await _gql('ClipRawMedia', _rawMediaQuery, {
+      'id': key,
+    }))['rawMedia'];
+    final renditions = _renditions(
+      raw is Map && raw['renditions'] is List
+          ? raw['renditions'] as List
+          : const [],
+    );
+    if (renditions.isEmpty) {
+      throw const ApiException('No playable recording for this clip');
+    }
+    final title = clip['title'];
+    return ClipSource(
+      title: title is String ? title : '',
+      url: renditions.first.url,
+      start: start.toDouble(),
+      length: length.toDouble(),
+    );
   }
 
   Future<ClipPlayback> getClipPlayback(

@@ -4253,9 +4253,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clipCreateThumbnail => 'Miniature du clip';
 
   @override
-  String get clipCreateEditorTitle => 'Modifier le clip';
-
-  @override
   String get clipCreateFailedMissingScope =>
       'Votre connexion Twitch ne permet pas de créer des clips.';
 
@@ -11068,8 +11065,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clipCreateTrim => 'Couper';
 
   @override
-  String get clipCreateTrimDetail =>
-      'Choisissez le moment dans l’éditeur de clips de twitch.tv';
+  String get clipTrimTitle => 'Découper le clip';
+
+  @override
+  String clipTrimLength({required double seconds}) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
+  }
+
+  @override
+  String get clipTrimTitleLabel => 'Titre';
+
+  @override
+  String get clipTrimPublish => 'Publier';
+
+  @override
+  String get clipTrimPublished => 'Votre clip a été découpé.';
+
+  @override
+  String get clipTrimFailed =>
+      'Twitch n’a pas pu enregistrer le découpage. Réessayez.';
+
+  @override
+  String get clipTrimUnavailable =>
+      'Twitch n’a pas encore rendu l’enregistrement de ce clip disponible.';
+
+  @override
+  String get clipTrimStart => 'Début du clip';
+
+  @override
+  String get clipTrimEnd => 'Fin du clip';
+
+  @override
+  String get clipTrimSelection =>
+      'Moment du clip, faites-le glisser pour le déplacer';
+
+  @override
+  String get clipCreateTrimDetail => 'Choisissez le moment exact à garder';
 
   @override
   String get editProfileAvatarChange => 'Changer la photo de profil';

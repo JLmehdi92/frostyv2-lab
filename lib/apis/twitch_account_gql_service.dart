@@ -337,6 +337,13 @@ class TwitchAccountGqlService extends BaseApiClient {
       'mutation UpdateClipMutation(\$input: UpdateClipInput!) { '
       'updateClip(input: \$input) { clip { slug title } error { message } } }';
 
+  static const _publishClipDocument =
+      'mutation PublishClip(\$input: PublishClipInput!) { '
+      'publishClip(input: \$input) { clip { slug } error { message } } }';
+
+  static const minClipSeconds = 5.0;
+  static const maxClipSeconds = 60.0;
+
   static const _imageUploadDocument =
       'mutation CreateProfileImageUploadURL(\$input: '
       'CreateProfileImageUploadURLInput!) { createProfileImageUploadURL('
@@ -372,6 +379,47 @@ class TwitchAccountGqlService extends BaseApiClient {
             deleted.any((clip) => clip is Map && clip['slug'] == slug)
         ? AccountEditOutcome.done
         : AccountEditOutcome.refused;
+  }
+
+  Future<AccountEditResult<String>> publishClip({
+    required String slug,
+    required String title,
+    required double offset,
+    required double duration,
+    required String authToken,
+  }) async {
+    final text = title.trim();
+    if (!isValidClipSlug(slug) ||
+        text.isEmpty ||
+        text.length > maxClipTitleLength ||
+        !offset.isFinite ||
+        offset < 0 ||
+        !(duration >= minClipSeconds && duration <= maxClipSeconds)) {
+      return _failedAtOnce(authToken);
+    }
+    final result = await _mutate(
+      operation: 'PublishClip',
+      document: _publishClipDocument,
+      field: 'publishClip',
+      authToken: authToken,
+      variables: {
+        'input': {
+          'slug': slug,
+          'title': text,
+          'segments': [
+            {'offsetSeconds': offset, 'durationSeconds': duration},
+          ],
+        },
+      },
+    );
+    if (result.outcome != AccountEditOutcome.done) {
+      return AccountEditResult(result.outcome, code: result.code);
+    }
+    final clip = result.value?['clip'];
+    final saved = clip is Map ? clip['slug'] : null;
+    return saved is String
+        ? AccountEditResult(AccountEditOutcome.done, value: saved)
+        : const AccountEditResult.failed();
   }
 
   Future<AccountEditResult<String>> renameClip({

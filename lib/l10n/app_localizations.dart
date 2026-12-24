@@ -6472,12 +6472,6 @@ abstract class AppLocalizations {
   /// **'Clip thumbnail'**
   String get clipCreateThumbnail;
 
-  /// The title of the in-app twitch.tv page of the clip editor.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit clip'**
-  String get clipCreateEditorTitle;
-
   /// Error message. Create clip sheet, failed: the login lacks the permission.
   ///
   /// In en, this message translates to:
@@ -14236,16 +14230,76 @@ abstract class AppLocalizations {
   /// **'Name your clip in ONSET'**
   String get clipCreateRenameDetail;
 
-  /// Row on a clip that was just made: it opens twitch.tv’s clip editor to choose the moment.
+  /// Row on a clip that was just made, and in the manage sheet of a clip you made: it opens ONSET’s trim editor to choose the moment.
   ///
   /// In en, this message translates to:
   /// **'Trim'**
   String get clipCreateTrim;
 
+  /// Clip trim editor: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim clip'**
+  String get clipTrimTitle;
+
+  /// Clip trim editor: length of the selected moment, in seconds with one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String clipTrimLength({required double seconds});
+
+  /// Clip trim editor: label above the clip title field.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get clipTrimTitleLabel;
+
+  /// Clip trim editor: button that saves the trimmed clip on Twitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get clipTrimPublish;
+
+  /// Clip trim editor: snackbar after Twitch saved the trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clip was trimmed.'**
+  String get clipTrimPublished;
+
+  /// Clip trim editor: snackbar when Twitch refused or failed to save the trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch couldn’t save the trim. Try again.'**
+  String get clipTrimFailed;
+
+  /// Clip trim editor: shown when Twitch gives no full recording to trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch hasn’t made this clip’s recording available yet.'**
+  String get clipTrimUnavailable;
+
+  /// Clip trim editor: screen-reader label of the start handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip start'**
+  String get clipTrimStart;
+
+  /// Clip trim editor: screen-reader label of the end handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip end'**
+  String get clipTrimEnd;
+
+  /// Clip trim editor: screen-reader label of the selected moment on the timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip moment, drag to move it'**
+  String get clipTrimSelection;
+
   /// Second line of the Trim row.
   ///
   /// In en, this message translates to:
-  /// **'Choose the moment in the twitch.tv clip editor'**
+  /// **'Choose the exact moment to keep'**
   String get clipCreateTrimDetail;
 
   /// Row that picks a new profile picture and sends it to Twitch.
