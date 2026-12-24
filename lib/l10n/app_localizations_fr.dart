@@ -11379,4 +11379,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get multistreamLoadFailed =>
       'Impossible de charger les chaînes que vous suivez.';
+
+  @override
+  String get notifChannelUpdates => 'Mises à jour';
+
+  @override
+  String get notifChannelUpdatesDescription =>
+      'Quand une nouvelle version d’ONSET est prête';
+
+  @override
+  String get updatePushTitle => 'Mise à jour d’ONSET disponible';
+
+  @override
+  String get updatePushBody => 'Ouvrez ONSET pour l’installer.';
 }

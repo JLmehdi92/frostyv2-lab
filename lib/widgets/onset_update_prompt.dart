@@ -7,6 +7,7 @@ import 'package:onset/apis/onset_update_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/screens/settings/widgets/settings_kit.dart';
 import 'package:onset/services/onset_updater.dart';
+import 'package:onset/services/update_push.dart';
 import 'package:onset/stores/update_offer_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
@@ -715,7 +716,7 @@ double _megabytes(int bytes) => bytes / (1024 * 1024);
 mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
   OnsetUpdater? _updater;
   AppLifecycleListener? _updateLifecycle;
-  Timer? _updateTimer;
+  StreamSubscription<Object?>? _updatePush;
   var _updateBusy = false;
 
   @override
@@ -727,15 +728,7 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
     if (!updater.enabled) return;
     _updater = updater;
     _updateLifecycle = AppLifecycleListener(onResume: _checkForUpdate);
-    _updateTimer = Timer.periodic(
-      OnsetUpdater.checkInterval + const Duration(minutes: 1),
-      (_) {
-        final state = WidgetsBinding.instance.lifecycleState;
-        if (state == null || state == AppLifecycleState.resumed) {
-          unawaited(_checkForUpdate());
-        }
-      },
-    );
+    _updatePush = listenForUpdatePush(_checkForUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
   }
 
@@ -748,7 +741,7 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
       final result = await updater.check();
       if (result is UpdateAvailable) found = result;
     } catch (e) {
-      // An update is never worth an error screen: the next check retries.
+      // An update is never worth an error screen: the next resume retries.
       debugPrint('Update check failed: ${e.runtimeType}');
     } finally {
       _updateBusy = false;
@@ -802,7 +795,7 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
 
   @override
   void dispose() {
-    _updateTimer?.cancel();
+    unawaited(_updatePush?.cancel());
     _updateLifecycle?.dispose();
     super.dispose();
   }

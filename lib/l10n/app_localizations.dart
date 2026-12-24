@@ -14625,6 +14625,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t load the channels you follow.'**
   String get multistreamLoadFailed;
+
+  /// The ONSET update notifications. An Android notification channel's name, listed in the system's settings for the app: short, sentence case.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get notifChannelUpdates;
+
+  /// The ONSET update notifications. An Android notification channel's description, under its name in the system's settings: one sentence, no final full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new version of ONSET is ready'**
+  String get notifChannelUpdatesDescription;
+
+  /// Notification title when a new ONSET build was published.
+  ///
+  /// In en, this message translates to:
+  /// **'ONSET update available'**
+  String get updatePushTitle;
+
+  /// Notification text under updatePushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ONSET to install it.'**
+  String get updatePushBody;
 }
 
 class _AppLocalizationsDelegate

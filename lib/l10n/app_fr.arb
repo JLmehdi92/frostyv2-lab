@@ -2389,5 +2389,9 @@
   "multistreamListen": "Écouter {name}",
   "multistreamHeard": "{name}, avec le son",
   "multistreamNoneLive": "Aucune des chaînes que vous suivez n’est en direct pour le moment.",
-  "multistreamLoadFailed": "Impossible de charger les chaînes que vous suivez."
+  "multistreamLoadFailed": "Impossible de charger les chaînes que vous suivez.",
+  "notifChannelUpdates": "Mises à jour",
+  "notifChannelUpdatesDescription": "Quand une nouvelle version d’ONSET est prête",
+  "updatePushTitle": "Mise à jour d’ONSET disponible",
+  "updatePushBody": "Ouvrez ONSET pour l’installer."
 }

@@ -6,7 +6,7 @@ comme release `build-N` du dépôt (N = 2000 + numéro d'exécution du workflow,
 donc à partir de 2001, et toujours croissant : Android n'installe une mise à
 jour que si son numéro est plus grand).
 L'appli installée vérifie la dernière release au démarrage et au retour au
-premier plan, puis toutes les 15 minutes tant qu'elle est ouverte, affiche
+premier plan (au plus toutes les 6 h tant qu'elle est à jour), affiche
 « Update available », télécharge l'APK, vérifie son SHA-256 et le confie à
 l'installeur d'Android. **Réglages → Check for updates** force une
 vérification.
@@ -24,9 +24,8 @@ peut manquer).
 
 - Sans jeton, l'appli interroge l'API GitHub sans en-tête `Authorization`. La
   limite anonyme est de 60 requêtes par heure et par adresse IP ; l'appli
-  demande au plus une fois toutes les 15 minutes, soit 4 requêtes par heure.
-  Si GitHub refuse quand même (403 ou 429), l'appli attend aussi 15 minutes
-  avant de redemander d'elle-même
+  demande au plus une fois toutes les 6 h. Si GitHub refuse quand même (403
+  ou 429), l'appli attend aussi 6 h avant de redemander d'elle-même
   (**Check for updates** reste possible à tout moment).
 - Le téléchargement suit le lien de l'API puis le lien signé de GitHub en
   `https`, et le SHA-256 est toujours vérifié avant l'installation.
@@ -372,3 +371,19 @@ Limites, honnêtement :
 - Si le Worker est en panne, l'appli démarre quand même, la connexion marche,
   et ce qui demande le jeton échoue sans popup ; l'appli redemande au plus une
   fois par minute.
+
+## Notification de mise à jour (Firebase Cloud Messaging)
+
+À la fin de chaque build publié, la tâche « Tell the phones » de
+`onset-update.yml` prévient les téléphones par Firebase Cloud Messaging.
+
+- Chaque dépôt a son propre sujet (`updates-<propriétaire>_<dépôt>`) :
+  un build du labo ne prévient que les builds du labo, un build d'ONSET
+  que la version publique.
+- Il faut le secret `FIREBASE_SERVICE_ACCOUNT` (la clé JSON d'un compte de
+  service Firebase) dans le dépôt. Sans lui, le build marche mais
+  n'envoie rien.
+- Application ouverte : la fenêtre de mise à jour s'affiche tout de suite.
+  Application en arrière-plan ou fermée : une notification « Mise à jour
+  d'ONSET disponible » s'affiche, et la vérification suivante interroge
+  GitHub sans attendre les 6 h.

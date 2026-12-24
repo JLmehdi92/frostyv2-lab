@@ -11203,4 +11203,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get multistreamLoadFailed => 'Couldn’t load the channels you follow.';
+
+  @override
+  String get notifChannelUpdates => 'Updates';
+
+  @override
+  String get notifChannelUpdatesDescription =>
+      'When a new version of ONSET is ready';
+
+  @override
+  String get updatePushTitle => 'ONSET update available';
+
+  @override
+  String get updatePushBody => 'Open ONSET to install it.';
 }

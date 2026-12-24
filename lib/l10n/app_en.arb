@@ -14187,5 +14187,21 @@
   "multistreamLoadFailed": "Couldn’t load the channels you follow.",
   "@multistreamLoadFailed": {
     "description": "Multistream add sheet: shown when the followed live channels failed to load."
+  },
+  "notifChannelUpdates": "Updates",
+  "@notifChannelUpdates": {
+    "description": "The ONSET update notifications. An Android notification channel's name, listed in the system's settings for the app: short, sentence case."
+  },
+  "notifChannelUpdatesDescription": "When a new version of ONSET is ready",
+  "@notifChannelUpdatesDescription": {
+    "description": "The ONSET update notifications. An Android notification channel's description, under its name in the system's settings: one sentence, no final full stop."
+  },
+  "updatePushTitle": "ONSET update available",
+  "@updatePushTitle": {
+    "description": "Notification title when a new ONSET build was published."
+  },
+  "updatePushBody": "Open ONSET to install it.",
+  "@updatePushBody": {
+    "description": "Notification text under updatePushTitle."
   }
 }

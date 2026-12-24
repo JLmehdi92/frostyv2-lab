@@ -136,25 +136,25 @@ void main() {
       expect(await updater().check(), isA<UpdateCheckFailed>());
     });
 
-    test('asks at most every 15 minutes', () async {
+    test('asks at most every six hours', () async {
       latestIs(_release(2020));
       final subject = updater();
 
       await subject.check();
-      now = now.add(const Duration(minutes: 14, seconds: 59));
+      now = now.add(const Duration(hours: 5, minutes: 59));
       expect(await subject.check(), isA<UpdateCheckSkipped>());
       verify(() => service.latest()).called(1);
 
-      now = now.add(const Duration(seconds: 1));
+      now = now.add(const Duration(minutes: 1));
       expect(await subject.check(), isA<UpToDate>());
       verify(() => service.latest()).called(1);
     });
 
-    test('the 15 minutes survive a restart', () async {
+    test('the six hours survive a restart', () async {
       latestIs(_release(2020));
       await updater().check();
 
-      now = now.add(const Duration(minutes: 10));
+      now = now.add(const Duration(hours: 1));
       expect(await updater().check(), isA<UpdateCheckSkipped>());
     });
 
@@ -169,19 +169,19 @@ void main() {
     });
 
     test('a release hidden from a tokenless build is quietly no update, '
-        'asked at most every 15 minutes', () async {
+        'asked at most every six hours', () async {
       // A private repository answers 404 to a build that has no token.
       when(() => service.latest()).thenThrow(const UpdateNotVisibleException());
       final subject = updater(token: '');
 
       expect(await subject.check(), isA<UpToDate>());
       expect(await subject.check(force: true), isA<UpToDate>());
-      now = now.add(const Duration(minutes: 10));
+      now = now.add(const Duration(hours: 1));
       expect(await subject.check(), isA<UpdateCheckSkipped>());
       verify(() => service.latest()).called(2);
     });
 
-    test('a rate-limited tokenless build fails and waits 15 minutes before '
+    test('a rate-limited tokenless build fails and waits six hours before '
         'asking again by itself', () async {
       when(
         () => service.latest(),
@@ -189,12 +189,12 @@ void main() {
       final subject = updater(token: '');
 
       expect(await subject.check(), isA<UpdateCheckFailed>());
-      now = now.add(const Duration(minutes: 14, seconds: 59));
+      now = now.add(const Duration(hours: 5, minutes: 59));
       expect(await subject.check(), isA<UpdateCheckSkipped>());
       expect(await subject.check(force: true), isA<UpdateCheckFailed>());
       verify(() => service.latest()).called(2);
 
-      now = now.add(const Duration(minutes: 15));
+      now = now.add(const Duration(hours: 6));
       latestIs(_release(2023));
       expect(await subject.check(), isA<UpdateAvailable>());
     });
@@ -216,7 +216,7 @@ void main() {
       expect(await subject.check(), isA<UpToDate>());
     });
 
-    test('a forced check ignores the 15 minutes', () async {
+    test('a forced check ignores the six hours', () async {
       latestIs(_release(2023));
       final subject = updater();
 

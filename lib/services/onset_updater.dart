@@ -50,7 +50,7 @@ class UpdateInstallException implements Exception {
 /// made while the repository is private also carries `UPDATE_TOKEN`; one made
 /// while it is public has none and reads the public releases anonymously.
 class OnsetUpdater {
-  static const checkInterval = Duration(minutes: 15);
+  static const checkInterval = Duration(hours: 6);
   static const postponeFor = Duration(hours: 24);
 
   static const _lastCheckKey = 'onset_update_last_check';
@@ -89,6 +89,7 @@ class OnsetUpdater {
   Future<UpdateCheck> check({bool force = false}) async {
     if (!enabled) return const UpdateCheckSkipped();
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
     final now = _now();
 
     if (!force) {
@@ -142,6 +143,11 @@ class OnsetUpdater {
     } catch (e) {
       debugPrint('Update cleanup failed: ${e.runtimeType}');
     }
+  }
+
+  static Future<void> forgetLastCheck() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_lastCheckKey);
   }
 
   /// The viewer chose "Later" for [release].
