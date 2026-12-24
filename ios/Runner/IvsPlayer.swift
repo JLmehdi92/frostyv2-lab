@@ -4,14 +4,26 @@ import Flutter
 import UIKit
 
 struct IvsTuning {
+  let speedUpCatchUp: Bool
   let rebufferToLive: Bool
   let initialBufferMs: Int64
+  let minBufferSec: NSNumber?
+  let minBufferCeilingSec: NSNumber?
   let vod: Bool
 
   init(_ args: [String: Any]?) {
+    speedUpCatchUp = args?["speedUpCatchUp"] as? Bool ?? true
     rebufferToLive = args?["rebufferToLive"] as? Bool ?? false
     initialBufferMs = (args?["initialBufferMs"] as? NSNumber)?.int64Value ?? 100
+    minBufferSec = args?["llMinBufferSec"] as? NSNumber
+    minBufferCeilingSec = args?["llMinBufferCeilingSec"] as? NSNumber
     vod = args?["vod"] as? Bool ?? false
+  }
+
+  func makePlayer() -> IVSPlayer {
+    vod
+      ? IVSPlayer()
+      : IvsMakeConfiguredPlayer(speedUpCatchUp, minBufferSec, minBufferCeilingSec)
   }
 
   func apply(to player: IVSPlayer) {
@@ -38,7 +50,7 @@ private func orNull(_ value: Any?) -> Any {
 }
 
 final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
-  let player = IVSPlayer()
+  let player: IVSPlayer
   private let channel: FlutterMethodChannel
   private let tuning: IvsTuning
   private var ticker: Timer?
@@ -55,6 +67,7 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
   init(channel: FlutterMethodChannel, tuning: IvsTuning) {
     self.channel = channel
     self.tuning = tuning
+    player = tuning.makePlayer()
     super.init()
     player.delegate = self
     tuning.apply(to: player)
