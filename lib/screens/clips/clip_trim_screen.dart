@@ -25,11 +25,11 @@ Future<bool> openClipTrim(
         store: ClipTrimStore(
           backend: MediaKitClipBackend(),
           loadSource: () => clips.getClipSource(slug),
-          publishCut: (title, offset, duration) => account.publishClip(
+          publishCut: (title, segments, speed) => account.publishClip(
             slug: slug,
             title: title,
-            offset: offset,
-            duration: duration,
+            segments: segments,
+            speed: speed,
             authToken: authToken,
           ),
         ),
@@ -48,6 +48,11 @@ class ClipTrimScreen extends StatefulWidget {
   static const startHandleKey = ValueKey('clip-trim-start');
   static const endHandleKey = ValueKey('clip-trim-end');
   static const selectionKey = ValueKey('clip-trim-selection');
+  static const cutKey = ValueKey('clip-trim-cut');
+  static const cutStartKey = ValueKey('clip-trim-cut-start');
+  static const cutEndKey = ValueKey('clip-trim-cut-end');
+  static ValueKey<String> speedKey(double speed) =>
+      ValueKey('clip-trim-speed-$speed');
   static const publishKey = ValueKey('clip-trim-publish');
 
   @override
@@ -85,11 +90,18 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
     await store.publish();
     if (!mounted) return;
     final published = store.status == ClipTrimStatus.published;
+    final reason = store.refusalReason;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(published ? l.clipTrimPublished : l.clipTrimFailed),
+          content: Text(
+            published
+                ? l.clipTrimPublished
+                : reason != null
+                ? l.clipTrimRefused(reason: reason)
+                : l.clipTrimFailed,
+          ),
         ),
       );
     if (published) navigator.pop(true);
@@ -130,7 +142,7 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        l.clipTrimLength(seconds: store.length),
+                        l.clipTrimLength(seconds: store.publishedLength),
                         textAlign: TextAlign.center,
                         style: SheetText.body.copyWith(
                           color: colors.text,
@@ -146,6 +158,39 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
                 ),
                 const SizedBox(height: 8),
                 _TrimTrack(store: store),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SheetButton(
+                    key: ClipTrimScreen.cutKey,
+                    label: store.hasCut ? l.clipTrimCutRemove : l.clipTrimCut,
+                    tone: SheetButtonTone.text,
+                    icon: Icon(
+                      store.hasCut
+                          ? Icons.undo_rounded
+                          : Icons.content_cut_rounded,
+                      size: 18,
+                    ),
+                    onPressed: store.canCut ? store.toggleCut : null,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SheetSectionLabel(l.clipTrimSpeed, padding: EdgeInsets.zero),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final speed in ClipTrimStoreBase.speeds)
+                      SheetChoicePill(
+                        key: ClipTrimScreen.speedKey(speed),
+                        label: l.clipTrimSpeedValue(speed: speed),
+                        selected: store.speed == speed,
+                        large: true,
+                        onSelected: () => store.setSpeed(speed),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 SheetTextField(
                   controller: _title,
@@ -251,16 +296,19 @@ class _TrimTrack extends StatelessWidget {
               }
             }
 
-            void move(bool start, double by) => start
-                ? store.setStart(store.start + by)
-                : store.setEnd(store.end + by);
-
             String time(double seconds) => formatVodTime(_duration(seconds));
 
-            Widget handle(Key key, String label, double center, bool start) {
-              final at = start ? store.start : store.end;
+            Widget handle(
+              Key key,
+              String label,
+              double Function() read,
+              void Function(double to) moveTo, {
+              required bool barOnRight,
+            }) {
+              final at = read();
+              final line = x(at);
               return Positioned(
-                left: start ? center - _handle : center,
+                left: barOnRight ? line - _handle : line,
                 top: 0,
                 bottom: 0,
                 width: _handle,
@@ -270,8 +318,8 @@ class _TrimTrack extends StatelessWidget {
                   value: time(at),
                   increasedValue: time(at + 1),
                   decreasedValue: time(at - 1),
-                  onIncrease: () => move(start, 1),
-                  onDecrease: () => move(start, -1),
+                  onIncrease: () => moveTo(at + 1),
+                  onDecrease: () => moveTo(at - 1),
                   child: GestureDetector(
                     key: key,
                     behavior: HitTestBehavior.opaque,
@@ -279,11 +327,11 @@ class _TrimTrack extends StatelessWidget {
                     onHorizontalDragStart: (_) =>
                         unawaited(HapticFeedback.lightImpact()),
                     onHorizontalDragUpdate: (details) {
-                      move(start, seconds(details.delta.dx));
+                      moveTo(read() + seconds(details.delta.dx));
                       atLimit();
                     },
                     child: Align(
-                      alignment: start
+                      alignment: barOnRight
                           ? Alignment.centerRight
                           : Alignment.centerLeft,
                       child: Container(
@@ -355,18 +403,48 @@ class _TrimTrack extends StatelessWidget {
                       child: ColoredBox(color: Colors.white),
                     ),
                   ),
+                  if (store.hasCut)
+                    Positioned(
+                      left: x(store.cutStart!),
+                      width: x(store.cutEnd!) - x(store.cutStart!),
+                      top: 8,
+                      bottom: 8,
+                      child: IgnorePointer(
+                        child: ColoredBox(
+                          color: Colors.black.withValues(alpha: 0.55),
+                        ),
+                      ),
+                    ),
                   handle(
                     ClipTrimScreen.startHandleKey,
                     l.clipTrimStart,
-                    left,
-                    true,
+                    () => store.start,
+                    store.setStart,
+                    barOnRight: true,
                   ),
                   handle(
                     ClipTrimScreen.endHandleKey,
                     l.clipTrimEnd,
-                    right,
-                    false,
+                    () => store.end,
+                    store.setEnd,
+                    barOnRight: false,
                   ),
+                  if (store.hasCut) ...[
+                    handle(
+                      ClipTrimScreen.cutStartKey,
+                      l.clipTrimCutStart,
+                      () => store.cutStart!,
+                      store.setCutStart,
+                      barOnRight: true,
+                    ),
+                    handle(
+                      ClipTrimScreen.cutEndKey,
+                      l.clipTrimCutEnd,
+                      () => store.cutEnd!,
+                      store.setCutEnd,
+                      barOnRight: false,
+                    ),
+                  ],
                 ],
               ),
             );

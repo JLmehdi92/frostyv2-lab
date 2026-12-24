@@ -36,10 +36,13 @@ void main() {
     final store = ClipTrimStore(
       backend: backend,
       loadSource: load ?? () async => _source,
-      publishCut: (title, offset, duration) async {
-        published
-          ..add(offset)
-          ..add(duration);
+      publishCut: (title, segments, speed) async {
+        for (final part in segments) {
+          published
+            ..add(part.offset)
+            ..add(part.duration);
+        }
+        published.add(speed);
         return answer;
       },
     );
@@ -149,7 +152,7 @@ void main() {
     await tester.tap(find.byKey(ClipTrimScreen.publishKey));
     await tester.pumpAndSettle();
 
-    expect(published, [40, 20]);
+    expect(published, [40, 20, 1]);
     expect(find.byType(ClipTrimScreen), findsNothing);
     expect(find.text('Your clip was trimmed.'), findsOneWidget);
   });
@@ -194,5 +197,52 @@ void main() {
 
     expect(find.byType(ClipTrimScreen), findsNothing);
     expect(backend.disposed, isTrue);
+  });
+
+  testWidgets('slow motion is one tap away and slows the preview', (
+    tester,
+  ) async {
+    final store = await pump(tester);
+
+    await tester.ensureVisible(find.byKey(ClipTrimScreen.speedKey(0.5)));
+    await tester.tap(find.byKey(ClipTrimScreen.speedKey(0.5)));
+    await tester.pump();
+
+    expect(store.speed, 0.5);
+    expect(backend.calls, contains('rate 0.5'));
+    expect(find.text('0.5×'), findsOneWidget);
+    expect(find.text('40.0 s'), findsOneWidget);
+  });
+
+  testWidgets('cutting a part shows its handles and the kept length', (
+    tester,
+  ) async {
+    final store = await pump(tester);
+
+    await tester.tap(find.byKey(ClipTrimScreen.cutKey));
+    await tester.pump();
+
+    expect(store.hasCut, isTrue);
+    expect(find.byKey(ClipTrimScreen.cutStartKey), findsOneWidget);
+    expect(find.byKey(ClipTrimScreen.cutEndKey), findsOneWidget);
+    expect(find.text('16.0 s'), findsOneWidget);
+    expect(find.text('Keep the whole moment'), findsOneWidget);
+
+    await tester.tap(find.byKey(ClipTrimScreen.publishKey));
+    await tester.pumpAndSettle();
+    expect(published, [40, 8, 52, 8, 1]);
+  });
+
+  testWidgets('a refusal from Twitch shows Twitch’s reason', (tester) async {
+    answer = const AccountEditResult(
+      AccountEditOutcome.refused,
+      code: 'speed not allowed',
+    );
+    await pump(tester);
+
+    await tester.tap(find.byKey(ClipTrimScreen.publishKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Twitch refused: speed not allowed'), findsOneWidget);
   });
 }

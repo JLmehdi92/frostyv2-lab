@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:onset/apis/twitch_account_gql_service.dart';
 import 'package:onset/apis/twitch_tv_session_interceptor.dart';
+import 'package:onset/models/clip.dart';
 import 'package:onset/models/profile_edit.dart';
 
 const _gql = 'https://gql.twitch.tv/gql';
@@ -102,8 +103,7 @@ void main() {
       final result = await service.publishClip(
         slug: _slug,
         title: '  Clutch ',
-        offset: 12.5,
-        duration: 20,
+        segments: const [(offset: 12.5, duration: 20.0)],
         authToken: 't',
       );
       expect(result.succeeded, isTrue);
@@ -128,6 +128,32 @@ void main() {
       });
     });
 
+    test('a slowed clip with a cut sends both parts at that speed', () async {
+      reply({
+        'data': {
+          'publishClip': {
+            'clip': {'slug': _slug},
+            'error': null,
+          },
+        },
+      });
+      final result = await service.publishClip(
+        slug: _slug,
+        title: 'Slow',
+        segments: const [
+          (offset: 10.0, duration: 4.0),
+          (offset: 20.0, duration: 6.0),
+        ],
+        speed: 0.5,
+        authToken: 't',
+      );
+      expect(result.succeeded, isTrue);
+      expect(input()['segments'], [
+        {'offsetSeconds': 10.0, 'durationSeconds': 4.0, 'speed': 0.5},
+        {'offsetSeconds': 20.0, 'durationSeconds': 6.0, 'speed': 0.5},
+      ]);
+    });
+
     test('Twitch’s error is a refusal', () async {
       reply({
         'data': {
@@ -140,27 +166,41 @@ void main() {
       final result = await service.publishClip(
         slug: _slug,
         title: 'x',
-        offset: 0,
-        duration: 10,
+        segments: const [(offset: 0.0, duration: 10.0)],
         authToken: 't',
       );
       expect(result.outcome, AccountEditOutcome.refused);
+      expect(result.code, 'segment out of range');
     });
 
     test('a moment Twitch would refuse sends nothing', () async {
-      for (final (offset, duration, title) in [
-        (-1.0, 10.0, 'x'),
-        (0.0, 4.9, 'x'),
-        (0.0, 60.1, 'x'),
-        (double.nan, 10.0, 'x'),
-        (0.0, 10.0, '  '),
-        (0.0, 10.0, 'a' * 101),
-      ]) {
+      for (final (segments, speed, title)
+          in <(List<ClipSegment>, double, String)>[
+            ([(offset: -1.0, duration: 10.0)], 1, 'x'),
+            ([(offset: 0.0, duration: 4.9)], 1, 'x'),
+            ([(offset: 0.0, duration: 60.1)], 1, 'x'),
+            ([(offset: double.nan, duration: 10.0)], 1, 'x'),
+            ([(offset: 0.0, duration: 10.0)], 1, '  '),
+            ([(offset: 0.0, duration: 10.0)], 1, 'a' * 101),
+            ([], 1, 'x'),
+            (
+              [(offset: 0.0, duration: 3.0), (offset: 5.0, duration: 0.0)],
+              1,
+              'x',
+            ),
+            (
+              [(offset: 0.0, duration: 40.0), (offset: 50.0, duration: 30.0)],
+              1,
+              'x',
+            ),
+            ([(offset: 0.0, duration: 10.0)], 0, 'x'),
+            ([(offset: 0.0, duration: 10.0)], 1.5, 'x'),
+          ]) {
         final result = await service.publishClip(
           slug: _slug,
           title: title,
-          offset: offset,
-          duration: duration,
+          segments: segments,
+          speed: speed,
           authToken: 't',
         );
         expect(result.outcome, AccountEditOutcome.failed);
@@ -168,8 +208,7 @@ void main() {
       final signedOut = await service.publishClip(
         slug: _slug,
         title: 'x',
-        offset: 0,
-        duration: 10,
+        segments: const [(offset: 0.0, duration: 10.0)],
         authToken: '',
       );
       expect(signedOut.outcome, AccountEditOutcome.signedOut);

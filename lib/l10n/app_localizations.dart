@@ -14649,6 +14649,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open ONSET to install it.'**
   String get updatePushBody;
+
+  /// Clip trim editor: button that removes a part in the middle of the chosen moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut a part'**
+  String get clipTrimCut;
+
+  /// Clip trim editor: button that takes the cut part back.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the whole moment'**
+  String get clipTrimCutRemove;
+
+  /// Clip trim editor: screen-reader label of the handle where the removed part starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut start'**
+  String get clipTrimCutStart;
+
+  /// Clip trim editor: screen-reader label of the handle where the removed part ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut end'**
+  String get clipTrimCutEnd;
+
+  /// Clip trim editor: label above the playback speed choices (slow motion).
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get clipTrimSpeed;
+
+  /// Clip trim editor: one playback speed choice, 1 for normal, below 1 for slow motion.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}×'**
+  String clipTrimSpeedValue({required double speed});
+
+  /// Clip trim editor: shown when Twitch refuses to publish, with Twitch's own message (in English).
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch refused: {reason}'**
+  String clipTrimRefused({required String reason});
 }
 
 class _AppLocalizationsDelegate

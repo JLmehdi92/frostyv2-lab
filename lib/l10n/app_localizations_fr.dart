@@ -11392,4 +11392,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updatePushBody => 'Ouvrez ONSET pour l’installer.';
+
+  @override
+  String get clipTrimCut => 'Couper un passage';
+
+  @override
+  String get clipTrimCutRemove => 'Garder tout le moment';
+
+  @override
+  String get clipTrimCutStart => 'Début de la coupe';
+
+  @override
+  String get clipTrimCutEnd => 'Fin de la coupe';
+
+  @override
+  String get clipTrimSpeed => 'Vitesse';
+
+  @override
+  String clipTrimSpeedValue({required double speed}) {
+    final intl.NumberFormat speedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String speedString = speedNumberFormat.format(speed);
+
+    return '$speedString ×';
+  }
+
+  @override
+  String clipTrimRefused({required String reason}) {
+    return 'Twitch a refusé : $reason';
+  }
 }

@@ -16,6 +16,30 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
     () => super.length,
     name: 'ClipTrimStoreBase.length',
   )).value;
+  Computed<bool>? _$hasCutComputed;
+
+  @override
+  bool get hasCut => (_$hasCutComputed ??= Computed<bool>(
+    () => super.hasCut,
+    name: 'ClipTrimStoreBase.hasCut',
+  )).value;
+  Computed<double>? _$keptComputed;
+
+  @override
+  double get kept => (_$keptComputed ??= Computed<double>(
+    () => super.kept,
+    name: 'ClipTrimStoreBase.kept',
+  )).value;
+  Computed<List<({double duration, double offset})>>? _$segmentsComputed;
+
+  @override
+  List<({double duration, double offset})> get segments =>
+      (_$segmentsComputed ??=
+              Computed<List<({double duration, double offset})>>(
+                () => super.segments,
+                name: 'ClipTrimStoreBase.segments',
+              ))
+          .value;
   Computed<bool>? _$canPublishComputed;
 
   @override
@@ -164,6 +188,86 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
     });
   }
 
+  late final _$_refusalReasonAtom = Atom(
+    name: 'ClipTrimStoreBase._refusalReason',
+    context: context,
+  );
+
+  String? get refusalReason {
+    _$_refusalReasonAtom.reportRead();
+    return super._refusalReason;
+  }
+
+  @override
+  String? get _refusalReason => refusalReason;
+
+  @override
+  set _refusalReason(String? value) {
+    _$_refusalReasonAtom.reportWrite(value, super._refusalReason, () {
+      super._refusalReason = value;
+    });
+  }
+
+  late final _$_speedAtom = Atom(
+    name: 'ClipTrimStoreBase._speed',
+    context: context,
+  );
+
+  double get speed {
+    _$_speedAtom.reportRead();
+    return super._speed;
+  }
+
+  @override
+  double get _speed => speed;
+
+  @override
+  set _speed(double value) {
+    _$_speedAtom.reportWrite(value, super._speed, () {
+      super._speed = value;
+    });
+  }
+
+  late final _$_cutStartAtom = Atom(
+    name: 'ClipTrimStoreBase._cutStart',
+    context: context,
+  );
+
+  double? get cutStart {
+    _$_cutStartAtom.reportRead();
+    return super._cutStart;
+  }
+
+  @override
+  double? get _cutStart => cutStart;
+
+  @override
+  set _cutStart(double? value) {
+    _$_cutStartAtom.reportWrite(value, super._cutStart, () {
+      super._cutStart = value;
+    });
+  }
+
+  late final _$_cutEndAtom = Atom(
+    name: 'ClipTrimStoreBase._cutEnd',
+    context: context,
+  );
+
+  double? get cutEnd {
+    _$_cutEndAtom.reportRead();
+    return super._cutEnd;
+  }
+
+  @override
+  double? get _cutEnd => cutEnd;
+
+  @override
+  set _cutEnd(double? value) {
+    _$_cutEndAtom.reportWrite(value, super._cutEnd, () {
+      super._cutEnd = value;
+    });
+  }
+
   late final _$titleAtom = Atom(
     name: 'ClipTrimStoreBase.title',
     context: context,
@@ -268,10 +372,61 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
   }
 
   @override
+  void setSpeed(double speed) {
+    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
+      name: 'ClipTrimStoreBase.setSpeed',
+    );
+    try {
+      return super.setSpeed(speed);
+    } finally {
+      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void toggleCut() {
+    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
+      name: 'ClipTrimStoreBase.toggleCut',
+    );
+    try {
+      return super.toggleCut();
+    } finally {
+      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setCutStart(double seconds) {
+    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
+      name: 'ClipTrimStoreBase.setCutStart',
+    );
+    try {
+      return super.setCutStart(seconds);
+    } finally {
+      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setCutEnd(double seconds) {
+    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
+      name: 'ClipTrimStoreBase.setCutEnd',
+    );
+    try {
+      return super.setCutEnd(seconds);
+    } finally {
+      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   String toString() {
     return '''
 title: ${title},
 length: ${length},
+hasCut: ${hasCut},
+kept: ${kept},
+segments: ${segments},
 canPublish: ${canPublish}
     ''';
   }
