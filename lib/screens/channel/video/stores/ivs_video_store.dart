@@ -275,6 +275,8 @@ abstract class IvsVideoStoreBase
 
   final Duration backgroundPauseDelay;
 
+  final bool syncsChatDelay;
+
   /// Last time the viewer or the app did something that rebuffers by
   /// itself (pause, resume, picture-in-picture, the mini player, the content
   /// warning, coming back to the app): stalls around it are not the
@@ -354,6 +356,7 @@ abstract class IvsVideoStoreBase
     @visibleForTesting this.backgroundPauseDelay = const Duration(seconds: 1),
     BackgroundAudio? backgroundAudio,
     AudioFocus? audioFocus,
+    this.syncsChatDelay = true,
     @visibleForTesting DateTime Function()? now,
     @visibleForTesting BufferFallback? bufferFallback,
     @visibleForTesting Future<bool?> Function()? isMetered,
@@ -381,7 +384,9 @@ abstract class IvsVideoStoreBase
     _streamService.onWebTokenRejected = authStore.renewTwitchWebToken;
     _startupStopwatch.start();
     if (playerConfig.autoLatency) _autoLatencyStatus = _autoLatency.status;
-    if (settingsStore.autoSyncChatDelay) settingsStore.syncedChatDelay = 0.0;
+    if (syncsChatDelay && settingsStore.autoSyncChatDelay) {
+      settingsStore.syncedChatDelay = 0.0;
+    }
     // Create the native player while the token/usher URL is resolving (they
     // used to run one after the other), then load as soon as both are ready.
     ready = _resolveUrl();
@@ -415,6 +420,7 @@ abstract class IvsVideoStoreBase
       // Nothing left to sync chat with.
       if ((status == IvsPlaybackStatus.offline ||
               status == IvsPlaybackStatus.failed) &&
+          syncsChatDelay &&
           settingsStore.autoSyncChatDelay) {
         settingsStore.syncedChatDelay = 0.0;
       }
@@ -456,6 +462,7 @@ abstract class IvsVideoStoreBase
             settingsStore.backgroundAudio &&
             !_audioNotificationStopped &&
             !_focusSuppressed &&
+            !_silenced &&
             (_status == IvsPlaybackStatus.playing ||
                 _status == IvsPlaybackStatus.reconnecting),
         playing: !_paused,
@@ -486,7 +493,8 @@ abstract class IvsVideoStoreBase
       (_) =>
           (_status == IvsPlaybackStatus.playing ||
               _status == IvsPlaybackStatus.reconnecting) &&
-          !_paused,
+          !_paused &&
+          !_silenced,
       (bool playing) {
         if (playing) {
           // Played again while a call had paused it: the viewer's choice.
@@ -756,11 +764,13 @@ abstract class IvsVideoStoreBase
     unawaited(_jumpToLive(resume: true));
   }
 
-  var _silenced = false;
+  bool get _silenced => _silencedObservable.value;
+
+  final _silencedObservable = Observable(false);
 
   @override
   void setSilenced(bool silenced) {
-    _silenced = silenced;
+    runInAction(() => _silencedObservable.value = silenced);
     unawaited(_invoke('setMuted', {'muted': _muted || silenced}));
   }
 
@@ -1041,7 +1051,7 @@ abstract class IvsVideoStoreBase
         final delay = chatDelayWithHysteresis(ms, _lastChatDelay);
         if (delay == _lastChatDelay) break;
         _lastChatDelay = delay;
-        if (settingsStore.autoSyncChatDelay) {
+        if (syncsChatDelay && settingsStore.autoSyncChatDelay) {
           settingsStore.syncedChatDelay = delay;
         }
         break;

@@ -11347,4 +11347,36 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get multistreamTitle => 'Multi-live';
+
+  @override
+  String get multistreamOpenDetail => 'Regarder jusqu’à 4 lives à la fois';
+
+  @override
+  String get multistreamAdd => 'Ajouter un live';
+
+  @override
+  String multistreamRemove({required String name}) {
+    return 'Retirer $name';
+  }
+
+  @override
+  String multistreamListen({required String name}) {
+    return 'Écouter $name';
+  }
+
+  @override
+  String multistreamHeard({required String name}) {
+    return '$name, avec le son';
+  }
+
+  @override
+  String get multistreamNoneLive =>
+      'Aucune des chaînes que vous suivez n’est en direct pour le moment.';
+
+  @override
+  String get multistreamLoadFailed =>
+      'Impossible de charger les chaînes que vous suivez.';
 }

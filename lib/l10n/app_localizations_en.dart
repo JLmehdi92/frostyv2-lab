@@ -11172,4 +11172,35 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get multistreamTitle => 'Multistream';
+
+  @override
+  String get multistreamOpenDetail => 'Watch up to 4 streams at once';
+
+  @override
+  String get multistreamAdd => 'Add a stream';
+
+  @override
+  String multistreamRemove({required String name}) {
+    return 'Remove $name';
+  }
+
+  @override
+  String multistreamListen({required String name}) {
+    return 'Listen to $name';
+  }
+
+  @override
+  String multistreamHeard({required String name}) {
+    return '$name, with sound';
+  }
+
+  @override
+  String get multistreamNoneLive =>
+      'None of the channels you follow are live right now.';
+
+  @override
+  String get multistreamLoadFailed => 'Couldn’t load the channels you follow.';
 }

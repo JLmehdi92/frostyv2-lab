@@ -2381,5 +2381,13 @@
   "dropsSessionElsewhere": "Twitch compte vos Drops sur {channel}",
   "dropsSessionNone": "Twitch ne compte vos Drops sur aucune chaîne en ce moment",
   "dropsRequirementWatch": "Regarder {minutes}\u00a0min",
-  "dropsRequirementSubs": "{count, plural, one{{count}\u00a0abonnement} other{{count}\u00a0abonnements}}"
+  "dropsRequirementSubs": "{count, plural, one{{count}\u00a0abonnement} other{{count}\u00a0abonnements}}",
+  "multistreamTitle": "Multi-live",
+  "multistreamOpenDetail": "Regarder jusqu’à 4 lives à la fois",
+  "multistreamAdd": "Ajouter un live",
+  "multistreamRemove": "Retirer {name}",
+  "multistreamListen": "Écouter {name}",
+  "multistreamHeard": "{name}, avec le son",
+  "multistreamNoneLive": "Aucune des chaînes que vous suivez n’est en direct pour le moment.",
+  "multistreamLoadFailed": "Impossible de charger les chaînes que vous suivez."
 }

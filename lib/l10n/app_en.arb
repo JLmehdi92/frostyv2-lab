@@ -14136,5 +14136,52 @@
         "example": "1"
       }
     }
+  },
+  "multistreamTitle": "Multistream",
+  "@multistreamTitle": {
+    "description": "Multistream screen: title. Several live streams play at once in a grid."
+  },
+  "multistreamOpenDetail": "Watch up to 4 streams at once",
+  "@multistreamOpenDetail": {
+    "description": "Video settings sheet: second line of the row that opens the multistream screen with this channel."
+  },
+  "multistreamAdd": "Add a stream",
+  "@multistreamAdd": {
+    "description": "Multistream screen: button that adds one of the viewer's followed live channels."
+  },
+  "multistreamRemove": "Remove {name}",
+  "@multistreamRemove": {
+    "description": "Multistream screen: button on a tile that closes that channel's stream.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "multistreamListen": "Listen to {name}",
+  "@multistreamListen": {
+    "description": "Multistream screen: screen-reader label of a silent tile; tapping it gives that stream the sound.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "multistreamHeard": "{name}, with sound",
+  "@multistreamHeard": {
+    "description": "Multistream screen: screen-reader label of the tile whose sound is playing.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "multistreamNoneLive": "None of the channels you follow are live right now.",
+  "@multistreamNoneLive": {
+    "description": "Multistream add sheet: shown when no followed channel can be added."
+  },
+  "multistreamLoadFailed": "Couldn’t load the channels you follow.",
+  "@multistreamLoadFailed": {
+    "description": "Multistream add sheet: shown when the followed live channels failed to load."
   }
 }

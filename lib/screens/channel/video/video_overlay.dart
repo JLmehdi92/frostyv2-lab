@@ -25,6 +25,7 @@ import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
 import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
 import 'package:onset/screens/home/top/categories/category_streams.dart';
+import 'package:onset/screens/multistream/multistream_screen.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/channel_videos.dart';
 import 'package:onset/screens/vod/player_media.dart';
@@ -983,6 +984,17 @@ List<Widget> _playbackRows(
             );
           },
         ),
+      ),
+    if (videoStore case final IvsVideoStore ivs when ivs.streamInfo != null)
+      SheetRow(
+        key: const ValueKey('multistream'),
+        leading: const Icon(Icons.grid_view_rounded, size: 22),
+        label: l.multistreamTitle,
+        detail: l.multistreamOpenDetail,
+        onTap: () {
+          Navigator.pop(context);
+          unawaited(openMultistream(screenContext, ivs.streamInfo!));
+        },
       ),
     Observer(
       builder: (context) => SheetRow(

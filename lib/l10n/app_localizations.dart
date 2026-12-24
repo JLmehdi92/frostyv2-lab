@@ -14577,6 +14577,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} subscription} other{{count} subscriptions}}'**
   String dropsRequirementSubs({required int count});
+
+  /// Multistream screen: title. Several live streams play at once in a grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Multistream'**
+  String get multistreamTitle;
+
+  /// Video settings sheet: second line of the row that opens the multistream screen with this channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch up to 4 streams at once'**
+  String get multistreamOpenDetail;
+
+  /// Multistream screen: button that adds one of the viewer's followed live channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a stream'**
+  String get multistreamAdd;
+
+  /// Multistream screen: button on a tile that closes that channel's stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String multistreamRemove({required String name});
+
+  /// Multistream screen: screen-reader label of a silent tile; tapping it gives that stream the sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to {name}'**
+  String multistreamListen({required String name});
+
+  /// Multistream screen: screen-reader label of the tile whose sound is playing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, with sound'**
+  String multistreamHeard({required String name});
+
+  /// Multistream add sheet: shown when no followed channel can be added.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the channels you follow are live right now.'**
+  String get multistreamNoneLive;
+
+  /// Multistream add sheet: shown when the followed live channels failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the channels you follow.'**
+  String get multistreamLoadFailed;
 }
 
 class _AppLocalizationsDelegate
