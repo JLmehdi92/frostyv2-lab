@@ -13,8 +13,7 @@ import '../../helpers/l10n.dart';
 const _source = ClipSource(
   title: 'What a play',
   url: 'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4',
-  start: 40,
-  length: 20,
+  length: 30,
 );
 
 void main() {
@@ -36,13 +35,10 @@ void main() {
     final store = ClipTrimStore(
       backend: backend,
       loadSource: load ?? () async => _source,
-      publishCut: (title, segments, speed) async {
-        for (final part in segments) {
-          published
-            ..add(part.offset)
-            ..add(part.duration);
-        }
-        published.add(speed);
+      publishCut: (title, offset, duration) async {
+        published
+          ..add(offset)
+          ..add(duration);
         return answer;
       },
     );
@@ -66,51 +62,64 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    backend.durationController.add(const Duration(seconds: 90));
+    backend.durationController.add(const Duration(seconds: 30));
     await tester.pump();
     return store;
   }
 
-  testWidgets('shows the recording, the selection and its length', (
-    tester,
-  ) async {
+  testWidgets('shows the clip, the selection and its length', (tester) async {
     await pump(tester);
 
     expect(find.text('Trim clip'), findsOneWidget);
     expect(find.byKey(const ValueKey('fake-video-false')), findsOneWidget);
-    expect(find.text('20.0 s'), findsOneWidget);
-    expect(find.text('0:40'), findsOneWidget);
-    expect(find.text('1:00'), findsOneWidget);
+    expect(find.text('30.0 s'), findsOneWidget);
+    expect(find.text('0:00'), findsOneWidget);
+    expect(find.text('0:30'), findsOneWidget);
     expect(find.byKey(ClipTrimScreen.startHandleKey), findsOneWidget);
     expect(find.byKey(ClipTrimScreen.endHandleKey), findsOneWidget);
   });
 
-  testWidgets('dragging the end handle shortens the clip', (tester) async {
+  double perSecond(WidgetTester tester) =>
+      (tester.getCenter(find.byKey(ClipTrimScreen.selectionKey)).dx -
+          tester.getTopLeft(find.byKey(ClipTrimScreen.selectionKey)).dx) /
+      15;
+
+  testWidgets('both handles can be grabbed with the whole clip selected', (
+    tester,
+  ) async {
     final store = await pump(tester);
-    final track = tester.getSize(find.byKey(ClipTrimScreen.trackKey)).width;
+    final second = perSecond(tester);
+
+    await tester.drag(
+      find.byKey(ClipTrimScreen.startHandleKey),
+      Offset(second * 4, 0),
+    );
+    await tester.pump();
+    expect(store.start, closeTo(4, 0.5));
 
     await tester.drag(
       find.byKey(ClipTrimScreen.endHandleKey),
-      Offset(-track * 10 / 90, 0),
+      Offset(-second * 10, 0),
     );
     await tester.pump();
-
-    expect(store.end, closeTo(50, 0.5));
+    expect(store.end, closeTo(20, 0.5));
     expect(find.text('${store.length.toStringAsFixed(1)} s'), findsOneWidget);
   });
 
   testWidgets('dragging the selection moves it whole', (tester) async {
     final store = await pump(tester);
-    final track = tester.getSize(find.byKey(ClipTrimScreen.trackKey)).width;
+    final second = perSecond(tester);
+    store.setEnd(10);
+    await tester.pump();
 
     await tester.drag(
       find.byKey(ClipTrimScreen.selectionKey),
-      Offset(track * 9 / 90, 0),
+      Offset(second * 9, 0),
     );
     await tester.pump();
 
-    expect(store.start, closeTo(49, 0.5));
-    expect(store.length, closeTo(20, 0.01));
+    expect(store.start, closeTo(9, 0.5));
+    expect(store.length, closeTo(10, 0.01));
   });
 
   testWidgets('a screen reader trims second by second', (tester) async {
@@ -124,15 +133,53 @@ void main() {
         .properties;
 
     final start = of(ClipTrimScreen.startHandleKey);
-    expect(start.value, '0:40');
+    expect(start.value, '0:00');
     start.onIncrease!();
-    expect(store.start, 41);
+    expect(store.start, 1);
 
     of(ClipTrimScreen.endHandleKey).onDecrease!();
-    expect(store.end, 59);
+    expect(store.end, 29);
+    await tester.pump();
 
     of(ClipTrimScreen.selectionKey).onIncrease!();
-    expect((store.start, store.end), (42.0, 60.0));
+    expect((store.start, store.end), (2.0, 30.0));
+  });
+
+  testWidgets('a screen reader is offered no step past the clip', (
+    tester,
+  ) async {
+    final store = await pump(tester);
+    SemanticsProperties of(Key key) => tester
+        .widget<Semantics>(
+          find
+              .ancestor(of: find.byKey(key), matching: find.byType(Semantics))
+              .first,
+        )
+        .properties;
+
+    expect(of(ClipTrimScreen.startHandleKey).onDecrease, isNull);
+    expect(of(ClipTrimScreen.startHandleKey).onIncrease, isNotNull);
+    expect(of(ClipTrimScreen.endHandleKey).onIncrease, isNull);
+    expect(of(ClipTrimScreen.endHandleKey).increasedValue, '0:30');
+    expect(of(ClipTrimScreen.selectionKey).onIncrease, isNull);
+    expect(of(ClipTrimScreen.selectionKey).onDecrease, isNull);
+
+    store.setEnd(5);
+    await tester.pump();
+    expect(of(ClipTrimScreen.startHandleKey).onIncrease, isNull);
+    expect(of(ClipTrimScreen.endHandleKey).onDecrease, isNull);
+    expect(of(ClipTrimScreen.selectionKey).increasedValue, '0:01 – 0:06');
+  });
+
+  testWidgets('the end reads like the length on a slightly short video', (
+    tester,
+  ) async {
+    await pump(tester);
+    backend.durationController.add(const Duration(milliseconds: 29995));
+    await tester.pump();
+
+    expect(find.text('30.0 s'), findsOneWidget);
+    expect(find.text('0:30'), findsOneWidget);
   });
 
   testWidgets('the handles are easy to grab', (tester) async {
@@ -152,9 +199,9 @@ void main() {
     await tester.tap(find.byKey(ClipTrimScreen.publishKey));
     await tester.pumpAndSettle();
 
-    expect(published, [40, 20, 1]);
+    expect(published, [0, 30]);
     expect(find.byType(ClipTrimScreen), findsNothing);
-    expect(find.text('Your clip was trimmed.'), findsOneWidget);
+    expect(find.text('Your clip was published.'), findsOneWidget);
   });
 
   testWidgets('a refusal stays in the editor and says so', (tester) async {
@@ -171,11 +218,13 @@ void main() {
     );
   });
 
-  testWidgets('no recording, a clear message and no player', (tester) async {
+  testWidgets('no video yet, a clear message and no player', (tester) async {
     await pump(tester, load: () async => throw const ApiException('none'));
 
     expect(
-      find.text('Twitch hasn’t made this clip’s recording available yet.'),
+      find.text(
+        'Couldn’t open this clip. Twitch may still be preparing it: try again in a moment.',
+      ),
       findsOneWidget,
     );
     expect(find.byKey(ClipTrimScreen.trackKey), findsNothing);
@@ -185,7 +234,7 @@ void main() {
     await pump(tester, locale: const Locale('fr'));
 
     expect(find.text('Découper le clip'), findsOneWidget);
-    expect(find.text('20,0\u00a0s'), findsOneWidget);
+    expect(find.text('30,0\u00a0s'), findsOneWidget);
     expect(find.text('Publier'), findsOneWidget);
   });
 
@@ -199,51 +248,17 @@ void main() {
     expect(backend.disposed, isTrue);
   });
 
-  testWidgets('slow motion is one tap away and slows the preview', (
-    tester,
-  ) async {
-    final store = await pump(tester);
-
-    await tester.ensureVisible(find.byKey(ClipTrimScreen.speedKey(0.5)));
-    await tester.tap(find.byKey(ClipTrimScreen.speedKey(0.5)));
-    await tester.pump();
-
-    expect(store.speed, 0.5);
-    expect(backend.calls, contains('rate 0.5'));
-    expect(find.text('0.5×'), findsOneWidget);
-    expect(find.text('40.0 s'), findsOneWidget);
-  });
-
-  testWidgets('cutting a part shows its handles and the kept length', (
-    tester,
-  ) async {
-    final store = await pump(tester);
-
-    await tester.tap(find.byKey(ClipTrimScreen.cutKey));
-    await tester.pump();
-
-    expect(store.hasCut, isTrue);
-    expect(find.byKey(ClipTrimScreen.cutStartKey), findsOneWidget);
-    expect(find.byKey(ClipTrimScreen.cutEndKey), findsOneWidget);
-    expect(find.text('16.0 s'), findsOneWidget);
-    expect(find.text('Keep the whole moment'), findsOneWidget);
-
-    await tester.tap(find.byKey(ClipTrimScreen.publishKey));
-    await tester.pumpAndSettle();
-    expect(published, [40, 8, 52, 8, 1]);
-  });
-
   testWidgets('a refusal from Twitch shows Twitch’s reason', (tester) async {
     answer = const AccountEditResult(
       AccountEditOutcome.refused,
-      code: 'speed not allowed',
+      code: 'not allowed',
     );
     await pump(tester);
 
     await tester.tap(find.byKey(ClipTrimScreen.publishKey));
     await tester.pumpAndSettle();
 
-    expect(find.text('Twitch refused: speed not allowed'), findsOneWidget);
+    expect(find.text('Twitch refused: not allowed'), findsOneWidget);
   });
 
   testWidgets('a clip too old to trim says so plainly', (tester) async {
@@ -281,8 +296,7 @@ void main() {
       final screen = Offset.zero & size;
       for (final key in [
         ClipTrimScreen.trackKey,
-        if (name != 'phone landscape') ClipTrimScreen.speedKey(0.5),
-        if (!name.startsWith('phone')) ClipTrimScreen.publishKey,
+        if (name != 'phone landscape') ClipTrimScreen.publishKey,
       ]) {
         expect(
           screen.contains(tester.getCenter(find.byKey(key))),

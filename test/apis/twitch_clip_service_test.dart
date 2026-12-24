@@ -189,80 +189,68 @@ void main() {
     const slug = 'InexpensiveHotGrouseNerfBlueBlaster--wdg-mRtFp79lgSC';
 
     Map<String, Object?> source({
-      Object? key = 'raw-key',
-      List<Object?>? renditions,
+      Object? length = 18,
+      String url = 'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4',
     }) => {
       'data': {
         'clip': {
+          'id': '1',
           'title': 'What a play',
-          'durationSeconds': 18,
-          'rawMediaKey': key,
+          'durationSeconds': length,
+          'rawMediaKey': 'raw-key',
           'rawMediaRelativeOffset': 44.65,
-        },
-        'rawMedia': {
-          'status': 'CREATED',
-          'renditions':
-              renditions ??
-              [
-                {
-                  'quality': '720',
-                  'frameRate': 30,
-                  'sourceURL':
-                      'https://d1ndex63qxojbr.cloudfront.net/r/720.mp4',
-                },
-                {
-                  'quality': '1080',
-                  'frameRate': 60,
-                  'sourceURL':
-                      'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4',
-                },
-              ],
+          'playbackAccessToken': {'signature': 'sig', 'value': '{}'},
+          'videoQualities': [
+            {
+              'quality': '720',
+              'frameRate': 30,
+              'sourceURL': 'https://d1ndex63qxojbr.cloudfront.net/r/720.mp4',
+            },
+            {'quality': '1080', 'frameRate': 60, 'sourceURL': url},
+          ],
+          'assets': <Object?>[],
         },
       },
     };
 
-    test('reads the clip, then the whole recording it was cut from', () async {
-      reply(source());
+    test(
+      'opens the clip itself, signed, not the recording around it',
+      () async {
+        reply(source());
+
+        final clip = await service.getClipSource(slug);
+
+        expect(clip.title, 'What a play');
+        expect(clip.length, 18);
+        expect(
+          clip.url,
+          signClipUrl(
+            'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4',
+            signature: 'sig',
+            token: '{}',
+          ),
+        );
+        for (final request in requests) {
+          expect((request.data as Map)['query'], isNot(contains('rawMedia')));
+        }
+      },
+    );
+
+    test('a clip Twitch is still making cannot be trimmed yet', () async {
+      reply(source(length: 0));
+
+      await expectLater(
+        service.getClipSource(slug),
+        throwsA(isA<ApiException>()),
+      );
+    });
+
+    test('a video off Twitch is never opened', () async {
+      reply(source(url: 'https://evil.example/a.mp4'));
 
       final clip = await service.getClipSource(slug);
 
-      expect(clip.title, 'What a play');
-      expect(clip.url, 'https://d1ndex63qxojbr.cloudfront.net/r/1080.mp4');
-      expect(clip.start, 44.65);
-      expect(clip.length, 18);
-      expect(requests, hasLength(2));
-      expect((requests.first.data as Map)['variables'], {'slug': slug});
-      expect((requests.last.data as Map)['variables'], {'id': 'raw-key'});
-      expect((requests.last.data as Map)['query'], contains('rawMedia(id:'));
-    });
-
-    test('a clip without its recording cannot be trimmed', () async {
-      reply(source(key: null));
-
-      await expectLater(
-        service.getClipSource(slug),
-        throwsA(isA<ApiException>()),
-      );
-      expect(requests, hasLength(1));
-    });
-
-    test('a recording off Twitch is refused', () async {
-      reply(
-        source(
-          renditions: [
-            {
-              'quality': '1080',
-              'frameRate': 60,
-              'sourceURL': 'https://evil.example/a.mp4',
-            },
-          ],
-        ),
-      );
-
-      await expectLater(
-        service.getClipSource(slug),
-        throwsA(isA<ApiException>()),
-      );
+      expect(clip.url, startsWith('https://d1ndex63qxojbr.cloudfront.net/'));
     });
 
     test('a bad slug never reaches Twitch', () async {

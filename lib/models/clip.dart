@@ -235,19 +235,15 @@ class ClipRendition {
       frameRate > 31 ? '${height}p${frameRate.round()}' : '${height}p';
 }
 
-typedef ClipSegment = ({double offset, double duration});
-
 class ClipSource {
   const ClipSource({
     required this.title,
     required this.url,
-    required this.start,
     required this.length,
   });
 
   final String title;
   final String url;
-  final double start;
   final double length;
 }
 

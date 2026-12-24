@@ -11086,7 +11086,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clipTrimPublish => 'Publier';
 
   @override
-  String get clipTrimPublished => 'Votre clip a été découpé.';
+  String get clipTrimPublished => 'Votre clip a été publié.';
 
   @override
   String get clipTrimFailed =>
@@ -11094,7 +11094,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get clipTrimUnavailable =>
-      'Twitch n’a pas encore rendu l’enregistrement de ce clip disponible.';
+      'Impossible d’ouvrir ce clip. Twitch le prépare peut-être encore : réessayez dans un instant.';
 
   @override
   String get clipTrimStart => 'Début du clip';
@@ -11392,30 +11392,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updatePushBody => 'Ouvrez ONSET pour l’installer.';
-
-  @override
-  String get clipTrimCut => 'Couper un passage';
-
-  @override
-  String get clipTrimCutRemove => 'Garder tout le moment';
-
-  @override
-  String get clipTrimCutStart => 'Début de la coupe';
-
-  @override
-  String get clipTrimCutEnd => 'Fin de la coupe';
-
-  @override
-  String get clipTrimSpeed => 'Vitesse';
-
-  @override
-  String clipTrimSpeedValue({required double speed}) {
-    final intl.NumberFormat speedNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String speedString = speedNumberFormat.format(speed);
-
-    return '$speedString ×';
-  }
 
   @override
   String clipTrimRefused({required String reason}) {

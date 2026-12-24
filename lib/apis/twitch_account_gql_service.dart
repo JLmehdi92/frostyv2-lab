@@ -384,22 +384,17 @@ class TwitchAccountGqlService extends BaseApiClient {
   Future<AccountEditResult<String>> publishClip({
     required String slug,
     required String title,
-    required List<ClipSegment> segments,
-    double speed = 1,
+    required double offset,
+    required double duration,
     required String authToken,
   }) async {
     final text = title.trim();
-    final total = segments.fold(0.0, (sum, part) => sum + part.duration);
     if (!isValidClipSlug(slug) ||
         text.isEmpty ||
         text.length > maxClipTitleLength ||
-        segments.isEmpty ||
-        segments.any(
-          (part) =>
-              !part.offset.isFinite || part.offset < 0 || !(part.duration > 0),
-        ) ||
-        !(total >= minClipSeconds - 0.001 && total <= maxClipSeconds + 0.001) ||
-        !(speed > 0 && speed <= 1)) {
+        !offset.isFinite ||
+        offset < 0 ||
+        !(duration >= minClipSeconds && duration <= maxClipSeconds)) {
       return _failedAtOnce(authToken);
     }
     final result = await _mutate(
@@ -412,12 +407,7 @@ class TwitchAccountGqlService extends BaseApiClient {
           'slug': slug,
           'title': text,
           'segments': [
-            for (final part in segments)
-              {
-                'offsetSeconds': part.offset,
-                'durationSeconds': part.duration,
-                if (speed != 1) 'speed': speed,
-              },
+            {'offsetSeconds': offset, 'durationSeconds': duration},
           ],
         },
       },

@@ -25,20 +25,17 @@ abstract class ClipTrimStoreBase with Store {
   final Future<ClipSource> Function() loadSource;
   final Future<AccountEditResult<String>> Function(
     String title,
-    List<ClipSegment> segments,
-    double speed,
+    double offset,
+    double duration,
   )
   publishCut;
 
   static const _minLength = TwitchAccountGqlService.minClipSeconds;
   static const _maxLength = TwitchAccountGqlService.maxClipSeconds;
-  static const _margin = 1.0;
-  static const speeds = [1.0, 0.75, 0.5, 0.25];
 
   final _subscriptions = <StreamSubscription<Object>>[];
   var _disposed = false;
   var _looping = false;
-  var _skipping = false;
 
   @readonly
   ClipTrimStatus _status = ClipTrimStatus.loading;
@@ -50,7 +47,7 @@ abstract class ClipTrimStoreBase with Store {
   double _end = 0;
 
   @readonly
-  double _recordingLength = 0;
+  double _clipLength = 0;
 
   @readonly
   double _position = 0;
@@ -64,40 +61,11 @@ abstract class ClipTrimStoreBase with Store {
   @readonly
   String? _refusalReason;
 
-  @readonly
-  double _speed = 1;
-
-  @readonly
-  double? _cutStart;
-
-  @readonly
-  double? _cutEnd;
-
   @observable
   String title = '';
 
   @computed
   double get length => _end - _start;
-
-  @computed
-  bool get hasCut => _cutStart != null && _cutEnd != null;
-
-  @computed
-  double get kept => hasCut ? length - (_cutEnd! - _cutStart!) : length;
-
-  @computed
-  double get publishedLength => kept / _speed;
-
-  @computed
-  bool get canCut => hasCut || length >= _minLength + _margin;
-
-  @computed
-  List<ClipSegment> get segments => hasCut
-      ? [
-          (offset: _ms(_start), duration: _ms(_cutStart! - _start)),
-          (offset: _ms(_cutEnd!), duration: _ms(_end - _cutEnd!)),
-        ]
-      : [(offset: _ms(_start), duration: _ms(length))];
 
   @computed
   bool get canPublish {
@@ -121,36 +89,31 @@ abstract class ClipTrimStoreBase with Store {
     if (_disposed) return;
     runInAction(() {
       title = _fit(source.title.trim());
-      _start = source.start;
-      _end = source.start + _clamp(source.length, _minLength, _maxLength);
-      _recordingLength = _end;
+      _end = _clamp(source.length, _minLength, _maxLength);
+      _clipLength = _end;
       _position = _start;
       _status = ClipTrimStatus.ready;
     });
     _subscriptions
       ..add(backend.duration.listen(_onDuration))
       ..add(backend.position.listen(_onPosition))
-      ..add(backend.playing.listen((on) => runInAction(() => _playing = on)));
-    await backend.open(source.url, start: _seconds(_start));
+      ..add(backend.playing.listen((on) => runInAction(() => _playing = on)))
+      ..add(backend.completed.listen(_onCompleted));
+    await backend.open(source.url);
   }
 
   @action
   void _onDuration(Duration duration) {
     final seconds = duration.inMilliseconds / 1000;
-    if (seconds > 0) _recordingLength = math.max(seconds, _end);
+    if (seconds <= 0) return;
+    _clipLength = math.max(seconds, _minLength);
+    _end = math.min(_end, _clipLength);
+    _start = math.min(_start, _end - _minLength);
   }
 
   @action
   void _onPosition(Duration position) {
     _position = position.inMilliseconds / 1000;
-    if (hasCut && _position >= _cutStart! && _position < _cutEnd!) {
-      if (_playing && !_skipping) {
-        _skipping = true;
-        unawaited(backend.seek(_seconds(_cutEnd!)));
-      }
-      return;
-    }
-    _skipping = false;
     if (_position < _end) {
       _looping = false;
     } else if (_playing && !_looping) {
@@ -159,92 +122,53 @@ abstract class ClipTrimStoreBase with Store {
     }
   }
 
+  Future<void> _onCompleted(bool completed) async {
+    if (!completed || _disposed) return;
+    await backend.seek(_seconds(_start));
+    if (!_disposed) await backend.play();
+  }
+
+  ({double min, double max}) get startRange =>
+      (min: math.max(0, _end - _maxLength), max: _end - _minLength);
+
+  ({double min, double max}) get endRange => (
+    min: _start + _minLength,
+    max: math.min(_clipLength, _start + _maxLength),
+  );
+
   @action
   void setStart(double seconds) {
-    _start = _clamp(seconds, math.max(0, _end - _maxLength), _end - _minLength);
-    _keepCut();
+    _start = _clamp(seconds, startRange.min, startRange.max);
     _showFrame(_start);
   }
 
   @action
   void setEnd(double seconds) {
-    _end = _clamp(
-      seconds,
-      _start + _minLength,
-      math.min(_recordingLength, _start + _maxLength),
-    );
-    _keepCut();
+    _end = _clamp(seconds, endRange.min, endRange.max);
     _showFrame(_end);
   }
 
   @action
   void shift(double seconds) {
     final length = this.length;
-    final from = _start;
-    _start = _clamp(_start + seconds, 0, _recordingLength - length);
-    _end = _start + length;
-    if (hasCut) {
-      _cutStart = _cutStart! + _start - from;
-      _cutEnd = _cutEnd! + _start - from;
-    }
+    final to = _clamp(_start + seconds, 0, _clipLength - length);
+    if (to == _start) return;
+    _start = to;
+    _end = to + length;
     unawaited(backend.seek(_seconds(_start)));
-  }
-
-  @action
-  void setSpeed(double speed) {
-    _speed = speed;
-    unawaited(backend.setRate(speed));
-  }
-
-  @action
-  void toggleCut() {
-    if (hasCut) {
-      _cutStart = _cutEnd = null;
-      return;
-    }
-    final cut = math.min(length * 0.2, length - _minLength);
-    if (cut < _margin) return;
-    _cutStart = _start + (length - cut) / 2;
-    _cutEnd = _cutStart! + cut;
-  }
-
-  @action
-  void setCutStart(double seconds) {
-    if (!hasCut) return;
-    _cutStart = _clamp(
-      seconds,
-      math.max(_start + _margin, _cutEnd! - (length - _minLength)),
-      _cutEnd! - _margin,
-    );
-    _showFrame(_cutStart!);
-  }
-
-  @action
-  void setCutEnd(double seconds) {
-    if (!hasCut) return;
-    _cutEnd = _clamp(
-      seconds,
-      _cutStart! + _margin,
-      math.min(_end - _margin, _cutStart! + (length - _minLength)),
-    );
-    _showFrame(_cutEnd!);
-  }
-
-  void _keepCut() {
-    if (!hasCut) return;
-    if (_cutStart! < _start + _margin ||
-        _cutEnd! > _end - _margin ||
-        kept < _minLength) {
-      _cutStart = _cutEnd = null;
-    }
   }
 
   void _showFrame(double seconds) {
     if (_playing) unawaited(backend.pause());
+    _position = seconds;
     unawaited(backend.seek(_seconds(seconds)));
   }
 
-  Future<void> togglePlay() => _playing ? backend.pause() : backend.play();
+  Future<void> togglePlay() async {
+    if (_playing) return backend.pause();
+    if (_position >= _end - 0.1) await backend.seek(_seconds(_start));
+    if (!_disposed) await backend.play();
+  }
 
   @action
   Future<void> publish() async {
@@ -254,7 +178,7 @@ abstract class ClipTrimStoreBase with Store {
     _refusalReason = null;
     AccountEditResult<String> result;
     try {
-      result = await publishCut(title.trim(), segments, _speed);
+      result = await publishCut(title.trim(), _ms(_start), _ms(length));
     } catch (_) {
       result = const AccountEditResult.failed();
     }

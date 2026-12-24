@@ -13796,17 +13796,17 @@
   "@clipTrimPublish": {
     "description": "Clip trim editor: button that saves the trimmed clip on Twitch."
   },
-  "clipTrimPublished": "Your clip was trimmed.",
+  "clipTrimPublished": "Your clip was published.",
   "@clipTrimPublished": {
-    "description": "Clip trim editor: snackbar after Twitch saved the trim."
+    "description": "Clip trim editor: snackbar after Twitch saved the clip."
   },
   "clipTrimFailed": "Twitch couldn’t save the trim. Try again.",
   "@clipTrimFailed": {
     "description": "Clip trim editor: snackbar when Twitch refused or failed to save the trim."
   },
-  "clipTrimUnavailable": "Twitch hasn’t made this clip’s recording available yet.",
+  "clipTrimUnavailable": "Couldn’t open this clip. Twitch may still be preparing it: try again in a moment.",
   "@clipTrimUnavailable": {
-    "description": "Clip trim editor: shown when Twitch gives no full recording to trim."
+    "description": "Clip trim editor: shown when the clip could not be opened: still being made, deleted, or no network."
   },
   "clipTrimStart": "Clip start",
   "@clipTrimStart": {
@@ -14203,37 +14203,6 @@
   "updatePushBody": "Open ONSET to install it.",
   "@updatePushBody": {
     "description": "Notification text under updatePushTitle."
-  },
-  "clipTrimCut": "Cut a part",
-  "@clipTrimCut": {
-    "description": "Clip trim editor: button that removes a part in the middle of the chosen moment."
-  },
-  "clipTrimCutRemove": "Keep the whole moment",
-  "@clipTrimCutRemove": {
-    "description": "Clip trim editor: button that takes the cut part back."
-  },
-  "clipTrimCutStart": "Cut start",
-  "@clipTrimCutStart": {
-    "description": "Clip trim editor: screen-reader label of the handle where the removed part starts."
-  },
-  "clipTrimCutEnd": "Cut end",
-  "@clipTrimCutEnd": {
-    "description": "Clip trim editor: screen-reader label of the handle where the removed part ends."
-  },
-  "clipTrimSpeed": "Speed",
-  "@clipTrimSpeed": {
-    "description": "Clip trim editor: label above the playback speed choices (slow motion)."
-  },
-  "clipTrimSpeedValue": "{speed}×",
-  "@clipTrimSpeedValue": {
-    "description": "Clip trim editor: one playback speed choice, 1 for normal, below 1 for slow motion.",
-    "placeholders": {
-      "speed": {
-        "type": "double",
-        "example": "0.5",
-        "format": "decimalPattern"
-      }
-    }
   },
   "clipTrimRefused": "Twitch refused: {reason}",
   "@clipTrimRefused": {

@@ -16,44 +16,6 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
     () => super.length,
     name: 'ClipTrimStoreBase.length',
   )).value;
-  Computed<bool>? _$hasCutComputed;
-
-  @override
-  bool get hasCut => (_$hasCutComputed ??= Computed<bool>(
-    () => super.hasCut,
-    name: 'ClipTrimStoreBase.hasCut',
-  )).value;
-  Computed<double>? _$keptComputed;
-
-  @override
-  double get kept => (_$keptComputed ??= Computed<double>(
-    () => super.kept,
-    name: 'ClipTrimStoreBase.kept',
-  )).value;
-  Computed<double>? _$publishedLengthComputed;
-
-  @override
-  double get publishedLength => (_$publishedLengthComputed ??= Computed<double>(
-    () => super.publishedLength,
-    name: 'ClipTrimStoreBase.publishedLength',
-  )).value;
-  Computed<bool>? _$canCutComputed;
-
-  @override
-  bool get canCut => (_$canCutComputed ??= Computed<bool>(
-    () => super.canCut,
-    name: 'ClipTrimStoreBase.canCut',
-  )).value;
-  Computed<List<({double duration, double offset})>>? _$segmentsComputed;
-
-  @override
-  List<({double duration, double offset})> get segments =>
-      (_$segmentsComputed ??=
-              Computed<List<({double duration, double offset})>>(
-                () => super.segments,
-                name: 'ClipTrimStoreBase.segments',
-              ))
-          .value;
   Computed<bool>? _$canPublishComputed;
 
   @override
@@ -122,23 +84,23 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
     });
   }
 
-  late final _$_recordingLengthAtom = Atom(
-    name: 'ClipTrimStoreBase._recordingLength',
+  late final _$_clipLengthAtom = Atom(
+    name: 'ClipTrimStoreBase._clipLength',
     context: context,
   );
 
-  double get recordingLength {
-    _$_recordingLengthAtom.reportRead();
-    return super._recordingLength;
+  double get clipLength {
+    _$_clipLengthAtom.reportRead();
+    return super._clipLength;
   }
 
   @override
-  double get _recordingLength => recordingLength;
+  double get _clipLength => clipLength;
 
   @override
-  set _recordingLength(double value) {
-    _$_recordingLengthAtom.reportWrite(value, super._recordingLength, () {
-      super._recordingLength = value;
+  set _clipLength(double value) {
+    _$_clipLengthAtom.reportWrite(value, super._clipLength, () {
+      super._clipLength = value;
     });
   }
 
@@ -219,66 +181,6 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
   set _refusalReason(String? value) {
     _$_refusalReasonAtom.reportWrite(value, super._refusalReason, () {
       super._refusalReason = value;
-    });
-  }
-
-  late final _$_speedAtom = Atom(
-    name: 'ClipTrimStoreBase._speed',
-    context: context,
-  );
-
-  double get speed {
-    _$_speedAtom.reportRead();
-    return super._speed;
-  }
-
-  @override
-  double get _speed => speed;
-
-  @override
-  set _speed(double value) {
-    _$_speedAtom.reportWrite(value, super._speed, () {
-      super._speed = value;
-    });
-  }
-
-  late final _$_cutStartAtom = Atom(
-    name: 'ClipTrimStoreBase._cutStart',
-    context: context,
-  );
-
-  double? get cutStart {
-    _$_cutStartAtom.reportRead();
-    return super._cutStart;
-  }
-
-  @override
-  double? get _cutStart => cutStart;
-
-  @override
-  set _cutStart(double? value) {
-    _$_cutStartAtom.reportWrite(value, super._cutStart, () {
-      super._cutStart = value;
-    });
-  }
-
-  late final _$_cutEndAtom = Atom(
-    name: 'ClipTrimStoreBase._cutEnd',
-    context: context,
-  );
-
-  double? get cutEnd {
-    _$_cutEndAtom.reportRead();
-    return super._cutEnd;
-  }
-
-  @override
-  double? get _cutEnd => cutEnd;
-
-  @override
-  set _cutEnd(double? value) {
-    _$_cutEndAtom.reportWrite(value, super._cutEnd, () {
-      super._cutEnd = value;
     });
   }
 
@@ -386,63 +288,10 @@ mixin _$ClipTrimStore on ClipTrimStoreBase, Store {
   }
 
   @override
-  void setSpeed(double speed) {
-    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
-      name: 'ClipTrimStoreBase.setSpeed',
-    );
-    try {
-      return super.setSpeed(speed);
-    } finally {
-      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void toggleCut() {
-    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
-      name: 'ClipTrimStoreBase.toggleCut',
-    );
-    try {
-      return super.toggleCut();
-    } finally {
-      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void setCutStart(double seconds) {
-    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
-      name: 'ClipTrimStoreBase.setCutStart',
-    );
-    try {
-      return super.setCutStart(seconds);
-    } finally {
-      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void setCutEnd(double seconds) {
-    final _$actionInfo = _$ClipTrimStoreBaseActionController.startAction(
-      name: 'ClipTrimStoreBase.setCutEnd',
-    );
-    try {
-      return super.setCutEnd(seconds);
-    } finally {
-      _$ClipTrimStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   String toString() {
     return '''
 title: ${title},
 length: ${length},
-hasCut: ${hasCut},
-kept: ${kept},
-publishedLength: ${publishedLength},
-canCut: ${canCut},
-segments: ${segments},
 canPublish: ${canPublish}
     ''';
   }

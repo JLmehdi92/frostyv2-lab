@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -27,11 +28,11 @@ Future<bool> openClipTrim(
         store: ClipTrimStore(
           backend: MediaKitClipBackend(),
           loadSource: () => clips.getClipSource(slug),
-          publishCut: (title, segments, speed) => account.publishClip(
+          publishCut: (title, offset, duration) => account.publishClip(
             slug: slug,
             title: title,
-            segments: segments,
-            speed: speed,
+            offset: offset,
+            duration: duration,
             authToken: authToken,
           ),
         ),
@@ -50,11 +51,6 @@ class ClipTrimScreen extends StatefulWidget {
   static const startHandleKey = ValueKey('clip-trim-start');
   static const endHandleKey = ValueKey('clip-trim-end');
   static const selectionKey = ValueKey('clip-trim-selection');
-  static const cutKey = ValueKey('clip-trim-cut');
-  static const cutStartKey = ValueKey('clip-trim-cut-start');
-  static const cutEndKey = ValueKey('clip-trim-cut-end');
-  static ValueKey<String> speedKey(double speed) =>
-      ValueKey('clip-trim-speed-$speed');
   static const publishKey = ValueKey('clip-trim-publish');
 
   @override
@@ -143,14 +139,14 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
                     Row(
                       children: [
                         Text(
-                          formatVodTime(_duration(store.start)),
+                          _time(store.start),
                           style: SheetText.body.copyWith(
                             color: colors.secondary,
                           ),
                         ),
                         Expanded(
                           child: Text(
-                            l.clipTrimLength(seconds: store.publishedLength),
+                            l.clipTrimLength(seconds: store.length),
                             textAlign: TextAlign.center,
                             style: SheetText.body.copyWith(
                               color: colors.text,
@@ -159,7 +155,7 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
                           ),
                         ),
                         Text(
-                          formatVodTime(_duration(store.end)),
+                          _time(store.end),
                           style: SheetText.body.copyWith(
                             color: colors.secondary,
                           ),
@@ -170,44 +166,6 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
                     _TrimTrack(store: store),
                   ];
                   final options = <Widget>[
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: SheetButton(
-                        key: ClipTrimScreen.cutKey,
-                        label: store.hasCut
-                            ? l.clipTrimCutRemove
-                            : l.clipTrimCut,
-                        tone: SheetButtonTone.text,
-                        icon: Icon(
-                          store.hasCut
-                              ? Icons.undo_rounded
-                              : Icons.content_cut_rounded,
-                          size: 18,
-                        ),
-                        onPressed: store.canCut ? store.toggleCut : null,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SheetSectionLabel(
-                      l.clipTrimSpeed,
-                      padding: EdgeInsets.zero,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final speed in ClipTrimStoreBase.speeds)
-                          SheetChoicePill(
-                            key: ClipTrimScreen.speedKey(speed),
-                            label: l.clipTrimSpeedValue(speed: speed),
-                            selected: store.speed == speed,
-                            large: true,
-                            onSelected: () => store.setSpeed(speed),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
                     SheetTextField(
                       controller: _title,
                       label: l.clipTrimTitleLabel,
@@ -280,8 +238,8 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
   }
 }
 
-Duration _duration(double seconds) =>
-    Duration(milliseconds: (seconds * 1000).round());
+String _time(double seconds) =>
+    formatVodTime(Duration(seconds: seconds.round()));
 
 class _Preview extends StatelessWidget {
   const _Preview({required this.store});
@@ -333,6 +291,7 @@ class _TrimTrack extends StatelessWidget {
 
   static const _height = 56.0;
   static const _handle = 44.0;
+  static const _step = 0.5;
 
   @override
   Widget build(BuildContext context) {
@@ -344,11 +303,10 @@ class _TrimTrack extends StatelessWidget {
         final width = constraints.maxWidth;
         return Observer(
           builder: (context) {
-            final total = store.recordingLength <= 0
-                ? 1.0
-                : store.recordingLength;
-            double x(double seconds) => seconds / total * width;
-            double seconds(double dx) => dx / width * total;
+            final total = store.clipLength <= 0 ? 1.0 : store.clipLength;
+            final span = width - _handle * 2;
+            double x(double seconds) => _handle + seconds / total * span;
+            double seconds(double dx) => dx / span * total;
             final left = x(store.start);
             final right = x(store.end);
             final playhead = x(store.position.clamp(store.start, store.end));
@@ -361,13 +319,12 @@ class _TrimTrack extends StatelessWidget {
               }
             }
 
-            String time(double seconds) => formatVodTime(_duration(seconds));
-
             Widget handle(
               Key key,
               String label,
               double Function() read,
               void Function(double to) moveTo, {
+              required ({double min, double max}) range,
               required bool barOnRight,
             }) {
               final at = read();
@@ -380,11 +337,15 @@ class _TrimTrack extends StatelessWidget {
                 child: Semantics(
                   label: label,
                   slider: true,
-                  value: time(at),
-                  increasedValue: time(at + 1),
-                  decreasedValue: time(at - 1),
-                  onIncrease: () => moveTo(at + 1),
-                  onDecrease: () => moveTo(at - 1),
+                  value: _time(at),
+                  increasedValue: _time(math.min(at + 1, range.max)),
+                  decreasedValue: _time(math.max(at - 1, range.min)),
+                  onIncrease: range.max - at >= _step
+                      ? () => moveTo(at + 1)
+                      : null,
+                  onDecrease: at - range.min >= _step
+                      ? () => moveTo(at - 1)
+                      : null,
                   child: GestureDetector(
                     key: key,
                     behavior: HitTestBehavior.opaque,
@@ -413,6 +374,10 @@ class _TrimTrack extends StatelessWidget {
               );
             }
 
+            final roomAfter = store.clipLength - store.end;
+            String moment(double by) =>
+                '${_time(store.start + by)} – ${_time(store.end + by)}';
+
             return SizedBox(
               key: ClipTrimScreen.trackKey,
               height: _height,
@@ -420,6 +385,8 @@ class _TrimTrack extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(
+                    left: _handle,
+                    right: _handle,
                     top: 8,
                     bottom: 8,
                     child: DecoratedBox(
@@ -436,13 +403,15 @@ class _TrimTrack extends StatelessWidget {
                     bottom: 8,
                     child: Semantics(
                       label: l.clipTrimSelection,
-                      value: '${time(store.start)} – ${time(store.end)}',
-                      increasedValue:
-                          '${time(store.start + 1)} – ${time(store.end + 1)}',
-                      decreasedValue:
-                          '${time(store.start - 1)} – ${time(store.end - 1)}',
-                      onIncrease: () => store.shift(1),
-                      onDecrease: () => store.shift(-1),
+                      value: moment(0),
+                      increasedValue: moment(math.min(1, roomAfter)),
+                      decreasedValue: moment(-math.min(1.0, store.start)),
+                      onIncrease: roomAfter >= _step
+                          ? () => store.shift(1)
+                          : null,
+                      onDecrease: store.start >= _step
+                          ? () => store.shift(-1)
+                          : null,
                       child: GestureDetector(
                         key: ClipTrimScreen.selectionKey,
                         behavior: HitTestBehavior.opaque,
@@ -468,23 +437,12 @@ class _TrimTrack extends StatelessWidget {
                       child: ColoredBox(color: Colors.white),
                     ),
                   ),
-                  if (store.hasCut)
-                    Positioned(
-                      left: x(store.cutStart!),
-                      width: x(store.cutEnd!) - x(store.cutStart!),
-                      top: 8,
-                      bottom: 8,
-                      child: IgnorePointer(
-                        child: ColoredBox(
-                          color: Colors.black.withValues(alpha: 0.55),
-                        ),
-                      ),
-                    ),
                   handle(
                     ClipTrimScreen.startHandleKey,
                     l.clipTrimStart,
                     () => store.start,
                     store.setStart,
+                    range: store.startRange,
                     barOnRight: true,
                   ),
                   handle(
@@ -492,24 +450,9 @@ class _TrimTrack extends StatelessWidget {
                     l.clipTrimEnd,
                     () => store.end,
                     store.setEnd,
+                    range: store.endRange,
                     barOnRight: false,
                   ),
-                  if (store.hasCut) ...[
-                    handle(
-                      ClipTrimScreen.cutStartKey,
-                      l.clipTrimCutStart,
-                      () => store.cutStart!,
-                      store.setCutStart,
-                      barOnRight: true,
-                    ),
-                    handle(
-                      ClipTrimScreen.cutEndKey,
-                      l.clipTrimCutEnd,
-                      () => store.cutEnd!,
-                      store.setCutEnd,
-                      barOnRight: false,
-                    ),
-                  ],
                 ],
               ),
             );

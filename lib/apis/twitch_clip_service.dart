@@ -89,11 +89,7 @@ class TwitchClipService extends BaseApiClient {
 
   static const _sourceQuery =
       'query ClipSource(\$slug: ID!) { clip(slug: \$slug) { title '
-      'durationSeconds rawMediaKey rawMediaRelativeOffset } }';
-
-  static const _rawMediaQuery =
-      'query ClipRawMedia(\$id: ID!) { rawMedia(id: \$id) { status '
-      'renditions { quality frameRate sourceURL } } }';
+      'durationSeconds } }';
 
   static const _clipExtrasQuery =
       'query ClipExtras(\$slug: ID!) { clip(slug: \$slug) { id '
@@ -444,28 +440,15 @@ class TwitchClipService extends BaseApiClient {
     final data = await _gql('ClipSource', _sourceQuery, {'slug': slug});
     final clip = data['clip'];
     if (clip is! Map) throw const NotFoundException('Clip not found');
-    final key = clip['rawMediaKey'];
-    final start = clip['rawMediaRelativeOffset'];
     final length = clip['durationSeconds'];
-    if (key is! String || key.isEmpty || start is! num || length is! num) {
-      throw const ApiException('No recording for this clip');
+    if (length is! num || length <= 0) {
+      throw const ApiException('Twitch is still making this clip');
     }
-    final raw = (await _gql('ClipRawMedia', _rawMediaQuery, {
-      'id': key,
-    }))['rawMedia'];
-    final renditions = _renditions(
-      raw is Map && raw['renditions'] is List
-          ? raw['renditions'] as List
-          : const [],
-    );
-    if (renditions.isEmpty) {
-      throw const ApiException('No playable recording for this clip');
-    }
+    final playback = await getClipPlayback(slug);
     final title = clip['title'];
     return ClipSource(
       title: title is String ? title : '',
-      url: renditions.first.url,
-      start: start.toDouble(),
+      url: playback.signedUrl(playback.renditions.first),
       length: length.toDouble(),
     );
   }

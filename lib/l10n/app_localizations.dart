@@ -14260,10 +14260,10 @@ abstract class AppLocalizations {
   /// **'Publish'**
   String get clipTrimPublish;
 
-  /// Clip trim editor: snackbar after Twitch saved the trim.
+  /// Clip trim editor: snackbar after Twitch saved the clip.
   ///
   /// In en, this message translates to:
-  /// **'Your clip was trimmed.'**
+  /// **'Your clip was published.'**
   String get clipTrimPublished;
 
   /// Clip trim editor: snackbar when Twitch refused or failed to save the trim.
@@ -14272,10 +14272,10 @@ abstract class AppLocalizations {
   /// **'Twitch couldn’t save the trim. Try again.'**
   String get clipTrimFailed;
 
-  /// Clip trim editor: shown when Twitch gives no full recording to trim.
+  /// Clip trim editor: shown when the clip could not be opened: still being made, deleted, or no network.
   ///
   /// In en, this message translates to:
-  /// **'Twitch hasn’t made this clip’s recording available yet.'**
+  /// **'Couldn’t open this clip. Twitch may still be preparing it: try again in a moment.'**
   String get clipTrimUnavailable;
 
   /// Clip trim editor: screen-reader label of the start handle.
@@ -14649,42 +14649,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open ONSET to install it.'**
   String get updatePushBody;
-
-  /// Clip trim editor: button that removes a part in the middle of the chosen moment.
-  ///
-  /// In en, this message translates to:
-  /// **'Cut a part'**
-  String get clipTrimCut;
-
-  /// Clip trim editor: button that takes the cut part back.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep the whole moment'**
-  String get clipTrimCutRemove;
-
-  /// Clip trim editor: screen-reader label of the handle where the removed part starts.
-  ///
-  /// In en, this message translates to:
-  /// **'Cut start'**
-  String get clipTrimCutStart;
-
-  /// Clip trim editor: screen-reader label of the handle where the removed part ends.
-  ///
-  /// In en, this message translates to:
-  /// **'Cut end'**
-  String get clipTrimCutEnd;
-
-  /// Clip trim editor: label above the playback speed choices (slow motion).
-  ///
-  /// In en, this message translates to:
-  /// **'Speed'**
-  String get clipTrimSpeed;
-
-  /// Clip trim editor: one playback speed choice, 1 for normal, below 1 for slow motion.
-  ///
-  /// In en, this message translates to:
-  /// **'{speed}×'**
-  String clipTrimSpeedValue({required double speed});
 
   /// Clip trim editor: shown when Twitch refuses to publish, with Twitch's own message (in English).
   ///
