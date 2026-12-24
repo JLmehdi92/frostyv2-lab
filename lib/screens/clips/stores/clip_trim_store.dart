@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:mobx/mobx.dart';
 import 'package:onset/apis/twitch_account_gql_service.dart';
 import 'package:onset/models/clip.dart';
@@ -99,8 +100,12 @@ abstract class ClipTrimStoreBase with Store {
       : [(offset: _ms(_start), duration: _ms(length))];
 
   @computed
-  bool get canPublish =>
-      _status == ClipTrimStatus.ready && title.trim().isNotEmpty;
+  bool get canPublish {
+    final text = title.trim();
+    return _status == ClipTrimStatus.ready &&
+        text.isNotEmpty &&
+        text.length <= TwitchAccountGqlService.maxClipTitleLength;
+  }
 
   @action
   Future<void> load() async {
@@ -115,7 +120,7 @@ abstract class ClipTrimStoreBase with Store {
     }
     if (_disposed) return;
     runInAction(() {
-      title = source.title;
+      title = _fit(source.title.trim());
       _start = source.start;
       _end = source.start + _clamp(source.length, _minLength, _maxLength);
       _recordingLength = _end;
@@ -270,6 +275,14 @@ abstract class ClipTrimStoreBase with Store {
       unawaited(subscription.cancel());
     }
     await backend.dispose();
+  }
+
+  static String _fit(String text) {
+    var kept = text.characters;
+    while (kept.string.length > TwitchAccountGqlService.maxClipTitleLength) {
+      kept = kept.skipLast(1);
+    }
+    return kept.string.trimRight();
   }
 
   static double _clamp(num value, num lower, num upper) =>

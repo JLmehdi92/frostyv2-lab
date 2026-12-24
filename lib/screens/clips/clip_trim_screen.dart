@@ -10,6 +10,7 @@ import 'package:onset/l10n/l10n.dart';
 import 'package:onset/screens/clips/clip_media_backend.dart';
 import 'package:onset/screens/clips/stores/clip_trim_store.dart';
 import 'package:onset/screens/vod/vod_time.dart';
+import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 
 Future<bool> openClipTrim(
@@ -98,6 +99,8 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
           content: Text(
             published
                 ? l.clipTrimPublished
+                : reason == 'EDITING_WINDOW_EXPIRED'
+                ? l.clipTrimTooOld
                 : reason != null
                 ? l.clipTrimRefused(reason: reason)
                 : l.clipTrimFailed,
@@ -129,84 +132,142 @@ class _ClipTrimScreenState extends State<ClipTrimScreen> {
             ),
           ),
           _ => SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                _Preview(store: store),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Text(
-                      formatVodTime(_duration(store.start)),
-                      style: SheetText.body.copyWith(color: colors.secondary),
+            child: LayoutBuilder(
+              builder: (context, box) => Observer(
+                builder: (context) {
+                  final timeline = <Widget>[
+                    Row(
+                      children: [
+                        Text(
+                          formatVodTime(_duration(store.start)),
+                          style: SheetText.body.copyWith(
+                            color: colors.secondary,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            l.clipTrimLength(seconds: store.publishedLength),
+                            textAlign: TextAlign.center,
+                            style: SheetText.body.copyWith(
+                              color: colors.text,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          formatVodTime(_duration(store.end)),
+                          style: SheetText.body.copyWith(
+                            color: colors.secondary,
+                          ),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: Text(
-                        l.clipTrimLength(seconds: store.publishedLength),
-                        textAlign: TextAlign.center,
-                        style: SheetText.body.copyWith(
-                          color: colors.text,
-                          fontWeight: FontWeight.w700,
+                    const SizedBox(height: 8),
+                    _TrimTrack(store: store),
+                  ];
+                  final options = <Widget>[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SheetButton(
+                        key: ClipTrimScreen.cutKey,
+                        label: store.hasCut
+                            ? l.clipTrimCutRemove
+                            : l.clipTrimCut,
+                        tone: SheetButtonTone.text,
+                        icon: Icon(
+                          store.hasCut
+                              ? Icons.undo_rounded
+                              : Icons.content_cut_rounded,
+                          size: 18,
+                        ),
+                        onPressed: store.canCut ? store.toggleCut : null,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SheetSectionLabel(
+                      l.clipTrimSpeed,
+                      padding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final speed in ClipTrimStoreBase.speeds)
+                          SheetChoicePill(
+                            key: ClipTrimScreen.speedKey(speed),
+                            label: l.clipTrimSpeedValue(speed: speed),
+                            selected: store.speed == speed,
+                            large: true,
+                            onSelected: () => store.setSpeed(speed),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    SheetTextField(
+                      controller: _title,
+                      label: l.clipTrimTitleLabel,
+                      maxLength: TwitchAccountGqlService.maxClipTitleLength,
+                      counter: true,
+                    ),
+                    const SizedBox(height: 20),
+                    SheetButton(
+                      key: ClipTrimScreen.publishKey,
+                      label: l.clipTrimPublish,
+                      large: true,
+                      expand: true,
+                      onPressed: store.canPublish ? _publish : null,
+                    ),
+                  ];
+                  final screen = MediaQuery.sizeOf(context);
+                  if (isLargeScreenSize(screen) &&
+                      screen.width > screen.height) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(child: _Preview(store: store)),
+                                const SizedBox(height: 16),
+                                ...timeline,
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: (box.maxWidth * 0.36).clamp(320.0, 440.0),
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 16, 24),
+                            children: options,
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: box.maxHeight * 0.42,
+                        ),
+                        child: Center(
+                          heightFactor: 1,
+                          child: _Preview(store: store),
                         ),
                       ),
-                    ),
-                    Text(
-                      formatVodTime(_duration(store.end)),
-                      style: SheetText.body.copyWith(color: colors.secondary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                _TrimTrack(store: store),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SheetButton(
-                    key: ClipTrimScreen.cutKey,
-                    label: store.hasCut ? l.clipTrimCutRemove : l.clipTrimCut,
-                    tone: SheetButtonTone.text,
-                    icon: Icon(
-                      store.hasCut
-                          ? Icons.undo_rounded
-                          : Icons.content_cut_rounded,
-                      size: 18,
-                    ),
-                    onPressed: store.canCut ? store.toggleCut : null,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SheetSectionLabel(l.clipTrimSpeed, padding: EdgeInsets.zero),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final speed in ClipTrimStoreBase.speeds)
-                      SheetChoicePill(
-                        key: ClipTrimScreen.speedKey(speed),
-                        label: l.clipTrimSpeedValue(speed: speed),
-                        selected: store.speed == speed,
-                        large: true,
-                        onSelected: () => store.setSpeed(speed),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                SheetTextField(
-                  controller: _title,
-                  label: l.clipTrimTitleLabel,
-                  maxLength: TwitchAccountGqlService.maxClipTitleLength,
-                  counter: true,
-                ),
-                const SizedBox(height: 20),
-                SheetButton(
-                  key: ClipTrimScreen.publishKey,
-                  label: l.clipTrimPublish,
-                  large: true,
-                  expand: true,
-                  onPressed: store.canPublish ? _publish : null,
-                ),
-              ],
+                      const SizedBox(height: 16),
+                      ...timeline,
+                      const SizedBox(height: 12),
+                      ...options,
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         },

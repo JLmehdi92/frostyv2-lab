@@ -370,4 +370,37 @@ void main() {
     }
     expect(trim.kept, greaterThanOrEqualTo(4.999));
   });
+
+  test('a live title too long for Twitch is shortened to fit', () async {
+    final trim = store(
+      load: () async => ClipSource(
+        title: 'A' * 140,
+        url: 'https://d1ndex63qxojbr.cloudfront.net/r/a.mp4',
+        start: 0,
+        length: 20,
+      ),
+    );
+    await trim.load();
+
+    expect(trim.title.length, 100);
+    expect(trim.canPublish, isTrue);
+    trim.title = 'B' * 101;
+    expect(trim.canPublish, isFalse);
+  });
+
+  test('a title with emoji is shortened without breaking one and fits '
+      'Twitch\'s limit', () async {
+    final trim = store(
+      load: () async => ClipSource(
+        title: '😀' * 120,
+        url: 'https://d1ndex63qxojbr.cloudfront.net/r/a.mp4',
+        start: 0,
+        length: 20,
+      ),
+    );
+    await trim.load();
+
+    expect(trim.title, '😀' * 50);
+    expect(trim.canPublish, isTrue);
+  });
 }

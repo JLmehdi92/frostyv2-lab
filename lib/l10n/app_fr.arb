@@ -2403,5 +2403,8 @@
   "clipTrimRefused": "Twitch a refusé : {reason}",
   "settingsFestiveEffects": "Effets de fêtes",
   "settingsFestiveEffectsDetail": "Neige, guirlandes sur les lives et lancement de fêtes, jusqu’au 1er janvier",
-  "festiveGreeting": "Joyeuses fêtes"
+  "festiveGreeting": "Joyeuses fêtes",
+  "clipTrimTooOld": "Ce clip est trop ancien pour être découpé : Twitch ne le permet que peu de temps après sa création.",
+  "coachMarkMultistream": "Regardez jusqu’à 4 lives en même temps.",
+  "userActionsMultistream": "Regarder en multi-live"
 }

@@ -11255,4 +11255,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get festiveGreeting => 'Happy holidays';
+
+  @override
+  String get clipTrimTooOld =>
+      'This clip is too old to trim: Twitch only allows it shortly after the clip is made.';
+
+  @override
+  String get coachMarkMultistream => 'Watch up to four live streams at once.';
+
+  @override
+  String get userActionsMultistream => 'Watch in multistream';
 }

@@ -245,4 +245,76 @@ void main() {
 
     expect(find.text('Twitch refused: speed not allowed'), findsOneWidget);
   });
+
+  testWidgets('a clip too old to trim says so plainly', (tester) async {
+    answer = const AccountEditResult(
+      AccountEditOutcome.refused,
+      code: 'EDITING_WINDOW_EXPIRED',
+    );
+    await pump(tester);
+
+    await tester.tap(find.byKey(ClipTrimScreen.publishKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'This clip is too old to trim: Twitch only allows it shortly after the clip is made.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  for (final (name, size) in [
+    ('tablet landscape', const Size(1280, 800)),
+    ('phone', const Size(390, 844)),
+    ('tablet portrait', const Size(800, 1280)),
+    ('phone landscape', const Size(844, 390)),
+  ]) {
+    testWidgets('on a $name the video, the timeline and publishing all fit', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester);
+
+      final screen = Offset.zero & size;
+      for (final key in [
+        ClipTrimScreen.trackKey,
+        if (name != 'phone landscape') ClipTrimScreen.speedKey(0.5),
+        if (!name.startsWith('phone')) ClipTrimScreen.publishKey,
+      ]) {
+        expect(
+          screen.contains(tester.getCenter(find.byKey(key))),
+          isTrue,
+          reason: '$key',
+        );
+      }
+      expect(
+        tester.getSize(find.byKey(const ValueKey('fake-video-false'))).height,
+        lessThan(size.height * 0.6),
+      );
+    });
+  }
+
+  testWidgets('the tablet layout stays put while the keyboard is open', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.testTextInput.hasAnyClients,
+      isTrue,
+      reason: 'the title keeps focus',
+    );
+  });
 }

@@ -14709,6 +14709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Happy holidays'**
   String get festiveGreeting;
+
+  /// Clip trim editor: shown when Twitch refuses because the clip's editing window is over.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip is too old to trim: Twitch only allows it shortly after the clip is made.'**
+  String get clipTrimTooOld;
+
+  /// One-time tip beside the new multistream button of the live player.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch up to four live streams at once.'**
+  String get coachMarkMultistream;
+
+  /// Long-press menu of a live card: opens this live in the multistream screen to add others beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch in multistream'**
+  String get userActionsMultistream;
 }
 
 class _AppLocalizationsDelegate

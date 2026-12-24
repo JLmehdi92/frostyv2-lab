@@ -14256,5 +14256,17 @@
   "festiveGreeting": "Happy holidays",
   "@festiveGreeting": {
     "description": "Shown in small spaced capitals under the logo during the holiday launch animation."
+  },
+  "clipTrimTooOld": "This clip is too old to trim: Twitch only allows it shortly after the clip is made.",
+  "@clipTrimTooOld": {
+    "description": "Clip trim editor: shown when Twitch refuses because the clip's editing window is over."
+  },
+  "coachMarkMultistream": "Watch up to four live streams at once.",
+  "@coachMarkMultistream": {
+    "description": "One-time tip beside the new multistream button of the live player."
+  },
+  "userActionsMultistream": "Watch in multistream",
+  "@userActionsMultistream": {
+    "description": "Long-press menu of a live card: opens this live in the multistream screen to add others beside it."
   }
 }
