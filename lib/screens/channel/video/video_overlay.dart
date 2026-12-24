@@ -179,9 +179,11 @@ class VideoOverlay extends StatelessWidget {
   final VoidCallback? onOpenFollowedChannels;
 
   final LiveRewindStore? rewind;
+  final VoidCallback? onBack;
 
   /// The room the top row keeps for the latency pill.
   static const latencySlotKey = ValueKey('latency-slot');
+  static const multistreamKey = ValueKey('multistream-button');
 
   const VideoOverlay({
     super.key,
@@ -192,6 +194,7 @@ class VideoOverlay extends StatelessWidget {
     this.latestBroadcast,
     this.onOpenFollowedChannels,
     this.rewind,
+    this.onBack,
   });
 
   @override
@@ -203,7 +206,7 @@ class VideoOverlay extends StatelessWidget {
       tooltip: l.commonBack,
       glyph: PlayerGlyphKind.back,
       glyphSize: 22,
-      onPressed: Navigator.of(context).pop,
+      onPressed: onBack ?? Navigator.of(context).pop,
     );
 
     void openVideos() => ChannelVideosScreen.open(
@@ -217,6 +220,25 @@ class VideoOverlay extends StatelessWidget {
       glyph: PlayerGlyphKind.videos,
       onPressed: openVideos,
     );
+
+    final multistreamButton = switch (videoStore) {
+      final IvsVideoStore ivs when ivs.streamInfo != null => CoachMark(
+        feature: NewFeature.multistream,
+        after: NewFeature.floatingPlayer,
+        message: l.coachMarkMultistream,
+        child: _PlayerButton(
+          key: VideoOverlay.multistreamKey,
+          tooltip: l.multistreamTitle,
+          glyph: PlayerGlyphKind.grid,
+          onPressed: () {
+            settingsStore.markFeatureSeen(NewFeature.multistream.name);
+            rewind?.dropToLive(resume: false);
+            unawaited(openMultistream(context, ivs.streamInfo!));
+          },
+        ),
+      ),
+      _ => null,
+    };
 
     final chatOverlayButton = Observer(
       builder: (_) {
@@ -580,6 +602,22 @@ class VideoOverlay extends StatelessWidget {
                         color: context.onsetColors.live,
                       ),
                     ),
+                  if (rewound == null &&
+                      (landscape ||
+                          MediaQuery.sizeOf(context).width -
+                                  metrics.left -
+                                  metrics.right -
+                                  7 * 44 -
+                                  (showLatency
+                                      ? LatencyPill.slotWidth(
+                                              context,
+                                              large: metrics.large,
+                                            ) +
+                                            PlayerChromeMetrics.pillGap +
+                                            8
+                                      : 0) >=
+                              0))
+                    ?multistreamButton,
                   videosButton,
                   if (landscape) shareButton,
                   if (fullScreen && landscape) chatOverlayButton,

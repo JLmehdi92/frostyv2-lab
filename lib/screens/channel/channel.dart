@@ -1688,6 +1688,7 @@ class _VideoChatState extends State<VideoChat>
       child: Observer(
         builder: (_) {
           final videoOverlay = VideoOverlay(
+            onBack: _leaveFromBack,
             videoStore: _videoStore,
             chatStore: _chatStore,
             settingsStore: settingsStore,

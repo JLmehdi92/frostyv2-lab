@@ -339,6 +339,7 @@ void main() {
     'back keeps a live stream in the mini player when the setting is on',
     () {
       expect(code, contains('onBack:_leaveFromBack,'));
+      expect(code, contains('VideoOverlay(onBack:_leaveFromBack,'));
       expect(
         code,
         contains(
