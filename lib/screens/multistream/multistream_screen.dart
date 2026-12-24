@@ -7,6 +7,7 @@ import 'package:onset/models/stream.dart';
 import 'package:onset/screens/channel/video/ivs_video.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/multistream/stores/multistream_store.dart';
+import 'package:onset/services/playback_focus.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
@@ -16,6 +17,7 @@ Future<void> openMultistream(BuildContext context, StreamTwitch first) {
   final twitchApi = context.twitchApi;
   final authStore = context.authStore;
   final settingsStore = context.settingsStore;
+  context.miniPlayerStore.close();
   if (settingsStore.keepScreenAwake) unawaited(WakelockPlus.enable());
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -78,6 +80,7 @@ class _MultistreamScreenState extends State<MultistreamScreen>
     Festive.show();
     WidgetsBinding.instance.removeObserver(this);
     store.dispose();
+    if (PlaybackFocus.shared.top == null) unawaited(WakelockPlus.disable());
     super.dispose();
   }
 
