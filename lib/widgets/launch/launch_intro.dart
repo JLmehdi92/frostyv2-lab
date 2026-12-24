@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/launch/festive_intro.dart';
 import 'package:onset/widgets/launch/onset_mark.dart';
 import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
@@ -235,6 +237,7 @@ class _LaunchIntroState extends State<LaunchIntro>
   AppLifecycleListener? _lifecycle;
   bool _decided = false;
   bool _done = false;
+  bool _festive = false;
 
   /// The landing in progress, if any ([LaunchIntro.land]).
   _LandingTimeline? _landing;
@@ -265,9 +268,35 @@ class _LaunchIntroState extends State<LaunchIntro>
       return;
     }
 
+    _festive = !widget.holdOnName && Festive.claimIntro(context);
+    if (_festive) _controller.duration = FestiveIntro.duration;
     _start();
-    _controller.forward(from: widget.fromTile ? _Timeline.tileEnd : 0);
+    final splash = widget.splashTile;
+    if (_festive && widget.fromTile && splash != null && splash.value == null) {
+      _forwardOnceSplashKnown(splash);
+    } else {
+      _controller.forward(
+        from: widget.fromTile && !_festive ? _Timeline.tileEnd : 0,
+      );
+    }
   }
+
+  void _forwardOnceSplashKnown(ValueListenable<Rect?> splash) {
+    var started = false;
+    Timer? timeout;
+    void go() {
+      if (started) return;
+      started = true;
+      splash.removeListener(go);
+      timeout?.cancel();
+      if (mounted && !_done) _controller.forward(from: 0);
+    }
+
+    splash.addListener(go);
+    timeout = Timer(const Duration(milliseconds: 500), go);
+  }
+
+  double get _reveal => _festive ? FestiveIntro.reveal : _Timeline.reveal;
 
   bool _canPlay(BuildContext context) {
     final screenReader = MediaQuery.maybeAccessibleNavigationOf(context);
@@ -294,6 +323,7 @@ class _LaunchIntroState extends State<LaunchIntro>
     // A landing replaces whatever still runs (it never does in practice:
     // the onboarding comes after the intro).
     if (!_done) _finish();
+    _festive = false;
     _landing = _LandingTimeline(appear: appear);
     LaunchIntro._landingNotifier.value = true;
     _landFrom = from;
@@ -319,7 +349,7 @@ class _LaunchIntroState extends State<LaunchIntro>
       _finish();
       return;
     }
-    if (!_revealed.value && _controller.value >= _Timeline.reveal) {
+    if (!_revealed.value && _controller.value >= _reveal) {
       _revealed.value = true;
     }
   }
@@ -424,7 +454,7 @@ class _LaunchIntroState extends State<LaunchIntro>
                     // Covering: a tap skips. Once the app shows through,
                     // taps go to it.
                     return IgnorePointer(
-                      ignoring: t >= (landing?.reveal ?? _Timeline.reveal),
+                      ignoring: t >= (landing?.reveal ?? _reveal),
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: _finish,
@@ -436,6 +466,18 @@ class _LaunchIntroState extends State<LaunchIntro>
                                 slot: _slotRect(context),
                                 slotIsReal: _hasRealSlot,
                                 slotRadius: _slotRadius,
+                              )
+                            : _festive
+                            ? FestiveIntroFrame(
+                                t: t,
+                                fromTile: widget.fromTile,
+                                splash: widget.fromTile
+                                    ? widget.splashTile?.value
+                                    : null,
+                                slot: _slotRect(context),
+                                slotIsReal: _hasRealSlot,
+                                slotRadius: _slotRadius,
+                                tileKey: LaunchIntro.tileKey,
                               )
                             : _IntroFrame(
                                 t: t,

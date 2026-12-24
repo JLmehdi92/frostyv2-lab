@@ -14244,5 +14244,17 @@
         "example": "segment out of range"
       }
     }
+  },
+  "settingsFestiveEffects": "Holiday effects",
+  "@settingsFestiveEffects": {
+    "description": "General settings, Theme group: switch for the temporary holiday decorations."
+  },
+  "settingsFestiveEffectsDetail": "Falling snow, lights on live thumbnails and a holiday launch, until January 1",
+  "@settingsFestiveEffectsDetail": {
+    "description": "Detail under settingsFestiveEffects. Short sentence, no final full stop."
+  },
+  "festiveGreeting": "Happy holidays",
+  "@festiveGreeting": {
+    "description": "Shown in small spaced capitals under the logo during the holiday launch animation."
   }
 }

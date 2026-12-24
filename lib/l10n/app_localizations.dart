@@ -14691,6 +14691,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Twitch refused: {reason}'**
   String clipTrimRefused({required String reason});
+
+  /// General settings, Theme group: switch for the temporary holiday decorations.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday effects'**
+  String get settingsFestiveEffects;
+
+  /// Detail under settingsFestiveEffects. Short sentence, no final full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling snow, lights on live thumbnails and a holiday launch, until January 1'**
+  String get settingsFestiveEffectsDetail;
+
+  /// Shown in small spaced capitals under the logo during the holiday launch animation.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy holidays'**
+  String get festiveGreeting;
 }
 
 class _AppLocalizationsDelegate

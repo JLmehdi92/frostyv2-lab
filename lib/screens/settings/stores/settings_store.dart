@@ -38,6 +38,7 @@ abstract class _SettingsStoreBase with Store {
   /// (`0xff9146ff`). Users who already picked a colour
   /// keep it — this only applies to fresh installs and to a settings reset.
   static const defaultAccentColor = 0xffc8ff3d;
+  static const defaultFestiveEffects = true;
 
   // Stream card defaults
   static const defaultShowThumbnails = true;
@@ -67,6 +68,22 @@ abstract class _SettingsStoreBase with Store {
   @JsonKey(defaultValue: defaultAccentColor)
   @observable
   var accentColor = defaultAccentColor;
+
+  @JsonKey(defaultValue: defaultFestiveEffects)
+  @observable
+  var festiveEffects = defaultFestiveEffects;
+
+  @JsonKey(defaultValue: 0)
+  @observable
+  var festiveIntroDay = 0;
+
+  @action
+  bool claimFestiveIntro(DateTime now) {
+    final day = now.year * 10000 + now.month * 100 + now.day;
+    if (festiveIntroDay == day) return false;
+    festiveIntroDay = day;
+    return true;
+  }
 
   // Stream card options
   @JsonKey(defaultValue: defaultShowThumbnails)
@@ -256,6 +273,7 @@ abstract class _SettingsStoreBase with Store {
   void resetGeneralSettings() {
     themeType = defaultThemeType;
     accentColor = defaultAccentColor;
+    festiveEffects = defaultFestiveEffects;
 
     largeStreamCard = defaultLargeStreamCard;
     showThumbnails = defaultShowThumbnails;

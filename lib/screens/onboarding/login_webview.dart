@@ -8,6 +8,7 @@ import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:provider/provider.dart';
@@ -321,6 +322,7 @@ class _TwitchLoginPanelState extends State<TwitchLoginPanel> {
   @override
   void initState() {
     super.initState();
+    Festive.hide();
     _auth = context.read<AuthStore>();
     _controller = _auth.createAuthWebViewController(
       onSignedIn: _onTwitchSignedIn,
@@ -523,6 +525,7 @@ class _TwitchLoginPanelState extends State<TwitchLoginPanel> {
 
   @override
   void dispose() {
+    Festive.show();
     _signingLimit?.cancel();
     // The page is gone: its login's state is no longer accepted.
     _auth.closeLogin(_controller);

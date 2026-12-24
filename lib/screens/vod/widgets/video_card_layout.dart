@@ -8,6 +8,7 @@ import 'package:onset/screens/vod/widgets/video_glyph.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/image_size.dart';
+import 'package:onset/widgets/festive/festive_thumb.dart';
 import 'package:onset/widgets/motion/press_scale.dart';
 import 'package:onset/widgets/onset_cached_network_image.dart';
 import 'package:onset/widgets/onset_photo_view_dialog.dart';
@@ -395,6 +396,7 @@ class _VideoPicture extends StatelessWidget {
                   ),
                 ),
               ),
+            if (url != null) FestiveThumbDecor(id: 'video-$url'),
             InsetHairline(borderRadius: borderRadius),
             if (chips.isNotEmpty)
               Positioned(

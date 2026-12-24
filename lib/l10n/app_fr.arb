@@ -2400,5 +2400,8 @@
   "clipTrimCutEnd": "Fin de la coupe",
   "clipTrimSpeed": "Vitesse",
   "clipTrimSpeedValue": "{speed} ×",
-  "clipTrimRefused": "Twitch a refusé : {reason}"
+  "clipTrimRefused": "Twitch a refusé : {reason}",
+  "settingsFestiveEffects": "Effets de fêtes",
+  "settingsFestiveEffectsDetail": "Neige, guirlandes sur les lives et lancement de fêtes, jusqu’au 1er janvier",
+  "festiveGreeting": "Joyeuses fêtes"
 }

@@ -17,6 +17,8 @@ SettingsStore _$SettingsStoreFromJson(
       ) ??
       ThemeType.system
   ..accentColor = (json['accentColor'] as num?)?.toInt() ?? 4291362621
+  ..festiveEffects = json['festiveEffects'] as bool? ?? true
+  ..festiveIntroDay = (json['festiveIntroDay'] as num?)?.toInt() ?? 0
   ..showThumbnails = json['showThumbnails'] as bool? ?? true
   ..largeStreamCard = json['largeStreamCard'] as bool? ?? false
   ..startTab =
@@ -297,6 +299,8 @@ Map<String, dynamic> _$SettingsStoreToJson(
 ) => <String, dynamic>{
   'themeType': _$ThemeTypeEnumMap[instance.themeType]!,
   'accentColor': instance.accentColor,
+  'festiveEffects': instance.festiveEffects,
+  'festiveIntroDay': instance.festiveIntroDay,
   'showThumbnails': instance.showThumbnails,
   'largeStreamCard': instance.largeStreamCard,
   'startTab': _$HomeTabEnumMap[instance.startTab]!,
@@ -597,6 +601,42 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
   set accentColor(int value) {
     _$accentColorAtom.reportWrite(value, super.accentColor, () {
       super.accentColor = value;
+    });
+  }
+
+  late final _$festiveEffectsAtom = Atom(
+    name: '_SettingsStoreBase.festiveEffects',
+    context: context,
+  );
+
+  @override
+  bool get festiveEffects {
+    _$festiveEffectsAtom.reportRead();
+    return super.festiveEffects;
+  }
+
+  @override
+  set festiveEffects(bool value) {
+    _$festiveEffectsAtom.reportWrite(value, super.festiveEffects, () {
+      super.festiveEffects = value;
+    });
+  }
+
+  late final _$festiveIntroDayAtom = Atom(
+    name: '_SettingsStoreBase.festiveIntroDay',
+    context: context,
+  );
+
+  @override
+  int get festiveIntroDay {
+    _$festiveIntroDayAtom.reportRead();
+    return super.festiveIntroDay;
+  }
+
+  @override
+  set festiveIntroDay(int value) {
+    _$festiveIntroDayAtom.reportWrite(value, super.festiveIntroDay, () {
+      super.festiveIntroDay = value;
     });
   }
 
@@ -3086,6 +3126,18 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
   );
 
   @override
+  bool claimFestiveIntro(DateTime now) {
+    final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
+      name: '_SettingsStoreBase.claimFestiveIntro',
+    );
+    try {
+      return super.claimFestiveIntro(now);
+    } finally {
+      _$_SettingsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void markFeatureSeen(String id) {
     final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
       name: '_SettingsStoreBase.markFeatureSeen',
@@ -3258,6 +3310,8 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     return '''
 themeType: ${themeType},
 accentColor: ${accentColor},
+festiveEffects: ${festiveEffects},
+festiveIntroDay: ${festiveIntroDay},
 showThumbnails: ${showThumbnails},
 largeStreamCard: ${largeStreamCard},
 startTab: ${startTab},

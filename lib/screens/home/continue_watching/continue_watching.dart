@@ -11,6 +11,7 @@ import 'package:onset/screens/vod/widgets/vod_card.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/image_size.dart';
+import 'package:onset/widgets/festive/festive_thumb.dart';
 import 'package:onset/widgets/motion/press_scale.dart';
 import 'package:onset/widgets/onset_cached_network_image.dart';
 import 'package:onset/widgets/profile_picture.dart';
@@ -115,6 +116,7 @@ class _ResumeThumbnail extends StatelessWidget {
                   errorWidget: (context, _, _) => const SizedBox.shrink(),
                 ),
               ),
+            FestiveThumbDecor(id: 'vod-${item.vod.id}'),
             if (resumeLabel) ...[
               const DecoratedBox(
                 decoration: BoxDecoration(

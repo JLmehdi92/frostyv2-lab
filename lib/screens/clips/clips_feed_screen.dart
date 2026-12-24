@@ -21,6 +21,7 @@ import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/image_size.dart';
 import 'package:onset/utils/pip_callbacks.dart';
+import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/motion/haptics.dart';
 import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/press_scale.dart';
@@ -158,6 +159,7 @@ class _ClipsFeedScreenState extends State<ClipsFeedScreen> {
   @override
   void initState() {
     super.initState();
+    Festive.hide();
     // A kept list left long ago starts over with fresh clips, from the
     // first.
     if (_store.stale) _store.clear();
@@ -964,6 +966,7 @@ class _ClipsFeedScreenState extends State<ClipsFeedScreen> {
 
   @override
   void dispose() {
+    Festive.show();
     // Left: a kept list ages from now, never while it is watched.
     _store.left();
     try {

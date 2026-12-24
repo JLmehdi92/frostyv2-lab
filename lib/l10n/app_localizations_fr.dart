@@ -11421,4 +11421,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String clipTrimRefused({required String reason}) {
     return 'Twitch a refusé : $reason';
   }
+
+  @override
+  String get settingsFestiveEffects => 'Effets de fêtes';
+
+  @override
+  String get settingsFestiveEffectsDetail =>
+      'Neige, guirlandes sur les lives et lancement de fêtes, jusqu’au 1er janvier';
+
+  @override
+  String get festiveGreeting => 'Joyeuses fêtes';
 }

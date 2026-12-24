@@ -100,6 +100,7 @@ import 'package:onset/utils/pip_callbacks.dart';
 import 'package:onset/widgets/announce.dart';
 import 'package:onset/widgets/blurred_container.dart';
 import 'package:onset/widgets/draggable_divider.dart';
+import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/follow/follow_flow.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/onset_notification.dart';
@@ -901,6 +902,7 @@ class _VideoChatState extends State<VideoChat>
   @override
   void initState() {
     super.initState();
+    Festive.hide();
     _alive.add(this);
     _pinching.addListener(_cancelVideoTapOnPinch);
     _hideVideoForChatOnlyStart();
@@ -2489,6 +2491,7 @@ class _VideoChatState extends State<VideoChat>
 
   @override
   void dispose() {
+    Festive.show();
     _videoTaps.dispose();
     _restoreVideoAfterChatOnlyStart();
     // Remove observer for app lifecycle events
