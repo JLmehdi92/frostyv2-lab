@@ -841,7 +841,7 @@ class _VideoChatState extends State<VideoChat>
   PlayerController _buildPlayerController({bool forceWeb = false}) {
     final engine = resolvePlayerEngine(
       setting: context.settingsStore.playerEngine,
-      isAndroid: Platform.isAndroid,
+      hasIvs: Platform.isAndroid || Platform.isIOS,
       forceWeb: forceWeb,
     );
     if (engine == PlayerEngine.ivs) {

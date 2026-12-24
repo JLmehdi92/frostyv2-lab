@@ -464,7 +464,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
 
   PlayerEngine get _engine => resolvePlayerEngine(
     setting: _settings.playerEngine,
-    isAndroid: Platform.isAndroid,
+    hasIvs: Platform.isAndroid || Platform.isIOS,
     forceWeb: _forceWeb,
   );
 
