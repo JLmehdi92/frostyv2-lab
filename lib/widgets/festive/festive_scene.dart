@@ -593,16 +593,16 @@ class _ScenePainter extends CustomPainter {
   void _veil(Canvas canvas, Size size, double alpha) {
     if (!tabs || alpha <= 0) return;
     final h = header + 14;
-    final key = (size.width, h, tablet);
+    final w = math.min(size.width, tablet ? 360.0 : 316.0);
+    final key = (w, h, tablet);
     if (_veilKey != key) {
       _veilImage?.dispose();
       _veilKey = key;
       final recorder = ui.PictureRecorder();
-      final reach = (tablet ? 360.0 : 316.0) / 4;
       Canvas(recorder)
         ..saveLayer(null, Paint())
         ..drawRect(
-          Rect.fromLTWH(0, 0, size.width / 4, h / 4),
+          Rect.fromLTWH(0, 0, w / 4, h / 4),
           Paint()
             ..shader = ui.Gradient.linear(
               Offset(0, (header - 62) / 4),
@@ -617,27 +617,27 @@ class _ScenePainter extends CustomPainter {
             ),
         )
         ..drawRect(
-          Rect.fromLTWH(0, 0, size.width / 4, h / 4),
+          Rect.fromLTWH(0, 0, w / 4, h / 4),
           Paint()
             ..blendMode = BlendMode.dstIn
             ..shader = ui.Gradient.linear(
               Offset.zero,
-              Offset(reach, 0),
+              Offset(tablet ? 90 : 79, 0),
               const [Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
               const [0, 0.72, 1],
             ),
         )
         ..restore();
       _veilImage = recorder.endRecording().toImageSync(
-        math.max(1, (size.width / 4).ceil()),
+        math.max(1, (w / 4).ceil()),
         math.max(1, (h / 4).ceil()),
       );
     }
     final image = _veilImage!;
     canvas.drawImageRect(
       image,
-      Rect.fromLTWH(0, 0, size.width / 4, h / 4),
-      Rect.fromLTWH(0, 0, size.width, h),
+      Rect.fromLTWH(0, 0, w / 4, h / 4),
+      Rect.fromLTWH(0, 0, w, h),
       Paint()
         ..color = Color.fromRGBO(0, 0, 0, alpha)
         ..filterQuality = FilterQuality.low,

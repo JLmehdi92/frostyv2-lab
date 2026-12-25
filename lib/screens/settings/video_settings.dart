@@ -23,7 +23,7 @@ class VideoSettings extends StatelessWidget {
   /// Android's own settings shown (tests stand in for a platform).
   final bool? isAndroid;
 
-  /// iOS's (where an iPhone has no quality to default to).
+  /// iOS's (where an iPhone on the web player has no quality to default to).
   final bool? isIOS;
 
   const VideoSettings({

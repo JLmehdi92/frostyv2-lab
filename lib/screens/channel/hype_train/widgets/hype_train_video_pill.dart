@@ -7,6 +7,7 @@ import 'package:onset/screens/channel/hype_train/widgets/hype_train_banner.dart'
 import 'package:onset/screens/channel/hype_train/widgets/hype_train_copy.dart';
 import 'package:onset/screens/channel/hype_train/widgets/hype_train_pill_shell.dart';
 import 'package:onset/screens/channel/hype_train/widgets/hype_train_tokens.dart';
+import 'package:onset/widgets/motion/reduce_motion.dart';
 
 /// The train over the video when landscape chat is hidden, as Twitch's
 /// landscape pill: "Approaching" with its check circles, the level and
@@ -39,7 +40,7 @@ class _HypeTrainVideoPillState extends State<HypeTrainVideoPill> {
     super.didChangeDependencies();
     widget.store.updatePresentation(
       compact: true,
-      reduceMotion: MediaQuery.disableAnimationsOf(context),
+      reduceMotion: reduceMotionOf(context),
     );
   }
 

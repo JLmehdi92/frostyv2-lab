@@ -35,12 +35,15 @@ repository root.
 ```
 .github/workflows/   ci.yml (analyze + test on push and pull request)
                      onset-update.yml (signed APK published as a release)
+                     ios.yml (iOS build check, and pictures from a simulator)
+                     testflight.yml (signed iOS build sent to TestFlight)
 .github/assets/      README media (animated logo, screenshots)
 android/             Android host app and the native Kotlin bridges
 ios/                 iOS host app and the native Swift bridges
 packages/            simple_pip_mode (vendored plugin)
 assets/              fonts, celebration and holiday art, launcher icons, the ONSET mark, release notes
-docs/                this file and the in-app update setup (MISES_A_JOUR.md)
+docs/                this file, the in-app update setup (MISES_A_JOUR.md) and
+                     the TestFlight one (TESTFLIGHT.md)
 tool/                developer scripts outside the app (onset_logo_assets.py,
                      readme_logo.py, readme_logo_anim/, readme_shots/) and
                      token_proxy/, the
@@ -166,8 +169,14 @@ channel screen (`lib/screens/channel/channel.dart`) depend on.
 - **VODs and clips.** VODs use `VodPlayerController`
   (`lib/screens/vod/vod_player_controller.dart`) with `IvsVodStore` (native)
   or `WebVodStore` (WebView) in `lib/screens/vod/stores/`. Clips play on their
-  own media_kit player (`lib/screens/clips/clip_media_backend.dart`, driven by
-  `lib/screens/clips/stores/clip_player_store.dart`).
+  own media_kit player (`lib/screens/clips/clip_media_backend.dart`), or on
+  iOS on an `AVPlayer` (`lib/screens/clips/native_clip_backend.dart`,
+  `ios/Runner/ClipPlayer.swift`), which iOS can show in a floating window;
+  `lib/screens/clips/stores/clip_player_store.dart` drives both.
+- **Chromecast.** `CastStore` (`lib/stores/cast_store.dart`) talks over
+  `onset/cast` to the Google Cast SDK on both systems
+  (`android/app/src/main/kotlin/app/onset/CastBridge.kt`,
+  `ios/Runner/CastBridge.swift`).
 - **Subscriber-only VODs.** `TwitchVodService.getVodUsherUrl`
   (`lib/apis/twitch_vod_service.dart`) detects a blocked VOD (the token is
   forbidden, or every bitrate is in `restricted_bitrates`) and falls back to a

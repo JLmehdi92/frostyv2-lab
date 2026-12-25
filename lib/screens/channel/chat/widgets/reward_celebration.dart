@@ -6,6 +6,7 @@ import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/legendary_collection.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/onset_cached_network_image.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 
@@ -106,7 +107,7 @@ class _PointsBurstState extends State<PointsBurst>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (reduceMotionOf(context)) {
         _pop.value = 1;
         _life.value = 0.5;
         Future<void>.delayed(const Duration(milliseconds: 900), _finish);
@@ -219,7 +220,7 @@ class _ChestRevealSheetState extends State<ChestRevealSheet>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (reduceMotionOf(context)) {
         _intro.value = 1;
       } else {
         _intro.forward();

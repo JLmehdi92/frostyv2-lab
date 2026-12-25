@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:onset/models/emotes.dart';
+import 'package:onset/widgets/motion/reduce_motion.dart';
 
 class FfzModifierClock extends ChangeNotifier {
   FfzModifierClock._();
@@ -61,7 +62,7 @@ class FfzModifiedEmote extends StatelessWidget {
     final still =
         !animate ||
         !TickerMode.of(context) ||
-        MediaQuery.disableAnimationsOf(context);
+        reduceMotionOf(context);
     if (still || !_moves) return frame(0);
     final ticker = clock ?? FfzModifierClock.instance;
     return AnimatedBuilder(

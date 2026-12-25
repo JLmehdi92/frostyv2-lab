@@ -205,7 +205,7 @@ class HighlightSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = reduceMotionOf(context);
     return Observer(
       builder: (context) {
         final stack = store.stack;

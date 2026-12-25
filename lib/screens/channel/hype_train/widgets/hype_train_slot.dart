@@ -8,6 +8,7 @@ import 'package:onset/screens/channel/hype_train/widgets/hype_train_banner.dart'
 import 'package:onset/screens/channel/hype_train/widgets/hype_train_end_strip.dart';
 import 'package:onset/screens/channel/hype_train/widgets/hype_train_sheet.dart';
 import 'package:onset/screens/channel/hype_train/widgets/hype_train_tokens.dart';
+import 'package:onset/widgets/motion/reduce_motion.dart';
 
 /// Where the hype train lives on screen: nothing when there is no train,
 /// else the approaching banner, the banner (or its pill) or the end strip.
@@ -58,7 +59,7 @@ class _HypeTrainSlotState extends State<HypeTrainSlot> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _reduceMotion = reduceMotionOf(context);
     _updatePresentation();
   }
 

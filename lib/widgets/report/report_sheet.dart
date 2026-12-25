@@ -8,6 +8,7 @@ import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/report.dart';
 import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/sheet/sheet_glyph.dart';
 import 'package:onset/widgets/twitch_web_page.dart';
@@ -140,7 +141,7 @@ class _ReportSheetState extends State<ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final reason = _reason;
-    final reduce = MediaQuery.disableAnimationsOf(context);
+    final reduce = reduceMotionOf(context);
     return AnimatedSwitcher(
       duration: reduce ? Duration.zero : const Duration(milliseconds: 260),
       switchInCurve: Curves.easeOutCubic,

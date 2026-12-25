@@ -26,3 +26,6 @@ refuses `enterPipMode`, `setAutoPipMode` or `setIsPlaying` (a
 Android will not give picture-in-picture params). ONSET calls them without
 awaiting, so the refusal was an uncaught error in Crashlytics.
 `test/packages/simple_pip_mode/simple_pip_test.dart` covers it.
+
+The package is Android only. On iOS its channel is answered by
+`ios/Runner/PipBridge.swift`, part of the app.

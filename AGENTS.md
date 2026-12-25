@@ -31,7 +31,7 @@ dart run build_runner build --delete-conflicting-outputs             # Same, but
 - `tool/` — Developer scripts that are not part of the app (e.g., `onset_logo_assets.py`, the README media generators `readme_logo.py`, `readme_logo_anim/` and `readme_shots/`), and `token_proxy/`, the Cloudflare Worker that mints logged-out app tokens for a second Twitch application, plus the owner's EventSub cleanup script (`node --test` there)
 - `site/` — The landing page (onsetapp.app), static HTML/CSS/JS served by Cloudflare Pages; no build step
 - `.github/assets/` — README media (animated logo, screenshots)
-- `docs/` — `ARCHITECTURE.md`, the localization guide (`L10N.md`) and the in-app update setup (`MISES_A_JOUR.md`)
+- `docs/` — `ARCHITECTURE.md`, the localization guide (`L10N.md`), the in-app update setup (`MISES_A_JOUR.md`) and the TestFlight one (`TESTFLIGHT.md`)
 
 ## Architecture (non-obvious bits)
 
