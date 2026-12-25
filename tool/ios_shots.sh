@@ -22,6 +22,16 @@ print(found[-1][2] if found else "")
 ' "$1"
 }
 
+put() {
+  python3 -c '
+import json, os, plistlib, sys
+path, key, value = sys.argv[1:]
+data = plistlib.load(open(path, "rb")) if os.path.exists(path) else {}
+data[key] = json.loads(value)
+plistlib.dump(data, open(path, "wb"), fmt=plistlib.FMT_BINARY)
+' "$@"
+}
+
 run() {
   local kind="$1" udid
   udid="$(pick "$2")"
@@ -33,23 +43,31 @@ run() {
   mkdir -p "$dir"
   shot() { xcrun simctl io "$udid" screenshot --type=jpeg "$dir/$1.jpg" >/dev/null 2>&1; }
 
-  local approvals="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences/com.apple.launchservices.schemeapproval.plist"
-  mkdir -p "$(dirname "$approvals")"
-  /usr/libexec/PlistBuddy \
-    -c "Add :com.apple.CoreSimulator.CoreSimulatorBridge-->twitch string $bundle" \
-    "$approvals"
-
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
   xcrun simctl ui "$udid" appearance dark
   xcrun simctl install "$udid" "$app"
+
+  xcrun simctl launch "$udid" "$bundle"
+  sleep 25
+  shot first-launch
+  local prefs approvals
+  prefs="$(xcrun simctl get_app_container "$udid" "$bundle" data)/Library/Preferences/$bundle.plist"
+  approvals="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences/com.apple.launchservices.schemeapproval.plist"
+  xcrun simctl shutdown "$udid"
+  mkdir -p "$(dirname "$prefs")"
+  put "$prefs" flutter.first_run false
+  put "$approvals" "com.apple.CoreSimulator.CoreSimulatorBridge-->twitch" "\"$bundle\""
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+
   xcrun simctl spawn "$udid" log stream --style compact \
     --predicate 'process == "Runner"' > "$dir/system.log" 2>/dev/null &
   local log=$!
 
   xcrun simctl launch "$udid" "$bundle"
   sleep 25
-  shot first-launch
+  shot warm-home
   xcrun simctl terminate "$udid" "$bundle"
   sleep 2
   xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/launch.mp4" &
@@ -81,5 +99,7 @@ run() {
   xcrun simctl shutdown "$udid"
 }
 
-run iphone "iPhone"
-run ipad "iPad Pro"
+case "$3" in
+  iphone) run iphone "iPhone" ;;
+  ipad) run ipad "iPad Pro" ;;
+esac
