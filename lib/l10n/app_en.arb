@@ -14218,7 +14218,7 @@
   "@settingsFestiveEffects": {
     "description": "General settings, Theme group: switch for the temporary holiday decorations."
   },
-  "settingsFestiveEffectsDetail": "Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1",
+  "settingsFestiveEffectsDetail": "Holiday scene on Home, decorated thumbnails, and a holiday launch, until January 3",
   "@settingsFestiveEffectsDetail": {
     "description": "Detail under settingsFestiveEffects. Short sentence, no final full stop."
   },

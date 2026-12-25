@@ -85,17 +85,19 @@ void main() {
 
     test('are read as French: dates and section kinds', () {
       final entry = parseReleaseEntries(french).entries.first;
-      expect(entry.date, '19 décembre 2026');
+      expect(entry.date, '26 décembre 2026');
       expect(
         [for (final section in entry.sections) section.kind],
         [
+          ReleaseSectionKind.added,
           ReleaseSectionKind.improved,
+          ReleaseSectionKind.fixed,
         ],
       );
       final l = lookupAppLocalizations(const Locale('fr'));
       expect(
         entry.summary(l),
-        '1 amélioration',
+        '6 nouveautés · 5 améliorations · 3 corrections',
       );
     });
 

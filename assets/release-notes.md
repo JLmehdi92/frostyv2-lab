@@ -1,92 +1,62 @@
 <!-- ONSET release notes: one "## v1.2.0" entry per version, newest first, its date on the next line. -->
 
-## v1.3.6
-
-December 19, 2026
-
-On a VOD, the chat can sit beside the video in landscape, like the live player.
-
-### Improvements
-
-- On a VOD in landscape, double-tap the video to move the chat between over the video, beside it (the video fills its column, not covered), and hidden — the same order and layout as the live player.
-
-## v1.3.5
-
-December 19, 2026
-
-Subscriber-only VODs and live rewind now work reliably.
-
-### Fixes
-
-- Subscriber-only VODs that still showed “you must subscribe” now play, through a direct link when Twitch locks them.
-- Live rewind is available again on channels whose VODs are subscriber-only. It no longer gives up permanently after one failed attempt.
-
 ## v1.3.3
 
-December 18, 2026
+December 26, 2026
 
-You can rewind a live stream, subscriber-only VODs play for everyone, and watch streaks no longer break when you use the native player.
+Watch up to four streams at once, trim your clips without leaving ONSET, follow your Drops in one place, and see the new year in at midnight.
 
 ### New
 
-- **Live rewind:** tap the rewind button on a live stream to jump back up to two minutes. The seek bar shows how far behind live you are, and you can scrub to any moment in the recording. Tap the live chip to go back. Chat replays the messages from the rewound moment, with a banner to switch between the replay and the live chat. The rewound player keeps playing outside the app with its own media notification, and background audio follows the headphones-only setting.
-- **Subscriber-only VODs open for everyone:** VODs that were locked behind a subscription now play without one.
+- **Multistream:** watch up to four live streams on one screen and tap the one you want to hear. Start it from the multistream button in the player, or press and hold a live channel’s card.
+- **Trim your clips in ONSET:** right after you make a clip, choose its start, its end and its title, then publish it. The twitch.tv editor no longer opens.
+- **Drops and rewards page** in `Settings › Account`: your Drops in progress, the rewards you have, and every open campaign. Claim a reward there with one tap.
+- **Collect the bonus automatically:** turn it on in `Settings › Chat` and ONSET collects the bonus chest for you. It’s off by default.
+- **A show for 2027:** when your phone’s own clock turns to midnight on the last day of the year, Home counts down and lights up. If you’re watching something, a few seconds of fireworks play over the video instead, and the show waits for you on Home.
+- **Holiday effects** on Home until January 3: snow first, then a city under fireworks. A switch in `Settings › General` turns them off.
 
 ### Improvements
 
-- Watch streaks and channel points now count when you watch with the native player. ONSET sends the same minute-watched signal as the official app, so your streaks stay alive and channel points keep adding up.
-- The rewind controls have their own settings sheet, skip buttons, a busy indicator while the recording loads, and a seek bubble that shows time behind live.
-- The rewind banner fits every side chat width: stacked buttons when narrow, wrapping ones otherwise.
-- A failed recording drops silently instead of blocking the stream.
-- Streams without low latency keep two segments and stop the drain after a stall.
+- The back button keeps the live stream playing in the mini player. You can change this in `Settings › Video`.
+- The Drops card on a channel shows your progress for each reward, and whether Twitch is counting your time there.
+- Watch time counts toward your streaks and Drops with every player, not only ONSET’s own.
+- You can add a message when you share your watch streak, and pick emotes for the rewards that ask for text.
+- [Android] The update window is new: it shows the size and the release notes, and the download carries on while you watch. A notification tells you when an update is out.
 
 ### Fixes
 
-- A stall right after a reload no longer drops the drain.
-- The live stays quiet behind another screen while it comes back from a rewind.
-- An implausible IVS frame rate is treated as unknown instead of crashing the stats overlay.
-- The recording’s settings sheet closes after the frame that released it.
+- The “Highlight my message” reward works.
+- A highlighted message from someone who is chatting for the first time is labeled as highlighted.
+- Pressing a volume key while a page closes no longer crashes ONSET.
 
 ## v1.3.2
 
-December 17, 2026
+December 19, 2026
 
-Channel points rewards that have a description work again, creator goals show up as soon as you open a channel, and you can share your sub anniversary right from chat.
+Rewind a live stream, subscriber-only VODs play for everyone, and your watch streaks and channel points hold up in the native player.
 
 ### New
 
-- **Share your sub anniversary from chat:** when Twitch lets you share your resub, a card shows just above the message field. Tap “Share” to send it, with Twitch emotes in your message if you want. Close it with the cross and it stays closed for that resub.
+- **Live rewind:** tap the rewind button on a live stream to jump back, scrub through the recording with the seek bar, skip ten seconds at a time, and return to live when you want. Chat replays the moment you rewound to, with a banner to switch between the replay and live chat. It keeps playing in the background and in picture-in-picture, and coming back to live puts you right back at the same low latency.
+- **Subscriber-only VODs open for everyone:** VODs that were locked behind a subscription now play without one.
+- **Share your sub anniversary from chat:** when Twitch lets you share your resub, a card shows above the message field, with Twitch emotes in your message if you want.
 
 ### Improvements
 
-- Creator goals show as soon as you open a channel, on one compact line above chat with their progress bar.
-- When a goal is reached, a short notice says so instead of a window covering the stream. Tap “Details” on it, or tap the goal, to see more.
-- Goals follow the community highlights setting: turn it off and they’re hidden too.
-- Bits goals are now called “Bits goal”.
-- The channel points list now says why a reward can’t be redeemed: paused, not enough points (with how many you’re missing), on cooldown with a countdown, or sold out for this stream.
-- After you redeem a reward, the result shows above the channel points list instead of behind it, and the reward shows a spinner while Twitch answers.
-- When Twitch refuses a reward or an emote unlock, ONSET says why in plain words instead of showing Twitch’s error code. If the streamer just changed the reward, the list reloads on its own.
-- When you redeem a reward, the streamer’s instructions show above the message field.
-- When Twitch refuses a channel points action even through your connected Twitch session, ONSET says so and tells you to try again in a few minutes, instead of asking you to connect a session you already have. If your session expired, a button lets you reconnect it, after a bet too.
-- If you’re logged in but your channel points balance doesn’t show, ONSET now tells you to log out and log in again, instead of asking you to log in.
+- Watch streaks and channel points now count when you watch in ONSET’s own player. It sends the same minute-watched signal as the official app, so your streaks stay alive and your channel points keep adding up.
+- Creator goals show the moment you open a channel, on one compact line above chat with their progress bar.
+- On a tablet in landscape, chat can sit beside the video instead of over it, so nothing covers the stream.
+- The channel points list now says why a reward can’t be redeemed: paused, not enough points, on cooldown with a countdown, or sold out for this stream.
+- When Twitch refuses a reward or an action, ONSET explains why in plain words instead of showing Twitch’s error code.
 - Typing @ in chat suggests the streamer first, even before they’ve written anything.
-- In the light theme, text on buttons and switches in the accent colour is now dark, so it’s easier to read.
-- The cross on goals and the resub card, the @ suggestions and the channel points button are easier to tap.
 
 ### Fixes
 
-- Rewards that have a description no longer fail with a “properties_mismatch” error, with or without a message to type.
-- The connection that brings polls, predictions, goals and channel points updates no longer gets cut by Twitch over and over.
-- A reward on cooldown is no longer shown as sold out.
-- The goal-reached notice no longer shows up for goals that were reached long before you opened the channel.
-- A creator goal that ends now leaves the screen, even when Twitch doesn’t send its final numbers.
-- A long resub message with emojis is no longer cut in the middle of an emoji.
-- With a chat delay already on when you open a stream, chat no longer stays empty.
+- Rewards that have a description no longer fail with a “properties_mismatch” error.
+- The connection that brings polls, predictions, goals and channel points no longer gets cut by Twitch over and over.
 - 7TV name paints, badges and personal emotes show again in busy chats.
-- When the channel’s Twitch badges fail to load, the emote refresh button still works and new 7TV and BTTV emotes keep arriving live.
 - Emote suggestions no longer lag one keystroke behind after a mention.
-- A goal reached before you opened the channel no longer pops back on its next update, and a goal the streamer raises shows again.
-- A reward on cooldown no longer shows as sold out when your phone’s clock is a little ahead.
+- A long resub message with emojis is no longer cut in the middle of an emoji.
 
 ## v1.3.1
 

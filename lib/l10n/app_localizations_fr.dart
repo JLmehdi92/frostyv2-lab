@@ -11403,7 +11403,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsFestiveEffectsDetail =>
-      'Décor d’hiver sur l’accueil, neige et guirlandes sur les miniatures, et lancement de fêtes, jusqu’au 1er janvier';
+      'Décor de fêtes sur l’accueil, miniatures décorées et lancement de fêtes, jusqu’au 3 janvier';
 
   @override
   String get festiveGreeting => 'Joyeuses fêtes';

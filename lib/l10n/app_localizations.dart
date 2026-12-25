@@ -14665,7 +14665,7 @@ abstract class AppLocalizations {
   /// Detail under settingsFestiveEffects. Short sentence, no final full stop.
   ///
   /// In en, this message translates to:
-  /// **'Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1'**
+  /// **'Holiday scene on Home, decorated thumbnails, and a holiday launch, until January 3'**
   String get settingsFestiveEffectsDetail;
 
   /// Shown under the snow globe during the holiday launch film.
