@@ -54,6 +54,10 @@ jobs:
           cache: true
       - run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - run: flutter pub get
+      - name: Give the launch film time to open on a slow Mac
+        run: |
+          sed -i '' 's/patience = Duration(milliseconds: 1200)/patience = Duration(seconds: 20)/' lib/widgets/launch/festive_intro.dart
+          grep -q 'patience = Duration(seconds: 20)' lib/widgets/launch/festive_intro.dart
       - name: Build for the simulator
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}

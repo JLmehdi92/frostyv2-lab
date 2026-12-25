@@ -57,6 +57,7 @@ run() {
   xcrun simctl shutdown "$udid"
   mkdir -p "$(dirname "$prefs")"
   put "$prefs" flutter.first_run false
+  put "$prefs" flutter.settings '"{\"languagePromptVersion\":99}"'
   put "$approvals" "com.apple.CoreSimulator.CoreSimulatorBridge-->twitch" "\"$bundle\""
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null

@@ -59,6 +59,7 @@ final class PipBridge: NSObject, AVPictureInPictureControllerDelegate {
   private var source: PipSource?
   private var controller: AVPictureInPictureController?
   private var automatic = false
+  private var left = false
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "puntito.simple_pip_mode", binaryMessenger: messenger)
@@ -66,9 +67,19 @@ final class PipBridge: NSObject, AVPictureInPictureControllerDelegate {
     channel.setMethodCallHandler { [weak self] call, result in
       result(self?.handle(call) ?? FlutterMethodNotImplemented)
     }
-    NotificationCenter.default.addObserver(
-      forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
-    ) { [weak self] _ in self?.controller?.stopPictureInPicture() }
+    let center = NotificationCenter.default
+    center.addObserver(
+      forName: UIScene.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { [weak self] _ in self?.left = true }
+    center.addObserver(
+      forName: UIScene.didActivateNotification, object: nil, queue: .main
+    ) { [weak self] _ in self?.returned() }
+  }
+
+  private func returned() {
+    guard left else { return }
+    left = false
+    controller?.stopPictureInPicture()
   }
 
   private var active: Bool {
