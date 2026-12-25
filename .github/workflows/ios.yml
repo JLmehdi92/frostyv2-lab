@@ -5,11 +5,16 @@ on:
       links:
         description: Links opened in the simulator
         default: twitch://directory twitch://search?term=france
+      build:
+        description: Check that both Xcode versions build it
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
   build:
     name: Build for iOS without signing
+    if: inputs.build
     strategy:
       fail-fast: false
       matrix:
