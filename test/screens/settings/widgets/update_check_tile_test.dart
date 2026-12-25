@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:onset/constants.dart';
 import 'package:onset/models/onset_release.dart';
 import 'package:onset/screens/settings/other_settings.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
@@ -48,7 +49,7 @@ void main() {
 
     expect(find.byType(UpdateCheckTile), findsOneWidget);
     expect(find.text('Check for updates'), findsOneWidget);
-    expect(find.text('Build 2020'), findsOneWidget);
+    expect(find.text('Build 2020$patchSuffix'), findsOneWidget);
   });
 
   testWidgets('is hidden when updates are off', (tester) async {
