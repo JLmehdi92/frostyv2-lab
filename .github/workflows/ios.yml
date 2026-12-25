@@ -1,6 +1,10 @@
 name: iOS build check
 on:
   workflow_dispatch:
+    inputs:
+      links:
+        description: Links opened in the simulator
+        default: twitch://directory twitch://search?term=france
 permissions:
   contents: read
 jobs:
@@ -26,3 +30,33 @@ jobs:
       - run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign --dart-define=CLIENT_ID=build-check
+  simulator:
+    name: Run it in the simulator
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      LINKS: ${{ inputs.links }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.4
+          channel: stable
+          cache: true
+      - run: sudo xcode-select -s /Applications/Xcode_27.3.app
+      - run: flutter pub get
+      - name: Build for the simulator
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          TOKEN_PROXY_URL: ${{ vars.TOKEN_PROXY_URL }}
+        run: |
+          flutter build ios --simulator --debug \
+            --dart-define=CLIENT_ID="$CLIENT_ID" \
+            --dart-define=TOKEN_PROXY_URL="$TOKEN_PROXY_URL"
+      - run: tool/ios_shots.sh build/ios/iphonesimulator/Runner.app shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-shots
+          path: shots
+          retention-days: 3
