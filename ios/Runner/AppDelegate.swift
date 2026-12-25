@@ -2,6 +2,7 @@ import AVFoundation
 import Flutter
 import UIKit
 import UserNotifications
+import workmanager_apple
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -14,6 +15,11 @@ import UserNotifications
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
     try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+    WorkmanagerPlugin.setPluginRegistrantCallback { registry in
+      GeneratedPluginRegistrant.register(with: registry)
+    }
+    WorkmanagerPlugin.registerPeriodicTask(
+      withIdentifier: "onset.goLive", earliestBeginInSeconds: 900)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -21,13 +27,19 @@ import UserNotifications
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let registrar = engineBridge.applicationRegistrar
     let messenger = registrar.messenger()
-    let manager = IvsPlayerManager(messenger: messenger)
+    let pip = PipBridge(messenger: messenger)
+    let manager = IvsPlayerManager(messenger: messenger, pip: pip)
+    let clips = ClipPlayerManager(messenger: messenger, pip: pip)
     registrar.register(IvsViewFactory(manager: manager), withId: "onset/ivs-view")
+    registrar.register(clips, withId: "onset/clip-view")
     notificationSettings.attach(messenger: messenger)
     bridges = [
       manager,
+      clips,
       AudioFocusBridge(messenger: messenger),
       BackgroundAudioBridge(messenger: messenger),
+      CastBridge(messenger: messenger),
+      LaunchBridge(messenger: messenger),
       LocaleBridge(messenger: messenger),
       NetworkBridge(messenger: messenger),
       TwitchCookies(messenger: messenger),

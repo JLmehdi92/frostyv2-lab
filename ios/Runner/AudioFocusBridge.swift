@@ -8,6 +8,7 @@ final class AudioFocusBridge {
 
   private let channel: FlutterMethodChannel
   private var held = false
+  private var refused = false
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "onset/audio-focus", binaryMessenger: messenger)
@@ -15,7 +16,7 @@ final class AudioFocusBridge {
       switch call.method {
       case "request":
         self?.held = true
-        result((try? AVAudioSession.sharedInstance().setActive(true)) != nil)
+        result(self?.take() ?? true)
       case "abandon":
         self?.held = false
         result(nil)
@@ -32,6 +33,18 @@ final class AudioFocusBridge {
     center.addObserver(
       forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
     ) { [weak self] note in self?.routeChanged(note.userInfo) }
+  }
+
+  private func take() -> Bool {
+    refused = (try? AVAudioSession.sharedInstance().setActive(true)) == nil
+    if refused {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.retry() }
+    }
+    return !refused
+  }
+
+  private func retry() {
+    if held, refused, take() { send("gain") }
   }
 
   private static func usesHeadphones(_ route: AVAudioSessionRouteDescription) -> Bool {

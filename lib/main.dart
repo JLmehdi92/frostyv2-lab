@@ -6,7 +6,6 @@ import 'package:app_links/app_links.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mobx/mobx.dart';
 import 'package:onset/apis/bttv_api.dart';
@@ -74,6 +73,7 @@ import 'package:onset/services/notifications/schedule_reminders.dart';
 import 'package:onset/services/onset_updater.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/services/realtime/twitch_realtime_client.dart';
+import 'package:onset/services/secure_storage.dart';
 import 'package:onset/services/settings_persistence.dart';
 import 'package:onset/services/shared_timer_service.dart';
 import 'package:onset/services/telemetry.dart';
@@ -99,8 +99,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-void keepTouchHighlights() =>
-    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+void keepTouchHighlights() => FocusManager.instance.highlightStrategy =
+    FocusHighlightStrategy.alwaysTouch;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -142,12 +142,10 @@ void main() async {
   // Run non-blocking to avoid ANR on slow Android devices (especially Android 14).
   if (firstRun) {
     debugPrint('Clearing secure storage...');
-    const storage = FlutterSecureStorage();
-
     // Don't block - run in background after app starts.
     // This is safe because first run means no active session depends on this data.
     unawaited(
-      storage.deleteAll().catchError((e) {
+      secureStorage.deleteAll().catchError((e) {
         debugPrint('Error clearing secure storage: $e');
       }),
     );
@@ -466,9 +464,7 @@ void main() async {
         Provider<TwitchWatchStreakService>.value(
           value: twitchWatchStreakService,
         ),
-        Provider<TwitchSpadeService>.value(
-          value: twitchSpadeService,
-        ),
+        Provider<TwitchSpadeService>.value(value: twitchSpadeService),
         Provider<TwitchViewerActionsService>.value(
           value: twitchViewerActionsService,
         ),

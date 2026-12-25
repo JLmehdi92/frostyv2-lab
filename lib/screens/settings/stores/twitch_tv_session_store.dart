@@ -7,6 +7,7 @@ import 'package:mobx/mobx.dart';
 import 'package:onset/apis/twitch_tv_auth_service.dart';
 import 'package:onset/apis/twitch_tv_session_interceptor.dart';
 import 'package:onset/models/twitch_tv_session.dart';
+import 'package:onset/services/secure_storage.dart';
 
 part 'twitch_tv_session_store.g.dart';
 
@@ -29,7 +30,7 @@ abstract class TwitchTvSessionBase with Store {
   TwitchTvSessionBase({
     required TwitchTvAuthService auth,
     required String? Function() viewerId,
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
+    FlutterSecureStorage storage = secureStorage,
     Random? random,
     TwitchTvWait? wait,
   }) : _auth = auth,

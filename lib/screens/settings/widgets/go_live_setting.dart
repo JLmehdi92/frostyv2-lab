@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/screens/settings/widgets/settings_list_switch.dart';
@@ -126,9 +128,7 @@ class _GoLiveSettingState extends State<GoLiveSetting> {
     final l = context.l10n;
     final problem = _problem;
     final String subtitle;
-    if (!supported) {
-      subtitle = l.goLiveAndroidOnly;
-    } else if (!loggedIn) {
+    if (!loggedIn) {
       subtitle = l.goLiveLoggedOut;
     } else if (problem != null) {
       subtitle = switch (problem) {
@@ -144,7 +144,7 @@ class _GoLiveSettingState extends State<GoLiveSetting> {
       // login.
       subtitle = l.goLiveLogInAgain;
     } else if (on) {
-      subtitle = l.goLiveOnDetail;
+      subtitle = Platform.isIOS ? l.goLiveOnDetailIos : l.goLiveOnDetail;
     } else {
       subtitle = l.goLiveOffDetail;
     }

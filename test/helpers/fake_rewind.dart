@@ -118,6 +118,12 @@ class FakeRewindVod extends Mock implements VodPlayerController {
   @override
   bool get muted => muteToggles.isOdd;
 
+  final _isInPipMode = Observable(false);
+
+  @override
+  bool get isInPipMode => _isInPipMode.value;
+  set isInPipMode(bool value) => runInAction(() => _isInPipMode.value = value);
+
   final _overlayVisible = Observable(true);
 
   @override

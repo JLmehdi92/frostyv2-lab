@@ -143,7 +143,7 @@ void main() {
     expect(find.text(L10n.english.goLiveLogInAgain), findsOneWidget);
   });
 
-  testWidgets('logged out or not Android: cannot be turned on', (tester) async {
+  testWidgets('logged out or unsupported: cannot be turned on', (tester) async {
     await pump(tester, GoLiveSetting(userId: null, platform: FakePlatform()));
     expect(
       tester
@@ -157,7 +157,12 @@ void main() {
       tester,
       GoLiveSetting(userId: '7', platform: FakePlatform(supported: false)),
     );
-    expect(find.text('Android only.'), findsOneWidget);
+    expect(
+      tester
+          .widget<SettingsListSwitch>(find.byType(SettingsListSwitch))
+          .onChanged,
+      isNull,
+    );
   });
 
   testWidgets("a channel's bell level shows only while notices are on", (

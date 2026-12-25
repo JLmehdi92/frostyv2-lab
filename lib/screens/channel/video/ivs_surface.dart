@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:onset/widgets/ui_kit_video.dart';
 
 class IvsSurface extends StatelessWidget {
   const IvsSurface({super.key, required this.id});
@@ -14,16 +14,6 @@ class IvsSurface extends StatelessWidget {
     if (defaultTargetPlatform != TargetPlatform.iOS) {
       return Texture(textureId: id);
     }
-    return MetaData(
-      behavior: HitTestBehavior.opaque,
-      child: IgnorePointer(
-        child: UiKitView(
-          key: ValueKey(id),
-          viewType: viewType,
-          creationParams: {'id': id},
-          creationParamsCodec: const StandardMessageCodec(),
-        ),
-      ),
-    );
+    return UiKitVideo(viewType: viewType, id: id);
   }
 }

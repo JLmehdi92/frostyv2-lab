@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:onset/apis/base_api_client.dart';
+import 'package:onset/services/secure_storage.dart';
 
 class TwitchSpadeService extends BaseApiClient {
   TwitchSpadeService(Dio dio) : super(dio, 'https://spade.twitch.tv');
@@ -16,7 +17,7 @@ class TwitchSpadeService extends BaseApiClient {
   static final _random = Random.secure();
 
   static Future<String> deviceId([
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
+    FlutterSecureStorage storage = secureStorage,
   ]) async {
     try {
       final existing = await storage

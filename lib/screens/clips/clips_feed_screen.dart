@@ -150,7 +150,7 @@ class _ClipsFeedScreenState extends State<ClipsFeedScreen> {
     final disable = widget.disableAutoPip;
     if (disable != null) {
       disable();
-    } else if (Platform.isAndroid) {
+    } else if (Platform.isAndroid || Platform.isIOS) {
       SimplePip().setAutoPipMode(autoEnter: false);
     }
   }

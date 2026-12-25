@@ -49,10 +49,12 @@ jobs:
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           TOKEN_PROXY_URL: ${{ vars.TOKEN_PROXY_URL }}
+          FLUTTER_XCODE_ARCHS: arm64
         run: |
           flutter build ios --simulator --debug \
             --dart-define=CLIENT_ID="$CLIENT_ID" \
             --dart-define=TOKEN_PROXY_URL="$TOKEN_PROXY_URL"
+      - run: mkdir -p shots && cp ios/Podfile.lock shots/
       - run: tool/ios_shots.sh build/ios/iphonesimulator/Runner.app shots
       - uses: actions/upload-artifact@v7
         if: always()

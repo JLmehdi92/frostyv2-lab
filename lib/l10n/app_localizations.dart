@@ -2768,12 +2768,6 @@ abstract class AppLocalizations {
   /// **'Go-live notifications'**
   String get goLiveTitle;
 
-  /// Settings › Notifications: the line under « Go-live notifications » where they do not exist.
-  ///
-  /// In en, this message translates to:
-  /// **'Android only.'**
-  String get goLiveAndroidOnly;
-
   /// Settings › Notifications, logged out: the line under « Go-live notifications ».
   ///
   /// In en, this message translates to:
@@ -2786,11 +2780,17 @@ abstract class AppLocalizations {
   /// **'Notifications are blocked for this app. Allow them in the system settings.'**
   String get goLiveBlocked;
 
-  /// Settings › Notifications: the line under « Go-live notifications » when they are on.
+  /// Settings › Notifications, on Android: the line under « Go-live notifications » when they are on.
   ///
   /// In en, this message translates to:
   /// **'Checked every 90 seconds while ONSET is open or playing, and about every 15 minutes otherwise, when the system allows. Turn a channel’s bell off from its menu.'**
   String get goLiveOnDetail;
+
+  /// Settings › Notifications, on iPhone and iPad: the line under « Go-live notifications » when they are on. iOS alone decides when a closed app may check.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked every 90 seconds while ONSET is open or playing, and otherwise whenever iOS allows it, which can take a while. Turn a channel’s bell off from its menu.'**
+  String get goLiveOnDetailIos;
 
   /// Settings › Notifications: the line under « Go-live notifications » when they are off.
   ///

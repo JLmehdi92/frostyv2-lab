@@ -3,10 +3,60 @@ import AmazonIVSPlayer
 import Flutter
 import UIKit
 
+protocol PipSource: CALayer {
+  var pipPlayer: AnyObject? { get }
+  var pipRunning: Bool { get }
+  var pipAudible: Bool { get }
+  func makePipController() -> AVPictureInPictureController?
+}
+
+extension IVSPlayerLayer: PipSource {
+  var pipPlayer: AnyObject? { player }
+  var pipRunning: Bool { player?.state == .playing || player?.state == .buffering }
+  var pipAudible: Bool { player?.muted == false }
+  func makePipController() -> AVPictureInPictureController? {
+    AVPictureInPictureController(ivsPlayerLayer: self)
+  }
+}
+
+extension AVPlayerLayer: PipSource {
+  var pipPlayer: AnyObject? { player }
+  var pipRunning: Bool { player.map { $0.timeControlStatus != .paused } ?? false }
+  var pipAudible: Bool { player.map { $0.volume > 0 } ?? false }
+  func makePipController() -> AVPictureInPictureController? {
+    AVPictureInPictureController(playerLayer: self)
+  }
+}
+
+class PipVideoView: UIView {
+  private let pip: PipBridge
+
+  init(pip: PipBridge) {
+    self.pip = pip
+    super.init(frame: .zero)
+    backgroundColor = .black
+  }
+
+  required init?(coder: NSCoder) {
+    nil
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    guard let video = layer as? PipSource else { return }
+    if window == nil {
+      pip.disappeared(video)
+    } else {
+      pip.appeared(video)
+    }
+  }
+}
+
 final class PipBridge: NSObject, AVPictureInPictureControllerDelegate {
-  var onChange: ((IVSPlayer, Bool) -> Void)?
+  var listeners: [(AnyObject, Bool) -> Void] = []
   private let channel: FlutterMethodChannel
-  private var layers: [IVSPlayerLayer] = []
+  private var layers: [PipSource] = []
+  private var source: PipSource?
   private var controller: AVPictureInPictureController?
   private var automatic = false
 
@@ -49,53 +99,59 @@ final class PipBridge: NSObject, AVPictureInPictureControllerDelegate {
     }
   }
 
-  func appeared(_ layer: IVSPlayerLayer) {
+  func appeared(_ layer: PipSource) {
     layers.removeAll { $0 === layer }
     layers.append(layer)
-    if active, controller?.ivsPlayerLayer !== layer { controller?.stopPictureInPicture() }
+    if active, source !== layer { controller?.stopPictureInPicture() }
     followFrontLayer()
   }
 
-  func disappeared(_ layer: IVSPlayerLayer) {
+  func disappeared(_ layer: PipSource) {
     layers.removeAll { $0 === layer }
     followFrontLayer()
   }
 
-  func closed(_ player: IVSPlayer) {
-    layers.removeAll { $0.player === player }
-    if controller?.ivsPlayerLayer?.player === player { controller?.stopPictureInPicture() }
+  func closed(_ player: AnyObject) {
+    layers.removeAll { $0.pipPlayer === player }
+    if source?.pipPlayer === player { controller?.stopPictureInPicture() }
     followFrontLayer()
   }
 
   func followFrontLayer() {
-    let front = layers.last { $0.player?.muted == false } ?? layers.last
-    guard !active, controller?.ivsPlayerLayer !== front else { return }
-    controller = front.flatMap { AVPictureInPictureController(ivsPlayerLayer: $0) }
+    let front =
+      layers.last { $0.pipRunning && $0.pipAudible }
+      ?? layers.last { $0.pipRunning }
+      ?? layers.last { $0.pipAudible }
+      ?? layers.last
+    guard !active, source !== front else { return }
+    source = front
+    controller = front?.makePipController()
     controller?.delegate = self
     controller?.canStartPictureInPictureAutomaticallyFromInline = automatic
   }
 
-  private func tell(_ controller: AVPictureInPictureController, _ active: Bool) {
-    if let player = controller.ivsPlayerLayer?.player { onChange?(player, active) }
+  private func tell(_ active: Bool) {
+    guard let player = source?.pipPlayer else { return }
+    listeners.forEach { $0(player, active) }
   }
 
   func pictureInPictureControllerWillStartPictureInPicture(
     _ pictureInPictureController: AVPictureInPictureController
   ) {
-    tell(pictureInPictureController, true)
+    tell(true)
   }
 
   func pictureInPictureController(
     _ pictureInPictureController: AVPictureInPictureController,
     failedToStartPictureInPictureWithError error: Error
   ) {
-    tell(pictureInPictureController, false)
+    tell(false)
   }
 
   func pictureInPictureControllerDidStopPictureInPicture(
     _ pictureInPictureController: AVPictureInPictureController
   ) {
-    tell(pictureInPictureController, false)
+    tell(false)
     followFrontLayer()
   }
 

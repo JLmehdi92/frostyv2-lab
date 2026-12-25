@@ -29,6 +29,10 @@ abstract class ClipMediaBackend {
   Future<void> dispose();
 }
 
+abstract interface class PipClipBackend implements ClipMediaBackend {
+  Stream<bool> get pictureInPicture;
+}
+
 /// Plays a clip's MP4 on media_kit (libmpv). A player of its own, with the
 /// default configuration: the live player's low-latency settings are never
 /// shared with it.

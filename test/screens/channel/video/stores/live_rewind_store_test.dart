@@ -29,7 +29,7 @@ void main() {
     stubEligibleRewind(service);
   });
 
-  LiveRewindStore build() {
+  LiveRewindStore build({bool isIOS = false}) {
     final store = LiveRewindStore(
       live: live,
       vodService: service,
@@ -40,6 +40,7 @@ void main() {
         return vod;
       },
       now: () => now,
+      isIOS: isIOS,
       createReplay: (vodId) {
         final replay = _MockReplay();
         replays.add((vodId, replay));
@@ -55,15 +56,15 @@ void main() {
     async.elapse(by);
   }
 
-  LiveRewindStore eligibleStore(FakeAsync async) {
-    final store = build();
+  LiveRewindStore eligibleStore(FakeAsync async, {bool isIOS = false}) {
+    final store = build(isIOS: isIOS);
     advance(async, LiveRewindStoreBase.checkDelay);
     expect(store.eligible, isTrue);
     return store;
   }
 
-  LiveRewindStore rewoundStore(FakeAsync async) {
-    final store = eligibleStore(async);
+  LiveRewindStore rewoundStore(FakeAsync async, {bool isIOS = false}) {
+    final store = eligibleStore(async, isIOS: isIOS);
     store.rewind();
     async.flushMicrotasks();
     vods.single.status = VodPlaybackStatus.playing;
@@ -739,6 +740,38 @@ void main() {
       fakeAsync((async) {
         final store = rewoundStore(async);
         vods.single.status = VodPlaybackStatus.ended;
+
+        expect(store.mode, RewindMode.returning);
+        store.dispose();
+      });
+    });
+
+    test('in the floating window of an iPhone, the way back waits for the '
+        'window to close', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async, isIOS: true);
+        final vod = vods.single..isInPipMode = true;
+        vod.nativeDuration = vod.startAt + const Duration(seconds: 8);
+        vod.position = vod.startAt + const Duration(seconds: 1);
+        vod.nativeDuration = vod.startAt + const Duration(seconds: 10);
+        vod.position = vod.startAt + const Duration(seconds: 9);
+        expect(store.mode, RewindMode.rewound);
+
+        vod.status = VodPlaybackStatus.ended;
+        expect(store.mode, RewindMode.rewound);
+
+        vod.isInPipMode = false;
+        expect(store.mode, RewindMode.returning);
+        store.dispose();
+      });
+    });
+
+    test('the floating window changes nothing on Android', () {
+      fakeAsync((async) {
+        final store = rewoundStore(async);
+        vods.single
+          ..isInPipMode = true
+          ..status = VodPlaybackStatus.ended;
 
         expect(store.mode, RewindMode.returning);
         store.dispose();

@@ -33,6 +33,7 @@ target 'Runner' do
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   pod 'AmazonIVSPlayer', :podspec => 'AmazonIVSPlayer.podspec'
+  pod 'google-cast-sdk', '4.8.4'
 end
 
 post_install do |installer|

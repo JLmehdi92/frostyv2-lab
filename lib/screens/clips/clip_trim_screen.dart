@@ -9,7 +9,7 @@ import 'package:onset/apis/twitch_account_gql_service.dart';
 import 'package:onset/apis/twitch_clip_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/profile_edit.dart';
-import 'package:onset/screens/clips/clip_media_backend.dart';
+import 'package:onset/screens/clips/native_clip_backend.dart';
 import 'package:onset/screens/clips/stores/clip_trim_store.dart';
 import 'package:onset/screens/vod/vod_time.dart';
 import 'package:onset/utils/context_extensions.dart';
@@ -26,7 +26,7 @@ Future<bool> openClipTrim(
     MaterialPageRoute(
       builder: (_) => ClipTrimScreen(
         store: ClipTrimStore(
-          backend: MediaKitClipBackend(),
+          backend: createClipBackend(),
           loadSource: () => clips.getClipSource(slug),
           publishCut: (title, offset, duration) => account.publishClip(
             slug: slug,

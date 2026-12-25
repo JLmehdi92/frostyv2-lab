@@ -1638,9 +1638,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goLiveTitle => 'Notifications de live';
 
   @override
-  String get goLiveAndroidOnly => 'Android uniquement.';
-
-  @override
   String get goLiveLoggedOut =>
       'Connectez-vous pour recevoir une notification quand une chaîne que vous suivez lance un live.';
 
@@ -1651,6 +1648,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get goLiveOnDetail =>
       'Vérification toutes les 90 secondes quand ONSET est ouvert ou en lecture, et environ toutes les 15 minutes sinon, si le système le permet. Désactivez la cloche d’une chaîne depuis son menu.';
+
+  @override
+  String get goLiveOnDetailIos =>
+      'Vérification toutes les 90 secondes quand ONSET est ouvert ou en lecture, et sinon quand iOS le permet, ce qui peut prendre du temps. Désactivez la cloche d’une chaîne depuis son menu.';
 
   @override
   String get goLiveOffDetail =>

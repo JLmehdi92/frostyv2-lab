@@ -77,3 +77,10 @@ class FakeClipBackend implements ClipMediaBackend {
     calls.add('dispose');
   }
 }
+
+class FakePipClipBackend extends FakeClipBackend implements PipClipBackend {
+  final pipController = StreamController<bool>.broadcast(sync: true);
+
+  @override
+  Stream<bool> get pictureInPicture => pipController.stream;
+}

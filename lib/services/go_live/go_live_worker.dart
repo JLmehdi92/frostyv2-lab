@@ -7,7 +7,6 @@ import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:onset/apis/twitch_api.dart';
 import 'package:onset/constants.dart';
@@ -16,12 +15,14 @@ import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/go_live/go_live.dart';
 import 'package:onset/services/notifications/activity_log.dart';
+import 'package:onset/services/secure_storage.dart';
 import 'package:onset/services/telemetry.dart';
 import 'package:onset/services/telemetry_consent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 const _task = 'onset.goLive';
+const _iosAllowance = Duration(seconds: 25);
 
 /// The headers of the background check's Helix calls: [token] with its own
 /// app's client id ([tokenClientId], kept with a token of another app),
@@ -31,7 +32,8 @@ Map<String, String> goLiveHeaders(String token, {String? tokenClientId}) => {
   'Authorization': 'Bearer $token',
 };
 
-/// Android runs it at most every 15 minutes, when the phone allows it.
+/// Android runs it at most every 15 minutes, when the phone allows it; iOS
+/// picks the moment itself, never sooner than that.
 const kGoLiveInterval = Duration(minutes: 15);
 
 final _login = RegExp(r'^[a-zA-Z0-9_]{1,25}$');
@@ -162,15 +164,14 @@ void goLiveCallbackDispatcher() {
       // takes the token only with that app's client id.
       String? tokenClientId;
       try {
-        tokenClientId = await const FlutterSecureStorage().read(
+        tokenClientId = await secureStorage.read(
           key: AuthBase.userTokenClientIdKey,
         );
       } catch (error, stack) {
         report(error, stack);
       }
-      return await runGoLiveTask(
-        readToken: () =>
-            const FlutterSecureStorage().read(key: AuthBase.userTokenKey),
+      final check = runGoLiveTask(
+        readToken: () => secureStorage.read(key: AuthBase.userTokenKey),
         buildApi: (token) => TwitchApi(
           Dio(
             BaseOptions(
@@ -197,6 +198,7 @@ void goLiveCallbackDispatcher() {
         notifyProblem: (_) => GoLiveNotifications.showProblem(l),
         report: report,
       );
+      return await (Platform.isIOS ? check.timeout(_iosAllowance) : check);
     } catch (error, stack) {
       report(error, stack);
       return false;
@@ -204,12 +206,11 @@ void goLiveCallbackDispatcher() {
   });
 }
 
-/// Starts or stops the periodic background check (Android only: iOS gives
-/// apps no dependable periodic background time).
+/// Starts or stops the periodic background check.
 abstract final class GoLiveScheduler {
   static var _initialized = false;
 
-  static bool get supported => Platform.isAndroid;
+  static bool get supported => Platform.isAndroid || Platform.isIOS;
 
   static Future<void> _init() async {
     if (_initialized) return;
@@ -224,6 +225,7 @@ abstract final class GoLiveScheduler {
       _task,
       _task,
       frequency: kGoLiveInterval,
+      initialDelay: Platform.isIOS ? kGoLiveInterval : null,
       constraints: Constraints(networkType: NetworkType.connected),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );
@@ -267,6 +269,7 @@ abstract final class GoLiveNotifications {
     AppLocalizations l, {
     Uint8List? avatar,
     Uint8List? categoryArt,
+    String? imagePath,
   }) {
     final base = detailsFor(l);
     final android = base.android!;
@@ -288,7 +291,12 @@ abstract final class GoLiveNotifications {
                     : ByteArrayAndroidBitmap(avatar),
               ),
       ),
-      iOS: base.iOS,
+      iOS: imagePath == null
+          ? base.iOS
+          : DarwinNotificationDetails(
+              threadIdentifier: base.iOS!.threadIdentifier,
+              attachments: [DarwinNotificationAttachment(imagePath)],
+            ),
     );
   }
 
@@ -333,6 +341,21 @@ abstract final class GoLiveNotifications {
       );
     } catch (e) {
       debugPrint('Go-live image unavailable: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  @visibleForTesting
+  static Future<String?> imageFile(Uint8List? bytes) async {
+    if (bytes == null) return null;
+    final png = bytes.length > 1 && bytes[0] == 0x89 && bytes[1] == 0x50;
+    try {
+      final folder = await Directory.systemTemp.createTemp('go-live');
+      final file = File('${folder.path}/image.${png ? 'png' : 'jpg'}');
+      await file.writeAsBytes(bytes);
+      return file.path;
+    } on FileSystemException catch (e) {
+      debugPrint('Go-live image not kept: ${e.osError?.errorCode}');
       return null;
     }
   }
@@ -491,11 +514,12 @@ abstract final class GoLiveNotifications {
           l,
           avatar: avatar,
           categoryArt: art,
+          imagePath: Platform.isIOS ? await imageFile(avatar ?? art) : null,
         ),
         payload: notice.login,
       );
     }
-    if (notices.length + (more > 0 ? 1 : 0) > 1) {
+    if (!Platform.isIOS && notices.length + (more > 0 ? 1 : 0) > 1) {
       await _plugin.show(
         id: kGoLiveSummaryId,
         title: l.notifChannelGoLive,

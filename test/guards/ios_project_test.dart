@@ -29,7 +29,10 @@ void main() {
   test('the app starts with a scene, which the iOS 27 SDK requires', () {
     final plist = read('ios/Runner/Info.plist');
     expect(plist, contains('<key>UIApplicationSceneManifest</key>'));
-    expect(plist, contains('<string>FlutterSceneDelegate</string>'));
+    expect(
+      plist,
+      contains('<string>\$(PRODUCT_MODULE_NAME).SceneDelegate</string>'),
+    );
     expect(
       plist,
       matches(
@@ -50,6 +53,7 @@ void main() {
       'GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)',
       'IvsPlayerManager(messenger:',
       'withId: "onset/ivs-view"',
+      'withId: "onset/clip-view"',
     ]) {
       expect(delegate.indexOf(registration), greaterThan(engineReady));
     }
@@ -69,12 +73,7 @@ void main() {
   });
 
   test('iPhone answers every channel Android answers', () {
-    const androidOnly = {
-      'onset/cast',
-      'onset/floating-player',
-      'onset/launch',
-      'onset/updates',
-    };
+    const androidOnly = {'onset/floating-player', 'onset/updates'};
     Set<String> channels(List<String> folders, String extension) => {
       for (final folder in folders)
         for (final file in Directory(folder).listSync(recursive: true))
@@ -135,5 +134,51 @@ void main() {
     );
     expect(set, isNonNegative);
     expect(set, lessThan(delegate.indexOf('return super.application(')));
+  });
+
+  test('iOS may run the live check, under the name the app gives it', () {
+    final plist = read('ios/Runner/Info.plist');
+    final name = RegExp(
+      r"const _task = '([\w.]+)';",
+    ).firstMatch(read('lib/services/go_live/go_live_worker.dart'))![1]!;
+
+    expect(plist, contains('<string>fetch</string>'));
+    expect(
+      plist,
+      matches(
+        RegExp(
+          r'<key>BGTaskSchedulerPermittedIdentifiers</key>\s*<array>\s*'
+          '<string>$name</string>',
+        ),
+      ),
+    );
+    final delegate = read('ios/Runner/AppDelegate.swift');
+    final registered = delegate.indexOf('withIdentifier: "$name"');
+    expect(registered, isNonNegative);
+    expect(registered, lessThan(delegate.indexOf('return super.application(')));
+  });
+
+  test('the login can be read while the phone is locked, everywhere the '
+      'same way', () {
+    final makers = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            file.readAsStringSync().contains('FlutterSecureStorage('))
+          file.path,
+    ];
+    expect(makers, ['lib/services/secure_storage.dart']);
+    expect(read(makers.single), contains('KeychainAccessibility.first_unlock'));
+  });
+
+  test('looking for a Chromecast is explained, in French too', () {
+    final plist = read('ios/Runner/Info.plist');
+    expect(plist, contains('<string>_CC1AD845._googlecast._tcp</string>'));
+    final french = read('ios/Runner/fr.lproj/InfoPlist.strings');
+    for (final key in RegExp(
+      r'<key>(NS\w+UsageDescription)</key>',
+    ).allMatches(plist).map((match) => match[1]!)) {
+      expect(french, contains('"$key" = "'), reason: key);
+    }
   });
 }

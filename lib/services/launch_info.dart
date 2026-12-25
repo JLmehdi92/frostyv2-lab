@@ -59,8 +59,6 @@ class LaunchInfo {
         fromLauncher: info?['fromLauncher'] != false,
       );
     } on MissingPluginException {
-      // iOS has no such channel: each process start runs main() once, behind
-      // a plain launch screen.
       return const LaunchInfo(coldStart: true, nativeTile: false);
     } catch (e) {
       debugPrint('Launch info unavailable: $e');

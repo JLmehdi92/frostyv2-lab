@@ -122,6 +122,7 @@ Future<void> initUtils() async {
     if (info.model.toLowerCase().contains('ipad')) {
       _isIPad = true;
     }
+    _lowRam = info.physicalRamSize <= 3072;
   }
   if (Platform.isAndroid) {
     try {

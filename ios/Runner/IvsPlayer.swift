@@ -38,7 +38,7 @@ struct IvsTuning {
   }
 }
 
-private func millis(_ time: CMTime) -> Int64? {
+func millis(_ time: CMTime) -> Int64? {
   guard time.isValid, time.isNumeric else { return nil }
   let seconds = CMTimeGetSeconds(time)
   guard seconds.isFinite else { return nil }
@@ -51,7 +51,7 @@ private func orNull(_ value: Any?) -> Any {
 
 final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
   let player: IVSPlayer
-  var onMuted: (() -> Void)?
+  private let onChange: () -> Void
   private let channel: FlutterMethodChannel
   private let tuning: IvsTuning
   private var ticker: Timer?
@@ -65,8 +65,9 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
   private var preferredTrackId: String?
   private var sentTracks: [String]?
 
-  init(channel: FlutterMethodChannel, tuning: IvsTuning) {
+  init(channel: FlutterMethodChannel, tuning: IvsTuning, onChange: @escaping () -> Void) {
     self.channel = channel
+    self.onChange = onChange
     self.tuning = tuning
     player = tuning.makePlayer()
     super.init()
@@ -115,7 +116,7 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
       result(nil)
     case "setMuted":
       player.muted = args?["muted"] as? Bool ?? false
-      onMuted?()
+      onChange()
       result(nil)
     case "setVolume":
       let volume = (args?["volume"] as? NSNumber)?.floatValue ?? 1
@@ -215,6 +216,7 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
 
   func player(_ player: IVSPlayer, didChangeState state: IVSPlayer.State) {
     send(["type": "state", "state": stateName(state)])
+    onChange()
     if state == .ready {
       if !tuning.vod {
         player.play()
@@ -376,11 +378,11 @@ final class IvsPlayerManager {
   private var players: [Int64: IvsPlayerCore] = [:]
   private var nextId: Int64 = 1
 
-  init(messenger: FlutterBinaryMessenger) {
+  init(messenger: FlutterBinaryMessenger, pip: PipBridge) {
     self.messenger = messenger
-    pip = PipBridge(messenger: messenger)
+    self.pip = pip
     channel = FlutterMethodChannel(name: "onset/ivs-texture-manager", binaryMessenger: messenger)
-    pip.onChange = { [weak self] player, active in
+    pip.listeners.append { [weak self] player, active in
       self?.players.values.first { $0.player === player }?.pictureInPicture(active)
     }
     channel.setMethodCallHandler { [weak self] call, result in
@@ -400,9 +402,9 @@ final class IvsPlayerManager {
       nextId += 1
       let core = IvsPlayerCore(
         channel: FlutterMethodChannel(name: "onset/ivs-texture/\(id)", binaryMessenger: messenger),
-        tuning: IvsTuning(args?["config"] as? [String: Any])
+        tuning: IvsTuning(args?["config"] as? [String: Any]),
+        onChange: { [weak self] in self?.pip.followFrontLayer() }
       )
-      core.onMuted = { [weak self] in self?.pip.followFrontLayer() }
       players[id] = core
       core.load(args?["url"] as? String ?? "")
       result(id)
@@ -420,32 +422,13 @@ final class IvsPlayerManager {
   }
 }
 
-final class IvsVideoView: UIView {
+final class IvsVideoView: PipVideoView {
   override class var layerClass: AnyClass { IVSPlayerLayer.self }
 
-  private let pip: PipBridge
-
-  init(player: IVSPlayer?, pip: PipBridge) {
-    self.pip = pip
-    super.init(frame: .zero)
-    backgroundColor = .black
+  func show(_ player: IVSPlayer?) {
     let video = layer as? IVSPlayerLayer
     video?.videoGravity = .resizeAspect
     video?.player = player
-  }
-
-  required init?(coder: NSCoder) {
-    nil
-  }
-
-  override func didMoveToWindow() {
-    super.didMoveToWindow()
-    guard let video = layer as? IVSPlayerLayer else { return }
-    if window == nil {
-      pip.disappeared(video)
-    } else {
-      pip.appeared(video)
-    }
   }
 }
 
@@ -453,7 +436,8 @@ final class IvsPlatformView: NSObject, FlutterPlatformView {
   private let video: IvsVideoView
 
   init(player: IVSPlayer?, pip: PipBridge) {
-    video = IvsVideoView(player: player, pip: pip)
+    video = IvsVideoView(pip: pip)
+    video.show(player)
     super.init()
   }
 

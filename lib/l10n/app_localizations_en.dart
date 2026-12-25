@@ -1606,9 +1606,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goLiveTitle => 'Go-live notifications';
 
   @override
-  String get goLiveAndroidOnly => 'Android only.';
-
-  @override
   String get goLiveLoggedOut =>
       'Log in to be told when channels you follow go live.';
 
@@ -1619,6 +1616,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get goLiveOnDetail =>
       'Checked every 90 seconds while ONSET is open or playing, and about every 15 minutes otherwise, when the system allows. Turn a channel’s bell off from its menu.';
+
+  @override
+  String get goLiveOnDetailIos =>
+      'Checked every 90 seconds while ONSET is open or playing, and otherwise whenever iOS allows it, which can take a while. Turn a channel’s bell off from its menu.';
 
   @override
   String get goLiveOffDetail => 'Be told when channels you follow go live.';

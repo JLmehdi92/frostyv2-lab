@@ -2059,10 +2059,6 @@
   "@goLiveTitle": {
     "description": "Settings › Notifications: the switch that notifies when followed channels go live."
   },
-  "goLiveAndroidOnly": "Android only.",
-  "@goLiveAndroidOnly": {
-    "description": "Settings › Notifications: the line under « Go-live notifications » where they do not exist."
-  },
   "goLiveLoggedOut": "Log in to be told when channels you follow go live.",
   "@goLiveLoggedOut": {
     "description": "Settings › Notifications, logged out: the line under « Go-live notifications »."
@@ -2073,7 +2069,11 @@
   },
   "goLiveOnDetail": "Checked every 90 seconds while ONSET is open or playing, and about every 15 minutes otherwise, when the system allows. Turn a channel’s bell off from its menu.",
   "@goLiveOnDetail": {
-    "description": "Settings › Notifications: the line under « Go-live notifications » when they are on."
+    "description": "Settings › Notifications, on Android: the line under « Go-live notifications » when they are on."
+  },
+  "goLiveOnDetailIos": "Checked every 90 seconds while ONSET is open or playing, and otherwise whenever iOS allows it, which can take a while. Turn a channel’s bell off from its menu.",
+  "@goLiveOnDetailIos": {
+    "description": "Settings › Notifications, on iPhone and iPad: the line under « Go-live notifications » when they are on. iOS alone decides when a closed app may check."
   },
   "goLiveOffDetail": "Be told when channels you follow go live.",
   "@goLiveOffDetail": {

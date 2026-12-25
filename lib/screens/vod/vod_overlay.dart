@@ -830,7 +830,7 @@ class _VodOverlayState extends State<VodOverlay> {
               below: false,
               onPressed: _c.toggleMute,
             ),
-            if (Platform.isAndroid || Platform.isIOS && _c is IvsVodStore)
+            if (Platform.isAndroid || Platform.isIOS)
               _OverlayButton(
                 tooltip: context.l10n.playerPictureInPicture,
                 glyph: VideoGlyphKind.pip,

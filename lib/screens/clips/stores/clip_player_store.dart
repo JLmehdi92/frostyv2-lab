@@ -10,6 +10,7 @@ import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/models/clip.dart';
 import 'package:onset/screens/channel/video/quality_selection.dart';
 import 'package:onset/screens/clips/clip_media_backend.dart';
+import 'package:onset/screens/clips/native_clip_backend.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 import 'package:onset/services/network_metering.dart';
@@ -39,7 +40,7 @@ abstract class ClipPlayerStoreBase
     bool focused = true,
     Future<bool?> Function()? isMetered,
     @visibleForTesting Duration overlayHideDelay = const Duration(seconds: 5),
-  }) : backend = backend ?? MediaKitClipBackend(),
+  }) : backend = backend ?? createClipBackend(),
        _knownLength = knownLength,
        _isMetered = isMetered ?? NetworkMetering.shared.isMetered,
        _overlayHideDelay = overlayHideDelay {
@@ -54,10 +55,14 @@ abstract class ClipPlayerStoreBase
       this.backend.buffering.listen(_onBuffering),
       this.backend.completed.listen(_onCompleted),
       this.backend.error.listen(_onError),
+      if (this.backend case final PipClipBackend native)
+        native.pictureInPicture.listen(
+          (active) => active ? onPipEntered() : onPipExited(),
+        ),
     ];
     ready = _start();
     _scheduleOverlayHide();
-    if (Platform.isAndroid) {
+    if (_hasPip) {
       _disposeAutoPip = autorun((_) async {
         // Another player on top owns auto-PiP.
         if (!_focused) return;
@@ -89,8 +94,8 @@ abstract class ClipPlayerStoreBase
   final Duration? _knownLength;
   final Duration _overlayHideDelay;
 
-  /// Android picture-in-picture controller.
   final pip = SimplePip();
+  bool get _hasPip => Platform.isAndroid || backend is PipClipBackend;
   ReactionDisposer? _disposeAutoPip;
 
   late final List<StreamSubscription<Object?>> _subscriptions;
@@ -288,7 +293,7 @@ abstract class ClipPlayerStoreBase
 
   /// Keeps the PiP play/pause button in step.
   void _syncPip() {
-    if (!Platform.isAndroid || _disposed || _pipPlaying == !paused) return;
+    if (!_hasPip || _disposed || _pipPlaying == !paused) return;
     _pipPlaying = !paused;
     pip.setIsPlaying(!paused);
   }
@@ -490,7 +495,7 @@ abstract class ClipPlayerStoreBase
 
   @override
   void requestPictureInPicture() {
-    if (Platform.isAndroid) pip.enterPipMode(autoEnter: true);
+    if (_hasPip) pip.enterPipMode(autoEnter: true);
   }
 
   @override
@@ -514,7 +519,7 @@ abstract class ClipPlayerStoreBase
     _disposeAutoPip?.call();
     // A clip replaced by another one (More clips) has already lost focus:
     // auto-PiP now belongs to the new one.
-    if (Platform.isAndroid && _focused) pip.setAutoPipMode(autoEnter: false);
+    if (_hasPip && _focused) pip.setAutoPipMode(autoEnter: false);
     unawaited(backend.dispose());
   }
 }

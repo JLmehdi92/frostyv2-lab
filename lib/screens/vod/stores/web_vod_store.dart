@@ -499,6 +499,12 @@ $kTwitchWebGateShownJs
   @override
   void requestPictureInPicture() {
     if (Platform.isAndroid) pip.enterPipMode(autoEnter: true);
+    if (Platform.isIOS) {
+      _onVideo(
+        'document.pictureInPictureElement'
+        ' ? document.exitPictureInPicture() : v.requestPictureInPicture();',
+      );
+    }
   }
 
   @override

@@ -1,5 +1,10 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onset/constants.dart';
+import 'package:onset/l10n/l10n.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/go_live/go_live_worker.dart';
 
@@ -146,5 +151,27 @@ void main() {
       expect(result.starts, 1);
       expect(result.collection, isEmpty);
     });
+  });
+
+  test('an iPhone notice shows its picture from a file', () async {
+    final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+    final path = await GoLiveNotifications.imageFile(png);
+    addTearDown(() => File(path!).parent.delete(recursive: true));
+
+    expect(path, endsWith('.png'));
+    expect(await File(path!).readAsBytes(), png);
+    expect(await GoLiveNotifications.imageFile(null), isNull);
+
+    final l = lookupAppLocalizations(const Locale('en'));
+    final notice = GoLiveNotifications.detailsForNotice(
+      l,
+      imagePath: path,
+    ).iOS!;
+    expect(notice.attachments!.single.filePath, path);
+    expect(
+      notice.threadIdentifier,
+      GoLiveNotifications.detailsForNotice(l).iOS!.threadIdentifier,
+    );
+    expect(GoLiveNotifications.detailsForNotice(l).iOS!.attachments, isNull);
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -42,7 +43,9 @@ abstract class LiveRewindStoreBase with Store {
     required this.createVod,
     this.createReplay,
     DateTime Function()? now,
-  }) : _now = now ?? clock.now {
+    bool? isIOS,
+  }) : _now = now ?? clock.now,
+       _isIOS = isIOS ?? Platform.isIOS {
     _disposeBroadcast = reaction(
       (_) => (id: live.streamId, framed: live.latencyMs != null),
       (state) => _onBroadcast(state.id, framed: state.framed),
@@ -70,6 +73,7 @@ abstract class LiveRewindStoreBase with Store {
   final RewindVodFactory createVod;
   final RewindReplayFactory? createReplay;
   final DateTime Function() _now;
+  final bool _isIOS;
 
   VoidCallback? onUnavailable;
 
@@ -240,8 +244,8 @@ abstract class LiveRewindStoreBase with Store {
     if (live.muted) vod.toggleMute();
     runInAction(() => _vod = vod);
     _disposeVodStatus = reaction(
-      (_) => vod.status,
-      _onVodStatus,
+      (_) => (status: vod.status, floating: _floating),
+      (state) => _onVodStatus(state.status),
       fireImmediately: true,
     );
     _disposeVodPosition = reaction((_) => vod.position, (_) => _watchEnd());
@@ -273,6 +277,7 @@ abstract class LiveRewindStoreBase with Store {
             VodPlaybackStatus.problem ||
             VodPlaybackStatus.ended,
       ):
+        if (_floating) return;
         covered ? dropToLive(resume: false) : returnToLive();
       default:
     }
@@ -315,8 +320,10 @@ abstract class LiveRewindStoreBase with Store {
     if ((length - _projectedEnd).abs() > reanchorTolerance) _anchor(length);
   }
 
+  bool get _floating => _isIOS && (_vod?.isInPipMode ?? false);
+
   void _watchEnd() {
-    if (_mode != RewindMode.rewound) return;
+    if (_mode != RewindMode.rewound || _floating) return;
     final position = _vod?.position;
     if (position != null && _vodEnd - position < prewarmGap) returnToLive();
   }

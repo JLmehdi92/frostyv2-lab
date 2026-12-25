@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/base_api_client.dart';
@@ -497,6 +498,51 @@ void main() {
       store.seekTo(const Duration(seconds: 2));
       expect(store.ended, isFalse);
       store.dispose();
+    });
+  });
+
+  group('the floating window of an iPhone', () {
+    const channel = MethodChannel('puntito.simple_pip_mode');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    late List<String> asked;
+
+    setUp(() {
+      asked = [];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        asked.add('${call.method} ${call.arguments ?? ''}'.trim());
+        return true;
+      });
+      backend = FakePipClipBackend();
+    });
+
+    tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    test('opens on request and follows the player', () async {
+      final store = create();
+      await pumpEventQueue();
+      asked.clear();
+
+      store.requestPictureInPicture();
+      await pumpEventQueue();
+      expect(asked, contains(startsWith('enterPipMode')));
+
+      final window = (backend as FakePipClipBackend).pipController;
+      window.add(true);
+      expect(store.isInPipMode, isTrue);
+      window.add(false);
+      expect(store.isInPipMode, isFalse);
+      store.dispose();
+    });
+
+    test('is not kept for the next page', () async {
+      final store = create();
+      await pumpEventQueue();
+      asked.clear();
+
+      store.dispose();
+      await pumpEventQueue();
+      expect(asked, contains(contains('autoEnter: false')));
     });
   });
 }

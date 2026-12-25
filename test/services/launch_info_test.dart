@@ -49,7 +49,7 @@ void main() {
     expect(info.playsIntro, isFalse);
   });
 
-  test('without the channel (iOS): a cold start on a plain screen', () async {
+  test('without the channel: a cold start on a plain screen', () async {
     final info = await LaunchInfo.load();
     expect(info.coldStart, isTrue);
     expect(info.nativeTile, isFalse);

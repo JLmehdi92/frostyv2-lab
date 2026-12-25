@@ -225,7 +225,7 @@ class VideoOverlay extends StatelessWidget {
     final multistreamButton = switch (videoStore) {
       final IvsVideoStore ivs when ivs.streamInfo != null => CoachMark(
         feature: NewFeature.multistream,
-        after: Platform.isIOS ? null : NewFeature.floatingPlayer,
+        after: Platform.isIOS ? NewFeature.cast : NewFeature.floatingPlayer,
         message: l.coachMarkMultistream,
         child: _PlayerButton(
           key: VideoOverlay.multistreamKey,

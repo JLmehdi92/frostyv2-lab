@@ -14,6 +14,7 @@ import 'package:onset/l10n/l10n.dart';
 import 'package:onset/main.dart';
 import 'package:onset/screens/settings/account/block_reason_picker.dart';
 import 'package:onset/screens/settings/stores/user_store.dart';
+import 'package:onset/services/secure_storage.dart';
 import 'package:onset/services/telemetry.dart';
 import 'package:onset/services/twitch_web_token_service.dart';
 import 'package:onset/widgets/onset_alert_dialog.dart';
@@ -857,7 +858,7 @@ abstract class AuthBase with Store {
 
   AuthBase({
     required this.twitchApi,
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
+    FlutterSecureStorage storage = secureStorage,
     TwitchWebTokenService webTokenService = const TwitchWebTokenService(),
     Future<void> Function()? loadTwitchPage,
     bool? hasCookieJar,

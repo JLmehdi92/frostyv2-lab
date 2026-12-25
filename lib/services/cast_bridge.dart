@@ -78,7 +78,7 @@ class CastStatus {
 class CastBridge {
   CastBridge({MethodChannel? channel, bool? supported})
     : _channel = channel ?? const MethodChannel('onset/cast'),
-      supported = supported ?? Platform.isAndroid;
+      supported = supported ?? (Platform.isAndroid || Platform.isIOS);
 
   final MethodChannel _channel;
   final bool supported;
