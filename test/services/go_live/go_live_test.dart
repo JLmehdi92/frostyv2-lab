@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -672,6 +674,54 @@ void main() {
       );
       expect(bytes, isNull);
       expect(sent, lessThan(100));
+    });
+
+    test('the pictures of several notices are asked for together', () async {
+      final asked = <Uri>[];
+      final answer = Completer<void>();
+      final dio = Dio()
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) async {
+              asked.add(options.uri);
+              await answer.future;
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: ResponseBody(
+                    Stream.value(Uint8List.fromList([asked.length])),
+                    200,
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      GoLiveNotice notice(String login) => (
+        userId: login,
+        login: login,
+        name: login,
+        streamTitle: '',
+        category: '',
+        title: login,
+        body: '',
+        startedAt: '',
+        gameId: '',
+        avatarUrl: 'https://static-cdn.jtvnw.net/jtv_user_pictures/$login.png',
+      );
+      final pictures = GoLiveNotifications.downloadPictures([
+        notice('one'),
+        notice('two'),
+        notice('three'),
+      ], dio: dio);
+      await pumpEventQueue();
+      expect(asked, hasLength(3));
+      answer.complete();
+      expect(
+        [for (final (avatar, _) in await pictures) avatar],
+        [isNotNull, isNotNull, isNotNull],
+      );
     });
 
     test('a redirect is not followed', () async {

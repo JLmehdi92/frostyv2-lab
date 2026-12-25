@@ -1,2 +1,3 @@
 "NSPhotoLibraryUsageDescription" = "ONSET ouvre vos photos seulement quand vous choisissez une nouvelle photo de profil ou une bannière.";
+"NSPhotoLibraryAddUsageDescription" = "ONSET ajoute un clip à vos photos seulement quand vous choisissez de l’y enregistrer.";
 "NSLocalNetworkUsageDescription" = "ONSET cherche un Chromecast sur votre Wi-Fi seulement quand vous demandez à regarder sur votre télé.";

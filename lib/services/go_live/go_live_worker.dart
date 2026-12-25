@@ -320,6 +320,18 @@ abstract final class GoLiveNotifications {
   static const imageTimeout = Duration(seconds: 8);
 
   @visibleForTesting
+  static Future<List<(Uint8List?, Uint8List?)>> downloadPictures(
+    List<GoLiveNotice> notices, {
+    Dio? dio,
+  }) => Future.wait([
+    for (final notice in notices)
+      (
+        downloadImage(notice.avatarUrl, dio: dio),
+        downloadImage(goLiveCategoryArtUrl(notice), dio: dio),
+      ).wait,
+  ]);
+
+  @visibleForTesting
   static Future<Uint8List?> downloadImage(String? url, {Dio? dio}) async {
     if (url == null || !isTwitchImageUrl(url)) return null;
     final cancel = CancelToken();
@@ -501,11 +513,9 @@ abstract final class GoLiveNotifications {
     int more,
     AppLocalizations l,
   ) async {
-    for (final notice in notices) {
-      final (avatar, art) = await (
-        downloadImage(notice.avatarUrl),
-        downloadImage(goLiveCategoryArtUrl(notice)),
-      ).wait;
+    final pictures = await downloadPictures(notices);
+    for (final (i, notice) in notices.indexed) {
+      final (avatar, art) = pictures[i];
       await _plugin.show(
         id: goLiveNoticeId(notice),
         title: notice.title,

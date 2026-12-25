@@ -635,18 +635,15 @@ class VideoOverlay extends StatelessWidget {
                         if (ivs.paused) ivs.handlePausePlay();
                       },
                     ),
-                  if (!Platform.isIOS ||
-                      isIPad() ||
-                      videoStore is IvsVideoStore)
-                    if (Platform.isAndroid && videoStore is IvsVideoStore)
-                      CoachMark(
-                        feature: NewFeature.floatingPlayer,
-                        after: NewFeature.cast,
-                        message: l.coachMarkPopOut,
-                        child: videoSettingsButton,
-                      )
-                    else
-                      videoSettingsButton,
+                  if (Platform.isAndroid && videoStore is IvsVideoStore)
+                    CoachMark(
+                      feature: NewFeature.floatingPlayer,
+                      after: NewFeature.cast,
+                      message: l.coachMarkPopOut,
+                      child: videoSettingsButton,
+                    )
+                  else
+                    videoSettingsButton,
                   // The latency pill is drawn by the channel screen over
                   // this spot, outside the controls that hide: the row
                   // keeps the room it needs.

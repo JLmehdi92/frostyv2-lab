@@ -171,6 +171,13 @@ void main() {
     expect(read(makers.single), contains('KeychainAccessibility.first_unlock'));
   });
 
+  test('a clip can be saved to the photos from the share sheet', () {
+    expect(
+      read('ios/Runner/Info.plist'),
+      contains('<key>NSPhotoLibraryAddUsageDescription</key>'),
+    );
+  });
+
   test('looking for a Chromecast is explained, in French too', () {
     final plist = read('ios/Runner/Info.plist');
     expect(plist, contains('<string>_CC1AD845._googlecast._tcp</string>'));

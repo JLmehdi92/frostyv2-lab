@@ -1,7 +1,7 @@
 import Flutter
 import GoogleCast
 
-final class CastBridge: NSObject, GCKDiscoveryManagerListener {
+final class CastBridge: NSObject, GCKDiscoveryManagerListener, GCKSessionManagerListener {
   private let channel: FlutterMethodChannel
   private var discovering = false
   private var next: GCKDevice?
@@ -57,7 +57,9 @@ final class CastBridge: NSObject, GCKDiscoveryManagerListener {
     NotificationCenter.default.addObserver(
       forName: .gckCastStateDidChange, object: nil, queue: .main
     ) { [weak self] _ in self?.stateChanged() }
-    return GCKCastContext.sharedInstance()
+    let context = GCKCastContext.sharedInstance()
+    context.sessionManager.add(self)
+    return context
   }
 
   private func start() {
@@ -103,6 +105,12 @@ final class CastBridge: NSObject, GCKDiscoveryManagerListener {
     return context.sessionManager.startSession(with: device)
   }
 
+  func sessionManager(
+    _ sessionManager: GCKSessionManager, didEnd session: GCKSession, withError error: Error?
+  ) {
+    DispatchQueue.main.async { [weak self] in self?.stateChanged() }
+  }
+
   private func stateChanged() {
     if let device = next, let sessions = context?.sessionManager, sessions.currentSession == nil {
       next = nil
@@ -112,13 +120,15 @@ final class CastBridge: NSObject, GCKDiscoveryManagerListener {
   }
 
   private func state() -> [String: Any] {
-    let device = context?.sessionManager.currentSession?.device
+    let session = context?.sessionManager.currentSession
+    let device = session?.device
+    let suspended = session.map { $0.connectionState != .disconnecting } ?? false
     let name: String
     switch context?.castState {
     case _ where next != nil: name = "connecting"
     case .connected: name = "connected"
     case .connecting: name = "connecting"
-    default: name = "disconnected"
+    default: name = suspended ? "connecting" : "disconnected"
     }
     return [
       "state": name,

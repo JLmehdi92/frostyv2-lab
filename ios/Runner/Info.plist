@@ -4,6 +4,8 @@
 	<dict>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>ONSET opens your photos only when you choose a new profile picture or banner.</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>ONSET adds a clip to your photos only when you choose to save it there.</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>FirebaseCrashlyticsCollectionEnabled</key>

@@ -98,6 +98,7 @@ final class ClipPlayer: NSObject {
     } else {
       player.pause()
     }
+    sendState()
   }
 
   private func itemChanged(_ item: AVPlayerItem) {
