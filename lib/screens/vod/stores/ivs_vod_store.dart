@@ -8,6 +8,7 @@ import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/models/vod_access.dart';
 import 'package:onset/screens/channel/video/ivs_player_config.dart';
 import 'package:onset/screens/channel/video/ivs_recovery.dart';
+import 'package:onset/screens/channel/video/player_engine_resolver.dart';
 import 'package:onset/screens/channel/video/quality_selection.dart';
 import 'package:onset/screens/channel/video/stores/caption_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
@@ -39,7 +40,9 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
     @visibleForTesting Duration overlayHideDelay = const Duration(seconds: 5),
     @visibleForTesting Duration seekTimeout = const Duration(seconds: 3),
     @visibleForTesting this.backgroundPauseDelay = const Duration(seconds: 1),
-  }) : _backgroundAudio = backgroundAudio ?? BackgroundAudio.shared,
+    @visibleForTesting bool? isIOS,
+  }) : _isIOS = isIOS ?? Platform.isIOS,
+       _backgroundAudio = backgroundAudio ?? BackgroundAudio.shared,
        _audioFocus = audioFocus ?? AudioFocus.shared,
        _knownLength = knownLength,
        _recovery = recoveryPolicy ?? IvsRecoveryPolicy(),
@@ -81,6 +84,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
             subtitle: mediaSubtitle,
             playing: notification.playing,
             onCommand: _onMediaCommand,
+            live: false,
           ),
         );
       },
@@ -93,7 +97,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
         unawaited(_audioFocus.abandon(this));
       }
     });
-    if (Platform.isAndroid) {
+    if (hasIvsPlayer) {
       _disposeAutoPip = autorun((_) async {
         // Another player on top owns auto-PiP.
         if (!_focused) return;
@@ -125,30 +129,48 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
   ReactionDisposer? _disposeAudioFocus;
   var _pausedForFocus = false;
   final Duration backgroundPauseDelay;
+  final bool _isIOS;
   var _autoPipArmed = false;
   var _backgroundTrip = 0;
+  var _inBackground = false;
+  var _pausedInBackground = false;
 
   Future<void> handleAppBackground() async {
+    _inBackground = true;
     final trip = ++_backgroundTrip;
-    bool stillAway() =>
-        trip == _backgroundTrip && _wantsHeadphonesForBackground;
+    bool stillAway() => trip == _backgroundTrip && _mayPauseInBackground;
     if (!stillAway()) return;
     await Future<void>.delayed(backgroundPauseDelay);
     if (!stillAway()) return;
+    if (!settingsStore.backgroundAudio) {
+      _pausedInBackground = true;
+      pause();
+      return;
+    }
     final connected = await _audioFocus.headphonesConnected();
     if (connected == false && stillAway()) pause();
   }
 
-  void handleAppResume() => _backgroundTrip++;
+  void handleAppResume() {
+    _backgroundTrip++;
+    _inBackground = false;
+    if (!_pausedInBackground) return;
+    _pausedInBackground = false;
+    if (!_disposed && _focused && paused) play();
+  }
 
-  bool get _wantsHeadphonesForBackground =>
+  bool get _mustNotPlayAway =>
+      _isIOS && _inBackground && !settingsStore.backgroundAudio;
+
+  bool get _mayPauseInBackground =>
       !_disposed &&
       _focused &&
       !paused &&
       !_isInPipMode &&
-      !_autoPipArmed &&
-      settingsStore.backgroundAudio &&
-      settingsStore.backgroundAudioHeadphonesOnly;
+      (_isIOS || !_autoPipArmed) &&
+      (settingsStore.backgroundAudio
+          ? settingsStore.backgroundAudioHeadphonesOnly
+          : _isIOS);
 
   @observable
   var _hasPlayed = false;
@@ -200,7 +222,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
   final Duration _overlayHideDelay;
   final Duration _seekTimeoutDelay;
 
-  /// Android picture-in-picture controller.
+  /// Picture-in-picture controller.
   final pip = SimplePip();
   ReactionDisposer? _disposeAutoPip;
 
@@ -441,6 +463,12 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
     switch (e['type']) {
       case 'state':
         if (!_terminal) _onState(e['state'] as String?);
+      case 'pip':
+        if (e['active'] == true) {
+          onPipEntered();
+        } else {
+          onPipExited();
+        }
       case 'progress':
         final duration = _validDuration(e['durationMs']);
         if (duration != null) _nativeDuration = duration;
@@ -518,6 +546,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
         _ended = false;
         // Controls shown while paused hide again once playback resumes.
         if (resumed && _overlayVisible) _scheduleOverlayHide();
+        if (_mustNotPlayAway) unawaited(handleAppBackground());
       case 'BUFFERING':
         _status = VodPlaybackStatus.buffering;
       case 'ENDED':
@@ -538,7 +567,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
           });
         }
     }
-    if (Platform.isAndroid) pip.setIsPlaying(!paused);
+    if (hasIvsPlayer) pip.setIsPlaying(!paused);
   }
 
   /// IVS reports -1 or a huge value while the duration is unknown (e.g. a VOD
@@ -839,7 +868,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
 
   @override
   void requestPictureInPicture() {
-    if (Platform.isAndroid) pip.enterPipMode(autoEnter: true);
+    if (hasIvsPlayer) pip.enterPipMode(autoEnter: true);
   }
 
   @override
@@ -848,7 +877,10 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
 
   @override
   @action
-  void onPipExited() => _isInPipMode = false;
+  void onPipExited() {
+    _isInPipMode = false;
+    if (_isIOS && _inBackground) unawaited(handleAppBackground());
+  }
 
   @override
   Future<Duration?> currentPositionForSave() async {
@@ -887,7 +919,7 @@ abstract class IvsVodStoreBase with Store implements VodPlayerController {
     unawaited(_backgroundAudio.hide(this));
     unawaited(_audioFocus.abandon(this));
     captions.dispose();
-    if (Platform.isAndroid) pip.setAutoPipMode(autoEnter: false);
+    if (hasIvsPlayer) pip.setAutoPipMode(autoEnter: false);
     final id = _textureId;
     if (id != null) {
       unawaited(_textureManager.invokeMethod('dispose', {'textureId': id}));

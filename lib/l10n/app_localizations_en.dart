@@ -280,6 +280,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'ONSET checks for new builds by itself, and the release notes open after each update.';
 
   @override
+  String get onboardingWelcomeTipNotesIos =>
+      'The release notes open after each update.';
+
+  @override
   String get onboardingWelcomeGo => 'Let’s go!';
 
   @override
@@ -939,7 +943,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBackgroundAudioDetail =>
-      'Keeps a live stream playing when you leave the app or turn off the screen, with media controls in a notification.';
+      'Keeps a live stream playing when you leave the app or turn off the screen, with media controls on the lock screen.';
 
   @override
   String get settingsBackgroundAudioHeadphonesOnly => 'Only with headphones';
@@ -1261,10 +1265,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsMessageDelayDetail =>
       'Adds a delay before each message appears in chat.';
-
-  @override
-  String get settingsMessageDelayDetailIos =>
-      'Adds a delay before each message appears in chat. 15 seconds is recommended on iOS.';
 
   @override
   String get settingsLayout => 'Layout';

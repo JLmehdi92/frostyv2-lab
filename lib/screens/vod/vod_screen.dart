@@ -232,6 +232,14 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) unawaited(_resume?.save());
+    if (!Platform.isIOS) return;
+    if (_player case final IvsVodStore player) {
+      if (state == AppLifecycleState.paused) {
+        unawaited(player.handleAppBackground());
+      } else if (state == AppLifecycleState.resumed) {
+        player.handleAppResume();
+      }
+    }
   }
 
   Future<void> _loadMetadata() async {
@@ -462,7 +470,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
 
   PlayerEngine get _engine => resolvePlayerEngine(
     setting: _settings.playerEngine,
-    hasIvs: Platform.isAndroid || Platform.isIOS,
+    hasIvs: hasIvsPlayer,
     forceWeb: _forceWeb,
   );
 
@@ -1024,7 +1032,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       ),
     );
 
-    if (!Platform.isAndroid) return page;
+    if (!hasIvsPlayer) return page;
     // Always present (keyed) so the page never remounts when the player
     // appears, and so PiP events can be pointed back at it.
     return PipWidget(

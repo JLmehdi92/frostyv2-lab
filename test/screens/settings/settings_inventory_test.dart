@@ -191,38 +191,73 @@ void main() {
     );
   });
 
-  testWidgets('Video: catch-up, buffer and web token follow the IVS engine', (
+  testWidgets('Video (iPhone): every switch but Android’s fast rendering', (
+    tester,
+  ) async {
+    await checkSwitches(
+      tester,
+      VideoSettings(settingsStore: settings, isAndroid: false, isIOS: true),
+      {..._video}
+        ..remove('Use fast video rendering')
+        ..remove('Default to highest quality'),
+    );
+  });
+
+  testWidgets('Video (iPhone): the quality choice needs the IVS engine', (
     tester,
   ) async {
     await pumpSettings(
       tester,
-      VideoSettings(settingsStore: settings, isAndroid: true, isIOS: false),
+      VideoSettings(settingsStore: settings, isAndroid: false, isIOS: true),
       settings: settings,
       auth: auth,
     );
-    expect(find.text('Live catch-up'), findsOneWidget);
-    await tester.tap(find.text('Jump to live'));
-    await tester.pumpAndSettle();
-    expect(settings.liveCatchUpMode, LiveCatchUpMode.jumpToLive);
-    // Ultra is the default: the other choice must stick.
-    expect(settings.bufferProfile, BufferProfile.ultra);
-    await tapVisible(tester, find.text('Standard'));
-    expect(settings.bufferProfile, BufferProfile.standard);
-    expect(find.text('Twitch web token (2K)'), findsOneWidget);
+    await tapVisible(tester, find.text('Default to highest quality'));
+    expect(settings.defaultToHighestQuality, isTrue);
+    expect(find.text('Use fast video rendering'), findsNothing);
 
-    // The WebView fallback: IVS's own settings go.
     await tapVisible(tester, find.text('Low-latency player (Amazon IVS)'));
-    expect(settings.playerEngine, PlayerEngine.twitchWeb);
-    expect(find.text('Live catch-up'), findsNothing);
-    expect(find.text('Buffer profile'), findsNothing);
-    expect(find.text('Auto latency'), findsNothing);
-    expect(find.text('Twitch web token (2K)'), findsNothing);
-
-    await tapVisible(tester, find.text('Large'));
-    expect(settings.captionSize, CaptionSize.large);
-    await tapVisible(tester, find.text('Translucent'));
-    expect(settings.captionBackground, CaptionBackground.translucent);
+    expect(find.text('Default to highest quality'), findsNothing);
+    expect(find.text('Automatic picture-in-picture'), findsNothing);
   });
+
+  for (final name in ['Android', 'iPhone']) {
+    testWidgets('Video ($name): catch-up, buffer and web token follow the IVS '
+        'engine', (tester) async {
+      await pumpSettings(
+        tester,
+        VideoSettings(
+          settingsStore: settings,
+          isAndroid: name == 'Android',
+          isIOS: name == 'iPhone',
+        ),
+        settings: settings,
+        auth: auth,
+      );
+      expect(find.text('Live catch-up'), findsOneWidget);
+      await tester.tap(find.text('Jump to live'));
+      await tester.pumpAndSettle();
+      expect(settings.liveCatchUpMode, LiveCatchUpMode.jumpToLive);
+      // Ultra is the default: the other choice must stick.
+      expect(settings.bufferProfile, BufferProfile.ultra);
+      await tapVisible(tester, find.text('Standard'));
+      expect(settings.bufferProfile, BufferProfile.standard);
+      expect(find.text('Twitch web token (2K)'), findsOneWidget);
+
+      // The WebView fallback: IVS's own settings go.
+      await tapVisible(tester, find.text('Low-latency player (Amazon IVS)'));
+      expect(settings.playerEngine, PlayerEngine.twitchWeb);
+      expect(find.text('Live catch-up'), findsNothing);
+      expect(find.text('Buffer profile'), findsNothing);
+      expect(find.text('Auto latency'), findsNothing);
+      expect(find.text('Twitch web token (2K)'), findsNothing);
+
+      await tapVisible(tester, find.text('Large'));
+      expect(settings.captionSize, CaptionSize.large);
+      await tapVisible(tester, find.text('Translucent'));
+      expect(settings.captionBackground, CaptionBackground.translucent);
+    });
+  }
 
   testWidgets('Only with headphones shows under Background audio when on', (
     tester,

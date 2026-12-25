@@ -81,9 +81,18 @@ class _GlobalMiniPlayerState extends State<GlobalMiniPlayer>
   );
   Animation<Offset>? _snapAnim;
 
+  AppLifecycleListener? _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final store = context.read<MiniPlayerStore>();
+      _lifecycle = AppLifecycleListener(
+        onPause: () => store.player?.handleAppBackground(),
+        onResume: () => store.player?.handleAppResume(),
+      );
+    }
     _snapController.addListener(() {
       final anim = _snapAnim;
       if (anim != null) _offset.value = anim.value;
@@ -113,6 +122,7 @@ class _GlobalMiniPlayerState extends State<GlobalMiniPlayer>
 
   @override
   void dispose() {
+    _lifecycle?.dispose();
     _snapCurve.dispose();
     _snapController.dispose();
     _offset.dispose();

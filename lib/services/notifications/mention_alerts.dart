@@ -280,6 +280,14 @@ abstract final class MentionNotifications {
 
   /// Whether notices can show (Android 13+ asks; the user may block them).
   static Future<bool> allowed() async {
+    if (Platform.isIOS) {
+      final rights = await _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >()
+          ?.checkPermissions();
+      return rights?.isEnabled ?? true;
+    }
     if (!Platform.isAndroid) return true;
     return await _plugin
             .resolvePlatformSpecificImplementation<

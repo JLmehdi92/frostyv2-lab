@@ -55,7 +55,7 @@ void main() {
         tokenProxyUrl: 'https://onset-token.example.workers.dev',
       ),
       webTokenService: cookies,
-      isAndroid: false,
+      hasCookieJar: false,
     );
     dio.interceptors
       ..add(TwitchAuthInterceptor(store))

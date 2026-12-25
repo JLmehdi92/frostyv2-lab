@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -529,7 +527,6 @@ class OnsetThemes {
       extensions: [onsetColors, OnsetTextStyles.resolve(onsetColors.metadata)],
       colorScheme: colorScheme,
       fontFamily: OnsetTokens.bodyFamily,
-      splashFactory: Platform.isIOS ? NoSplash.splashFactory : null,
       scaffoldBackgroundColor: backgroundColor,
       // Flat by construction: depth comes from hairlines, never from tints or
       // drop shadows.

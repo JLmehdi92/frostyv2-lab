@@ -560,6 +560,12 @@ abstract class AppLocalizations {
   /// **'ONSET checks for new builds by itself, and the release notes open after each update.'**
   String get onboardingWelcomeTipRating;
 
+  /// Onboarding Welcome step: the third tip on iPhone and iPad, where the system updates the app.
+  ///
+  /// In en, this message translates to:
+  /// **'The release notes open after each update.'**
+  String get onboardingWelcomeTipNotesIos;
+
   /// Onboarding Welcome step: the button that opens the app.
   ///
   /// In en, this message translates to:
@@ -1421,7 +1427,7 @@ abstract class AppLocalizations {
   /// **'Politics and sensitive social issues'**
   String get contentLabelPolitics;
 
-  /// Settings › Video (Android): the group of the Amazon IVS player's settings.
+  /// Settings › Video: the group of the Amazon IVS player's settings.
   ///
   /// In en, this message translates to:
   /// **'Low-latency player'**
@@ -1604,7 +1610,7 @@ abstract class AppLocalizations {
   /// **'Prevents the screen from sleeping while a channel is open.'**
   String get settingsKeepAwakeDetail;
 
-  /// Settings › Video › Playback (Android): the switch that keeps the sound playing outside the app.
+  /// Settings › Video › Playback: the switch that keeps the sound playing outside the app.
   ///
   /// In en, this message translates to:
   /// **'Background audio'**
@@ -1613,10 +1619,10 @@ abstract class AppLocalizations {
   /// Settings › Video › Playback: what « Background audio » does.
   ///
   /// In en, this message translates to:
-  /// **'Keeps a live stream playing when you leave the app or turn off the screen, with media controls in a notification.'**
+  /// **'Keeps a live stream playing when you leave the app or turn off the screen, with media controls on the lock screen.'**
   String get settingsBackgroundAudioDetail;
 
-  /// Settings › Video › Playback (Android), under « Background audio » while it is on: the switch that keeps the sound playing outside the app only when headphones are connected.
+  /// Settings › Video › Playback, under « Background audio » while it is on: the switch that keeps the sound playing outside the app only when headphones are connected.
   ///
   /// In en, this message translates to:
   /// **'Only with headphones'**
@@ -1628,7 +1634,7 @@ abstract class AppLocalizations {
   /// **'Pauses the live stream when you leave the app with no headphones connected.'**
   String get settingsBackgroundAudioHeadphonesOnlyDetail;
 
-  /// Settings › Video › Playback: switch that lets a playing video move to the floating window when you leave the app (Android).
+  /// Settings › Video › Playback: switch that lets a playing video move to the floating window when you leave the app.
   ///
   /// In en, this message translates to:
   /// **'Automatic picture-in-picture'**
@@ -1640,7 +1646,7 @@ abstract class AppLocalizations {
   /// **'Keeps a playing video in a floating window when you leave the app.'**
   String get settingsAutoPipDetail;
 
-  /// Settings › Video › Playback: switch that makes the back button shrink a live stream into the in-app mini player instead of closing it (Android).
+  /// Settings › Video › Playback: switch that makes the back button shrink a live stream into the in-app mini player instead of closing it.
   ///
   /// In en, this message translates to:
   /// **'Back button opens the mini player'**
@@ -1742,7 +1748,7 @@ abstract class AppLocalizations {
   /// **'Shows a warning before opening a channel labeled for mature content.'**
   String get settingsWarnMatureDetail;
 
-  /// Settings › Video (Android): the captions group.
+  /// Settings › Video: the captions group.
   ///
   /// In en, this message translates to:
   /// **'Captions'**
@@ -2162,17 +2168,11 @@ abstract class AppLocalizations {
   /// **'{seconds, plural, one{{seconds} second} other{{seconds} seconds}}'**
   String settingsMessageDelayValue({required int seconds});
 
-  /// Settings › Chat › Delay and latency: what the delay slider does (Android).
+  /// Settings › Chat › Delay and latency: what the delay slider does.
   ///
   /// In en, this message translates to:
   /// **'Adds a delay before each message appears in chat.'**
   String get settingsMessageDelayDetail;
-
-  /// Settings › Chat › Delay and latency: what the delay slider does, on iOS.
-  ///
-  /// In en, this message translates to:
-  /// **'Adds a delay before each message appears in chat. 15 seconds is recommended on iOS.'**
-  String get settingsMessageDelayDetailIos;
 
   /// Settings › Chat: the layout group.
   ///

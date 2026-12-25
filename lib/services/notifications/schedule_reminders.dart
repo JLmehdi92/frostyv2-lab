@@ -411,7 +411,11 @@ class LocalReminderPlatform implements ReminderPlatform {
             .resolvePlatformSpecificImplementation<
               IOSFlutterLocalNotificationsPlugin
             >()
-            ?.requestPermissions(alert: true, sound: true) ??
+            ?.requestPermissions(
+              alert: true,
+              sound: true,
+              providesAppNotificationSettings: true,
+            ) ??
         false;
   }
 

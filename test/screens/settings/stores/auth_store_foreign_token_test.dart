@@ -65,7 +65,7 @@ void main() {
   });
 
   AuthStore build() =>
-      AuthStore(twitchApi: api, webTokenService: cookies, isAndroid: false);
+      AuthStore(twitchApi: api, webTokenService: cookies, hasCookieJar: false);
 
   test('a stored token of another app survives the launch, with a notice '
       'shown once', () async {

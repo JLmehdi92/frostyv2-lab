@@ -24,6 +24,7 @@ import 'package:onset/screens/channel/video/latency_stats.dart';
 import 'package:onset/screens/channel/video/live_edge_guard.dart';
 import 'package:onset/screens/channel/video/live_state_watcher.dart';
 import 'package:onset/screens/channel/video/player_controller.dart';
+import 'package:onset/screens/channel/video/player_engine_resolver.dart';
 import 'package:onset/screens/channel/video/quality_selection.dart';
 import 'package:onset/screens/channel/video/stores/caption_store.dart';
 import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
@@ -68,7 +69,7 @@ abstract class IvsVideoStoreBase
 
   final TwitchStreamService _streamService;
 
-  /// Android picture-in-picture controller.
+  /// Picture-in-picture controller.
   final pip = SimplePip();
   ReactionDisposer? _disposeAutoPipReaction;
   ReactionDisposer? _disposeBackgroundAudioReaction;
@@ -274,6 +275,7 @@ abstract class IvsVideoStoreBase
   final Duration autoLatencyWatchdog;
 
   final Duration backgroundPauseDelay;
+  final bool _isIOS;
 
   final bool syncsChatDelay;
 
@@ -354,6 +356,7 @@ abstract class IvsVideoStoreBase
     @visibleForTesting this.offlinePollInterval = const Duration(seconds: 60),
     @visibleForTesting this.autoLatencyWatchdog = const Duration(seconds: 1),
     @visibleForTesting this.backgroundPauseDelay = const Duration(seconds: 1),
+    @visibleForTesting bool? isIOS,
     BackgroundAudio? backgroundAudio,
     AudioFocus? audioFocus,
     this.syncsChatDelay = true,
@@ -361,6 +364,7 @@ abstract class IvsVideoStoreBase
     @visibleForTesting BufferFallback? bufferFallback,
     @visibleForTesting Future<bool?> Function()? isMetered,
   }) : _isMetered = isMetered ?? NetworkMetering.shared.isMetered,
+       _isIOS = isIOS ?? Platform.isIOS,
        _now = now ?? clock.now,
        _liveEdge = LiveEdgeGuard(now: now),
        _backgroundAudio = backgroundAudio ?? BackgroundAudio.shared,
@@ -450,7 +454,7 @@ abstract class IvsVideoStoreBase
 
     // Enable auto picture-in-picture so the stream keeps playing in a floating
     // window when the user leaves the app.
-    if (Platform.isAndroid) {
+    if (hasIvsPlayer) {
       _disposeAutoPipReaction = autorun((_) => _applyAutoPip());
     }
 
@@ -648,6 +652,8 @@ abstract class IvsVideoStoreBase
   void debugMarkAutoPipArmed() => _autoPipArmed = true;
 
   var _backgroundTrip = 0;
+  var _inBackground = false;
+  var _pausedInBackground = false;
 
   /// Takes the sound; refused (a call going on), an automatic start waits
   /// for it to be given, but a play the viewer chose goes on.
@@ -778,7 +784,7 @@ abstract class IvsVideoStoreBase
   /// this stream turned auto-PiP off when it closed.
   @override
   void reassertAutoPip() {
-    if (Platform.isAndroid) unawaited(_applyAutoPip());
+    if (hasIvsPlayer) unawaited(_applyAutoPip());
   }
 
   /// Updates the picture-in-picture state when the OS enters/exits PiP.
@@ -802,6 +808,7 @@ abstract class IvsVideoStoreBase
     _isInPipMode = false;
     _markDisturbed();
     _liveEdge.expedite();
+    if (_isIOS && _inBackground) unawaited(handleAppBackground());
   }
 
   /// Resolves the usher URL, retrying transient network failures with the
@@ -940,13 +947,21 @@ abstract class IvsVideoStoreBase
             _startupStopwatch.stop();
             _startupMs = _startupStopwatch.elapsedMilliseconds;
           }
+          if (_mustNotPlayAway) unawaited(handleAppBackground());
         }
         if (state == 'IDLE' || state == 'ENDED') {
           _paused = true;
           _pausedAt ??= _now();
         }
-        if (Platform.isAndroid && !_focusSuppressed) {
+        if (hasIvsPlayer && !_focusSuppressed) {
           pip.setIsPlaying(!_paused);
+        }
+        break;
+      case 'pip':
+        if (e['active'] == true) {
+          onPipEntered();
+        } else {
+          onPipExited();
         }
         break;
       case 'qualities':
@@ -1725,29 +1740,43 @@ abstract class IvsVideoStoreBase
   }
 
   Future<void> handleAppBackground() async {
+    _inBackground = true;
     final trip = ++_backgroundTrip;
-    bool stillAway() =>
-        trip == _backgroundTrip && _wantsHeadphonesForBackground;
+    bool stillAway() => trip == _backgroundTrip && _mayPauseInBackground;
     if (!stillAway()) return;
     await Future<void>.delayed(backgroundPauseDelay);
     if (!stillAway()) return;
+    if (!settingsStore.backgroundAudio) {
+      _pausedInBackground = true;
+      handlePausePlay();
+      return;
+    }
     final connected = await _audioFocus.headphonesConnected();
     if (connected == false && stillAway()) {
       handlePausePlay();
     }
   }
 
-  bool get _wantsHeadphonesForBackground =>
+  bool get _mustNotPlayAway =>
+      _isIOS && _inBackground && !settingsStore.backgroundAudio;
+
+  bool get _mayPauseInBackground =>
       !_disposed &&
       !_paused &&
       !_isInPipMode &&
-      !_autoPipArmed &&
-      settingsStore.backgroundAudio &&
-      settingsStore.backgroundAudioHeadphonesOnly;
+      (_isIOS || !_autoPipArmed) &&
+      (settingsStore.backgroundAudio
+          ? settingsStore.backgroundAudioHeadphonesOnly
+          : _isIOS);
 
   @override
   void handleAppResume() {
     _backgroundTrip++;
+    _inBackground = false;
+    if (_pausedInBackground) {
+      _pausedInBackground = false;
+      if (_paused && !_holdsPlayback) handlePausePlay();
+    }
     // Playback may have stalled or been throttled in the background.
     _markDisturbed();
     _liveEdge.expedite();
@@ -1759,7 +1788,7 @@ abstract class IvsVideoStoreBase
   @override
   void requestPictureInPicture() {
     if (!_contentGate.value.allowsLeaving) return;
-    if (Platform.isAndroid) pip.enterPipMode(autoEnter: true);
+    if (hasIvsPlayer) pip.enterPipMode(autoEnter: true);
   }
 
   @override
@@ -1871,7 +1900,7 @@ abstract class IvsVideoStoreBase
     unawaited(_backgroundAudio.hide(this));
     _disposeAudioFocusReaction?.call();
     unawaited(_audioFocus.abandon(this));
-    if (Platform.isAndroid) pip.setAutoPipMode(autoEnter: false);
+    if (hasIvsPlayer) pip.setAutoPipMode(autoEnter: false);
     final textureId = _textureId;
     if (textureId != null) {
       _textureManager.invokeMethod('dispose', {'textureId': textureId});

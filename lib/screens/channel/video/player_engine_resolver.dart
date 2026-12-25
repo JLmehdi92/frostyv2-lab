@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:onset/screens/settings/stores/settings_store.dart';
+
+final hasIvsPlayer = Platform.isAndroid || Platform.isIOS;
 
 /// Picks the player engine that can actually run on this platform.
 ///

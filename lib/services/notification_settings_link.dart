@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 class NotificationSettingsLink {
   NotificationSettingsLink({MethodChannel? channel, bool? supported})
     : _channel = channel ?? const MethodChannel('onset/notification-settings'),
-      _supported = supported ?? Platform.isAndroid;
+      _supported = supported ?? (Platform.isAndroid || Platform.isIOS);
 
   final MethodChannel _channel;
   final bool _supported;

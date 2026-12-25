@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/stream.dart';
 import 'package:onset/screens/channel/channel.dart';
+import 'package:onset/screens/channel/video/player_engine_resolver.dart';
 import 'package:onset/screens/home/top/categories/category_streams.dart';
 import 'package:onset/screens/multistream/multistream_screen.dart';
 import 'package:onset/screens/settings/stores/auth_store.dart';
@@ -167,7 +167,7 @@ void showStreamActions(
       userId: stream.userId,
       showPinOption: showPinOption,
       isPinned: isPinned,
-      onMultistream: Platform.isAndroid
+      onMultistream: hasIvsPlayer
           ? () => unawaited(openMultistream(context, stream))
           : null,
     ),

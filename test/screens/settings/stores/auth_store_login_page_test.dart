@@ -44,7 +44,7 @@ void main() {
     store = AuthStore(
       twitchApi: api,
       webTokenService: cookies,
-      isAndroid: false,
+      hasCookieJar: false,
     );
   });
 

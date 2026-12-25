@@ -37,7 +37,7 @@ void main() {
     store = AuthStore(
       twitchApi: TwitchApi(dio),
       webTokenService: cookies,
-      isAndroid: false,
+      hasCookieJar: false,
     );
     dio.interceptors.add(TwitchAuthInterceptor(store));
   });

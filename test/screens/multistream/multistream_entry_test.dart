@@ -44,7 +44,7 @@ void main() {
     );
   });
 
-  test('a live card long press offers multistream on Android', () {
+  test('a live card long press offers multistream', () {
     final source = File(
       'lib/screens/home/stream_list/stream_card_parts.dart',
     ).readAsStringSync().replaceAll(RegExp(r'\s'), '');
@@ -52,7 +52,7 @@ void main() {
     expect(
       source,
       contains(
-        'onMultistream:Platform.isAndroid?()=>unawaited(openMultistream(context,stream)):null,',
+        'onMultistream:hasIvsPlayer?()=>unawaited(openMultistream(context,stream)):null,',
       ),
     );
   });

@@ -283,6 +283,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'ONSET recherche lui-même les nouveaux builds, et les notes de version s’ouvrent après chaque mise à jour.';
 
   @override
+  String get onboardingWelcomeTipNotesIos =>
+      'Les notes de version s’ouvrent après chaque mise à jour.';
+
+  @override
   String get onboardingWelcomeGo => 'C’est parti !';
 
   @override
@@ -955,7 +959,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsBackgroundAudioDetail =>
-      'Poursuit la lecture d’un live quand vous quittez l’application ou éteignez l’écran, avec les commandes de lecture dans une notification.';
+      'Poursuit la lecture d’un live quand vous quittez l’application ou éteignez l’écran, avec les commandes de lecture sur l’écran verrouillé.';
 
   @override
   String get settingsBackgroundAudioHeadphonesOnly =>
@@ -1285,10 +1289,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsMessageDelayDetail =>
       'Ajoute un délai avant l’affichage de chaque message dans le chat.';
-
-  @override
-  String get settingsMessageDelayDetailIos =>
-      'Ajoute un délai avant l’affichage de chaque message dans le chat. Un délai de 15 secondes est recommandé sur iOS.';
 
   @override
   String get settingsLayout => 'Disposition';

@@ -52,6 +52,7 @@ void main() {
       'title': 'Streamer',
       'subtitle': 'Endgames',
       'playing': true,
+      'live': true,
       // The buttons in the language on screen.
       'labels': {
         'channel': 'Playback',

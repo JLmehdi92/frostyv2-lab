@@ -435,12 +435,24 @@ abstract final class GoLiveNotifications {
             .resolvePlatformSpecificImplementation<
               IOSFlutterLocalNotificationsPlugin
             >()
-            ?.requestPermissions(alert: true, sound: true) ??
+            ?.requestPermissions(
+              alert: true,
+              sound: true,
+              providesAppNotificationSettings: true,
+            ) ??
         false;
   }
 
   /// Whether notices can show (the user may have blocked them since).
   static Future<bool> allowed() async {
+    if (Platform.isIOS) {
+      final rights = await _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >()
+          ?.checkPermissions();
+      return rights?.isEnabled ?? true;
+    }
     if (!Platform.isAndroid) return true;
     return await _plugin
             .resolvePlatformSpecificImplementation<

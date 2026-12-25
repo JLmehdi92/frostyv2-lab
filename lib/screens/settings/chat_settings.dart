@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -268,9 +266,7 @@ class _ChatSettingsState extends State<ChatSettings> {
                       trailing: l.settingsMessageDelayValue(
                         seconds: settingsStore.chatDelay.toInt(),
                       ),
-                      subtitle: Platform.isIOS
-                          ? l.settingsMessageDelayDetailIos
-                          : l.settingsMessageDelayDetail,
+                      subtitle: l.settingsMessageDelayDetail,
                       value: settingsStore.chatDelay,
                       max: 30.0,
                       divisions: 30,

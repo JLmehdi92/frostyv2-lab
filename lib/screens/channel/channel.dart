@@ -840,7 +840,7 @@ class _VideoChatState extends State<VideoChat>
   PlayerController _buildPlayerController({bool forceWeb = false}) {
     final engine = resolvePlayerEngine(
       setting: context.settingsStore.playerEngine,
-      hasIvs: Platform.isAndroid || Platform.isIOS,
+      hasIvs: hasIvsPlayer,
       forceWeb: forceWeb,
     );
     if (engine == PlayerEngine.ivs) {
@@ -1388,14 +1388,19 @@ class _VideoChatState extends State<VideoChat>
   }
 
   void _leaveFromBack() {
+    _minimizeOnLeave();
+    Navigator.of(context).pop();
+  }
+
+  void _minimizeOnLeave() {
     final settings = context.settingsStore;
-    if (settings.miniPlayerOnBack &&
+    if (!_handedOff &&
+        settings.miniPlayerOnBack &&
         settings.showVideo &&
         !_playbackPaused &&
         _videoStore.streamInfo != null) {
       _handOffToMiniPlayer();
     }
-    Navigator.of(context).pop();
   }
 
   bool _handOffToMiniPlayer() {
@@ -2455,12 +2460,18 @@ class _VideoChatState extends State<VideoChat>
     final routedVideoChat = Builder(
       builder: (context) {
         _route = ModalRoute.of(context);
-        return celebratedVideoChat;
+        return PopScope(
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop && Navigator.of(context).userGestureInProgress) {
+              _minimizeOnLeave();
+            }
+          },
+          child: celebratedVideoChat,
+        );
       },
     );
 
-    // If on Android, use PiPSwitcher to enable PiP functionality.
-    if (Platform.isAndroid) {
+    if (hasIvsPlayer) {
       return PipWidget(
         key: _pipKey,
         pipLayout: PipActionsLayout.mediaOnlyPause,

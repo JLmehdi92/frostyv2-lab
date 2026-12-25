@@ -149,9 +149,9 @@ mixin _$AuthStore on AuthBase, Store {
   );
 
   @override
-  Future<bool> harvestTwitchWebToken({Future<Object?>? pageCookies}) {
+  Future<bool> harvestTwitchWebToken() {
     return _$harvestTwitchWebTokenAsyncAction.run(
-      () => super.harvestTwitchWebToken(pageCookies: pageCookies),
+      () => super.harvestTwitchWebToken(),
     );
   }
 

@@ -68,6 +68,44 @@ void main() {
     }
   });
 
+  test('iPhone answers every channel Android answers', () {
+    const androidOnly = {
+      'onset/cast',
+      'onset/floating-player',
+      'onset/launch',
+      'onset/updates',
+    };
+    Set<String> channels(List<String> folders, String extension) => {
+      for (final folder in folders)
+        for (final file in Directory(folder).listSync(recursive: true))
+          if (file is File && file.path.endsWith(extension))
+            for (final match in RegExp(
+              r'"((?:onset/|puntito\.)[^"$\\]+)"',
+            ).allMatches(file.readAsStringSync()))
+              match[1]!,
+    };
+
+    final android = channels([
+      'android/app/src/main/kotlin',
+      'packages/simple_pip_mode/android/src/main',
+    ], '.kt');
+    final iphone = channels(['ios/Runner'], '.swift');
+
+    expect(android, containsAll(['onset/network', 'puntito.simple_pip_mode']));
+    expect(iphone, containsAll(android.difference(androidOnly)));
+  });
+
+  test('sound and picture-in-picture may go on behind the lock screen', () {
+    expect(
+      read('ios/Runner/Info.plist'),
+      matches(
+        RegExp(
+          r'<key>UIBackgroundModes</key>\s*<array>\s*<string>audio</string>',
+        ),
+      ),
+    );
+  });
+
   test('iPhone reads every player setting Android reads', () {
     Set<String> keys(String path, RegExp pattern) =>
         pattern.allMatches(read(path)).map((match) => match[1]!).toSet();

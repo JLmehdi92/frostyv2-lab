@@ -42,9 +42,7 @@ void main() {
     when(() => auth.retryLogin(any())).thenAnswer((_) async {});
     when(() => auth.closeLogin(any())).thenReturn(null);
     when(() => auth.isLoggedIn).thenReturn(false);
-    when(
-      () => auth.harvestTwitchWebToken(pageCookies: any(named: 'pageCookies')),
-    ).thenAnswer((_) async => true);
+    when(() => auth.harvestTwitchWebToken()).thenAnswer((_) async => true);
     when(
       () => auth.createAuthWebViewController(
         routeAfter: any(named: 'routeAfter'),
@@ -199,13 +197,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 19));
     expect(find.text('Log in with Twitch'), findsOneWidget);
-    verifyNever(
-      () => auth.harvestTwitchWebToken(pageCookies: any(named: 'pageCookies')),
-    );
+    verifyNever(() => auth.harvestTwitchWebToken());
     await tester.pump(const Duration(seconds: 2));
-    verify(
-      () => auth.harvestTwitchWebToken(pageCookies: any(named: 'pageCookies')),
-    ).called(1);
+    verify(() => auth.harvestTwitchWebToken()).called(1);
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
   });
@@ -214,7 +208,7 @@ void main() {
       '5 s after the limit', (tester) async {
     await open(tester);
     when(
-      () => auth.harvestTwitchWebToken(pageCookies: any(named: 'pageCookies')),
+      () => auth.harvestTwitchWebToken(),
     ).thenAnswer((_) => Completer<bool>().future);
     onTokenCaptured!(Future.value(true));
     await tester.pump();

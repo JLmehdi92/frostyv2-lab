@@ -18,16 +18,17 @@ enum AudioFocusChange {
   noisy,
 }
 
-/// Android audio focus for the live player: holds it while the stream
+/// The hold on the sound for the live player: holds it while the stream
 /// plays, so a call or another app playing pauses the stream (and a call
 /// ending resumes it), and unplugged headphones pause it.
 ///
 /// One player holds it at a time (the last to call [request]). Native
 /// failures are logged, never thrown: playback goes on without it.
 class AudioFocus {
-  AudioFocus({MethodChannel? channel, bool? supported})
+  AudioFocus({MethodChannel? channel, bool? supported, bool? isIOS})
     : _channel = channel ?? const MethodChannel('onset/audio-focus'),
-      _supported = supported ?? Platform.isAndroid {
+      _supported = supported ?? (Platform.isAndroid || Platform.isIOS),
+      _isIOS = isIOS ?? Platform.isIOS {
     if (_supported) _channel.setMethodCallHandler(_onCall);
   }
 
@@ -35,12 +36,13 @@ class AudioFocus {
 
   final MethodChannel _channel;
   final bool _supported;
+  final bool _isIOS;
 
   Object? _owner;
   void Function(AudioFocusChange change)? _onChange;
 
   /// Takes the focus for [owner], whose [onChange] then hears its changes.
-  /// False when Android refuses it for now (a call): [AudioFocusChange.gain]
+  /// False when the system refuses it for now (a call): [AudioFocusChange.gain]
   /// follows once it is given (Android 8+).
   Future<bool> request(
     Object owner,
@@ -56,7 +58,7 @@ class AudioFocus {
     return _granted;
   }
 
-  /// Whether Android gave the focus (false while it is refused or lost).
+  /// Whether the system gave the focus (false while it is refused or lost).
   var _granted = false;
 
   /// Lets the focus go if [owner] holds it.
@@ -96,7 +98,9 @@ class AudioFocus {
         _granted = true;
       case AudioFocusChange.loss:
         _granted = false;
-      case AudioFocusChange.lossTransient || AudioFocusChange.noisy:
+      case AudioFocusChange.lossTransient:
+        if (_isIOS) _granted = false;
+      case AudioFocusChange.noisy:
         break;
     }
     _onChange?.call(change.first);

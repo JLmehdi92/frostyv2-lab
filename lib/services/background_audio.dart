@@ -25,9 +25,10 @@ MediaLabels mediaLabelsOf(AppLocalizations l) => (
   stop: l.mediaStop,
 );
 
-/// The Android media notification that keeps a live stream's sound going
-/// with the app in the background: a `mediaPlayback` foreground service
-/// with a media session, so the lock screen and headphones control it.
+/// The media controls that keep a live stream's sound going with the app in
+/// the background, on the lock screen and headphones: a `mediaPlayback`
+/// foreground service with a media session on Android, the now-playing
+/// controls on iOS.
 ///
 /// One player shows it at a time (the last to call [show]); the others'
 /// calls are ignored, so a replaced player cannot hide its successor's.
@@ -35,7 +36,7 @@ MediaLabels mediaLabelsOf(AppLocalizations l) => (
 class BackgroundAudio {
   BackgroundAudio({MethodChannel? channel, bool? supported})
     : _channel = channel ?? const MethodChannel('onset/background-audio'),
-      _supported = supported ?? Platform.isAndroid {
+      _supported = supported ?? (Platform.isAndroid || Platform.isIOS) {
     if (_supported) _channel.setMethodCallHandler(_onCall);
   }
 
@@ -83,16 +84,17 @@ class BackgroundAudio {
     required String subtitle,
     required bool playing,
     required void Function(MediaCommand command) onCommand,
+    bool live = true,
   }) async {
     if (!_supported) return;
     _owner = owner;
     _onCommand = onCommand;
-    _shown = (title: title, subtitle: subtitle, playing: playing);
+    _shown = (title: title, subtitle: subtitle, playing: playing, live: live);
     _lifecycle ??= AppLifecycleListener(onResume: () => unawaited(retryShow()));
     await _sendShow();
   }
 
-  ({String title, String subtitle, bool playing})? _shown;
+  ({String title, String subtitle, bool playing, bool live})? _shown;
   var _showFailed = false;
 
   /// Whether a stream plays with the media notification up, which keeps
@@ -106,6 +108,7 @@ class BackgroundAudio {
       'title': shown.title,
       'subtitle': shown.subtitle,
       'playing': shown.playing,
+      'live': shown.live,
       // The language on screen unless told since ([setLabels]).
       'labels': _labelsMap(_labels ?? mediaLabelsOf(L10n.current)),
     });

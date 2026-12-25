@@ -1,7 +1,7 @@
 # ONSET architecture
 
-ONSET is a Flutter Twitch client for Android (the Dart code stays
-iOS-compatible). Its default live player is the native Amazon IVS player,
+ONSET is a Flutter Twitch client for Android, with an iOS version in
+progress on the same Dart code. Its default live player is the native Amazon IVS player,
 which keeps the stream close to the live edge; the Twitch web player in a
 WebView stays available as a fallback. Every path below is relative to the
 repository root.
@@ -14,9 +14,11 @@ repository root.
   `build_runner`); dependency injection with `provider`.
 - **Network**: `dio` (one shared client from `lib/apis/dio_client.dart`) and
   `web_socket_channel` (IRC chat, 7TV EventAPI, Twitch real-time sockets).
-- **Video**: the Amazon IVS Android SDK (Gradle dependency in
-  `android/app/build.gradle.kts`), `media_kit` (libmpv) and `webview_flutter`.
-  Picture-in-picture comes from the vendored plugin `packages/simple_pip_mode`.
+- **Video**: the Amazon IVS SDK (Gradle dependency in
+  `android/app/build.gradle.kts`, pod in `ios/`), `media_kit` (libmpv) and
+  `webview_flutter`. Picture-in-picture comes from the vendored plugin
+  `packages/simple_pip_mode` on Android and from `ios/Runner/PipBridge.swift`,
+  on the same channel, on iOS.
 - **Storage**: `flutter_secure_storage` for tokens, `shared_preferences` for
   settings, `flutter_cache_manager` / `cached_network_image` for images.
 - **Firebase** (Crashlytics, Analytics, Performance) is optional: it only
@@ -35,7 +37,7 @@ repository root.
                      onset-update.yml (signed APK published as a release)
 .github/assets/      README media (animated logo, screenshots)
 android/             Android host app and the native Kotlin bridges
-ios/                 iOS host app (plugins only, no native player)
+ios/                 iOS host app and the native Swift bridges
 packages/            simple_pip_mode (vendored plugin)
 assets/              fonts, celebration and holiday art, launcher icons, the ONSET mark, release notes
 docs/                this file and the in-app update setup (MISES_A_JOUR.md)
@@ -119,16 +121,16 @@ channel screen (`lib/screens/channel/channel.dart`) depend on.
 
 | Engine | Store | View | Notes |
 |---|---|---|---|
-| `ivs` (default) | `IvsVideoStore` (`lib/screens/channel/video/stores/ivs_video_store.dart`) | `IvsTextureVideo` (`lib/screens/channel/video/ivs_video.dart`) | Android only. The IVS SDK renders into a Flutter texture (`android/app/src/main/kotlin/app/onset/IvsTexturePlayer.kt`, `android/app/src/main/kotlin/app/onset/IvsPlayerCore.kt`, `android/app/src/main/kotlin/app/onset/IvsTuning.kt`) over the `onset/ivs-texture-manager` channel. |
+| `ivs` (default) | `IvsVideoStore` (`lib/screens/channel/video/stores/ivs_video_store.dart`) | `IvsTextureVideo` (`lib/screens/channel/video/ivs_video.dart`) | On Android the IVS SDK renders into a Flutter texture (`android/app/src/main/kotlin/app/onset/IvsTexturePlayer.kt`, `android/app/src/main/kotlin/app/onset/IvsPlayerCore.kt`, `android/app/src/main/kotlin/app/onset/IvsTuning.kt`) over the `onset/ivs-texture-manager` channel; on iOS into a platform view (`ios/Runner/IvsPlayer.swift`), over the same channels. |
 | `nativeLowLatency` | `NativeVideoStore` (`lib/screens/channel/video/stores/native_video_store.dart`) | `NativeVideo` (`lib/screens/channel/video/native_video.dart`) | media_kit (libmpv) with low-latency demuxer settings. Not offered in the settings UI. |
-| `twitchWeb` | `VideoStore` (`lib/screens/channel/video/stores/video_store.dart`) | `Video` (`lib/screens/channel/video/video.dart`) | The Twitch web player in a WebView. Fallback engine, and the engine on iOS. |
+| `twitchWeb` | `VideoStore` (`lib/screens/channel/video/stores/video_store.dart`) | `Video` (`lib/screens/channel/video/video.dart`) | The Twitch web player in a WebView. Fallback engine. |
 
 - **Stream URL.** The native engines get a playback access token and the HLS
   master playlist from `TwitchStreamService`
   (`lib/apis/twitch_stream_service.dart`). Tokens are cached per channel
   (`lib/services/playback_token_cache.dart`) and requested as soon as a
   stream card is pressed (`lib/services/playback_preloader.dart`).
-- **Fallback.** IVS is only used on Android. If a native engine fails to
+- **Fallback.** If a native engine fails to
   resolve its stream or reports a fatal error, the channel screen rebuilds
   the player with the WebView engine for the session, so the app keeps
   playing when the token or playlist flow changes.
@@ -155,9 +157,12 @@ channel screen (`lib/screens/channel/channel.dart`) depend on.
 - **Mini player and PiP.** Dragging the video down hands the live
   `IvsVideoStore` and the channel's `ChatTabsStore` to `MiniPlayerStore`
   (`lib/stores/mini_player_store.dart`), so playback and chat continue in a
-  floating window without a reload. Android picture-in-picture goes through
-  `simple_pip_mode`; background audio uses a media notification
-  (`lib/services/background_audio.dart`).
+  floating window without a reload. Android picture-in-picture shrinks the
+  whole activity (`simple_pip_mode`); on iOS it shows the front unmuted
+  player's layer, and that player's store hears it through its own `pip`
+  event. Background audio uses a media notification on Android and the
+  lock screen's controls on iOS (`lib/services/background_audio.dart`); iOS
+  pauses the player when the app is left without either.
 - **VODs and clips.** VODs use `VodPlayerController`
   (`lib/screens/vod/vod_player_controller.dart`) with `IvsVodStore` (native)
   or `WebVodStore` (WebView) in `lib/screens/vod/stores/`. Clips play on their

@@ -14,7 +14,7 @@ import 'package:onset/services/playback_token_cache.dart';
 /// the channel opens, like the official app's theatre preload.
 class PlaybackPreloader {
   PlaybackPreloader(this._service, {bool? hasIvs})
-    : _hasIvs = hasIvs ?? (Platform.isAndroid || Platform.isIOS);
+    : _hasIvs = hasIvs ?? hasIvsPlayer;
 
   /// The app-wide preloader, sharing [PlaybackTokenCache.shared] with the
   /// players (replaced in tests).
@@ -40,7 +40,7 @@ class PlaybackPreloader {
   final bool _hasIvs;
 
   /// Preloads [login]'s token when the IVS engine will play it (the other
-  /// engines, and IVS outside Android, do not use it). [authToken] must be
+  /// engines do not use it). [authToken] must be
   /// the one the player will send (the twitch.tv web token), or the player
   /// would look for another cache entry.
   void preload({

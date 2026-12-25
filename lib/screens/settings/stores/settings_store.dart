@@ -387,8 +387,8 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var keepScreenAwake = defaultKeepScreenAwake;
 
-  /// Keeps a live stream's sound playing outside the app, with a media
-  /// notification (Android).
+  /// Keeps a live stream's sound playing outside the app, with media
+  /// controls.
   @JsonKey(defaultValue: defaultBackgroundAudio)
   @observable
   var backgroundAudio = defaultBackgroundAudio;

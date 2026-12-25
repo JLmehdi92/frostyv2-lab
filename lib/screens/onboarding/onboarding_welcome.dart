@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -9,7 +10,9 @@ import 'package:onset/theme.dart';
 List<String> onboardingTips(AppLocalizations l) => [
   l.onboardingWelcomeTipGitHub,
   l.onboardingWelcomeTipChangelog,
-  l.onboardingWelcomeTipRating,
+  Platform.isIOS
+      ? l.onboardingWelcomeTipNotesIos
+      : l.onboardingWelcomeTipRating,
 ];
 
 /// Step 4, Welcome: the three

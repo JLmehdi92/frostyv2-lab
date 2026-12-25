@@ -69,6 +69,7 @@ void main() {
     BufferFallback? bufferFallback,
     Duration autoLatencyWatchdog = const Duration(seconds: 1),
     bool syncsChatDelay = true,
+    bool isIOS = false,
   }) async {
     final s = IvsVideoStore(
       userLogin: 'streamer',
@@ -87,6 +88,7 @@ void main() {
       bufferFallback: bufferFallback ?? BufferFallback(),
       autoLatencyWatchdog: autoLatencyWatchdog,
       backgroundPauseDelay: Duration.zero,
+      isIOS: isIOS,
       syncsChatDelay: syncsChatDelay,
     );
     created = s;
@@ -1843,6 +1845,83 @@ void main() {
         });
         store = await playing();
         await store.handleAppBackground();
+        expect(native.callsNamed('pause'), isEmpty);
+      });
+    });
+
+    group('leaving the app on iPhone', () {
+      Future<IvsVideoStore> playing() async {
+        final s = await createStore(audioFocus: focus, isIOS: true);
+        await native.emit({'type': 'state', 'state': 'PLAYING'});
+        await settle();
+        return s;
+      }
+
+      test('pauses the stream, and coming back plays it again', () async {
+        store = await playing();
+        await store.handleAppBackground();
+        expect(native.callsNamed('pause'), hasLength(1));
+
+        await native.emit({'type': 'state', 'state': 'IDLE'});
+        store.handleAppResume();
+        expect(native.callsNamed('play'), hasLength(1));
+      });
+
+      test('a stream the viewer paused stays paused', () async {
+        store = await playing();
+        store.handlePausePlay();
+        await native.emit({'type': 'state', 'state': 'IDLE'});
+        await store.handleAppBackground();
+        store.handleAppResume();
+        expect(native.callsNamed('play'), isEmpty);
+      });
+
+      test('background audio keeps it playing', () async {
+        settingsStore.backgroundAudio = true;
+        store = await playing();
+        await store.handleAppBackground();
+        expect(native.callsNamed('pause'), isEmpty);
+      });
+
+      test('picture-in-picture keeps it playing until it is closed', () async {
+        store = await playing();
+        store.debugMarkAutoPipArmed();
+        final leaving = store.handleAppBackground();
+        await native.emit({'type': 'pip', 'active': true});
+        await leaving;
+        expect(store.isInPipMode, isTrue);
+        expect(native.callsNamed('pause'), isEmpty);
+
+        await native.emit({'type': 'pip', 'active': false});
+        await settle();
+        expect(native.callsNamed('pause'), hasLength(1));
+      });
+
+      test('a stream that starts after leaving is paused too', () async {
+        store = await createStore(isIOS: true);
+        await store.handleAppBackground();
+        final before = native.callsNamed('pause').length;
+        await native.emit({'type': 'state', 'state': 'PLAYING'});
+        await settle();
+        expect(native.callsNamed('pause'), hasLength(before + 1));
+
+        await native.emit({'type': 'state', 'state': 'IDLE'});
+        store.handleAppResume();
+        expect(native.callsNamed('play'), hasLength(1));
+      });
+
+      test('picture-in-picture that never opened does not', () async {
+        store = await playing();
+        store.debugMarkAutoPipArmed();
+        await store.handleAppBackground();
+        expect(native.callsNamed('pause'), hasLength(1));
+      });
+
+      test('closing picture-in-picture inside the app plays on', () async {
+        store = await playing();
+        store.onPipEntered();
+        store.onPipExited();
+        await settle();
         expect(native.callsNamed('pause'), isEmpty);
       });
     });

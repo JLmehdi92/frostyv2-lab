@@ -5,7 +5,8 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private var ivs: IvsPlayerManager?
+  private let notificationSettings = NotificationSettingsBridge()
+  private var bridges: [AnyObject] = []
 
   override func application(
     _ application: UIApplication,
@@ -19,8 +20,24 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let registrar = engineBridge.applicationRegistrar
-    let manager = IvsPlayerManager(messenger: registrar.messenger())
+    let messenger = registrar.messenger()
+    let manager = IvsPlayerManager(messenger: messenger)
     registrar.register(IvsViewFactory(manager: manager), withId: "onset/ivs-view")
-    ivs = manager
+    notificationSettings.attach(messenger: messenger)
+    bridges = [
+      manager,
+      AudioFocusBridge(messenger: messenger),
+      BackgroundAudioBridge(messenger: messenger),
+      LocaleBridge(messenger: messenger),
+      NetworkBridge(messenger: messenger),
+      TwitchCookies(messenger: messenger),
+    ]
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    openSettingsFor notification: UNNotification?
+  ) {
+    notificationSettings.open()
   }
 }

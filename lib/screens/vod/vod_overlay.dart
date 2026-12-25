@@ -23,6 +23,7 @@ import 'package:onset/screens/vod/widgets/go_to_time_dialog.dart';
 import 'package:onset/screens/vod/widgets/video_glyph.dart';
 import 'package:onset/screens/vod/widgets/vod_seek_bar.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/utils/common_utils.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/share_link.dart';
 import 'package:onset/widgets/cast_button.dart';
@@ -829,7 +830,7 @@ class _VodOverlayState extends State<VodOverlay> {
               below: false,
               onPressed: _c.toggleMute,
             ),
-            if (Platform.isAndroid)
+            if (Platform.isAndroid || Platform.isIOS && _c is IvsVodStore)
               _OverlayButton(
                 tooltip: context.l10n.playerPictureInPicture,
                 glyph: VideoGlyphKind.pip,
@@ -848,22 +849,23 @@ class _VodOverlayState extends State<VodOverlay> {
                 below: false,
                 onPressed: widget.onToggleFillScreen,
               ),
-            _OverlayButton(
-              tooltip: widget.isLandscape
-                  ? context.l10n.playerExitFullScreen
-                  : context.l10n.playerFullScreen,
-              glyph: widget.isLandscape
-                  ? VideoGlyphKind.exitFullscreen
-                  : VideoGlyphKind.fullscreen,
-              below: false,
-              onPressed: () async {
-                if (widget.isLandscape) {
-                  exitToPortrait();
-                } else {
-                  await enterLandscape();
-                }
-              },
-            ),
+            if (!isIPad())
+              _OverlayButton(
+                tooltip: widget.isLandscape
+                    ? context.l10n.playerExitFullScreen
+                    : context.l10n.playerFullScreen,
+                glyph: widget.isLandscape
+                    ? VideoGlyphKind.exitFullscreen
+                    : VideoGlyphKind.fullscreen,
+                below: false,
+                onPressed: () async {
+                  if (widget.isLandscape) {
+                    exitToPortrait();
+                  } else {
+                    await enterLandscape();
+                  }
+                },
+              ),
           ],
         );
       },

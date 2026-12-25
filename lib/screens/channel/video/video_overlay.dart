@@ -36,6 +36,7 @@ import 'package:onset/screens/vod/vod_time.dart';
 import 'package:onset/screens/vod/widgets/video_glyph.dart';
 import 'package:onset/screens/vod/widgets/vod_seek_bar.dart';
 import 'package:onset/services/cast_bridge.dart';
+import 'package:onset/services/floating_player.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
 import 'package:onset/utils/context_extensions.dart';
@@ -224,7 +225,7 @@ class VideoOverlay extends StatelessWidget {
     final multistreamButton = switch (videoStore) {
       final IvsVideoStore ivs when ivs.streamInfo != null => CoachMark(
         feature: NewFeature.multistream,
-        after: NewFeature.floatingPlayer,
+        after: Platform.isIOS ? null : NewFeature.floatingPlayer,
         message: l.coachMarkMultistream,
         child: _PlayerButton(
           key: VideoOverlay.multistreamKey,
@@ -381,7 +382,7 @@ class VideoOverlay extends StatelessWidget {
       },
     );
 
-    final pipButton = Builder(
+    final pipButton = Observer(
       builder: (_) {
         // On iOS, show toggle behavior. On Android, always show enter PiP.
         final showExitState = Platform.isIOS && videoStore.isInPipMode;
@@ -634,7 +635,9 @@ class VideoOverlay extends StatelessWidget {
                         if (ivs.paused) ivs.handlePausePlay();
                       },
                     ),
-                  if (!Platform.isIOS || isIPad())
+                  if (!Platform.isIOS ||
+                      isIPad() ||
+                      videoStore is IvsVideoStore)
                     if (Platform.isAndroid && videoStore is IvsVideoStore)
                       CoachMark(
                         feature: NewFeature.floatingPlayer,
@@ -963,7 +966,8 @@ class VideoOverlay extends StatelessWidget {
                       },
                     ),
                   ],
-                  if (Platform.isAndroid)
+                  if (Platform.isAndroid ||
+                      Platform.isIOS && videoStore is IvsVideoStore)
                     ..._playbackRows(
                       context,
                       videoStore,
@@ -999,7 +1003,8 @@ List<Widget> _playbackRows(
       l.livePlayerPlayback,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
     ),
-    if (videoStore case final IvsVideoStore ivs)
+    if (videoStore case final IvsVideoStore ivs
+        when FloatingPlayer.shared.supported)
       Observer(
         builder: (context) => SheetRow(
           key: const ValueKey('pop-out'),

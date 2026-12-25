@@ -77,12 +77,12 @@ void main() {
   });
 
   AuthStore build({
-    bool isAndroid = true,
+    bool hasCookieJar = true,
     Future<void> Function()? loadTwitchPage,
   }) => AuthStore(
     twitchApi: api,
     webTokenService: cookies,
-    isAndroid: isAndroid,
+    hasCookieJar: hasCookieJar,
     loadTwitchPage:
         loadTwitchPage ??
         () async {
@@ -92,7 +92,7 @@ void main() {
 
   Future<AuthStore> withStoredToken(
     String token, {
-    bool isAndroid = true,
+    bool hasCookieJar = true,
     Future<void> Function()? loadTwitchPage,
   }) async {
     FlutterSecureStorage.setMockInitialValues({
@@ -100,7 +100,10 @@ void main() {
       'default_token_client_id': 'proxy_app',
       'twitch_web_token': token,
     });
-    final store = build(isAndroid: isAndroid, loadTwitchPage: loadTwitchPage);
+    final store = build(
+      hasCookieJar: hasCookieJar,
+      loadTwitchPage: loadTwitchPage,
+    );
     await store.init();
     await store.login(token: 'user');
     return store;
@@ -550,7 +553,7 @@ void main() {
         twitchApi: api,
         storage: storage,
         webTokenService: cookies,
-        isAndroid: true,
+        hasCookieJar: true,
         loadTwitchPage: () async {},
       );
       await store.init();
@@ -722,7 +725,7 @@ void main() {
         final store = AuthStore(
           twitchApi: api,
           webTokenService: cookies,
-          isAndroid: true,
+          hasCookieJar: true,
           storage: const _RefusingIdStorage(),
           loadTwitchPage: () async => pageLoads++,
         );
@@ -839,7 +842,7 @@ void main() {
 
   group('off Android, where there is no cookie jar to judge from', () {
     test('a harvest miss keeps a pasted token and never expires it', () async {
-      final store = await withStoredToken('pasted', isAndroid: false);
+      final store = await withStoredToken('pasted', hasCookieJar: false);
 
       expect(await store.harvestTwitchWebToken(), isFalse);
 
@@ -848,7 +851,7 @@ void main() {
     });
 
     test('ensure never expires it nor loads a page', () async {
-      final store = await withStoredToken('pasted', isAndroid: false);
+      final store = await withStoredToken('pasted', hasCookieJar: false);
 
       expect(await store.ensureTwitchWebToken(), isFalse);
 
@@ -857,7 +860,7 @@ void main() {
     });
 
     test('a renewal returns nothing and never expires it', () async {
-      final store = await withStoredToken('pasted', isAndroid: false);
+      final store = await withStoredToken('pasted', hasCookieJar: false);
 
       expect(await store.renewTwitchWebToken(), isNull);
 
@@ -1120,40 +1123,6 @@ void main() {
     for (final url in refused) {
       expect(TwitchWebTokenService.isTwitchPageUrl(url), isFalse, reason: url);
     }
-  });
-
-  group('off Android', () {
-    test('the login page cookies give the session', () async {
-      when(
-        () => cookies.readAuthTokenFromPage(any()),
-      ).thenAnswer((_) async => 'ios_token');
-      final store = build(isAndroid: false);
-      await store.login(token: 'user');
-
-      expect(
-        await store.harvestTwitchWebToken(
-          pageCookies: Future.value('auth-token=ios_token'),
-        ),
-        isTrue,
-      );
-      expect(store.twitchWebToken, 'ios_token');
-    });
-
-    test('another account’s page cookie is not kept', () async {
-      when(
-        () => cookies.readAuthTokenFromPage(any()),
-      ).thenAnswer((_) async => 'ios_token_2');
-      final store = build(isAndroid: false);
-      await store.login(token: 'user');
-
-      expect(
-        await store.harvestTwitchWebToken(
-          pageCookies: Future.value('auth-token=ios_token_2'),
-        ),
-        isFalse,
-      );
-      expect(store.twitchWebToken, isNull);
-    });
   });
 }
 

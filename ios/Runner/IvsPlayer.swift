@@ -51,6 +51,7 @@ private func orNull(_ value: Any?) -> Any {
 
 final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
   let player: IVSPlayer
+  var onMuted: (() -> Void)?
   private let channel: FlutterMethodChannel
   private let tuning: IvsTuning
   private var ticker: Timer?
@@ -114,6 +115,7 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
       result(nil)
     case "setMuted":
       player.muted = args?["muted"] as? Bool ?? false
+      onMuted?()
       result(nil)
     case "setVolume":
       let volume = (args?["volume"] as? NSNumber)?.floatValue ?? 1
@@ -347,6 +349,10 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
     }
   }
 
+  func pictureInPicture(_ active: Bool) {
+    send(["type": "pip", "active": active])
+  }
+
   private func send(_ data: [String: Any]) {
     if disposed { return }
     channel.invokeMethod("onEvent", arguments: data)
@@ -364,6 +370,7 @@ final class IvsPlayerCore: NSObject, IVSPlayer.Delegate {
 }
 
 final class IvsPlayerManager {
+  let pip: PipBridge
   private let messenger: FlutterBinaryMessenger
   private let channel: FlutterMethodChannel
   private var players: [Int64: IvsPlayerCore] = [:]
@@ -371,7 +378,11 @@ final class IvsPlayerManager {
 
   init(messenger: FlutterBinaryMessenger) {
     self.messenger = messenger
+    pip = PipBridge(messenger: messenger)
     channel = FlutterMethodChannel(name: "onset/ivs-texture-manager", binaryMessenger: messenger)
+    pip.onChange = { [weak self] player, active in
+      self?.players.values.first { $0.player === player }?.pictureInPicture(active)
+    }
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result) ?? result(FlutterMethodNotImplemented)
     }
@@ -391,12 +402,16 @@ final class IvsPlayerManager {
         channel: FlutterMethodChannel(name: "onset/ivs-texture/\(id)", binaryMessenger: messenger),
         tuning: IvsTuning(args?["config"] as? [String: Any])
       )
+      core.onMuted = { [weak self] in self?.pip.followFrontLayer() }
       players[id] = core
       core.load(args?["url"] as? String ?? "")
       result(id)
     case "dispose":
-      if let id = (args?["textureId"] as? NSNumber)?.int64Value {
-        players.removeValue(forKey: id)?.dispose()
+      if let id = (args?["textureId"] as? NSNumber)?.int64Value,
+        let core = players.removeValue(forKey: id)
+      {
+        core.dispose()
+        pip.closed(core.player)
       }
       result(nil)
     default:
@@ -408,7 +423,10 @@ final class IvsPlayerManager {
 final class IvsVideoView: UIView {
   override class var layerClass: AnyClass { IVSPlayerLayer.self }
 
-  init(player: IVSPlayer?) {
+  private let pip: PipBridge
+
+  init(player: IVSPlayer?, pip: PipBridge) {
+    self.pip = pip
     super.init(frame: .zero)
     backgroundColor = .black
     let video = layer as? IVSPlayerLayer
@@ -419,13 +437,23 @@ final class IvsVideoView: UIView {
   required init?(coder: NSCoder) {
     nil
   }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    guard let video = layer as? IVSPlayerLayer else { return }
+    if window == nil {
+      pip.disappeared(video)
+    } else {
+      pip.appeared(video)
+    }
+  }
 }
 
 final class IvsPlatformView: NSObject, FlutterPlatformView {
   private let video: IvsVideoView
 
-  init(player: IVSPlayer?) {
-    video = IvsVideoView(player: player)
+  init(player: IVSPlayer?, pip: PipBridge) {
+    video = IvsVideoView(player: player, pip: pip)
     super.init()
   }
 
@@ -448,7 +476,7 @@ final class IvsViewFactory: NSObject, FlutterPlatformViewFactory {
     arguments args: Any?
   ) -> FlutterPlatformView {
     let id = ((args as? [String: Any])?["id"] as? NSNumber)?.int64Value ?? -1
-    return IvsPlatformView(player: manager.player(id))
+    return IvsPlatformView(player: manager.player(id), pip: manager.pip)
   }
 
   func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {

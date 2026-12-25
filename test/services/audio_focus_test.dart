@@ -55,6 +55,17 @@ void main() {
     ]);
   });
 
+  test('on iOS a play after an interruption asks again', () async {
+    final focus = AudioFocus(channel: channel, supported: true, isIOS: true);
+    final owner = Object();
+    await focus.request(owner, (_) {});
+    await change('lossTransient');
+    await focus.request(owner, (_) {});
+    await focus.request(owner, (_) {});
+
+    expect(calls.map((c) => c.method), ['request', 'request']);
+  });
+
   test('a newer player takes the focus over', () async {
     final first = Object();
     final firstChanges = <AudioFocusChange>[];

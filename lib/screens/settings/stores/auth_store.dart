@@ -195,10 +195,10 @@ abstract class AuthBase with Store {
   /// slow logout and must still commit after it).
   var _webSessionEpoch = 0;
 
-  /// Whether the cookie jar can be read at all — only Android has the native
-  /// channel. Off Android a jar miss says nothing about a token the user
-  /// pasted by hand, so it must never mark the session expired.
-  final bool _isAndroid;
+  /// Whether the cookie jar can be read at all. Without it a miss says
+  /// nothing about a token the user pasted by hand, so it must never mark
+  /// the session expired.
+  final bool _hasCookieJar;
 
   /// True once a harvest has run and come back empty, meaning the twitch.tv
   /// session behind the enhanced-broadcast renditions is gone.
@@ -215,12 +215,10 @@ abstract class AuthBase with Store {
   /// miss: the user may have pasted one by hand, and a transient read failure
   /// must not throw away a working credential.
   @action
-  Future<bool> harvestTwitchWebToken({Future<Object?>? pageCookies}) async {
+  Future<bool> harvestTwitchWebToken() async {
     final epoch = _authEpoch;
     final webEpoch = _webSessionEpoch;
-    final harvested = pageCookies != null && !_isAndroid
-        ? await _webTokenService.readAuthTokenFromPage(pageCookies)
-        : await _webTokenService.readAuthToken();
+    final harvested = await _webTokenService.readAuthToken();
 
     // Signed out while reading: the jar it read belonged to the session that
     // just ended, and storing it would hand the next account its token.
@@ -229,8 +227,8 @@ abstract class AuthBase with Store {
     if (harvested == null) {
       // Only a stored token going stale is worth reporting. Having never had
       // one is the normal state for a user who has not logged in yet — and
-      // without a jar (off Android) there is nothing to judge staleness from.
-      if (_isAndroid) _webSessionExpired = _twitchWebToken != null;
+      // without a jar there is nothing to judge staleness from.
+      if (_hasCookieJar) _webSessionExpired = _twitchWebToken != null;
       return false;
     }
 
@@ -295,9 +293,7 @@ abstract class AuthBase with Store {
   /// so without this the cookie would simply age out and playback would drop
   /// to 1080p with nothing to explain why.
   Future<bool> refreshTwitchWebSession() {
-    // Android-only: the cookie jar is read through an Android channel, so
-    // there is nothing to refresh into on other platforms.
-    if (!_isAndroid) return Future.value(false);
+    if (!_hasCookieJar) return Future.value(false);
 
     return _webSessionRefresh ??= _refreshWebSession().whenComplete(
       () => _webSessionRefresh = null,
@@ -338,6 +334,10 @@ abstract class AuthBase with Store {
     );
   }
 
+  static final _userAgent = Platform.isIOS
+      ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
+      : 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36';
+
   /// Drives a native WebView that only needs to fetch and run twitch.tv, not
   /// paint it: no widget is mounted.
   Future<void> _loadTwitchPageInWebView() async {
@@ -350,9 +350,7 @@ abstract class AuthBase with Store {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       // Same UA as the login WebView: Twitch serves a different session
       // flow to clients it reads as embedded WebViews.
-      ..setUserAgent(
-        'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36',
-      )
+      ..setUserAgent(_userAgent)
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) =>
@@ -394,7 +392,7 @@ abstract class AuthBase with Store {
   Future<String?> renewTwitchWebToken() async {
     // No jar to refresh into: a pasted token stays as it is, and is not
     // declared dead on the strength of a read that cannot happen.
-    if (!_isAndroid) return null;
+    if (!_hasCookieJar) return null;
 
     final previous = _twitchWebToken;
 
@@ -516,7 +514,6 @@ abstract class AuthBase with Store {
     VoidCallback? onSignedIn,
     VoidCallback? onNotSignedIn,
     LoginAttempt? attempt,
-    Future<Object?> Function()? pageCookies,
   }) {
     // The redirect URI, exactly, and only for the page itself: a frame
     // inside it, another path or host, or a token without the state of the
@@ -549,11 +546,10 @@ abstract class AuthBase with Store {
                 .whereType<Future<bool>>()
                 .firstOrNull;
       if (outcome != null) {
-        final cookies = _isAndroid ? null : _readPageCookies(pageCookies);
         unawaited(
           outcome
               .then((worked) async {
-                if (worked) return harvestTwitchWebToken(pageCookies: cookies);
+                if (worked) return harvestTwitchWebToken();
                 // The page may have signed the shared jar in as an account
                 // that is not the session's: then its twitch.tv session goes.
                 await _clearJarIfForeign();
@@ -583,19 +579,6 @@ abstract class AuthBase with Store {
 
     // Always allow navigation to the next URL.
     return NavigationDecision.navigate;
-  }
-
-  Future<Object?>? _readPageCookies(Future<Object?> Function()? read) {
-    if (read == null) return null;
-    try {
-      return read().catchError((Object e) {
-        debugPrint('Reading the page cookies failed: ${e.runtimeType}');
-        return null;
-      });
-    } catch (e) {
-      debugPrint('Reading the page cookies failed: ${e.runtimeType}');
-      return null;
-    }
   }
 
   /// The token the last successful [login] signed in with (in memory only),
@@ -750,11 +733,7 @@ abstract class AuthBase with Store {
       // Use platform-specific user agents to allow Google OAuth sign-in.
       // Google blocks OAuth in embedded WebViews (error 403: disallowed_useragent)
       // by detecting WebView markers. These standard browser UAs work around that.
-      ..setUserAgent(
-        Platform.isIOS
-            ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
-            : 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36',
-      );
+      ..setUserAgent(_userAgent);
 
     void page(String? url) {
       final uri = url == null ? null : Uri.tryParse(url);
@@ -772,9 +751,6 @@ abstract class AuthBase with Store {
             onSignedIn: onSignedIn,
             onNotSignedIn: onNotSignedIn,
             attempt: attempt,
-            pageCookies: () => webViewController.runJavaScriptReturningResult(
-              'document.cookie',
-            ),
           ),
           onPageStarted: page,
           onUrlChange: (change) => page(change.url),
@@ -884,11 +860,11 @@ abstract class AuthBase with Store {
     FlutterSecureStorage storage = const FlutterSecureStorage(),
     TwitchWebTokenService webTokenService = const TwitchWebTokenService(),
     Future<void> Function()? loadTwitchPage,
-    bool? isAndroid,
+    bool? hasCookieJar,
   }) : user = UserStore(twitchApi: twitchApi),
        _storage = storage,
        _webTokenService = webTokenService,
-       _isAndroid = isAndroid ?? Platform.isAndroid {
+       _hasCookieJar = hasCookieJar ?? (Platform.isAndroid || Platform.isIOS) {
     _loadTwitchPage = loadTwitchPage ?? _loadTwitchPageInWebView;
   }
 
@@ -1244,7 +1220,7 @@ abstract class AuthBase with Store {
         _error = null;
         Telemetry.setCustomKey('is_logged_in', true);
         _stopReconnectLoop();
-        if (switching && _isAndroid) unawaited(harvestTwitchWebToken());
+        if (switching && _hasCookieJar) unawaited(harvestTwitchWebToken());
         if (check.isForeign) await _noticeForeignToken(details.id);
       });
     } catch (e) {

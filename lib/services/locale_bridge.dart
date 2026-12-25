@@ -6,20 +6,20 @@ import 'package:flutter/services.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Keeps the app's language and Android 13+'s per-app language (Settings ›
-/// Apps › ONSET › Language) the same, both ways: a language picked in the
-/// app is told to the system ([push]); one picked in the system is found
-/// when the app starts or comes back ([changedInSystem]) and adopted.
+/// Keeps the app's language and the system's per-app language (Android 13+,
+/// iOS) the same, both ways: a language picked in the app is told to the
+/// system ([push]); one picked in the system is found when the app starts or
+/// comes back ([changedInSystem]) and adopted.
 ///
-/// Elsewhere (older Android, iOS) it does nothing: the native side answers
-/// null, and the app's own setting is the only one.
+/// On older Android it does nothing: the native side answers null, and the
+/// app's own setting is the only one.
 class LocaleBridge {
   LocaleBridge({
     MethodChannel? channel,
     bool? supported,
     Future<SharedPreferences> Function()? prefs,
   }) : _channel = channel ?? const MethodChannel('onset/locale'),
-       _supported = supported ?? Platform.isAndroid,
+       _supported = supported ?? (Platform.isAndroid || Platform.isIOS),
        _prefs = prefs ?? SharedPreferences.getInstance;
 
   static final shared = LocaleBridge();
@@ -80,8 +80,8 @@ class LocaleBridge {
 
   /// The device's own languages, most preferred first: what System gives.
   /// On Android 13+ Flutter's list is the per-app language once the app
-  /// set one, so the system is asked. Null where it does not answer (iOS,
-  /// older Android before this version, a failure): Flutter's list is the
+  /// set one, so the system is asked. Null where it does not answer (older
+  /// Android before this version, a failure): Flutter's list is the
   /// device's there.
   Future<List<Locale>?> systemLocales() async {
     if (!_supported) return null;

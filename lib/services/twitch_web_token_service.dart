@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -19,14 +18,14 @@ import 'package:flutter/services.dart';
 /// it, which turns a setting the user had to paste by hand into something that
 /// happens on its own.
 class TwitchWebTokenService {
-  /// [isAndroid] overrides the platform check, for tests.
-  const TwitchWebTokenService({bool? isAndroid})
-    : _isAndroidOverride = isAndroid;
+  /// [supported] overrides the platform check, for tests.
+  const TwitchWebTokenService({bool? supported})
+    : _supportedOverride = supported;
 
-  final bool? _isAndroidOverride;
+  final bool? _supportedOverride;
 
-  /// Only Android has the native side of the channel.
-  bool get _isAndroid => _isAndroidOverride ?? Platform.isAndroid;
+  bool get _supported =>
+      _supportedOverride ?? (Platform.isAndroid || Platform.isIOS);
 
   static const _channel = MethodChannel('onset/cookies');
 
@@ -55,7 +54,7 @@ class TwitchWebTokenService {
   /// throwing: the manual field in video settings stays as the fallback, so a
   /// missing token degrades to the previous behaviour instead of an error.
   Future<String?> readAuthToken() async {
-    if (!_isAndroid) return null;
+    if (!_supported) return null;
 
     try {
       final raw = await _channel.invokeMethod<String>('getCookie', {
@@ -67,18 +66,6 @@ class TwitchWebTokenService {
       return null;
     } on MissingPluginException {
       // Older build without the native side; fall back to the manual field.
-      return null;
-    }
-  }
-
-  Future<String?> readAuthTokenFromPage(Future<Object?> pageCookies) async {
-    try {
-      final raw = await pageCookies;
-      if (raw is! String) return null;
-      final cookies = raw.startsWith('"') ? jsonDecode(raw) : raw;
-      return cookies is String ? parseAuthToken(cookies) : null;
-    } catch (e) {
-      debugPrint('Could not read the page cookies: ${e.runtimeType}');
       return null;
     }
   }
@@ -111,7 +98,7 @@ class TwitchWebTokenService {
   /// Used on logout so the next login starts from a clean slate instead of
   /// silently reusing the previous account's session.
   Future<void> clearCookies() async {
-    if (!_isAndroid) return;
+    if (!_supported) return;
 
     try {
       await _channel.invokeMethod<void>('clearCookies');

@@ -17,7 +17,7 @@ void main() {
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
-    auth = AuthStore(twitchApi: MockTwitchApi(), isAndroid: false);
+    auth = AuthStore(twitchApi: MockTwitchApi(), hasCookieJar: false);
   });
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
@@ -114,7 +114,7 @@ void main() {
   testWidgets('an expired session asks for a new login', (tester) async {
     final android = AuthStore(
       twitchApi: MockTwitchApi(),
-      isAndroid: true,
+      hasCookieJar: true,
       webTokenService: _EmptyJar(),
     );
     await android.setTwitchWebToken(_secret);

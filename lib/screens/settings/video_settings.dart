@@ -39,12 +39,12 @@ class VideoSettings extends StatelessWidget {
     final ios = isIOS ?? Platform.isIOS;
     return Observer(
       builder: (context) {
-        final ivs = android && settingsStore.playerEngine == PlayerEngine.ivs;
+        final native = android || ios;
+        final ivs = native && settingsStore.playerEngine == PlayerEngine.ivs;
         final l = context.l10n;
         return SettingsGroupsView(
           children: [
-            // The IVS engine only exists natively on Android.
-            if (android)
+            if (native)
               SettingsGroup(
                 title: l.settingsLowLatencyPlayer,
                 children: [
@@ -93,7 +93,7 @@ class VideoSettings extends StatelessWidget {
                   value: settingsStore.showVideo,
                   onChanged: (newValue) => settingsStore.showVideo = newValue,
                 ),
-                if (!ios || isIPad())
+                if (!ios || ivs || isIPad())
                   SettingsListSwitch(
                     title: l.settingsHighestQuality,
                     value: settingsStore.defaultToHighestQuality,
@@ -115,7 +115,7 @@ class VideoSettings extends StatelessWidget {
                   onChanged: (newValue) =>
                       settingsStore.keepScreenAwake = newValue,
                 ),
-                if (android)
+                if (native)
                   SettingsListSwitch(
                     title: l.settingsBackgroundAudio,
                     subtitle: Text(l.settingsBackgroundAudioDetail),
@@ -123,7 +123,7 @@ class VideoSettings extends StatelessWidget {
                     onChanged: (newValue) =>
                         settingsStore.backgroundAudio = newValue,
                   ),
-                if (android && settingsStore.backgroundAudio)
+                if (native && settingsStore.backgroundAudio)
                   SettingsListSwitch(
                     title: l.settingsBackgroundAudioHeadphonesOnly,
                     subtitle: Text(
@@ -133,7 +133,7 @@ class VideoSettings extends StatelessWidget {
                     onChanged: (newValue) =>
                         settingsStore.backgroundAudioHeadphonesOnly = newValue,
                   ),
-                if (android)
+                if (android || ivs)
                   SettingsListSwitch(
                     title: l.settingsAutoPip,
                     subtitle: Text(l.settingsAutoPipDetail),
@@ -141,7 +141,7 @@ class VideoSettings extends StatelessWidget {
                     onChanged: (newValue) =>
                         settingsStore.autoPictureInPicture = newValue,
                   ),
-                if (android)
+                if (native)
                   SettingsListSwitch(
                     title: l.settingsMiniPlayerOnBack,
                     subtitle: Text(l.settingsMiniPlayerOnBackDetail),
@@ -227,8 +227,7 @@ class VideoSettings extends StatelessWidget {
                 ),
               ],
             ),
-            // Captions come from the IVS player, Android only.
-            if (android)
+            if (native)
               SettingsGroup(
                 title: l.settingsCaptions,
                 children: captionStyleRows(settingsStore),

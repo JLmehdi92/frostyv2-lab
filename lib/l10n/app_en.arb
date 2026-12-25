@@ -364,6 +364,10 @@
   "@onboardingWelcomeTipRating": {
     "description": "Onboarding Welcome step: the third tip."
   },
+  "onboardingWelcomeTipNotesIos": "The release notes open after each update.",
+  "@onboardingWelcomeTipNotesIos": {
+    "description": "Onboarding Welcome step: the third tip on iPhone and iPad, where the system updates the app."
+  },
   "onboardingWelcomeGo": "Let’s go!",
   "@onboardingWelcomeGo": {
     "description": "Onboarding Welcome step: the button that opens the app."
@@ -1097,7 +1101,7 @@
   },
   "settingsLowLatencyPlayer": "Low-latency player",
   "@settingsLowLatencyPlayer": {
-    "description": "Settings › Video (Android): the group of the Amazon IVS player's settings."
+    "description": "Settings › Video: the group of the Amazon IVS player's settings."
   },
   "settingsLowLatencyPlayerSwitch": "Low-latency player (Amazon IVS)",
   "@settingsLowLatencyPlayerSwitch": {
@@ -1239,15 +1243,15 @@
   },
   "settingsBackgroundAudio": "Background audio",
   "@settingsBackgroundAudio": {
-    "description": "Settings › Video › Playback (Android): the switch that keeps the sound playing outside the app."
+    "description": "Settings › Video › Playback: the switch that keeps the sound playing outside the app."
   },
-  "settingsBackgroundAudioDetail": "Keeps a live stream playing when you leave the app or turn off the screen, with media controls in a notification.",
+  "settingsBackgroundAudioDetail": "Keeps a live stream playing when you leave the app or turn off the screen, with media controls on the lock screen.",
   "@settingsBackgroundAudioDetail": {
     "description": "Settings › Video › Playback: what « Background audio » does."
   },
   "settingsBackgroundAudioHeadphonesOnly": "Only with headphones",
   "@settingsBackgroundAudioHeadphonesOnly": {
-    "description": "Settings › Video › Playback (Android), under « Background audio » while it is on: the switch that keeps the sound playing outside the app only when headphones are connected."
+    "description": "Settings › Video › Playback, under « Background audio » while it is on: the switch that keeps the sound playing outside the app only when headphones are connected."
   },
   "settingsBackgroundAudioHeadphonesOnlyDetail": "Pauses the live stream when you leave the app with no headphones connected.",
   "@settingsBackgroundAudioHeadphonesOnlyDetail": {
@@ -1255,7 +1259,7 @@
   },
   "settingsAutoPip": "Automatic picture-in-picture",
   "@settingsAutoPip": {
-    "description": "Settings › Video › Playback: switch that lets a playing video move to the floating window when you leave the app (Android)."
+    "description": "Settings › Video › Playback: switch that lets a playing video move to the floating window when you leave the app."
   },
   "settingsAutoPipDetail": "Keeps a playing video in a floating window when you leave the app.",
   "@settingsAutoPipDetail": {
@@ -1263,7 +1267,7 @@
   },
   "settingsMiniPlayerOnBack": "Back button opens the mini player",
   "@settingsMiniPlayerOnBack": {
-    "description": "Settings › Video › Playback: switch that makes the back button shrink a live stream into the in-app mini player instead of closing it (Android)."
+    "description": "Settings › Video › Playback: switch that makes the back button shrink a live stream into the in-app mini player instead of closing it."
   },
   "settingsMiniPlayerOnBackDetail": "Keeps a live stream playing in a small window while you browse the app.",
   "@settingsMiniPlayerOnBackDetail": {
@@ -1331,7 +1335,7 @@
   },
   "settingsCaptions": "Captions",
   "@settingsCaptions": {
-    "description": "Settings › Video (Android): the captions group."
+    "description": "Settings › Video: the captions group."
   },
   "settingsClosedCaptions": "Closed captions",
   "@settingsClosedCaptions": {
@@ -1633,11 +1637,7 @@
   },
   "settingsMessageDelayDetail": "Adds a delay before each message appears in chat.",
   "@settingsMessageDelayDetail": {
-    "description": "Settings › Chat › Delay and latency: what the delay slider does (Android)."
-  },
-  "settingsMessageDelayDetailIos": "Adds a delay before each message appears in chat. 15 seconds is recommended on iOS.",
-  "@settingsMessageDelayDetailIos": {
-    "description": "Settings › Chat › Delay and latency: what the delay slider does, on iOS."
+    "description": "Settings › Chat › Delay and latency: what the delay slider does."
   },
   "settingsLayout": "Layout",
   "@settingsLayout": {

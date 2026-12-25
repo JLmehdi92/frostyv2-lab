@@ -97,7 +97,7 @@ void main() {
     twitchApi: api,
     storage: storage,
     webTokenService: cookies,
-    isAndroid: false,
+    hasCookieJar: false,
   );
 
   test("a login whose token's app cannot be stored fails, and the stored "

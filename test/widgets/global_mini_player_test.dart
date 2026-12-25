@@ -267,6 +267,59 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('leaving the app tells its player on ${platform.name}', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      const channel = MethodChannel('puntito.simple_pip_mode');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async => true);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final player = MockIvsVideoStore();
+      when(player.dispose).thenAnswer((_) async {});
+      when(player.handleAppBackground).thenAnswer((_) async {});
+      final chat = MockChatTabsStore();
+      when(chat.dispose).thenReturn(null);
+      final mini = MiniPlayerStore()
+        ..adopt(
+          player: player,
+          chatTabsStore: chat,
+          userLogin: 'a',
+          userId: '1',
+          displayName: 'A',
+        );
+      await tester.pumpWidget(
+        Provider<MiniPlayerStore>.value(
+          value: mini,
+          child: const MaterialApp(
+            home: Stack(children: [Positioned.fill(child: GlobalMiniPlayer())]),
+          ),
+        ),
+      );
+      const away = [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ];
+      [
+        ...away,
+        ...away.reversed.skip(1),
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      if (platform == TargetPlatform.iOS) {
+        verify(player.handleAppBackground).called(1);
+        verify(player.handleAppResume).called(1);
+      } else {
+        verifyNever(player.handleAppBackground);
+        verifyNever(player.handleAppResume);
+      }
+      debugDefaultTargetPlatformOverride = null;
+      mini.close();
+      await tester.pump();
+    });
+  }
+
   testWidgets('drag releases do not pile up curved animations', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

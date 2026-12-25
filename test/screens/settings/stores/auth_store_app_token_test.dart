@@ -84,7 +84,7 @@ void main() {
     store = AuthStore(
       twitchApi: TwitchApi(dio, tokenProxyUrl: proxy),
       webTokenService: cookies,
-      isAndroid: false,
+      hasCookieJar: false,
     );
     dio.interceptors
       ..add(TwitchAuthInterceptor(store))
@@ -496,7 +496,7 @@ void main() {
       loggedIn = AuthStore(
         twitchApi: api,
         webTokenService: cookies,
-        isAndroid: false,
+        hasCookieJar: false,
       );
       await loggedIn.init();
       expect(loggedIn.isLoggedIn, isTrue);

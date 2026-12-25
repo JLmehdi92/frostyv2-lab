@@ -309,9 +309,9 @@ sponsored by Twitch.
    A release build without `android/key.properties` is signed with the debug
    key.
 
-The native player is Android-only (7.0 and later), drawn into a Flutter
-texture. The Dart code stays iOS-compatible, and iOS plays through the web
-player.
+The native player needs Android 7.0 or later, or iOS 15 or later: a Flutter
+texture on Android, a platform view on iOS. The iOS version is in progress and
+not published yet.
 
 ### Firebase (optional)
 

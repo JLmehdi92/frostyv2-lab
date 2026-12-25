@@ -1439,7 +1439,7 @@ void main() {
         ..setMockMethodCallHandler(focusChannel, null);
     });
 
-    Future<IvsVodStore> start() async {
+    Future<IvsVodStore> start({bool isIOS = false}) async {
       final s = IvsVodStore(
         vodId: '123',
         vodService: service,
@@ -1454,6 +1454,7 @@ void main() {
         ),
         audioFocus: AudioFocus(channel: focusChannel, supported: true),
         backgroundPauseDelay: Duration.zero,
+        isIOS: isIOS,
       );
       created = s;
       await s.ready;
@@ -1526,6 +1527,32 @@ void main() {
 
       headphones = false;
       await store.handleAppBackground();
+      expect(native.callsNamed('pause'), hasLength(1));
+    });
+
+    test('leaving the app on iPhone pauses it, coming back plays it', () async {
+      store = await start(isIOS: true);
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      await settle();
+
+      await native.emit({'type': 'pip', 'active': true});
+      await store.handleAppBackground();
+      expect(native.callsNamed('pause'), isEmpty);
+
+      await native.emit({'type': 'pip', 'active': false});
+      await settle();
+      expect(native.callsNamed('pause'), hasLength(1));
+
+      await native.emit({'type': 'state', 'state': 'READY'});
+      store.handleAppResume();
+      expect(native.callsNamed('play'), hasLength(1));
+    });
+
+    test('on iPhone a video that starts after leaving is paused', () async {
+      store = await start(isIOS: true);
+      await store.handleAppBackground();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      await settle();
       expect(native.callsNamed('pause'), hasLength(1));
     });
 

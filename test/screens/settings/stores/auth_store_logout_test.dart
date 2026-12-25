@@ -74,7 +74,7 @@ void main() {
       twitchApi: api,
       storage: storage,
       webTokenService: cookies,
-      isAndroid: true,
+      hasCookieJar: true,
     );
 
     await store.logout();
