@@ -268,7 +268,7 @@ class _LaunchIntroState extends State<LaunchIntro>
       return;
     }
 
-    _festive = !widget.holdOnName && Festive.claimIntro(context);
+    _festive = !widget.holdOnName && Festive.showsIn(context);
     if (_festive) _controller.duration = FestiveIntro.duration;
     _start();
     final splash = widget.splashTile;

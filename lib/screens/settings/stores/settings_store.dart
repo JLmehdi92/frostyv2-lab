@@ -73,18 +73,6 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var festiveEffects = defaultFestiveEffects;
 
-  @JsonKey(defaultValue: 0)
-  @observable
-  var festiveIntroDay = 0;
-
-  @action
-  bool claimFestiveIntro(DateTime now) {
-    final day = now.year * 10000 + now.month * 100 + now.day;
-    if (festiveIntroDay == day) return false;
-    festiveIntroDay = day;
-    return true;
-  }
-
   // Stream card options
   @JsonKey(defaultValue: defaultShowThumbnails)
   @observable

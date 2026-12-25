@@ -6,7 +6,7 @@ bouge si le téléphone réduit les animations.
 
 ## Ce qu'il y a
 
-- **Lancement** : le flocon néon bleu devient le logo (`lib/widgets/launch/festive_intro.dart`), une fois par jour ; les autres ouvertures gardent le lancement habituel.
+- **Lancement** : le flocon néon bleu devient le logo (`lib/widgets/launch/festive_intro.dart`), à chaque démarrage à froid depuis l'icône. Tant que l'accueil de la première installation n'est pas terminé, l'animation habituelle reste.
 - **Neige qui tombe** sur tous les écrans (`lib/widgets/festive/festive_snow.dart`), coupée sur le live, les VOD, les clips, le multi-live, les pages web Twitch, la connexion, et quand une fenêtre, une feuille ou le clavier s'ouvre.
 - **Neige posée sur les vignettes**, à balayer du doigt, et **guirlandes sur les vignettes LIVE** (`lib/widgets/festive/festive_thumb.dart`).
 

@@ -18,10 +18,6 @@ abstract final class Festive {
         !reduceMotionOf(context);
   }
 
-  static bool claimIntro(BuildContext context) =>
-      showsIn(context) &&
-      context.read<SettingsStore>().claimFestiveIntro(clock());
-
   static final _hidden = ValueNotifier<int>(0);
   static final _covered = ValueNotifier<int>(0);
   static int _count = 0;

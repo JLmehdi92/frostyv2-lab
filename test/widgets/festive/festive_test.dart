@@ -326,16 +326,17 @@ void main() {
       expect(find.text('JOYEUSES FÊTES'), findsOneWidget);
     });
 
-    Widget intro({bool holdOnName = false}) => Provider<SettingsStore>.value(
-      value: SettingsStore(),
-      child: MaterialApp(
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        builder: (context, child) =>
-            LaunchIntro(play: true, holdOnName: holdOnName, child: child!),
-        home: const Scaffold(body: Center(child: Text('home'))),
-      ),
-    );
+    Widget intro({bool holdOnName = false, SettingsStore? settings}) =>
+        Provider<SettingsStore>.value(
+          value: settings ?? SettingsStore(),
+          child: MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: (context, child) =>
+                LaunchIntro(play: true, holdOnName: holdOnName, child: child!),
+            home: const Scaffold(body: Center(child: Text('home'))),
+          ),
+        );
 
     testWidgets('plays the snowflake in the season, then shows the app', (
       tester,
@@ -349,11 +350,16 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
 
-    testWidgets('plays the snowflake once a day', (tester) async {
+    testWidgets('plays the snowflake at every launch of the season', (
+      tester,
+    ) async {
       final settings = SettingsStore();
-      expect(settings.claimFestiveIntro(DateTime(2026, 12, 24, 9)), isTrue);
-      expect(settings.claimFestiveIntro(DateTime(2026, 12, 24, 21)), isFalse);
-      expect(settings.claimFestiveIntro(DateTime(2026, 12, 25, 8)), isTrue);
+      for (var launch = 0; launch < 2; launch++) {
+        await tester.pumpWidget(intro(settings: settings));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(FestiveIntroFrame), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('waits for the native splash tile before the snowflake', (
