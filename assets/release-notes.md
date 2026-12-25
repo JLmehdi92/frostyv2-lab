@@ -2,7 +2,7 @@
 
 ## v1.3.3
 
-December 26, 2026
+December 25, 2026
 
 Watch up to four streams at once, trim your clips without leaving ONSET, follow your Drops in one place, and see the new year in at midnight.
 

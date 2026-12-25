@@ -2,7 +2,7 @@
 
 ## v1.3.3
 
-26 décembre 2026
+25 décembre 2026
 
 Regardez jusqu’à quatre lives en même temps, coupez vos clips sans quitter ONSET, suivez vos Drops au même endroit et passez la nouvelle année à minuit.
 
