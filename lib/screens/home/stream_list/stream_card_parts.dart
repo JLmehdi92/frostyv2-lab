@@ -20,7 +20,6 @@ import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/image_size.dart';
 import 'package:onset/utils/modal_bottom_sheet.dart';
 import 'package:onset/utils/settings_lookup.dart';
-import 'package:onset/widgets/festive/festive_thumb.dart';
 import 'package:onset/widgets/motion/rolling_number.dart';
 import 'package:onset/widgets/motion/signal_ping.dart';
 import 'package:onset/widgets/onset_cached_network_image.dart';
@@ -231,23 +230,17 @@ class StreamThumbnail extends StatelessWidget {
         );
       },
     );
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Semantics(
-          container: true,
-          image: true,
-          label: context.l10n.streamPreviewSemantics(name: name),
-          onLongPressHint: enlarge ? context.l10n.streamEnlargeHint : null,
-          child: enlarge
-              ? GestureDetector(
-                  onLongPress: () => enlargeThumbnail(context, stream),
-                  child: image,
-                )
-              : image,
-        ),
-        FestiveThumbDecor(id: 'live-${stream.userId}', live: true),
-      ],
+    return Semantics(
+      container: true,
+      image: true,
+      label: context.l10n.streamPreviewSemantics(name: name),
+      onLongPressHint: enlarge ? context.l10n.streamEnlargeHint : null,
+      child: enlarge
+          ? GestureDetector(
+              onLongPress: () => enlargeThumbnail(context, stream),
+              child: image,
+            )
+          : image,
     );
   }
 }

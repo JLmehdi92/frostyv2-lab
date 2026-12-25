@@ -1,37 +1,107 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:onset/l10n/l10n.dart';
-import 'package:onset/screens/settings/stores/settings_store.dart';
-import 'package:onset/widgets/festive/festive.dart';
-import 'package:onset/widgets/festive/festive_snow.dart';
-import 'package:onset/widgets/festive/festive_thumb.dart';
-import 'package:onset/widgets/launch/festive_intro.dart';
-import 'package:onset/widgets/launch/launch_intro.dart';
-import 'package:provider/provider.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
-Widget _app(
-  Widget child, {
-  SettingsStore? settings,
-  bool reduceMotion = false,
-  Locale locale = const Locale('en'),
-}) => Provider<SettingsStore>.value(
-  value: settings ?? SettingsStore(),
-  child: MaterialApp(
-    locale: locale,
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    navigatorObservers: [Festive.navigatorObserver],
-    builder: (context, page) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
-      child: page!,
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/festive_art.dart';
+import 'package:onset/widgets/festive/festive_list.dart';
+import 'package:onset/widgets/festive/festive_scene.dart';
+import 'package:onset/widgets/festive/festive_thumb.dart';
+import 'package:onset/widgets/festive/festive_world.dart';
+
+final _world = FestiveWorld.shared;
+const _shot = Key('shot');
+
+Widget _app(Widget child, {bool on = true, bool dark = true}) => MaterialApp(
+  theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
+  home: Scaffold(
+    body: FestiveScope(
+      on: on,
+      child: Stack(
+        children: [
+          if (on)
+            const Positioned.fill(
+              child: FestiveScene(
+                active: true,
+                night: true,
+                header: 128,
+                tabs: true,
+                town: true,
+              ),
+            ),
+          Positioned.fill(child: child),
+        ],
+      ),
     ),
-    home: Scaffold(body: child),
   ),
 );
 
+Widget _card({
+  required String id,
+  VoidCallback? onTap,
+  bool live = true,
+  double width = 320,
+}) => Center(
+  child: RepaintBoundary(
+    key: _shot,
+    child: ColoredBox(
+      color: Colors.black,
+      child: Padding(
+        padding: const EdgeInsets.all(30),
+        child: SizedBox(
+          width: width,
+          height: width * 9 / 16,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: Color(0xFF101010)),
+                FestiveThumbDecor(id: id, radius: 14, live: live),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+Future<Uint8List> _pixels(WidgetTester tester) async {
+  final box = tester.renderObject<RenderRepaintBoundary>(find.byKey(_shot));
+  final data = await tester.runAsync(() async {
+    final image = await box.toImage();
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!.buffer.asUint8List();
+  });
+  return data!;
+}
+
+int _white(Uint8List rgba) {
+  var n = 0;
+  for (var i = 0; i < rgba.length; i += 4) {
+    if (rgba[i] > 150 && rgba[i + 1] > 150 && rgba[i + 2] > 150) n++;
+  }
+  return n;
+}
+
+Finder get _decor => find.descendant(
+  of: find.byType(FestiveThumbDecor),
+  matching: find.byType(CustomPaint),
+);
+
 void main() {
-  setUp(() => Festive.clock = () => DateTime(2026, 12, 24, 20));
-  tearDown(() => Festive.clock = DateTime.now);
+  setUp(_world.reset);
+  tearDown(_world.reset);
+
+  Future<void> pump(WidgetTester tester, Widget app) async {
+    await tester.runAsync(FestiveArt.load);
+    await tester.pumpWidget(app);
+    await tester.pump(const Duration(milliseconds: 40));
+  }
 
   test('the season runs from December 1 to January 1', () {
     expect(Festive.inSeason(DateTime(2026, 11, 30)), isFalse);
@@ -41,401 +111,275 @@ void main() {
     expect(Festive.inSeason(DateTime(2027, 1, 2)), isFalse);
   });
 
-  group('falling snow', () {
-    testWidgets('falls in the season with the setting on', (tester) async {
-      await tester.pumpWidget(_app(const FestiveSnow()));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(SnowField), findsOneWidget);
-    });
-
-    testWidgets('never falls with the setting off', (tester) async {
-      final settings = SettingsStore()..festiveEffects = false;
-      await tester.pumpWidget(_app(const FestiveSnow(), settings: settings));
-      expect(find.byType(SnowField), findsNothing);
-    });
-
-    testWidgets('never falls outside the season', (tester) async {
-      Festive.clock = () => DateTime(2027, 1, 2);
-      await tester.pumpWidget(_app(const FestiveSnow()));
-      expect(find.byType(SnowField), findsNothing);
-    });
-
-    testWidgets('never falls under reduce motion', (tester) async {
-      await tester.pumpWidget(_app(const FestiveSnow(), reduceMotion: true));
-      expect(find.byType(SnowField), findsNothing);
-    });
-
-    testWidgets('stops while a player hides it, and comes back', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(const FestiveSnow()));
-      Festive.hide();
-      await tester.pump();
-      await tester.pump();
-      expect(find.byType(SnowField), findsNothing);
-      Festive.show();
-      await tester.pump();
-      await tester.pump();
-      expect(find.byType(SnowField), findsOneWidget);
-    });
-
-    testWidgets('a player opening hides it without a build error', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          Stack(
-            children: [
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const _Player()),
-                  ),
-                  child: const Text('open'),
-                ),
-              ),
-              const Positioned.fill(child: FestiveSnow()),
-            ],
-          ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.byType(SnowField), findsNothing);
-      Navigator.of(tester.element(find.byType(_Player))).pop();
-      await tester.pumpAndSettle();
-      expect(find.byType(SnowField), findsOneWidget);
-    });
-
-    testWidgets('steps aside for a dialog and the keyboard', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          Stack(
-            children: [
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (_) => const AlertDialog(content: Text('hi')),
-                  ),
-                  child: const Text('ask'),
-                ),
-              ),
-              const Positioned(
-                left: 0,
-                top: 100,
-                width: 320,
-                height: 180,
-                child: FestiveThumbDecor(id: 'behind', live: true),
-              ),
-              const Positioned.fill(child: FestiveSnow()),
-            ],
-          ),
-        ),
-      );
-      await tester.tap(find.text('ask'));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
-      expect(find.byType(SnowField), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(FestiveThumbDecor),
-          matching: find.byType(CustomPaint),
-        ),
-        findsWidgets,
-      );
-      Navigator.of(tester.element(find.text('hi'))).pop();
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
-      expect(find.byType(SnowField), findsOneWidget);
-    });
-
-    testWidgets('steps aside while the keyboard is open', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(viewInsets: const EdgeInsets.only(bottom: 300)),
-              child: const FestiveSnow(),
-            ),
-          ),
-        ),
-      );
-      expect(find.byType(SnowField), findsNothing);
-    });
-
-    testWidgets('turning the setting off removes it at once', (tester) async {
-      final settings = SettingsStore();
-      await tester.pumpWidget(_app(const FestiveSnow(), settings: settings));
-      expect(find.byType(SnowField), findsOneWidget);
-      settings.festiveEffects = false;
-      await tester.pump();
-      expect(find.byType(SnowField), findsNothing);
-    });
+  testWidgets('snow and lights are only at home', (tester) async {
+    await pump(tester, _app(_card(id: 'a'), on: false));
+    expect(_decor, findsNothing);
+    await tester.pumpWidget(MaterialApp(home: _card(id: 'a')));
+    expect(_decor, findsNothing);
+    await tester.pumpWidget(_app(_card(id: 'a')));
+    expect(_decor, findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
-  group('thumbnail snow and garlands', () {
-    Widget card(VoidCallback onTap, {bool live = true}) => Center(
-      child: SizedBox(
-        width: 320,
-        height: 180,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const ColoredBox(color: Colors.black),
-              FestiveThumbDecor(id: 'x', live: live),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    testWidgets('a tap still opens the card under the snow', (tester) async {
+  group('thumbnail', () {
+    testWidgets('snow lies on the top edge and leaves the tap', (tester) async {
       var taps = 0;
-      await tester.pumpWidget(_app(card(() => taps++)));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byType(GestureDetector).first);
+      await pump(tester, _app(_card(id: 'b', onTap: () => taps++)));
+      expect(_white(await _pixels(tester)), greaterThan(800));
+      await tester.tap(find.byType(GestureDetector));
       expect(taps, 1);
+      await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('brushing the snow keeps the card scrollable and calm', (
+    testWidgets('snow is brushed off sideways, then falls again', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(card(() {})));
-      final topLeft = tester.getTopLeft(find.byType(FestiveThumbDecor));
-      final gesture = await tester.startGesture(topLeft + const Offset(10, 4));
-      for (var x = 10.0; x < 300; x += 12) {
-        await gesture.moveTo(topLeft + Offset(x, 6));
-        await tester.pump(const Duration(milliseconds: 16));
+      await pump(tester, _app(_card(id: 'c', live: false)));
+      final full = _white(await _pixels(tester));
+      final corner = tester.getTopLeft(find.byType(FestiveThumbDecor));
+      final finger = await tester.startGesture(corner + const Offset(4, 6));
+      for (var x = 10.0; x <= 330; x += 8) {
+        await finger.moveTo(corner + Offset(x, 6));
       }
-      await gesture.up();
+      await finger.up();
       await tester.pump(const Duration(seconds: 2));
-      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 2));
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(FestiveWorld.frame);
+      }
+      expect(_white(await _pixels(tester)), lessThan(full / 4));
+      _world.celebrate();
+      for (var i = 0; i < 80; i++) {
+        await tester.pump(FestiveWorld.frame);
+      }
+      expect(_white(await _pixels(tester)), closeTo(full, full * 0.1));
+      await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('a long press still enlarges the picture', (tester) async {
-      var presses = 0;
-      await tester.pumpWidget(
-        _app(
-          Center(
-            child: SizedBox(
-              width: 320,
-              height: 180,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  GestureDetector(
-                    onLongPress: () => presses++,
-                    child: const ColoredBox(color: Colors.black),
-                  ),
-                  const FestiveThumbDecor(id: 'y', live: true),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.longPress(find.byType(ColoredBox).last);
-      expect(presses, 1);
-    });
-
-    testWidgets('stays off small pictures', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const Center(
-            child: SizedBox(
-              width: 120,
-              height: 68,
-              child: FestiveThumbDecor(id: 'z', live: true),
-            ),
-          ),
-        ),
-      );
-      expect(
-        find.descendant(
-          of: find.byType(FestiveThumbDecor),
-          matching: find.byType(CustomPaint),
-        ),
-        findsNothing,
-      );
-    });
-
-    testWidgets('shows nothing with the setting off', (tester) async {
-      final settings = SettingsStore()..festiveEffects = false;
-      await tester.pumpWidget(_app(card(() {}), settings: settings));
-      expect(
-        find.descendant(
-          of: find.byType(FestiveThumbDecor),
-          matching: find.byType(CustomPaint),
-        ),
-        findsNothing,
-      );
-    });
-  });
-
-  group('holiday launch', () {
-    for (final (name, size) in [
-      ('phone', const Size(390, 844)),
-      ('tablet', const Size(1280, 854)),
-    ]) {
-      testWidgets('draws every step on a $name', (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          _app(
-            Builder(
-              builder: (context) => Stack(
-                children: [
-                  for (final t in [0.0, 0.2, 0.45, 0.55, 0.63, 0.75, 0.9])
-                    Positioned.fill(
-                      child: FestiveIntroFrame(
-                        t: t,
-                        slot: const Rect.fromLTWH(16, 38, 28, 28),
-                        slotIsReal: false,
-                        slotRadius: null,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-        expect(tester.takeException(), isNull);
-        expect(find.text('HAPPY HOLIDAYS'), findsWidgets);
-      });
-    }
-
-    testWidgets('wishes happy holidays in French', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const FestiveIntroFrame(
-            t: 0.63,
-            slot: Rect.fromLTWH(16, 38, 28, 28),
-            slotIsReal: false,
-            slotRadius: null,
-          ),
-          locale: const Locale('fr'),
-        ),
-      );
-      expect(find.text('JOYEUSES FÊTES'), findsOneWidget);
-    });
-
-    Widget intro({bool holdOnName = false, SettingsStore? settings}) =>
-        Provider<SettingsStore>.value(
-          value: settings ?? SettingsStore(),
-          child: MaterialApp(
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            builder: (context, child) =>
-                LaunchIntro(play: true, holdOnName: holdOnName, child: child!),
-            home: const Scaffold(body: Center(child: Text('home'))),
-          ),
-        );
-
-    testWidgets('plays the snowflake in the season, then shows the app', (
+    testWidgets('snow falls on a card that loaded during the launch film', (
       tester,
     ) async {
-      await tester.pumpWidget(intro());
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(FestiveIntroFrame), findsOneWidget);
-      await tester.pump(FestiveIntro.duration);
-      await tester.pump();
-      expect(find.byKey(LaunchIntro.overlayKey), findsNothing);
-      expect(find.text('home'), findsOneWidget);
-    });
-
-    testWidgets('plays the snowflake at every launch of the season', (
-      tester,
-    ) async {
-      final settings = SettingsStore();
-      for (var launch = 0; launch < 2; launch++) {
-        await tester.pumpWidget(intro(settings: settings));
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(find.byType(FestiveIntroFrame), findsOneWidget);
+      for (final at in [2.26, null]) {
+        _world
+          ..reset()
+          ..approach();
+        await pump(tester, _app(_card(id: 'film$at', live: false)));
+        final bare = _white(await _pixels(tester));
+        _world.land(at: at);
+        for (var i = 0; i < 90; i++) {
+          await tester.pump(FestiveWorld.frame);
+        }
+        expect(_white(await _pixels(tester)), greaterThan(bare + 500));
         await tester.pumpWidget(const SizedBox());
       }
     });
 
-    testWidgets('waits for the native splash tile before the snowflake', (
-      tester,
-    ) async {
-      final splash = ValueNotifier<Rect?>(null);
-      await tester.pumpWidget(
-        Provider<SettingsStore>.value(
-          value: SettingsStore(),
-          child: MaterialApp(
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            builder: (context, child) => LaunchIntro(
-              play: true,
-              fromTile: true,
-              splashTile: splash,
-              child: child!,
-            ),
-            home: const Scaffold(body: Text('home')),
+    testWidgets('snow stays when the finger scrolls', (tester) async {
+      await pump(
+        tester,
+        _app(
+          ListView(
+            children: [
+              _card(id: 'd', live: false),
+              const SizedBox(height: 2000),
+            ],
           ),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(
-        tester.widget<FestiveIntroFrame>(find.byType(FestiveIntroFrame)).t,
-        0,
+      final full = _white(await _pixels(tester));
+      final before = tester.getTopLeft(find.byType(FestiveThumbDecor));
+      await tester.timedDragFrom(
+        before + const Offset(100, 12),
+        const Offset(3, -120),
+        const Duration(milliseconds: 200),
       );
-      splash.value = const Rect.fromLTWH(159, 386, 72, 72);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(
-        tester.widget<FestiveIntroFrame>(find.byType(FestiveIntroFrame)).t,
-        greaterThan(0),
-      );
-      await tester.pump(FestiveIntro.duration);
-      await tester.pump();
-      expect(find.byKey(LaunchIntro.overlayKey), findsNothing);
+      await tester.pump(FestiveWorld.frame);
+      final after = tester.getTopLeft(find.byType(FestiveThumbDecor));
+      expect(after.dy, lessThan(before.dy - 60));
+      expect(_white(await _pixels(tester)), closeTo(full, full * 0.05));
+      await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('keeps the usual intro for a first run', (tester) async {
-      await tester.pumpWidget(intro(holdOnName: true));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(FestiveIntroFrame), findsNothing);
+    testWidgets('lights glow on a live only', (tester) async {
+      for (final live in [true, false]) {
+        await pump(tester, _app(_card(id: 'e$live', live: live)));
+        final one = await _pixels(tester);
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(FestiveWorld.frame);
+        }
+        final two = await _pixels(tester);
+        expect(one, live ? isNot(orderedEquals(two)) : orderedEquals(two));
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
-    testWidgets('keeps the usual intro outside the season', (tester) async {
-      Festive.clock = () => DateTime(2027, 2);
-      await tester.pumpWidget(intro());
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(FestiveIntroFrame), findsNothing);
-      await tester.pump(LaunchIntro.duration);
-      await tester.pump();
+    testWidgets('snow is off small pictures', (tester) async {
+      await pump(tester, _app(_card(id: 'f', width: 100)));
+      expect(_decor, findsNothing);
+      await tester.pumpWidget(const SizedBox());
     });
   });
-}
 
-class _Player extends StatefulWidget {
-  const _Player();
+  group('pull to refresh', () {
+    Widget list(Future<void> Function() onRefresh) => _app(
+      FestiveRefresh(
+        edgeOffset: 128,
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [for (var i = 0; i < 30; i++) Text('row $i')],
+        ),
+      ),
+    );
 
-  @override
-  State<_Player> createState() => _PlayerState();
-}
+    Future<void> beats(WidgetTester tester, int count) async {
+      for (var i = 0; i < count; i++) {
+        await tester.pump(FestiveWorld.frame);
+      }
+    }
 
-class _PlayerState extends State<_Player> {
-  @override
-  void initState() {
-    super.initState();
-    Festive.hide();
-  }
+    testWidgets('a refresh runs once, then snow falls and the sleigh passes', (
+      tester,
+    ) async {
+      var calls = 0;
+      await pump(tester, list(() async => calls++));
+      _world.sleigh = null;
+      final top = tester.getTopLeft(find.text('row 0')).dy;
+      await tester.timedDrag(
+        find.text('row 3'),
+        const Offset(0, 420),
+        const Duration(milliseconds: 400),
+      );
+      await beats(tester, 12);
+      expect(calls, 1);
+      expect(tester.getTopLeft(find.text('row 0')).dy, greaterThan(top + 60));
+      expect(_world.snowfall, 0);
+      await beats(tester, 40);
+      expect(_world.snowfall, 1);
+      expect(_world.sleigh, isNotNull);
+      expect(tester.getTopLeft(find.text('row 0')).dy, closeTo(top, 0.5));
+      expect(calls, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
 
-  @override
-  void dispose() {
-    Festive.show();
-    super.dispose();
-  }
+    testWidgets('the globe stays open between the release and the refresh', (
+      tester,
+    ) async {
+      await pump(tester, list(() async {}));
+      final top = tester.getTopLeft(find.text('row 0')).dy;
+      await tester.timedDrag(
+        find.text('row 3'),
+        const Offset(0, 420),
+        const Duration(milliseconds: 400),
+      );
+      for (var i = 0; i < 12; i++) {
+        expect(tester.getTopLeft(find.text('row 0')).dy, greaterThan(top + 90));
+        await tester.pump(FestiveWorld.frame);
+      }
+      await beats(tester, 60);
+      await tester.pumpWidget(const SizedBox());
+    });
 
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Text('player'));
+    testWidgets('a pull that starts lower in the list opens nothing', (
+      tester,
+    ) async {
+      var calls = 0;
+      await pump(tester, list(() async => calls++));
+      final top = tester.getTopLeft(find.text('row 0')).dy;
+      Scrollable.of(tester.element(find.text('row 3'))).position.jumpTo(60);
+      await tester.pump();
+      await tester.timedDrag(
+        find.text('row 7'),
+        const Offset(0, 420),
+        const Duration(milliseconds: 400),
+      );
+      expect(tester.getTopLeft(find.text('row 0')).dy, closeTo(top, 0.5));
+      await beats(tester, 30);
+      expect(calls, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a refresh needs a full pull', (tester) async {
+      var calls = 0;
+      await pump(tester, list(() async => calls++));
+      final top = tester.getTopLeft(find.text('row 0')).dy;
+      await tester.timedDrag(
+        find.text('row 3'),
+        const Offset(0, 40),
+        const Duration(milliseconds: 200),
+      );
+      await beats(tester, 30);
+      expect(calls, 0);
+      expect(tester.getTopLeft(find.text('row 0')).dy, closeTo(top, 0.5));
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  testWidgets('the village lights up at the end of the list', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    Widget list({required bool on, bool dark = true}) => _app(
+      FestiveScroll(
+        town: true,
+        child: CustomScrollView(
+          controller: controller,
+          slivers: const [
+            SliverToBoxAdapter(child: SizedBox(height: 3000)),
+            FestiveTail(),
+          ],
+        ),
+      ),
+      on: on,
+      dark: dark,
+    );
+    await tester.pumpWidget(list(on: false));
+    expect(controller.position.maxScrollExtent, 3000 - 600);
+    await tester.pumpWidget(list(on: true, dark: false));
+    await tester.pumpAndSettle();
+    expect(controller.position.maxScrollExtent, 3000 - 600);
+    await tester.pumpWidget(list(on: true));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(controller.position.maxScrollExtent, greaterThan(2400 + 200));
+    expect(_world.lit, lessThan(0.05));
+    controller.jumpTo(controller.position.maxScrollExtent);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(FestiveWorld.frame);
+    }
+    expect(_world.lit, greaterThan(0.95));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a slow device keeps the picture and stops the clock', (
+    tester,
+  ) async {
+    await pump(tester, _app(const SizedBox()));
+    _world
+      ..arrival = 1
+      ..landing = true
+      ..fly();
+    await tester.pump(FestiveWorld.frame);
+    expect(_world.sleigh, isNotNull);
+    void frames(int count, Duration raster) =>
+        tester.binding.platformDispatcher.onReportTimings!([
+          for (var i = 0; i < count; i++)
+            ui.FrameTiming(
+              vsyncStart: 0,
+              buildStart: 0,
+              buildFinish: 2000,
+              rasterStart: 2000,
+              rasterFinish: 2000 + raster.inMicroseconds,
+              rasterFinishWallTime: 2000,
+            ),
+        ]);
+    frames(120, const Duration(milliseconds: 9));
+    expect(_world.running, isTrue);
+    frames(120, const Duration(milliseconds: 40));
+    expect(_world.running, isFalse);
+    expect(_world.sleigh, isNull);
+    expect(_world.arrival, 0);
+    _world.celebrate();
+    expect(_world.sleigh, isNull);
+    expect(find.byType(FestiveScene), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

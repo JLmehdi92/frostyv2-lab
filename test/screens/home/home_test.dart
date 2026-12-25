@@ -51,6 +51,9 @@ import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/stores/mini_player_store.dart';
 import 'package:onset/stores/whisper_store.dart';
 import 'package:onset/theme.dart';
+import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/festive_scene.dart';
+import 'package:onset/widgets/festive/festive_world.dart';
 import 'package:onset/widgets/launch/launch_intro.dart';
 import 'package:onset/widgets/profile_picture.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -2091,6 +2094,161 @@ void main() {
         }
       }
     }
+  });
+
+  group('the holiday scene', () {
+    final world = FestiveWorld.shared;
+
+    setUp(() {
+      Festive.clock = () => DateTime(2026, 12, 24);
+      settings.festiveEffects = false;
+      world.reset();
+    });
+    tearDown(() {
+      Festive.clock = () => DateTime(2026, 6);
+      world.reset();
+    });
+
+    Future<void> beat(WidgetTester tester) async {
+      await tester.pump();
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    Future<void> open(
+      WidgetTester tester, {
+      Size size = const Size(390, 844),
+      ThemeMode mode = ThemeMode.dark,
+    }) async {
+      await pump(
+        tester,
+        size: size,
+        mode: mode,
+        auth: FakeAuthStore(loggedIn: true),
+      );
+      settings.festiveEffects = true;
+      await beat(tester);
+    }
+
+    for (final (name, size) in const [
+      ('phone', Size(390, 844)),
+      ('tablet', Size(1280, 800)),
+    ]) {
+      for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+        testWidgets('is behind the pages on a $name (${mode.name}), never '
+            'behind a video feed', (tester) async {
+          await open(tester, size: size, mode: mode);
+          expect(find.byType(FestiveScene), findsOneWidget);
+          expect(find.byType(BackdropFilter), findsNothing);
+          for (final section in ['browse', 'activity', 'profile']) {
+            await tester.tap(nav(section));
+            await beat(tester);
+            expect(find.byType(FestiveScene), findsOneWidget, reason: section);
+          }
+          await tester.tap(nav('home'));
+          await beat(tester);
+          for (final feed in ['Clips', 'Live']) {
+            await tester.tap(find.text(feed));
+            await beat(tester);
+            expect(find.byType(FestiveScene), findsNothing, reason: feed);
+            expect(world.running, isFalse, reason: feed);
+          }
+          await tester.tap(find.text('Following'));
+          await beat(tester);
+          expect(world.running, isTrue);
+          expect(tester.takeException(), isNull);
+          await close(tester);
+        });
+      }
+    }
+
+    testWidgets('has one clock, stopped by anything in front of Home', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(world.running, isTrue);
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+
+      Future<void> stopsFor(String what, VoidCallback show) async {
+        show();
+        await beat(tester);
+        expect(world.running, isFalse, reason: what);
+        final time = world.time;
+        await tester.pump(const Duration(seconds: 1));
+        expect(world.time, time, reason: what);
+        navigator.pop();
+        await beat(tester);
+        expect(world.running, isTrue, reason: 'after $what');
+      }
+
+      await stopsFor(
+        'a page (a live, a VOD, a clip)',
+        () => navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+        ),
+      );
+      await stopsFor(
+        'a dialog',
+        () => showDialog<void>(
+          context: navigator.context,
+          builder: (_) => const AlertDialog(),
+        ),
+      );
+      await close(tester);
+      expect(world.running, isFalse);
+    });
+
+    testWidgets('has its clock stopped by the mini player and the background', (
+      tester,
+    ) async {
+      await open(tester);
+      final player = MockIvsVideoStore();
+      final chat = MockChatTabsStore();
+      mini.adopt(
+        player: player,
+        chatTabsStore: chat,
+        userLogin: 'viewer',
+        userId: '1',
+        displayName: 'Viewer',
+      );
+      await tester.pump();
+      expect(world.running, isFalse);
+      mini.close();
+      await tester.pump();
+      expect(world.running, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(world.running, isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(world.running, isTrue);
+      await close(tester);
+    });
+
+    testWidgets('is gone with the setting, out of season or under reduced '
+        'motion', (tester) async {
+      await open(tester);
+      settings.festiveEffects = false;
+      await tester.pump();
+      expect(find.byType(FestiveScene), findsNothing);
+      await close(tester);
+
+      Festive.clock = () => DateTime(2027, 1, 2);
+      settings.festiveEffects = true;
+      await pump(tester, auth: FakeAuthStore(loggedIn: true));
+      expect(find.byType(FestiveScene), findsNothing);
+      expect(find.byType(BackdropFilter), findsWidgets);
+      await close(tester);
+
+      Festive.clock = () => DateTime(2026, 12, 24);
+      await pump(
+        tester,
+        auth: FakeAuthStore(loggedIn: true),
+        reduceMotion: true,
+      );
+      expect(find.byType(FestiveScene), findsNothing);
+      await close(tester);
+    });
   });
 }
 

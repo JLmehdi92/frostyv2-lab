@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
@@ -17,71 +15,16 @@ abstract final class Festive {
         inSeason(clock()) &&
         !reduceMotionOf(context);
   }
-
-  static final _hidden = ValueNotifier<int>(0);
-  static final _covered = ValueNotifier<int>(0);
-  static int _count = 0;
-  static int _popups = 0;
-  static bool _scheduled = false;
-
-  static ValueListenable<int> get hiddenBy => _hidden;
-
-  static ValueListenable<int> get coveredBy => _covered;
-
-  static void hide() {
-    _count++;
-    _publish();
-  }
-
-  static void show() {
-    if (_count > 0) _count--;
-    _publish();
-  }
-
-  static void _popupOpened() {
-    _popups++;
-    _publish();
-  }
-
-  static void _popupClosed() {
-    if (_popups > 0) _popups--;
-    _publish();
-  }
-
-  static void _publish() {
-    if (_scheduled) return;
-    _scheduled = true;
-    SchedulerBinding.instance
-      ..addPostFrameCallback((_) {
-        _scheduled = false;
-        _hidden.value = _count;
-        _covered.value = _count + _popups;
-      })
-      ..scheduleFrame();
-  }
-
-  static final NavigatorObserver navigatorObserver = _PopupObserver();
 }
 
-class _PopupObserver extends NavigatorObserver {
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) Festive._popupOpened();
-  }
+class FestiveScope extends InheritedWidget {
+  const FestiveScope({super.key, required this.on, required super.child});
+
+  final bool on;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FestiveScope>()?.on ?? false;
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) Festive._popupClosed();
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) Festive._popupClosed();
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (oldRoute is PopupRoute) Festive._popupClosed();
-    if (newRoute is PopupRoute) Festive._popupOpened();
-  }
+  bool updateShouldNotify(FestiveScope old) => old.on != on;
 }

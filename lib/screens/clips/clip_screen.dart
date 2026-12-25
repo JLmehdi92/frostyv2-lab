@@ -35,7 +35,6 @@ import 'package:onset/stores/mini_player_store.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/pip_callbacks.dart';
 import 'package:onset/widgets/alert_message.dart';
-import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/share_sheet.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:onset/widgets/skeleton_loader.dart';
@@ -135,7 +134,6 @@ class _ClipScreenState extends State<ClipScreen> {
   @override
   void initState() {
     super.initState();
-    Festive.hide();
     _clip = widget.clip;
     // One player at a time: the mini player closes and a stream or VOD
     // beneath pauses until this screen closes.
@@ -690,7 +688,6 @@ class _ClipScreenState extends State<ClipScreen> {
 
   @override
   void dispose() {
-    Festive.show();
     try {
       for (final dispose in _disposers) {
         dispose();

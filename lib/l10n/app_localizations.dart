@@ -14665,10 +14665,10 @@ abstract class AppLocalizations {
   /// Detail under settingsFestiveEffects. Short sentence, no final full stop.
   ///
   /// In en, this message translates to:
-  /// **'Falling snow, lights on live thumbnails and a holiday launch, until January 1'**
+  /// **'Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1'**
   String get settingsFestiveEffectsDetail;
 
-  /// Shown in small spaced capitals under the logo during the holiday launch animation.
+  /// Shown under the snow globe during the holiday launch film.
   ///
   /// In en, this message translates to:
   /// **'Happy holidays'**

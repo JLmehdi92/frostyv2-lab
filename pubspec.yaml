@@ -165,6 +165,7 @@ flutter:
         - assets/celebrations/spark_mint.png
         - assets/celebrations/spark_white.png
         - assets/celebrations/spark_dot.png
+        - assets/festive/
         - assets/release-notes.md
         # Its French translation, version for version (release_notes_fr_test).
         - assets/release-notes.fr.md

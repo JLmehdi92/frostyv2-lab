@@ -9,7 +9,6 @@ import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/multistream/stores/multistream_store.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/utils/context_extensions.dart';
-import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -65,7 +64,6 @@ class _MultistreamScreenState extends State<MultistreamScreen>
   @override
   void initState() {
     super.initState();
-    Festive.hide();
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -77,7 +75,6 @@ class _MultistreamScreenState extends State<MultistreamScreen>
 
   @override
   void dispose() {
-    Festive.show();
     WidgetsBinding.instance.removeObserver(this);
     store.dispose();
     if (PlaybackFocus.shared.top == null) unawaited(WakelockPlus.disable());

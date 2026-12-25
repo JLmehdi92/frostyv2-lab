@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/festive_world.dart';
 import 'package:onset/widgets/launch/festive_intro.dart';
 import 'package:onset/widgets/launch/onset_mark.dart';
 import 'package:onset/widgets/motion/motion.dart';
@@ -20,7 +21,7 @@ import 'package:onset/widgets/motion/staggered_entrance.dart';
 /// rings leave the tile → O-N-S-E-T rise one by one over a signal
 /// underline → the tile flies to its place in the header, taking on its
 /// corners → the ground clears and the home cards come in, 60 ms apart.
-/// 1.4 s in all.
+/// 1.4 s in all. During the holidays a film plays instead ([FestiveIntro]).
 ///
 /// - Never blocks loading: [child] (the app) is built from the first frame
 ///   underneath, and only its [StaggeredEntrance]s wait (an [EntranceGate])
@@ -237,7 +238,7 @@ class _LaunchIntroState extends State<LaunchIntro>
   AppLifecycleListener? _lifecycle;
   bool _decided = false;
   bool _done = false;
-  bool _festive = false;
+  FestiveFilm? _film;
 
   /// The landing in progress, if any ([LaunchIntro.land]).
   _LandingTimeline? _landing;
@@ -265,38 +266,60 @@ class _LaunchIntroState extends State<LaunchIntro>
     if (!widget.play || !_canPlay(context)) {
       _done = true;
       _revealed.value = true;
+      FestiveIntro.discard();
       return;
     }
 
-    _festive = !widget.holdOnName && Festive.showsIn(context);
-    if (_festive) _controller.duration = FestiveIntro.duration;
     _start();
-    final splash = widget.splashTile;
-    if (_festive && widget.fromTile && splash != null && splash.value == null) {
-      _forwardOnceSplashKnown(splash);
+    if (!widget.holdOnName && Festive.showsIn(context)) {
+      unawaited(_playFilm(MediaQuery.sizeOf(context)));
     } else {
-      _controller.forward(
-        from: widget.fromTile && !_festive ? _Timeline.tileEnd : 0,
+      FestiveIntro.discard();
+      _playBase();
+    }
+  }
+
+  void _playBase() =>
+      _controller.forward(from: widget.fromTile ? _Timeline.tileEnd : 0);
+
+  Future<void> _playFilm(Size size) async {
+    FestiveFilm? film;
+    Duration? at;
+    try {
+      film = _film = FestiveIntro.take(size);
+      FestiveWorld.shared.approach();
+      at = await film.start().timeout(FestiveIntro.patience);
+    } catch (e) {
+      debugPrint('No holiday film: $e');
+    }
+    if (!mounted || _film != film) return;
+    if (at == null) {
+      if (film != null) setState(_dropFilm);
+      _playBase();
+      return;
+    }
+    _controller
+      ..duration = FestiveIntro.duration
+      ..forward(
+        from: (at.inMilliseconds / FestiveIntro.duration.inMilliseconds).clamp(
+          0.001,
+          0.1,
+        ),
       );
-    }
   }
 
-  void _forwardOnceSplashKnown(ValueListenable<Rect?> splash) {
-    var started = false;
-    Timer? timeout;
-    void go() {
-      if (started) return;
-      started = true;
-      splash.removeListener(go);
-      timeout?.cancel();
-      if (mounted && !_done) _controller.forward(from: 0);
-    }
-
-    splash.addListener(go);
-    timeout = Timer(const Duration(milliseconds: 500), go);
+  void _dropFilm() {
+    final film = _film;
+    if (film == null) return;
+    _film = null;
+    FestiveWorld.shared.land();
+    WidgetsBinding.instance.addPostFrameCallback((_) => film.dispose());
   }
 
-  double get _reveal => _festive ? FestiveIntro.reveal : _Timeline.reveal;
+  double get _reveal => _film == null
+      ? _Timeline.reveal
+      : FestiveIntro.reveal.inMilliseconds /
+            FestiveIntro.duration.inMilliseconds;
 
   bool _canPlay(BuildContext context) {
     final screenReader = MediaQuery.maybeAccessibleNavigationOf(context);
@@ -323,7 +346,6 @@ class _LaunchIntroState extends State<LaunchIntro>
     // A landing replaces whatever still runs (it never does in practice:
     // the onboarding comes after the intro).
     if (!_done) _finish();
-    _festive = false;
     _landing = _LandingTimeline(appear: appear);
     LaunchIntro._landingNotifier.value = true;
     _landFrom = from;
@@ -351,6 +373,11 @@ class _LaunchIntroState extends State<LaunchIntro>
     }
     if (!_revealed.value && _controller.value >= _reveal) {
       _revealed.value = true;
+      if (_film != null) {
+        FestiveWorld.shared.land(
+          at: t * FestiveIntro.duration.inMilliseconds / 1000,
+        );
+      }
     }
   }
 
@@ -402,6 +429,7 @@ class _LaunchIntroState extends State<LaunchIntro>
     _lifecycle = null;
     _controller.stop();
     _revealed.value = true;
+    _dropFilm();
     if (_landing != null) {
       _landing = null;
       LaunchIntro._landingNotifier.value = false;
@@ -415,6 +443,7 @@ class _LaunchIntroState extends State<LaunchIntro>
     // A landing cut short by the app's teardown still swaps the page, as
     // promised (after this frame: the tree is locked now).
     _coverAfterFrame();
+    _dropFilm();
     LaunchIntro._mounted.remove(this);
     LaunchIntro._running.remove(this);
     LaunchIntro._updateRunning();
@@ -467,10 +496,10 @@ class _LaunchIntroState extends State<LaunchIntro>
                                 slotIsReal: _hasRealSlot,
                                 slotRadius: _slotRadius,
                               )
-                            : _festive
+                            : _film != null
                             ? FestiveIntroFrame(
                                 t: t,
-                                fromTile: widget.fromTile,
+                                film: _film!,
                                 splash: widget.fromTile
                                     ? widget.splashTile?.value
                                     : null,

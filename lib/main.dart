@@ -89,9 +89,9 @@ import 'package:onset/utils/twitch_links.dart';
 import 'package:onset/widgets/alert_message.dart';
 import 'package:onset/widgets/external_link_dialog.dart';
 import 'package:onset/widgets/festive/festive.dart';
-import 'package:onset/widgets/festive/festive_snow.dart';
 import 'package:onset/widgets/follow/follow_actions.dart';
 import 'package:onset/widgets/global_mini_player.dart';
+import 'package:onset/widgets/launch/festive_intro.dart';
 import 'package:onset/widgets/launch/launch_intro.dart';
 import 'package:onset/widgets/launch/onset_mark.dart';
 import 'package:onset/widgets/twitch_web_page.dart';
@@ -159,6 +159,18 @@ void main() async {
 
   // Initialize a settings store from the settings JSON string.
   final settingsStore = SettingsStore.fromJson(jsonDecode(userSettings));
+
+  if (!firstRun && settingsStore.festiveEffects && view != null) {
+    unawaited(
+      launchInfo
+          .then<void>((launch) {
+            if (launch.playsIntro && Festive.inSeason(Festive.clock())) {
+              FestiveIntro.prepare(view.physicalSize);
+            }
+          })
+          .catchError((Object e) => debugPrint('No holiday film: $e')),
+    );
+  }
 
   // Firebase collects as the setting says, now and whenever it changes (the
   // switch, the onboarding, a reset); never in a debug build. Kept for the
@@ -835,7 +847,6 @@ class _MyAppState extends State<MyApp> {
             ...Telemetry.navigatorObservers(),
             // Any page opening ends the launch intro.
             LaunchIntro.navigatorObserver,
-            Festive.navigatorObserver,
             OnsetShell.routeObserver,
           ],
           home: widget.firstRun ? const OnboardingFlow() : const Home(),
@@ -869,7 +880,6 @@ class _MyAppState extends State<MyApp> {
               child: Stack(
                 children: [
                   ?child,
-                  const Positioned.fill(child: FestiveSnow()),
                   const Positioned.fill(child: GlobalMiniPlayer()),
                 ],
               ),

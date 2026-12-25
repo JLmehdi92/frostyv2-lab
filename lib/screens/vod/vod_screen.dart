@@ -47,7 +47,6 @@ import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/utils/pip_callbacks.dart';
 import 'package:onset/widgets/announce.dart';
 import 'package:onset/widgets/draggable_divider.dart';
-import 'package:onset/widgets/festive/festive.dart';
 import 'package:simple_pip_mode/actions/pip_actions_layout.dart';
 import 'package:simple_pip_mode/pip_widget.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -219,7 +218,6 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    Festive.hide();
     // One player at a time: the mini player closes and a live stream
     // beneath pauses until this screen closes.
     _miniPlayer.close();
@@ -1042,7 +1040,6 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    Festive.show();
     try {
       WidgetsBinding.instance.removeObserver(this);
       // Reads the position before the player below is disposed.

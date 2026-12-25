@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/widgets/blurred_container.dart';
-import 'package:onset/widgets/festive/festive.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// A twitch.tv page in the app, signed in with the session from the login
@@ -53,18 +52,6 @@ class _TwitchWebPageState extends State<TwitchWebPage> {
       ),
     )
     ..loadRequest(widget.url);
-
-  @override
-  void initState() {
-    super.initState();
-    Festive.hide();
-  }
-
-  @override
-  void dispose() {
-    Festive.show();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {

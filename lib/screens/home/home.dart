@@ -38,6 +38,10 @@ import 'package:onset/stores/mini_player_store.dart';
 import 'package:onset/stores/whisper_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/festive_list.dart';
+import 'package:onset/widgets/festive/festive_scene.dart';
+import 'package:onset/widgets/festive/festive_world.dart';
 import 'package:onset/widgets/launch/launch_intro.dart';
 import 'package:onset/widgets/onset_update_prompt.dart';
 import 'package:onset/widgets/profile_picture.dart';
@@ -383,6 +387,10 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     // not leave the shell covered.
     final route = _route;
     final covered = route != null && OnsetShell.routeObserver.covers(route);
+    FestiveWorld.shared.hold(
+      #route,
+      held: route != null && OnsetShell.routeObserver.above(route).isNotEmpty,
+    );
     if (!covered && route != null) _inFront();
     if (covered == _covered) return;
     if (covered) _miniPlayer.setShellChrome(null);
@@ -593,6 +601,8 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
             !LaunchIntro.running.value;
         return _ShellPageMedia(
           header: _headerFor(ShellSection.home, page, page: true),
+          festive: page == HomeFeed.following && Festive.showsIn(context),
+          town: true,
           child: _memo(
             page,
             (page == HomeFeed.clips && onScreen, liveActive, clipsActive),
@@ -636,6 +646,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     final active = section == ShellSection.activity && !_covered;
     return _ShellPageMedia(
       header: _headerFor(page, feed, page: true),
+      festive: Festive.showsIn(context),
       child: _memo(
         page,
         switch (page) {
@@ -693,6 +704,10 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
             header,
           );
           if (!_covered) _publishChrome(chrome);
+          final festive =
+              Festive.showsIn(context) &&
+              !header.overVideo &&
+              !(section == ShellSection.home && feed != HomeFeed.following);
 
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: _systemBars(context, header),
@@ -718,6 +733,16 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
                 ),
                 body: OnsetShell(
                   chromeHidden: _clipsInPip,
+                  backdrop: festive
+                      ? FestiveScene(
+                          active: !_covered && !_miniPlayer.visible,
+                          night:
+                              Theme.of(context).brightness == Brightness.dark,
+                          town: section == ShellSection.home,
+                          tabs: header.tabs.isNotEmpty,
+                          header: chrome.top,
+                        )
+                      : null,
                   section: section,
                   onSection: _homeStore.selectSection,
                   header: header,
@@ -815,14 +840,24 @@ class _ScreenMedia extends StatelessWidget {
 /// change, this widget alone is rebuilt, and the page only where it reads
 /// what changed.
 class _ShellPageMedia extends StatelessWidget {
-  const _ShellPageMedia({required this.header, required this.child});
+  const _ShellPageMedia({
+    required this.header,
+    required this.festive,
+    required this.child,
+    this.town = false,
+  });
 
   final ShellHeader header;
+  final bool festive;
+  final bool town;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => MediaQuery(
     data: ShellMetrics.page(MediaQuery.of(context), header),
-    child: child,
+    child: FestiveScope(
+      on: festive,
+      child: FestiveScroll(town: town, child: child),
+    ),
   );
 }

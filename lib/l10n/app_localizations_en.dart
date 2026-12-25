@@ -11227,7 +11227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFestiveEffectsDetail =>
-      'Falling snow, lights on live thumbnails and a holiday launch, until January 1';
+      'Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1';
 
   @override
   String get festiveGreeting => 'Happy holidays';
