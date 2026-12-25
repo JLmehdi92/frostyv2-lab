@@ -14235,7 +14235,8 @@
     "description": "Pill shown in the last seconds of the year. seconds is the countdown, always last.",
     "placeholders": {
       "seconds": {
-        "type": "int"
+        "type": "int",
+        "example": "5"
       }
     }
   },

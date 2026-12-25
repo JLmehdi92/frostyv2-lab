@@ -330,14 +330,14 @@ class NewYearArt {
       shade = images[7];
 
   static const _names = [
-    'tinsel',
-    'balls',
-    'city',
-    'city_left',
-    'city_right',
-    'hats',
-    'rocket',
-    'shade',
+    'new_year/tinsel',
+    'new_year/balls',
+    'new_year/city',
+    'new_year/city_left',
+    'new_year/city_right',
+    'new_year/hats',
+    'new_year/rocket',
+    'new_year/shade',
   ];
 
   final ui.Image tinsel;
@@ -364,7 +364,7 @@ class NewYearArt {
       _loaded.value = NewYearArt._(
         await Future.wait([
           for (final name in _names)
-            festiveImage('new_year/$name', light: name == 'city'),
+            festiveImage(name, light: name == 'new_year/city'),
         ]),
       );
     } catch (error) {

@@ -2489,6 +2489,56 @@ void main() {
       await leave(tester);
     });
 
+    testWidgets('turning the device early starts it again, back skips it '
+        'without leaving Home', (tester) async {
+      Future<void> comes() async {
+        for (var i = 0; i < 10 && show().evaluate().isEmpty; i++) {
+          await decode(tester);
+          await live(tester, 0.6);
+        }
+        expect(show(), findsOneWidget);
+        await live(tester, 0.4);
+      }
+
+      await open(tester, DateTime(2027, 1, 2, 9));
+      await comes();
+      final ratio = tester.view.devicePixelRatio;
+      tester.view.physicalSize = const Size(844, 390) * ratio;
+      await live(tester, 0.2);
+      expect(settings.newYearSeen, 0);
+      await comes();
+      tester.view.physicalSize = const Size(390, 844) * ratio;
+      await live(tester, 0.2);
+      await comes();
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await live(tester, 1.6);
+      expect(show(), findsNothing);
+      expect(settings.newYearSeen, 2027);
+      expect(find.byType(Home), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('the countdown lets a tap reach the page', (tester) async {
+      await open(tester, eve);
+      await live(tester, 7.5);
+      expect(NewYearShow.phase.value, NewYearPhase.counting);
+      await tester.tap(find.byTooltip('Search').first);
+      await live(tester, 0.6);
+      expect(show(), findsNothing);
+      expect(settings.newYearSeen, 0);
+      await leave(tester);
+    });
+
+    testWidgets('pictures that do not load leave Home alone, and the show '
+        'comes at the next start', (tester) async {
+      await open(tester, DateTime(2027, 1, 2, 9));
+      await live(tester, 8);
+      expect(show(), findsNothing);
+      expect(settings.newYearSeen, 0);
+      expect(NewYearShow.awaitedIn(tester.element(find.byType(Home))), isFalse);
+      await leave(tester);
+    });
+
     testWidgets('the background ends it and it comes back', (tester) async {
       await open(tester, eve);
       await live(tester, 5);

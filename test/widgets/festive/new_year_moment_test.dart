@@ -220,4 +220,18 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a video under another page does not frame it', (tester) async {
+    const size = Size(915, 412);
+    await pump(tester, size: size);
+    expect(NewYearVideo.area!.width, 635);
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+    expect(NewYearVideo.area, isNull);
+    await until(tester, 1);
+    expect(tester.getSize(film()), size);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

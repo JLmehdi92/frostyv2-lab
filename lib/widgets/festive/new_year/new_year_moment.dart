@@ -22,6 +22,7 @@ class NewYearVideo extends StatefulWidget {
     for (final video in _shown.reversed) {
       final box = video.context.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+      if (!TickerMode.getNotifier(video.context).value) continue;
       return box.localToGlobal(Offset.zero) & box.size;
     }
     return null;
@@ -171,10 +172,10 @@ class _NewYearMomentState extends State<NewYearMoment>
   }
 
   static const _glow = ColorFilter.matrix([
-    1, 0, 0, 0, 0, //
-    0, 1, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    0.72, 0.72, 0.56, 0, 0,
+    ...[1, 0, 0, 0, 0],
+    ...[0, 1, 0, 0, 0],
+    ...[0, 0, 1, 0, 0],
+    ...[0.72, 0.72, 0.56, 0, 0],
   ]);
 
   @override

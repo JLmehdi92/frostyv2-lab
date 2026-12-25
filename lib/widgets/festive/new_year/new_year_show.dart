@@ -11,6 +11,7 @@ import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/festive/festive_world.dart';
+import 'package:onset/widgets/festive/new_year/new_year_art.dart';
 import 'package:onset/widgets/festive/new_year/new_year_clock.dart';
 import 'package:onset/widgets/festive/new_year/new_year_countdown.dart';
 import 'package:onset/widgets/festive/new_year/new_year_design.dart';
@@ -59,6 +60,8 @@ class NewYearShow extends StatefulWidget {
 
   static final phase = ValueNotifier(NewYearPhase.idle);
   static FestiveSeason? _kept;
+  static bool _failed = false;
+  static VoidCallback? _onBack;
 
   static bool get stopsPreviews =>
       phase.value.index >= NewYearPhase.opening.index;
@@ -68,7 +71,10 @@ class NewYearShow extends StatefulWidget {
     _ => Festive.seasonIn(context),
   };
 
+  static void back() => _onBack?.call();
+
   static bool _open(BuildContext context) =>
+      !_failed &&
       Festive.allowedIn(context) &&
       !MediaQuery.accessibleNavigationOf(context) &&
       MediaQuery.sizeOf(context).shortestSide >= NewYearClock.smallest &&
@@ -88,13 +94,14 @@ class _NewYearShowState extends State<NewYearShow>
   static const _pause = Duration(milliseconds: 900);
   static const _again = Duration(milliseconds: 250);
   static const _tries = 16;
-  static const _dimmed = -3.5;
+  static const _dimmed = -3.2;
 
   final _clock = NewYearClock.shared;
   final _world = FestiveWorld.shared;
   final _frame = ValueNotifier(-NewYearClock.count);
   final _hint = ValueNotifier(false);
   final _blocks = ValueNotifier(false);
+  final _dark = ValueNotifier(false);
   late final Ticker _ticker;
   late final SettingsStore _settings;
 
@@ -106,6 +113,7 @@ class _NewYearShowState extends State<NewYearShow>
   int _found = 0;
   bool _asked = false;
   Future<NewYearShowArt>? _loading;
+  bool _wide = false;
   NewYearShowArt? _art;
   NewYearCountdown? _countdown;
   NewYearPlay? _play;
@@ -118,6 +126,8 @@ class _NewYearShowState extends State<NewYearShow>
     _ticker = createTicker(_onTick);
     _settings = context.read<SettingsStore>();
     _clock.addListener(_follow);
+    NewYearShow._failed = false;
+    NewYearShow._onBack = _skip;
   }
 
   @override
@@ -138,19 +148,24 @@ class _NewYearShowState extends State<NewYearShow>
   @override
   void dispose() {
     _clock.removeListener(_follow);
+    if (NewYearShow._onBack == _skip) NewYearShow._onBack = null;
     _arrival?.cancel();
-    if (_phase != NewYearPhase.idle) _clear();
+    _clear();
     _ticker.dispose();
     _frame.dispose();
     _hint.dispose();
     _blocks.dispose();
+    _dark.dispose();
     super.dispose();
   }
 
   void _followSoon({bool turned = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (turned && _phase != NewYearPhase.idle) _finish(seen: _play != null);
+      if (turned) {
+        _phase == NewYearPhase.idle ? _arrival?.cancel() : _finish(seen: _far);
+        _arrival = null;
+      }
       _follow();
     });
   }
@@ -178,10 +193,12 @@ class _NewYearShowState extends State<NewYearShow>
   bool get _far => (_play?.t ?? 0) >= NewYearPlay.form;
 
   Future<void> _load() async {
-    if (_loading != null) return;
-    final loading = _loading = NewYearShowArt.load(
-      wide: NewYearDesign.of(_size).isWide,
-    );
+    final wide = NewYearDesign.of(_size).isWide;
+    if (_loading != null && wide == _wide) return;
+    _art?.dispose();
+    _art = null;
+    _wide = wide;
+    final loading = _loading = NewYearShowArt.load(wide: wide);
     try {
       final art = await loading;
       if (_loading == loading && mounted) {
@@ -202,6 +219,7 @@ class _NewYearShowState extends State<NewYearShow>
     _frame.value = _from;
     final countdown = _countdown = NewYearCountdown(NewYearFit(_size));
     unawaited(countdown.write());
+    unawaited(NewYearArt.load());
     unawaited(_load());
     _begin(NewYearPhase.counting);
   }
@@ -215,7 +233,7 @@ class _NewYearShowState extends State<NewYearShow>
       _arrival = Timer(_again, _arrive);
       return;
     }
-    if (_art == null) return _finish(seen: true);
+    if (_art == null) return _fail();
     _from = 0;
     _frame.value = 0;
     _begin(NewYearPhase.opening);
@@ -254,10 +272,11 @@ class _NewYearShowState extends State<NewYearShow>
     if (play == null) {
       final at = _from + elapsed.inMicroseconds / 1e6;
       if (_from < 0) _frame.value = at < 0 ? at : -0.0001;
-      _blocks.value = at >= _dimmed;
+      _blocks.value = at >= 0;
+      if (at >= _dimmed && _from < 0) _dark.value = true;
       if (at < 0 || _asked) return;
       if (_art == null) {
-        if (at > 3) _finish(seen: true);
+        if (at > 3) _fail();
         return;
       }
       _asked = true;
@@ -268,6 +287,7 @@ class _NewYearShowState extends State<NewYearShow>
     _world.perform(dt, seen: play.gone > 0);
     _hint.value = !play.quick && play.t > 0.95 && play.t < 3.3;
     if (_phase == NewYearPhase.opening && play.t >= NewYearPlay.wave) {
+      _dark.value = true;
       setState(() => NewYearShow.phase.value = NewYearPhase.playing);
       WidgetsBinding.instance.addPostFrameCallback((_) => _swap());
     }
@@ -315,7 +335,7 @@ class _NewYearShowState extends State<NewYearShow>
       )..picture = _picture(home);
     } catch (error, stack) {
       debugPrint('No midnight show: $error\n$stack');
-      _finish(seen: true);
+      _fail();
       return;
     }
     _countdown = null;
@@ -347,10 +367,11 @@ class _NewYearShowState extends State<NewYearShow>
       ..ensureVisualUpdate();
   }
 
-  void _skip() {
-    final play = _play;
-    if (play != null) return play.skip();
-    if (_from < 0 && NewYearClock.now < 0) _finish(seen: true);
+  void _skip() => _play?.skip();
+
+  void _fail() {
+    NewYearShow._failed = true;
+    _finish(seen: false);
   }
 
   void _finish({required bool seen}) {
@@ -375,6 +396,7 @@ class _NewYearShowState extends State<NewYearShow>
     _countdown = null;
     _hint.value = false;
     _blocks.value = false;
+    _dark.value = false;
     _world.sky.scripted = false;
     if (play != null || art != null) {
       _afterFrame(() {
@@ -464,12 +486,17 @@ class _Overlay extends StatelessWidget {
         ),
       ),
     );
-    if (show._phase != NewYearPhase.playing) return overlay;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: Theme.of(context).systemOverlayStyle.copyWith(
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
+    return ValueListenableBuilder(
+      valueListenable: show._dark,
+      builder: (context, dark, child) => dark
+          ? AnnotatedRegion<SystemUiOverlayStyle>(
+              value: Theme.of(context).systemOverlayStyle.copyWith(
+                statusBarIconBrightness: Brightness.light,
+                statusBarBrightness: Brightness.dark,
+              ),
+              child: child!,
+            )
+          : child!,
       child: overlay,
     );
   }

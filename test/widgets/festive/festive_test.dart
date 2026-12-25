@@ -356,6 +356,22 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  test('a slow device gets the New Year theme in place, never half landed', () {
+    final world = FestiveWorld()
+      ..freeze()
+      ..stage(on: true, season: FestiveSeason.newYear, awaiting: true);
+    expect(world.sky.held, isTrue);
+    world.stage(on: true, season: FestiveSeason.newYear);
+    expect(world.sky.presence, 1);
+    expect(world.sky.dressed.value, isTrue);
+    world
+      ..stage(on: false)
+      ..stage(on: true, season: FestiveSeason.newYear);
+    expect(world.sky.presence, 1);
+    expect(world.sky.landing, isFalse);
+    expect(world.sky.dressed.value, isTrue);
+  });
+
   testWidgets('a slow device keeps the picture and stops the clock', (
     tester,
   ) async {

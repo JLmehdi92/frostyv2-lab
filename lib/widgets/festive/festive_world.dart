@@ -157,6 +157,10 @@ class FestiveWorld extends ChangeNotifier {
       return;
     }
     if (_holds.contains(#intro)) return;
+    if (_holds.contains(#slow)) {
+      if (sky.held) _settle();
+      return;
+    }
     if (!_staged) {
       if (sky.held) _settle();
     } else if (entered) {

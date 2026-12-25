@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:onset/widgets/festive/festive.dart';
-import 'package:onset/widgets/festive/new_year/new_year_art.dart';
 
 class NewYearClock extends ChangeNotifier {
   static final shared = NewYearClock();
@@ -10,7 +9,6 @@ class NewYearClock extends ChangeNotifier {
   static const count = 6.0;
   static const moment = 4.2;
   static const smallest = 300.0;
-  static const _soon = 60.0;
   static const _longest = Duration(hours: 1);
 
   Timer? _timer;
@@ -63,10 +61,7 @@ class NewYearClock extends ChangeNotifier {
     final at = now;
     final near = !_away && at >= -count && at < moment;
     final season = Festive.seasonAt(Festive.clock());
-    if (!_away) {
-      if (at >= -_soon && at < moment) unawaited(NewYearArt.load());
-      _schedule(at);
-    }
+    if (!_away) _schedule(at);
     if (near == _near && season == _season) return;
     _near = near;
     _season = season;
@@ -75,7 +70,7 @@ class NewYearClock extends ChangeNotifier {
 
   void _schedule(double at) {
     final over = Festive.over.difference(Festive.midnight).inSeconds;
-    for (final next in [-_soon, -count, 0.0, moment, over]) {
+    for (final next in [-count, 0.0, moment, over]) {
       if (next <= at) continue;
       final wait = Duration(microseconds: ((next - at) * 1e6).ceil());
       _timer = Timer(wait > _longest ? _longest : wait, sync);

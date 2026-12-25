@@ -728,9 +728,11 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: _systemBars(context, header),
             child: PopScope(
-              canPop: _homeStore.canLeave,
+              canPop: _homeStore.canLeave && !NewYearShow.stopsPreviews,
               onPopInvokedWithResult: (didPop, _) {
-                if (!didPop) _homeStore.handleBack();
+                if (didPop) return;
+                if (NewYearShow.stopsPreviews) return NewYearShow.back();
+                _homeStore.handleBack();
               },
               child: _ScreenMedia(
                 builder: (context, media, body) => Scaffold(
