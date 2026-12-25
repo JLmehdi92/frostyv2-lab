@@ -33,27 +33,29 @@ run() {
   mkdir -p "$dir"
   shot() { xcrun simctl io "$udid" screenshot --type=jpeg "$dir/$1.jpg" >/dev/null 2>&1; }
 
+  local approvals="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences/com.apple.launchservices.schemeapproval.plist"
+  mkdir -p "$(dirname "$approvals")"
+  /usr/libexec/PlistBuddy \
+    -c "Add :com.apple.CoreSimulator.CoreSimulatorBridge-->twitch string $bundle" \
+    "$approvals"
+
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
   xcrun simctl ui "$udid" appearance dark
   xcrun simctl install "$udid" "$app"
-  local prefs
-  prefs="$(xcrun simctl get_app_container "$udid" "$bundle" data)/Library/Preferences"
-  mkdir -p "$prefs"
-  defaults write "$prefs/$bundle" flutter.first_run -bool false
   xcrun simctl spawn "$udid" log stream --style compact \
     --predicate 'process == "Runner"' > "$dir/system.log" 2>/dev/null &
   local log=$!
 
   xcrun simctl launch "$udid" "$bundle"
   sleep 25
-  shot warm-home
+  shot first-launch
   xcrun simctl terminate "$udid" "$bundle"
   sleep 2
   xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/launch.mp4" &
   local film=$!
   sleep 3
-  xcrun simctl launch --stdout="$dir/app.log" --stderr="$dir/app.err" "$udid" "$bundle"
+  xcrun simctl launch "$udid" "$bundle"
   sleep 18
   kill -INT "$film"
   wait "$film"
@@ -67,13 +69,13 @@ run() {
     shot "$name-10s"
     sleep 15
     shot "$name-25s"
+    xcrun simctl launch "$udid" com.apple.Preferences
+    sleep 6
+    shot "$name-away"
+    xcrun simctl launch "$udid" "$bundle"
+    sleep 6
+    shot "$name-back"
   done
-  xcrun simctl launch "$udid" com.apple.Preferences
-  sleep 8
-  shot away
-  xcrun simctl launch "$udid" "$bundle"
-  sleep 6
-  shot back
 
   kill "$log"
   xcrun simctl shutdown "$udid"
