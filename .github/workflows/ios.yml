@@ -32,7 +32,7 @@ jobs:
       - run: flutter build ios --release --no-codesign --dart-define=CLIENT_ID=build-check
   simulator:
     name: Run it in the simulator
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       LINKS: ${{ inputs.links }}
@@ -43,7 +43,7 @@ jobs:
           flutter-version: 3.38.4
           channel: stable
           cache: true
-      - run: sudo xcode-select -s /Applications/Xcode_27.3.app
+      - run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - run: flutter pub get
       - name: Build for the simulator
         env:
