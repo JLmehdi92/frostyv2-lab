@@ -11233,6 +11233,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get festiveGreeting => 'Happy holidays';
 
   @override
+  String get newYearGreeting => 'Happy New Year';
+
+  @override
+  String newYearCountdown({required int seconds}) {
+    return '2027 in $seconds';
+  }
+
+  @override
+  String get newYearSkip => 'Tap to skip';
+
+  @override
   String get clipTrimSignedOut => 'Log in again to publish your clip.';
 
   @override

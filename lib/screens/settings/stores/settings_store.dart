@@ -247,6 +247,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var languagePromptVersion = kLanguagePromptVersion;
 
+  @JsonKey(defaultValue: 0)
+  @observable
+  var newYearSeen = 0;
+
   /// The viewer chose [language] (the onboarding, the one-time question):
   /// the question is answered for good.
   @action

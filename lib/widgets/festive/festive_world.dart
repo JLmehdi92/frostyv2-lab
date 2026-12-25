@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/new_year/new_year_sky.dart';
 
 double festiveEase(double x) {
   final v = x.clamp(0.0, 1.0);
@@ -104,6 +106,13 @@ class FestiveWorld extends ChangeNotifier {
 
   FestiveLayout? layout;
 
+  final sky = NewYearSky();
+  FestiveSeason _season = FestiveSeason.christmas;
+  bool _awaiting = false;
+
+  bool get newYear => _season == FestiveSeason.newYear;
+  int get fills => snowfall + sky.refills;
+
   bool get running => _timer != null;
 
   @override
@@ -118,10 +127,58 @@ class FestiveWorld extends ChangeNotifier {
     _sync();
   }
 
-  void stage({required bool on, bool town = true}) {
+  void stage({
+    required bool on,
+    bool town = true,
+    FestiveSeason season = FestiveSeason.christmas,
+    bool awaiting = false,
+  }) {
     _staged = on;
     _town = town;
+    _awaiting = awaiting;
+    final entered = _enter(season);
+    if (newYear) _raise(entered);
     _sync();
+  }
+
+  bool _enter(FestiveSeason season) {
+    if (season == _season) return false;
+    _season = season;
+    arrival = 0;
+    landing = false;
+    sleigh = null;
+    sparks.clear();
+    return true;
+  }
+
+  void _raise(bool entered) {
+    if (_awaiting) {
+      if (!sky.held) sky.hold();
+      return;
+    }
+    if (_holds.contains(#intro)) return;
+    if (!_staged) {
+      if (sky.held) _settle();
+    } else if (entered) {
+      sky
+        ..hold()
+        ..land();
+    } else {
+      sky.land(rise: false);
+    }
+  }
+
+  void _settle() {
+    step = 2;
+    sky.settle();
+    notifyListeners();
+  }
+
+  void perform(double dt, {required bool seen}) {
+    step = dt;
+    time += dt;
+    sky.advance(dt);
+    if (seen) notifyListeners();
   }
 
   void hold(Object by, {required bool held}) {
@@ -149,8 +206,10 @@ class FestiveWorld extends ChangeNotifier {
 
   void _callSleigh() => _untilSleigh = sleighDelay.inMilliseconds / 1000;
 
-  void approach() {
-    arrival = 1;
+  void approach(FestiveSeason season) {
+    _enter(season);
+    if (newYear) sky.hold();
+    arrival = newYear ? 0 : 1;
     landing = false;
     _greeted = true;
     scroll = _scrollTo = 0;
@@ -161,6 +220,7 @@ class FestiveWorld extends ChangeNotifier {
 
   void land({double? at}) {
     hold(#intro, held: false);
+    if (newYear && !_awaiting) sky.land();
     if (arrival == 0 || landing) return;
     time = at ?? time;
     landing = at != null;
@@ -170,6 +230,7 @@ class FestiveWorld extends ChangeNotifier {
   }
 
   void celebrate() {
+    if (newYear) return sky.celebrate();
     gust = 1;
     snowfall++;
     fly();
@@ -181,10 +242,14 @@ class FestiveWorld extends ChangeNotifier {
   }
 
   void freeze() {
-    advance(2);
-    sleigh = null;
-    sparks.clear();
-    notifyListeners();
+    if (newYear) {
+      _settle();
+    } else {
+      advance(2);
+      sleigh = null;
+      sparks.clear();
+      notifyListeners();
+    }
     hold(#slow, held: true);
   }
 
@@ -212,6 +277,9 @@ class FestiveWorld extends ChangeNotifier {
     sleigh = null;
     sparks.clear();
     layout = null;
+    _season = FestiveSeason.christmas;
+    _awaiting = false;
+    sky.settle();
   }
 
   void advance(double dt) {
@@ -223,6 +291,14 @@ class FestiveWorld extends ChangeNotifier {
     }
     scroll += (_scrollTo - scroll) * math.min(1, dt * 12);
     lit += ((_town ? _litTo : 0) - lit) * math.min(1, dt * 8);
+    if (newYear) {
+      sky
+        ..low = festiveEase(lit)
+        ..advance(dt, scrolled: drift);
+      drift = 0;
+      notifyListeners();
+      return;
+    }
     if (_untilSleigh > 0) {
       _untilSleigh -= dt;
       if (_untilSleigh <= 0) fly();

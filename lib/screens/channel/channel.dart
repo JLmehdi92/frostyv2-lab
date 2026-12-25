@@ -100,6 +100,7 @@ import 'package:onset/utils/pip_callbacks.dart';
 import 'package:onset/widgets/announce.dart';
 import 'package:onset/widgets/blurred_container.dart';
 import 'package:onset/widgets/draggable_divider.dart';
+import 'package:onset/widgets/festive/new_year/new_year_moment.dart';
 import 'package:onset/widgets/follow/follow_flow.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/onset_notification.dart';
@@ -1645,21 +1646,23 @@ class _VideoChatState extends State<VideoChat>
     // pill) makes the picture repaint.
     final player = PanelAvoidTarget(
       holder: _panelAvoid,
-      child: RepaintBoundary(
-        child: GestureDetector(
-          onLongPress: _videoStore.handleToggleOverlay,
-          child: store is IvsVideoStore
-              ? switch (_rewind) {
-                  final rewind? => LiveRewindVideo(
-                    key: _videoKey,
-                    videoStore: store,
-                    rewind: rewind,
-                  ),
-                  null => IvsTextureVideo(key: _videoKey, videoStore: store),
-                }
-              : store is NativeVideoStore
-              ? NativeVideo(key: _videoKey, videoStore: store)
-              : Video(key: _videoKey, videoStore: store as VideoStore),
+      child: NewYearVideo(
+        child: RepaintBoundary(
+          child: GestureDetector(
+            onLongPress: _videoStore.handleToggleOverlay,
+            child: store is IvsVideoStore
+                ? switch (_rewind) {
+                    final rewind? => LiveRewindVideo(
+                      key: _videoKey,
+                      videoStore: store,
+                      rewind: rewind,
+                    ),
+                    null => IvsTextureVideo(key: _videoKey, videoStore: store),
+                  }
+                : store is NativeVideoStore
+                ? NativeVideo(key: _videoKey, videoStore: store)
+                : Video(key: _videoKey, videoStore: store as VideoStore),
+          ),
         ),
       ),
     );

@@ -11409,6 +11409,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get festiveGreeting => 'Joyeuses fêtes';
 
   @override
+  String get newYearGreeting => 'Bonne année';
+
+  @override
+  String newYearCountdown({required int seconds}) {
+    return '2027 dans $seconds';
+  }
+
+  @override
+  String get newYearSkip => 'Appuyez pour passer';
+
+  @override
   String get clipTrimSignedOut => 'Reconnectez-vous pour publier votre clip.';
 
   @override

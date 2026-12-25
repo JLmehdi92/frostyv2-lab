@@ -127,7 +127,7 @@ void main() {
         tester.getRect(film()).size.height,
         greaterThanOrEqualTo(size.height),
       );
-      await tester.pump(FestiveIntro.duration);
+      await tester.pump(FestiveCut.christmas.duration);
       await tester.pump();
       expect(overlay(), findsNothing);
       expect(tester.takeException(), isNull);
@@ -146,8 +146,43 @@ void main() {
       expect(find.text(text), findsNothing);
       await tester.pump(const Duration(milliseconds: 1400));
       expect(find.text(text), findsOneWidget);
-      await tester.pump(FestiveIntro.duration);
+      await tester.pump(FestiveCut.christmas.duration);
       await tester.pump();
+    });
+  }
+
+  for (final (name, size, asset, code, text) in const [
+    ('phone', Size(412, 915), 'new_year/launch_phone', 'fr', 'Bonne année'),
+    (
+      'tablet',
+      Size(1280, 800),
+      'new_year/launch_tablet',
+      'en',
+      'Happy New Year',
+    ),
+  ]) {
+    testWidgets('the New Year film on a $name: its own words and times, then '
+        'the home', (tester) async {
+      Festive.clock = () => DateTime(2027, 1, 1, 9);
+      await pump(tester, size: size, locale: Locale(code));
+      expect(films.single.asset, contains(asset));
+      await start(tester);
+      expect(world.newYear, isTrue);
+      expect(world.sky.held, isTrue);
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(find.text(text), findsOneWidget);
+      expect(world.sky.held, isTrue);
+      await tester.pump(
+        FestiveCut.newYear.reveal - const Duration(milliseconds: 2400),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(world.sky.held, isFalse);
+      await tester.pump(const Duration(milliseconds: 420));
+      expect(tester.getCenter(tile()), tester.getCenter(find.byKey(slot)));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+      expect(overlay(), findsNothing);
+      expect(films.single.disposed, isTrue);
     });
   }
 
@@ -156,13 +191,15 @@ void main() {
     await pump(tester);
     await start(tester);
     expect(world.arrival, 1);
-    await tester.pump(FestiveIntro.reveal - const Duration(milliseconds: 60));
+    await tester.pump(
+      FestiveCut.christmas.reveal - const Duration(milliseconds: 60),
+    );
     expect(world.landing, isFalse);
     await tester.pump(const Duration(milliseconds: 70));
     expect(world.landing, isTrue);
     expect(
       world.time,
-      closeTo(FestiveIntro.reveal.inMilliseconds / 1000, 0.05),
+      closeTo(FestiveCut.christmas.reveal.inMilliseconds / 1000, 0.05),
     );
     await tester.pump(const Duration(milliseconds: 160));
     expect(tester.getCenter(tile()), tester.getCenter(find.byKey(slot)));
@@ -243,7 +280,7 @@ void main() {
       await pump(tester);
       await start(tester);
       expect(films.single.disposed, isFalse);
-      await tester.pump(FestiveIntro.duration);
+      await tester.pump(FestiveCut.christmas.duration);
       await tester.pump();
       expect(films.single.disposed, isTrue);
     });
@@ -282,7 +319,7 @@ void main() {
 
   testWidgets('a film prepared before the first frame is the one played, or '
       'released when no intro plays', (tester) async {
-    FestiveIntro.prepare(const Size(390, 844));
+    FestiveIntro.prepare(const Size(390, 844), FestiveSeason.christmas);
     await pump(tester);
     expect(films, hasLength(1));
     await start(tester);
@@ -290,14 +327,14 @@ void main() {
     await tester.pumpWidget(const SizedBox());
 
     films.clear();
-    FestiveIntro.prepare(const Size(390, 844));
+    FestiveIntro.prepare(const Size(390, 844), FestiveSeason.christmas);
     await pump(tester, media: (m) => m.copyWith(disableAnimations: true));
     expect(films.single.disposed, isTrue);
   });
 
   testWidgets('a film prepared before the screen is known gives way to the '
       'right one', (tester) async {
-    FestiveIntro.prepare(Size.zero);
+    FestiveIntro.prepare(Size.zero, FestiveSeason.christmas);
     await pump(tester, size: const Size(1280, 800));
     expect(films, hasLength(2));
     expect(films.first.disposed, isTrue);

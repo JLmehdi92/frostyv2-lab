@@ -26,13 +26,7 @@ class FestiveArt {
   final ui.Image globeBack;
   final ui.Image globeFront;
 
-  late final capsShader = ImageShader(
-    caps,
-    TileMode.clamp,
-    TileMode.clamp,
-    Matrix4.identity().storage,
-    filterQuality: FilterQuality.medium,
-  );
+  late final capsShader = imageShader(caps);
 
   static final _loaded = ValueNotifier<FestiveArt?>(null);
   static Future<void>? _loading;
@@ -53,7 +47,7 @@ class FestiveArt {
           'globe_back',
           'globe_front',
         ])
-          _image(name),
+          festiveImage(name, light: const ['sleigh', 'village'].contains(name)),
       ]);
       _loaded.value = FestiveArt._(
         caps: images[0],
@@ -69,21 +63,32 @@ class FestiveArt {
       debugPrint('Festive art not loaded: $error');
     }
   }
+}
 
-  static Future<ui.Image> _image(String name) async {
-    final buffer = await rootBundle.loadBuffer('assets/festive/$name.webp');
-    final half = isLowRamDevice() && const ['sleigh', 'village'].contains(name);
-    final codec = await ui.instantiateImageCodecWithSize(
-      buffer,
-      getTargetSize: (width, height) => half
-          ? ui.TargetImageSize(width: width ~/ 2, height: height ~/ 2)
-          : const ui.TargetImageSize(),
-    );
-    try {
-      return (await codec.getNextFrame()).image;
-    } finally {
-      codec.dispose();
-    }
+ImageShader imageShader(ui.Image image) => ImageShader(
+  image,
+  TileMode.clamp,
+  TileMode.clamp,
+  Matrix4.identity().storage,
+  filterQuality: FilterQuality.medium,
+);
+
+Rect wholeImage(ui.Image image) =>
+    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
+
+Future<ui.Image> festiveImage(String name, {bool light = false}) async {
+  final buffer = await rootBundle.loadBuffer('assets/festive/$name.webp');
+  final half = light && isLowRamDevice();
+  final codec = await ui.instantiateImageCodecWithSize(
+    buffer,
+    getTargetSize: (width, height) => half
+        ? ui.TargetImageSize(width: width ~/ 2, height: height ~/ 2)
+        : const ui.TargetImageSize(),
+  );
+  try {
+    return (await codec.getNextFrame()).image;
+  } finally {
+    codec.dispose();
   }
 }
 

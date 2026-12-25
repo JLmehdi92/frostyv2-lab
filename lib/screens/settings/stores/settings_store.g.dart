@@ -95,6 +95,7 @@ SettingsStore _$SettingsStoreFromJson(
       AppLanguage.system
   ..languagePromptVersion =
       (json['languagePromptVersion'] as num?)?.toInt() ?? 0
+  ..newYearSeen = (json['newYearSeen'] as num?)?.toInt() ?? 0
   ..savedShowVideo = json['showVideo'] as bool? ?? true
   ..warnMatureContent = json['warnMatureContent'] as bool? ?? true
   ..showCaptions = json['showCaptions'] as bool? ?? false
@@ -327,6 +328,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'notInterestedChannels': instance.notInterestedChannels,
   'appLanguage': _$AppLanguageEnumMap[instance.appLanguage]!,
   'languagePromptVersion': instance.languagePromptVersion,
+  'newYearSeen': instance.newYearSeen,
   'showVideo': instance.savedShowVideo,
   'warnMatureContent': instance.warnMatureContent,
   'showCaptions': instance.showCaptions,
@@ -1162,6 +1164,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
         super.languagePromptVersion = value;
       },
     );
+  }
+
+  late final _$newYearSeenAtom = Atom(
+    name: '_SettingsStoreBase.newYearSeen',
+    context: context,
+  );
+
+  @override
+  int get newYearSeen {
+    _$newYearSeenAtom.reportRead();
+    return super.newYearSeen;
+  }
+
+  @override
+  set newYearSeen(int value) {
+    _$newYearSeenAtom.reportWrite(value, super.newYearSeen, () {
+      super.newYearSeen = value;
+    });
   }
 
   late final _$savedShowVideoAtom = Atom(
@@ -3307,6 +3327,7 @@ alertsOverLandscapeVideo: ${alertsOverLandscapeVideo},
 notInterestedChannels: ${notInterestedChannels},
 appLanguage: ${appLanguage},
 languagePromptVersion: ${languagePromptVersion},
+newYearSeen: ${newYearSeen},
 savedShowVideo: ${savedShowVideo},
 chatOnlyForPage: ${chatOnlyForPage},
 warnMatureContent: ${warnMatureContent},

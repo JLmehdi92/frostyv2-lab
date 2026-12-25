@@ -42,6 +42,8 @@ import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/festive/festive_list.dart';
 import 'package:onset/widgets/festive/festive_scene.dart';
 import 'package:onset/widgets/festive/festive_world.dart';
+import 'package:onset/widgets/festive/new_year/new_year_clock.dart';
+import 'package:onset/widgets/festive/new_year/new_year_show.dart';
 import 'package:onset/widgets/launch/launch_intro.dart';
 import 'package:onset/widgets/onset_update_prompt.dart';
 import 'package:onset/widgets/profile_picture.dart';
@@ -114,6 +116,8 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
 
   /// A page covers the shell: the mini player is not bound by its chrome.
   var _covered = false;
+
+  var _front = false;
 
   /// Home just left a video feed (the clips, the phone's Live) and it is
   /// still fading out: the chrome stays as over a video (no blur over the
@@ -250,6 +254,8 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     _lifecycle = AppLifecycleListener(onResume: _checkPip);
     // Nothing plays under the launch intro (the clips may be the start tab).
     LaunchIntro.running.addListener(_onIntro);
+    NewYearClock.shared.addListener(_onNewYear);
+    NewYearShow.phase.addListener(_onNewYear);
     // A notice about the account's token (made for another app), once.
     _disposeTokenNotice = reaction(
       (_) => _authStore.tokenNotice,
@@ -275,6 +281,8 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   }
 
   void _onIntro() => _update(() {});
+
+  void _onNewYear() => _update(() {});
 
   late final AppLifecycleListener _lifecycle;
 
@@ -310,11 +318,12 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   var _feedbackPending = true;
 
   void _inFront() {
-    unawaited(offerPendingUpdate());
+    if (!NewYearShow.awaitedIn(context)) unawaited(offerPendingUpdate());
     if (_orientationPending) {
       _orientationPending = false;
       SystemChrome.setPreferredOrientations([]);
     }
+    if (NewYearShow.awaitedIn(context)) return;
     if (_languagePending || _notesPending || _feedbackPending) {
       unawaited(_greet());
     }
@@ -387,10 +396,11 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     // not leave the shell covered.
     final route = _route;
     final covered = route != null && OnsetShell.routeObserver.covers(route);
-    FestiveWorld.shared.hold(
-      #route,
-      held: route != null && OnsetShell.routeObserver.above(route).isNotEmpty,
-    );
+    final front =
+        route != null && OnsetShell.routeObserver.above(route).isEmpty;
+    FestiveWorld.shared.hold(#route, held: route != null && !front);
+    NewYearClock.shared.homeInFront = front;
+    if (front != _front) setState(() => _front = front);
     if (!covered && route != null) _inFront();
     if (covered == _covered) return;
     if (covered) _miniPlayer.setShellChrome(null);
@@ -445,6 +455,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   @override
   bool get canOfferUpdateNow =>
       !_covered &&
+      !NewYearShow.awaitedIn(context) &&
       !_greeting &&
       !(_homeStore.section == ShellSection.home &&
           _isVideoFeed(_homeStore.feed));
@@ -591,17 +602,21 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
             page == HomeFeed.live &&
             feed == HomeFeed.live &&
             onScreen &&
-            !_covered;
+            !_covered &&
+            !NewYearShow.stopsPreviews;
         // The clips the same way, and never under the launch intro.
         final clipsActive =
             page == HomeFeed.clips &&
             feed == HomeFeed.clips &&
             onScreen &&
             !_covered &&
+            !NewYearShow.stopsPreviews &&
             !LaunchIntro.running.value;
         return _ShellPageMedia(
           header: _headerFor(ShellSection.home, page, page: true),
-          festive: page == HomeFeed.following && Festive.showsIn(context),
+          season: page == HomeFeed.following
+              ? NewYearShow.seasonIn(context)
+              : null,
           town: true,
           child: _memo(
             page,
@@ -646,7 +661,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     final active = section == ShellSection.activity && !_covered;
     return _ShellPageMedia(
       header: _headerFor(page, feed, page: true),
-      festive: Festive.showsIn(context),
+      season: NewYearShow.seasonIn(context),
       child: _memo(
         page,
         switch (page) {
@@ -704,10 +719,11 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
             header,
           );
           if (!_covered) _publishChrome(chrome);
-          final festive =
-              Festive.showsIn(context) &&
-              !header.overVideo &&
-              !(section == ShellSection.home && feed != HomeFeed.following);
+          final season =
+              header.overVideo ||
+                  section == ShellSection.home && feed != HomeFeed.following
+              ? null
+              : NewYearShow.seasonIn(context);
 
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: _systemBars(context, header),
@@ -731,40 +747,51 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
                     child: body,
                   ),
                 ),
-                body: OnsetShell(
-                  chromeHidden: _clipsInPip,
-                  backdrop: festive
-                      ? FestiveScene(
-                          active: !_covered && !_miniPlayer.visible,
-                          night:
-                              Theme.of(context).brightness == Brightness.dark,
-                          town: section == ShellSection.home,
-                          tabs: header.tabs.isNotEmpty,
-                          header: chrome.top,
-                        )
-                      : null,
-                  section: section,
-                  onSection: _homeStore.selectSection,
-                  header: header,
-                  onSearch: _openSearch,
-                  activityBadge: _activityStore.newCount,
-                  whispers: loggedIn
-                      ? ShellWhispers(
-                          unread: _whisperStore.unreadCount,
-                          refused:
-                              _whisperStore.status == WhisperStatus.refused,
-                          onOpen: () =>
-                              WhispersScreen.open(context, _whisperStore),
-                        )
-                      : null,
-                  avatar: login == null
-                      ? null
-                      : FittedBox(child: ProfilePicture(userLogin: login)),
-                  body: ShellPages<ShellSection>(
-                    pages: ShellSection.values,
-                    current: section,
-                    builder: (context, page) =>
-                        _page(context, section, page, feed),
+                body: NewYearShow(
+                  inFront: _front && !LaunchIntro.running.value,
+                  top: chrome.top,
+                  bottom: MediaQuery.sizeOf(context).height - chrome.bottom,
+                  balloons: season != null && header.tabs.isNotEmpty,
+                  onOver: _inFront,
+                  child: OnsetShell(
+                    chromeHidden: _clipsInPip,
+                    backdrop: season != null
+                        ? FestiveScene(
+                            season: season,
+                            awaiting: NewYearShow.awaitedIn(context),
+                            active: !_covered && !_miniPlayer.visible,
+                            night:
+                                Theme.of(context).brightness == Brightness.dark,
+                            town: section == ShellSection.home,
+                            tabs: header.tabs.isNotEmpty,
+                            header: chrome.top,
+                          )
+                        : null,
+                    section: section,
+                    onSection: _homeStore.selectSection,
+                    header: header,
+                    onSearch: _openSearch,
+                    activityBadge: _activityStore.newCount,
+                    whispers: loggedIn
+                        ? ShellWhispers(
+                            unread: _whisperStore.unreadCount,
+                            refused:
+                                _whisperStore.status == WhisperStatus.refused,
+                            onOpen: () =>
+                                WhispersScreen.open(context, _whisperStore),
+                          )
+                        : null,
+                    avatar: login == null
+                        ? null
+                        : FittedBox(child: ProfilePicture(userLogin: login)),
+                    body: NewYearBody(
+                      child: ShellPages<ShellSection>(
+                        pages: ShellSection.values,
+                        current: section,
+                        builder: (context, page) =>
+                            _page(context, section, page, feed),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -801,6 +828,10 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     if (Home._searchOpener == _openSearchFor) Home._searchOpener = null;
     OnsetShell.routeObserver.removeListener(_onRoutes);
     LaunchIntro.running.removeListener(_onIntro);
+    NewYearClock.shared
+      ..removeListener(_onNewYear)
+      ..homeInFront = null;
+    NewYearShow.phase.removeListener(_onNewYear);
     _disposeTokenNotice();
     _lifecycle.dispose();
     _miniPlayer.setShellChrome(null);
@@ -842,13 +873,13 @@ class _ScreenMedia extends StatelessWidget {
 class _ShellPageMedia extends StatelessWidget {
   const _ShellPageMedia({
     required this.header,
-    required this.festive,
+    required this.season,
     required this.child,
     this.town = false,
   });
 
   final ShellHeader header;
-  final bool festive;
+  final FestiveSeason? season;
   final bool town;
   final Widget child;
 
@@ -856,7 +887,7 @@ class _ShellPageMedia extends StatelessWidget {
   Widget build(BuildContext context) => MediaQuery(
     data: ShellMetrics.page(MediaQuery.of(context), header),
     child: FestiveScope(
-      on: festive,
+      season: season,
       child: FestiveScroll(town: town, child: child),
     ),
   );

@@ -89,6 +89,7 @@ import 'package:onset/utils/twitch_links.dart';
 import 'package:onset/widgets/alert_message.dart';
 import 'package:onset/widgets/external_link_dialog.dart';
 import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/new_year/new_year_moment.dart';
 import 'package:onset/widgets/follow/follow_actions.dart';
 import 'package:onset/widgets/global_mini_player.dart';
 import 'package:onset/widgets/launch/festive_intro.dart';
@@ -99,8 +100,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-void keepTouchHighlights() =>
-    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+void keepTouchHighlights() => FocusManager.instance.highlightStrategy =
+    FocusHighlightStrategy.alwaysTouch;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -164,8 +165,9 @@ void main() async {
     unawaited(
       launchInfo
           .then<void>((launch) {
-            if (launch.playsIntro && Festive.inSeason(Festive.clock())) {
-              FestiveIntro.prepare(view.physicalSize);
+            final season = Festive.seasonAt(Festive.clock());
+            if (launch.playsIntro && season != null) {
+              FestiveIntro.prepare(view.physicalSize, season);
             }
           })
           .catchError((Object e) => debugPrint('No holiday film: $e')),
@@ -466,9 +468,7 @@ void main() async {
         Provider<TwitchWatchStreakService>.value(
           value: twitchWatchStreakService,
         ),
-        Provider<TwitchSpadeService>.value(
-          value: twitchSpadeService,
-        ),
+        Provider<TwitchSpadeService>.value(value: twitchSpadeService),
         Provider<TwitchViewerActionsService>.value(
           value: twitchViewerActionsService,
         ),
@@ -880,6 +880,7 @@ class _MyAppState extends State<MyApp> {
               child: Stack(
                 children: [
                   ?child,
+                  const Positioned.fill(child: NewYearMoment()),
                   const Positioned.fill(child: GlobalMiniPlayer()),
                 ],
               ),

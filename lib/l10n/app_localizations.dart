@@ -14674,6 +14674,24 @@ abstract class AppLocalizations {
   /// **'Happy holidays'**
   String get festiveGreeting;
 
+  /// Written over the fireworks at midnight on New Year and at the launch until January 3rd.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy New Year'**
+  String get newYearGreeting;
+
+  /// Pill shown in the last seconds of the year. seconds is the countdown, always last.
+  ///
+  /// In en, this message translates to:
+  /// **'2027 in {seconds}'**
+  String newYearCountdown({required int seconds});
+
+  /// Hint under the midnight show: a tap anywhere ends it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to skip'**
+  String get newYearSkip;
+
   /// Clip trim editor: shown when the viewer's twitch.tv session has ended.
   ///
   /// In en, this message translates to:

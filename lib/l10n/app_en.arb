@@ -14226,6 +14226,23 @@
   "@festiveGreeting": {
     "description": "Shown under the snow globe during the holiday launch film."
   },
+  "newYearGreeting": "Happy New Year",
+  "@newYearGreeting": {
+    "description": "Written over the fireworks at midnight on New Year and at the launch until January 3rd."
+  },
+  "newYearCountdown": "2027 in {seconds}",
+  "@newYearCountdown": {
+    "description": "Pill shown in the last seconds of the year. seconds is the countdown, always last.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "newYearSkip": "Tap to skip",
+  "@newYearSkip": {
+    "description": "Hint under the midnight show: a tap anywhere ends it."
+  },
   "clipTrimSignedOut": "Log in again to publish your clip.",
   "@clipTrimSignedOut": {
     "description": "Clip trim editor: shown when the viewer's twitch.tv session has ended."

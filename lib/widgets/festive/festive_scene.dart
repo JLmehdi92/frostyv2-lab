@@ -4,9 +4,15 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:onset/l10n/l10n.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/festive/festive_art.dart';
+import 'package:onset/widgets/festive/festive_veil.dart';
 import 'package:onset/widgets/festive/festive_world.dart';
+import 'package:onset/widgets/festive/new_year/new_year_art.dart';
+import 'package:onset/widgets/festive/new_year/new_year_drones.dart';
+import 'package:onset/widgets/festive/new_year/new_year_scene.dart';
 
 class FestiveScene extends StatefulWidget {
   const FestiveScene({
@@ -16,8 +22,12 @@ class FestiveScene extends StatefulWidget {
     required this.header,
     required this.tabs,
     required this.town,
+    this.season = FestiveSeason.christmas,
+    this.awaiting = false,
   });
 
+  final FestiveSeason season;
+  final bool awaiting;
   final bool active;
   final bool night;
   final bool town;
@@ -34,6 +44,7 @@ class _FestiveSceneState extends State<FestiveScene> {
 
   final _world = FestiveWorld.shared;
   final _flakes = FestiveFlakes();
+  final _drones = NewYearDrones();
   late final AppLifecycleListener _lifecycle;
   int _frames = 0;
   int _slow = 0;
@@ -41,20 +52,45 @@ class _FestiveSceneState extends State<FestiveScene> {
   @override
   void initState() {
     super.initState();
-    FestiveArt.load();
     _lifecycle = AppLifecycleListener(
       onResume: () => _world.hold(#background, held: false),
       onInactive: () => _world.hold(#background, held: true),
       onHide: () => _world.hold(#background, held: true),
     );
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
-    _world.stage(on: widget.active, town: widget.town);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stage();
   }
 
   @override
   void didUpdateWidget(FestiveScene old) {
     super.didUpdateWidget(old);
-    _world.stage(on: widget.active, town: widget.town);
+    _stage();
+  }
+
+  void _stage() {
+    switch (widget.season) {
+      case FestiveSeason.christmas:
+        FestiveArt.load();
+      case FestiveSeason.newYear:
+        NewYearArt.load();
+        if (widget.town) {
+          _drones.make(
+            tablet: isLargeScreenSize(MediaQuery.sizeOf(context)),
+            greeting: context.l10n.newYearGreeting,
+          );
+        }
+    }
+    _world.stage(
+      on: widget.active,
+      town: widget.town,
+      season: widget.season,
+      awaiting: widget.awaiting,
+    );
   }
 
   @override
@@ -81,20 +117,34 @@ class _FestiveSceneState extends State<FestiveScene> {
 
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final tablet = isLargeScreenSize(MediaQuery.sizeOf(context));
     return IgnorePointer(
       child: ExcludeSemantics(
         child: RepaintBoundary(
           child: CustomPaint(
             size: Size.infinite,
-            painter: _ScenePainter(
-              world: _world,
-              flakes: _flakes,
-              night: widget.night,
-              header: widget.header,
-              tabs: widget.tabs,
-              top: MediaQuery.paddingOf(context).top,
-              tablet: isLargeScreenSize(MediaQuery.sizeOf(context)),
-            ),
+            painter: switch (widget.season) {
+              FestiveSeason.christmas => _ScenePainter(
+                world: _world,
+                flakes: _flakes,
+                night: widget.night,
+                header: widget.header,
+                tabs: widget.tabs,
+                top: top,
+                tablet: tablet,
+              ),
+              FestiveSeason.newYear => NewYearScenePainter(
+                world: _world,
+                drones: _drones,
+                night: widget.night,
+                header: widget.header,
+                tabs: widget.tabs,
+                town: widget.town,
+                top: top,
+                tablet: tablet,
+              ),
+            },
           ),
         ),
       ),
@@ -473,7 +523,7 @@ class _ScenePainter extends CustomPainter {
         )
         ..drawImageRect(
           moon,
-          _whole(moon),
+          wholeImage(moon),
           Rect.fromCircle(center: c, radius: r),
           Paint()
             ..color = Color.fromRGBO(0, 0, 0, rise)
@@ -518,13 +568,13 @@ class _ScenePainter extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..drawImageRect(
         art.shade,
-        _whole(art.shade),
+        wholeImage(art.shade),
         box,
         Paint()..filterQuality = FilterQuality.low,
       )
       ..drawImageRect(
         art.village,
-        _whole(art.village),
+        wholeImage(art.village),
         box,
         Paint()
           ..color = Color.fromRGBO(0, 0, 0, glow)
@@ -587,60 +637,15 @@ class _ScenePainter extends CustomPainter {
     _batch.draw(canvas);
   }
 
-  static ui.Image? _veilImage;
-  static (double, double, bool)? _veilKey;
-
   void _veil(Canvas canvas, Size size, double alpha) {
-    if (!tabs || alpha <= 0) return;
-    final h = header + 14;
-    final key = (size.width, h, tablet);
-    if (_veilKey != key) {
-      _veilImage?.dispose();
-      _veilKey = key;
-      final recorder = ui.PictureRecorder();
-      final reach = (tablet ? 360.0 : 316.0) / 4;
-      Canvas(recorder)
-        ..saveLayer(null, Paint())
-        ..drawRect(
-          Rect.fromLTWH(0, 0, size.width / 4, h / 4),
-          Paint()
-            ..shader = ui.Gradient.linear(
-              Offset(0, (header - 62) / 4),
-              Offset(0, h / 4),
-              const [
-                Color(0x00070C1C),
-                Color(0xDB070C1C),
-                Color(0xD6070C1C),
-                Color(0x00070C1C),
-              ],
-              const [0, 0.36, 0.82, 1],
-            ),
-        )
-        ..drawRect(
-          Rect.fromLTWH(0, 0, size.width / 4, h / 4),
-          Paint()
-            ..blendMode = BlendMode.dstIn
-            ..shader = ui.Gradient.linear(
-              Offset.zero,
-              Offset(reach, 0),
-              const [Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
-              const [0, 0.72, 1],
-            ),
-        )
-        ..restore();
-      _veilImage = recorder.endRecording().toImageSync(
-        math.max(1, (size.width / 4).ceil()),
-        math.max(1, (h / 4).ceil()),
-      );
-    }
-    final image = _veilImage!;
-    canvas.drawImageRect(
-      image,
-      Rect.fromLTWH(0, 0, size.width / 4, h / 4),
-      Rect.fromLTWH(0, 0, size.width, h),
-      Paint()
-        ..color = Color.fromRGBO(0, 0, 0, alpha)
-        ..filterQuality = FilterQuality.low,
+    if (!tabs) return;
+    FestiveVeil.paint(
+      canvas,
+      size,
+      header: header,
+      tablet: tablet,
+      color: const Color(0xFF070C1C),
+      alpha: alpha,
     );
   }
 
@@ -682,9 +687,6 @@ class _ScenePainter extends CustomPainter {
     }
     _batch.draw(canvas, night ? BlendMode.plus : BlendMode.srcOver);
   }
-
-  static Rect _whole(ui.Image image) =>
-      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
