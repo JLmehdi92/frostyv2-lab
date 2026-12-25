@@ -81,6 +81,24 @@ void main() {
     expect(find.text('You’re up to date'), findsOneWidget);
   });
 
+  testWidgets('says when a patch waits for the next start', (tester) async {
+    when(
+      () => updater.check(force: true),
+    ).thenAnswer((_) async => const PatchReady());
+    await pumpSettings(tester, provided: updater);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Check for updates'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Small update ready. Close ONSET from your recent apps, then open it again.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('says when GitHub cannot be read', (tester) async {
     when(
       () => updater.check(force: true),

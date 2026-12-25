@@ -39,6 +39,8 @@ class _UpdateCheckTileState extends State<UpdateCheckTile> {
         await offerUpdate(context, widget.updater, result);
       case UpToDate():
         _tell(context.l10n.updatesUpToDate);
+      case PatchReady():
+        _tell(context.l10n.updatesPatchReady);
       case UpdateCheckFailed():
         _tell(context.l10n.updatesCheckFailed);
       case UpdateCheckSkipped():
