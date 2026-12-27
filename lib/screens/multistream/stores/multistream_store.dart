@@ -22,6 +22,7 @@ abstract class MultistreamStoreBase with Store {
     _focus
       ..register(this, onLost: _pauseAll, onRegained: _resumeAll)
       ..claim(this);
+    _disposeCounting = autorun((_) => _countTwo());
   }
 
   static const maxTiles = 4;
@@ -34,6 +35,7 @@ abstract class MultistreamStoreBase with Store {
   @readonly
   int _audible = 0;
 
+  late final ReactionDisposer _disposeCounting;
   final _resume = <IvsVideoStore>{};
   var _background = false;
   var _focusLost = false;
@@ -75,13 +77,24 @@ abstract class MultistreamStoreBase with Store {
   }
 
   void _applySound() {
-    final other = _audible == 0 ? 1 : 0;
     for (final (index, tile) in tiles.indexed) {
-      tile.player
-        ..setSilenced(index != _audible)
-        ..setCounted(index == _audible || index == other);
+      tile.player.setSilenced(index != _audible);
     }
     _applyHolds();
+  }
+
+  void _countTwo() {
+    final heard = tiles.elementAtOrNull(_audible)?.player;
+    final others = [
+      for (final tile in tiles)
+        if (tile.player != heard) tile.player,
+    ];
+    final second =
+        others.where((player) => player.streamInfo != null).firstOrNull ??
+        others.firstOrNull;
+    for (final MultistreamTile(:player) in tiles) {
+      player.setCounted(player == heard || player == second);
+    }
   }
 
   void setBackground(bool background) {
@@ -130,6 +143,7 @@ abstract class MultistreamStoreBase with Store {
   }
 
   void dispose() {
+    _disposeCounting();
     for (final tile in tiles) {
       tile.player.dispose();
     }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobx/mobx.dart' show Observable, runInAction;
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/models/stream.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
@@ -58,11 +59,15 @@ void main() {
   test('Twitch credits two lives at a time: the one heard and the first of '
       'the others count', () {
     final counted = <String, bool>{};
+    final live = Observable(<String>{'1', '2', '3', '4'});
     final multi = MultistreamStore(
       focus: focus,
       createPlayer: (stream) {
         final player = MockPlayer();
         when(() => player.paused).thenReturn(false);
+        when(
+          () => player.streamInfo,
+        ).thenAnswer((_) => live.value.contains(stream.userId) ? stream : null);
         when(() => player.setCounted(any())).thenAnswer(
           (call) =>
               counted[stream.userId] = call.positionalArguments.single as bool,
@@ -78,6 +83,11 @@ void main() {
     for (final id in ['1', '2', '3', '4']) {
       multi.add(stream(id));
     }
+    expect(counting(), ['1', '2']);
+
+    runInAction(() => live.value = {'1', '3', '4'});
+    expect(counting(), ['1', '3']);
+    runInAction(() => live.value = {'1', '2', '3', '4'});
     expect(counting(), ['1', '2']);
 
     multi.listen(3);
