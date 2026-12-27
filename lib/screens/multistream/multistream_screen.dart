@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:onset/apis/twitch_spade_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/stream.dart';
 import 'package:onset/screens/channel/video/ivs_video.dart';
@@ -14,6 +15,7 @@ import 'package:onset/services/playback_focus.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
+import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 const _shadows = [Shadow(blurRadius: 4)];
@@ -22,6 +24,7 @@ Future<void> openMultistream(BuildContext context, StreamTwitch first) {
   final twitchApi = context.twitchApi;
   final authStore = context.authStore;
   final settingsStore = context.settingsStore;
+  final spadeService = context.read<TwitchSpadeService>();
   context.miniPlayerStore.close();
   if (settingsStore.keepScreenAwake) unawaited(WakelockPlus.enable());
   return Navigator.of(context).push(
@@ -34,6 +37,7 @@ Future<void> openMultistream(BuildContext context, StreamTwitch first) {
             twitchApi: twitchApi,
             authStore: authStore,
             settingsStore: settingsStore,
+            spadeService: spadeService,
             syncsChatDelay: false,
           ),
         )..add(first),

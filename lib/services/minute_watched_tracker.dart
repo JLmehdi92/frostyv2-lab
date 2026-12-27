@@ -1,7 +1,58 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:mobx/mobx.dart';
 import 'package:onset/apis/twitch_spade_service.dart';
+import 'package:onset/models/stream.dart';
+import 'package:onset/screens/settings/stores/auth_store.dart';
+
+class WatchTime {
+  WatchTime({
+    required TwitchSpadeService spadeService,
+    required AuthStore authStore,
+    required String channelId,
+    required String channelLogin,
+    required StreamTwitch? Function() stream,
+    void Function(int? status)? onResult,
+  }) {
+    unawaited(
+      TwitchSpadeService.deviceId().then((deviceId) {
+        if (_disposed) return;
+        _disposeReaction = reaction<String?>(
+          (_) => authStore.isLoggedIn ? stream()?.id : null,
+          (broadcastId) {
+            _tracker?.dispose();
+            _tracker = broadcastId == null
+                ? null
+                : (MinuteWatchedTracker(
+                    spadeService: spadeService,
+                    deviceId: deviceId,
+                    channelId: channelId,
+                    channelLogin: channelLogin,
+                    viewerLogin: () => authStore.user.details?.login ?? '',
+                    viewerUserId: () => authStore.user.details?.id ?? '',
+                    broadcastId: () => stream()?.id ?? '',
+                    gameName: () => stream()?.gameName ?? '',
+                    gameId: () => stream()?.gameId ?? '',
+                    onResult: onResult,
+                  )..start());
+          },
+          fireImmediately: true,
+        );
+      }),
+    );
+  }
+
+  ReactionDisposer? _disposeReaction;
+  MinuteWatchedTracker? _tracker;
+  var _disposed = false;
+
+  void dispose() {
+    _disposed = true;
+    _disposeReaction?.call();
+    _tracker?.dispose();
+  }
+}
 
 class MinuteWatchedTracker {
   final TwitchSpadeService _spadeService;

@@ -103,29 +103,30 @@ void main() {
     });
   });
 
-  test('a failure hides the streak and waits before asking again', () {
+  test('no streak yet is asked again a minute later', () {
+    final answers = [null, const WatchStreak(value: 1, threshold: 2)];
     when(
       () => streaks.getWatchStreak(
         channelId: any(named: 'channelId'),
         authToken: any(named: 'authToken'),
       ),
-    ).thenAnswer((_) async => null);
+    ).thenAnswer((_) async => answers.removeAt(0));
     fakeAsync((async) {
       final store = build();
       unawaited(store.refreshWatchStreak());
       async.flushMicrotasks();
       expect(store.watchStreak, isNull);
-      verifyAsked(1);
 
-      async.elapse(const Duration(minutes: 5));
-      unawaited(store.refreshWatchStreak());
-      async.flushMicrotasks();
-      verifyAsked(0);
-
-      async.elapse(const Duration(minutes: 6));
+      async.elapse(const Duration(seconds: 30));
       unawaited(store.refreshWatchStreak());
       async.flushMicrotasks();
       verifyAsked(1);
+
+      async.elapse(const Duration(seconds: 30));
+      unawaited(store.refreshWatchStreak());
+      async.flushMicrotasks();
+      verifyAsked(1);
+      expect(store.watchStreak!.value, 1);
     });
   });
 

@@ -2,16 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobx/mobx.dart' show reaction;
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/base_api_client.dart';
 import 'package:onset/apis/twitch_api.dart';
+import 'package:onset/apis/twitch_spade_service.dart';
 import 'package:onset/apis/twitch_stream_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/playback_access_token.dart';
 import 'package:onset/models/quality_ladder.dart';
 import 'package:onset/models/stream.dart';
+import 'package:onset/models/user.dart';
+import 'package:onset/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:onset/screens/channel/video/buffer_fallback.dart';
 import 'package:onset/screens/channel/video/ivs_player_config.dart';
 import 'package:onset/screens/channel/video/ivs_recovery.dart';
@@ -21,9 +25,11 @@ import 'package:onset/screens/channel/video/player_controller.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
+import 'package:onset/screens/settings/stores/user_store.dart';
 import 'package:onset/services/audio_focus.dart';
 import 'package:onset/services/background_audio.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
+import 'package:onset/stores/mini_player_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../fixtures/api_responses.dart';
@@ -32,6 +38,12 @@ import '../../../../helpers/fake_ivs_native.dart';
 class MockTwitchApi extends Mock implements TwitchApi {}
 
 class MockAuthStore extends Mock implements AuthStore {}
+
+class MockUserStore extends Mock implements UserStore {}
+
+class MockSpadeService extends Mock implements TwitchSpadeService {}
+
+class MockChatTabsStore extends Mock implements ChatTabsStore {}
 
 /// A viewer without a web token nor a login: playback asks anonymously.
 MockAuthStore anonymousAuthStore() {
@@ -69,13 +81,16 @@ void main() {
     BufferFallback? bufferFallback,
     Duration autoLatencyWatchdog = const Duration(seconds: 1),
     bool syncsChatDelay = true,
+    AuthStore? authStore,
+    TwitchSpadeService? spadeService,
   }) async {
     final s = IvsVideoStore(
       userLogin: 'streamer',
       userId: '123',
       twitchApi: twitchApi,
-      authStore: anonymousAuthStore(),
+      authStore: authStore ?? anonymousAuthStore(),
       settingsStore: settingsStore,
+      spadeService: spadeService,
       streamService: streamService,
       recoveryPolicy: policy ?? instantPolicy(),
       listenEvents: listenEvents,
@@ -137,6 +152,150 @@ void main() {
     created?.dispose();
     created = null;
     native.uninstall();
+  });
+
+  group('the watch time sent to Twitch', () {
+    late MockSpadeService spade;
+
+    AuthStore signedIn() {
+      final auth = anonymousAuthStore();
+      final user = MockUserStore();
+      when(() => auth.isLoggedIn).thenReturn(true);
+      when(() => auth.user).thenReturn(user);
+      when(
+        () => user.details,
+      ).thenReturn(const UserTwitch('200', 'viewer', 'Viewer', ''));
+      return auth;
+    }
+
+    Future<int?> anySend() => spade.sendMinuteWatched(
+      channelId: '123',
+      broadcastId: any(named: 'broadcastId'),
+      channelLogin: 'streamer',
+      viewerLogin: 'viewer',
+      viewerUserId: '200',
+      playSessionId: any(named: 'playSessionId'),
+      deviceId: any(named: 'deviceId'),
+      game: any(named: 'game'),
+      gameId: any(named: 'gameId'),
+    );
+
+    setUp(() {
+      FlutterSecureStorage.setMockInitialValues({'spade_device_id': 'device'});
+      spade = MockSpadeService();
+      when(anySend).thenAnswer((_) async => 204);
+    });
+
+    Future<IvsVideoStore> watched({AuthStore? auth}) async {
+      final player = await createStore(
+        authStore: auth ?? signedIn(),
+        spadeService: spade,
+      );
+      await pumpEventQueue();
+      return player;
+    }
+
+    test('goes with the player, and its answer shows in the stats', () async {
+      store = await watched();
+
+      verify(anySend).called(1);
+      expect(store.minuteWatchedStatus, 204);
+    });
+
+    test('goes on in the mini window', () async {
+      store = await watched();
+      final mini = MiniPlayerStore()
+        ..adopt(
+          player: store,
+          chatTabsStore: MockChatTabsStore(),
+          userLogin: 'streamer',
+          userId: '123',
+          displayName: 'Streamer',
+        );
+      clearInteractions(spade);
+      when(
+        () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+      ).thenAnswer(
+        (_) async => StreamTwitch.fromJson({
+          ...(twitchStreamResponse['data']! as List).first
+              as Map<String, dynamic>,
+          'id': '999',
+        }),
+      );
+      await store.updateStreamInfo(forceUpdate: true);
+      await pumpEventQueue();
+
+      expect(mini.visible, isTrue);
+      verify(
+        () => spade.sendMinuteWatched(
+          channelId: '123',
+          broadcastId: '999',
+          channelLogin: 'streamer',
+          viewerLogin: 'viewer',
+          viewerUserId: '200',
+          playSessionId: any(named: 'playSessionId'),
+          deviceId: 'device',
+          game: any(named: 'game'),
+          gameId: any(named: 'gameId'),
+        ),
+      ).called(1);
+    });
+
+    test('stops while another player has focus, then goes on', () async {
+      store = await watched();
+      clearInteractions(spade);
+
+      store.setFocusSuppressed(true);
+      await store.updateStreamInfo(forceUpdate: true);
+      verifyNever(anySend);
+
+      store.setFocusSuppressed(false);
+      verify(anySend).called(1);
+    });
+
+    test('stops once the player gives up, and is not sent again', () async {
+      store = await watched();
+      store.onFatalError = () {};
+      for (var i = 0; i < 4; i++) {
+        await native.emit({'type': 'error', 'errorType': 'ERROR_NETWORK'});
+        await settle();
+        await settle();
+      }
+      expect(store.status, IvsPlaybackStatus.failed);
+      clearInteractions(spade);
+
+      store
+        ..setFocusSuppressed(true)
+        ..setFocusSuppressed(false);
+
+      verifyNever(anySend);
+    });
+
+    test('goes on while the viewer goes back in the live stream', () async {
+      store = await watched();
+      clearInteractions(spade);
+
+      store
+        ..setFocusSuppressed(true, stillWatching: true)
+        ..setFocusSuppressed(false);
+
+      verifyNever(anySend);
+    });
+
+    test('is never sent signed out, nor once the player is closed', () async {
+      store = await watched(auth: anonymousAuthStore());
+      verifyNever(anySend);
+      store.dispose();
+
+      final closed = await watched();
+      clearInteractions(spade);
+      closed
+        ..setFocusSuppressed(true)
+        ..dispose()
+        ..setFocusSuppressed(false);
+      created = null;
+      verifyNever(anySend);
+    });
   });
 
   test('creates the native player then loads the usher url', () async {

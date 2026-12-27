@@ -679,12 +679,12 @@ mixin _$IvsVideoStore on IvsVideoStoreBase, Store {
   }
 
   @override
-  void setMinuteWatchedStatus(int? status) {
+  void _setMinuteWatchedStatus(int? status) {
     final _$actionInfo = _$IvsVideoStoreBaseActionController.startAction(
-      name: 'IvsVideoStoreBase.setMinuteWatchedStatus',
+      name: 'IvsVideoStoreBase._setMinuteWatchedStatus',
     );
     try {
-      return super.setMinuteWatchedStatus(status);
+      return super._setMinuteWatchedStatus(status);
     } finally {
       _$IvsVideoStoreBaseActionController.endAction(_$actionInfo);
     }

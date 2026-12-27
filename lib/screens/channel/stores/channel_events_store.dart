@@ -534,15 +534,10 @@ abstract class ChannelEventsStoreBase with Store {
   @readonly
   WatchStreak? _watchStreak;
 
-  /// When the streak was last asked for, and whether that failed.
   DateTime? _watchStreakAskedAt;
-  var _watchStreakFailed = false;
 
   /// A streak moves at most once per stream: once a minute is plenty.
   static const _watchStreakFreshFor = Duration(minutes: 1);
-
-  /// After a refusal or an error, not asked again for a while.
-  static const _watchStreakBackoff = Duration(minutes: 10);
 
   final Future<bool> Function(String channelId)? _paidPromotionOf;
 
@@ -750,21 +745,18 @@ abstract class ChannelEventsStoreBase with Store {
   }
 
   /// Reads the viewer's watch streak (on connect and when the panel opens),
-  /// at most once a minute, and not for ten minutes after a failure. Never
-  /// throws.
+  /// at most once a minute. Never throws.
   Future<void> refreshWatchStreak() async {
     final service = _watchStreakService;
     if (service == null) return;
     final askedAt = _watchStreakAskedAt;
     if (askedAt != null &&
-        clock.now().difference(askedAt) <
-            (_watchStreakFailed ? _watchStreakBackoff : _watchStreakFreshFor)) {
+        clock.now().difference(askedAt) < _watchStreakFreshFor) {
       return;
     }
     // Marked before the first await: the panel opening while the channel
     // connects must not ask twice.
     _watchStreakAskedAt = clock.now();
-    _watchStreakFailed = false;
     final token = await _tokenProvider?.call();
     if (token == null || token.isEmpty) {
       _watchStreakAskedAt = null;
@@ -775,7 +767,6 @@ abstract class ChannelEventsStoreBase with Store {
       channelId: channelId,
       authToken: token,
     );
-    _watchStreakFailed = streak == null;
     final change = watchStreakChange(_watchStreak, streak);
     runInAction(() => _watchStreak = streak);
     if (change != null && !_watchStreakChanges.isClosed) {

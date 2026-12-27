@@ -116,6 +116,25 @@ void main() {
     expect(code, contains('onStateChanged:_onContentGate,'));
   });
 
+  test('watch time: counted by the player itself, or here for the others, '
+      'and never for a stream another player covers', () {
+    expect(code, contains('spadeService:context.read<TwitchSpadeService>(),'));
+    expect(
+      code,
+      contains('if(storeisIvsVideoStore)return;_watchTime=WatchTime('),
+    );
+    expect(
+      code,
+      contains(
+        'if(storeisIvsVideoStore)store.setFocusSuppressed(true);if(vod!=null){',
+      ),
+    );
+    expect(
+      code,
+      contains('store.setFocusSuppressed(vod!=null,stillWatching:true);'),
+    );
+  });
+
   test('the player, PiP and the mini player follow the warning', () {
     // A warning built again (chat only, then the video back) does not let
     // a covered stream go while it reads its labels again.

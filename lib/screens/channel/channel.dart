@@ -363,9 +363,7 @@ class _VideoChatState extends State<VideoChat>
 
   late PlayerController _videoStore = _buildPlayerController();
 
-  MinuteWatchedTracker? _minuteWatchedTracker;
-  ReactionDisposer? _disposeMinuteWatchedReaction;
-  var _minuteWatchedEpoch = 0;
+  WatchTime? _watchTime;
 
   LiveRewindStore? _rewind;
 
@@ -856,6 +854,7 @@ class _VideoChatState extends State<VideoChat>
         twitchApi: context.twitchApi,
         authStore: context.authStore,
         settingsStore: context.settingsStore,
+        spadeService: context.read<TwitchSpadeService>(),
         // EventSub needs a logged-in viewer; otherwise polling only.
         listenEvents: context.authStore.isLoggedIn
             ? context.read<TwitchEventSubClient>().listen
@@ -967,7 +966,7 @@ class _VideoChatState extends State<VideoChat>
       (_) => _infoStore.viewerChanged(),
     );
 
-    _startMinuteWatchedTracking();
+    _countWatchTime();
 
     // If the native engine fails to load the stream (offline, geo-block, or a
     // Twitch API change), fall back to the WebView engine for this session so
@@ -988,7 +987,7 @@ class _VideoChatState extends State<VideoChat>
         _liveProgress.attach(_videoStore);
       });
       _watchStreamEnd();
-      _startMinuteWatchedTracking();
+      _countWatchTime();
       if (notice != null) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(
@@ -1094,6 +1093,8 @@ class _VideoChatState extends State<VideoChat>
   void _pauseForOtherPlayer() {
     final rewind = _rewind?..covered = true;
     final vod = rewind?.mode == RewindMode.rewound ? rewind?.vod : null;
+    final store = _videoStore;
+    if (store is IvsVideoStore) store.setFocusSuppressed(true);
     if (vod != null) {
       _playingBeforeFocusLoss = !vod.paused;
       vod
@@ -1101,8 +1102,6 @@ class _VideoChatState extends State<VideoChat>
         ..pause();
       return;
     }
-    final store = _videoStore;
-    if (store is IvsVideoStore) store.setFocusSuppressed(true);
     _playingBeforeFocusLoss =
         !store.paused || rewind?.mode == RewindMode.returning;
     if (!store.paused) store.handlePausePlay();
@@ -1116,6 +1115,10 @@ class _VideoChatState extends State<VideoChat>
       if (!mounted) return;
       _rewind?.covered = false;
       final vod = _rewoundVod;
+      final store = _videoStore;
+      if (store is IvsVideoStore) {
+        store.setFocusSuppressed(vod != null, stillWatching: true);
+      }
       if (vod != null) {
         vod.setFocused(true);
         if (_playingBeforeFocusLoss && vod.paused) vod.play();
@@ -1123,8 +1126,6 @@ class _VideoChatState extends State<VideoChat>
         _reassertScreenState();
         return;
       }
-      final store = _videoStore;
-      if (store is IvsVideoStore) store.setFocusSuppressed(false);
       if (_playingBeforeFocusLoss && store.paused) store.handlePausePlay();
       _playingBeforeFocusLoss = false;
       _reassertScreenState();
@@ -1154,44 +1155,17 @@ class _VideoChatState extends State<VideoChat>
     });
   }
 
-  void _startMinuteWatchedTracking() {
-    final epoch = ++_minuteWatchedEpoch;
-    _disposeMinuteWatchedReaction?.call();
-    _disposeMinuteWatchedReaction = null;
-    _minuteWatchedTracker?.dispose();
-    _minuteWatchedTracker = null;
+  void _countWatchTime() {
+    _watchTime?.dispose();
+    _watchTime = null;
     final store = _videoStore;
-    final auth = context.authStore;
-    final spade = context.read<TwitchSpadeService>();
-    unawaited(
-      TwitchSpadeService.deviceId().then((deviceId) {
-        if (!mounted || epoch != _minuteWatchedEpoch) return;
-        _disposeMinuteWatchedReaction = reaction<String?>(
-          (_) => auth.isLoggedIn ? store.streamInfo?.id : null,
-          (broadcastId) {
-            _minuteWatchedTracker?.dispose();
-            _minuteWatchedTracker = null;
-            if (broadcastId == null) return;
-            _minuteWatchedTracker = MinuteWatchedTracker(
-              spadeService: spade,
-              deviceId: deviceId,
-              channelId: widget.userId,
-              channelLogin: widget.userLogin,
-              viewerLogin: () => auth.user.details?.login ?? '',
-              viewerUserId: () => auth.user.details?.id ?? '',
-              broadcastId: () => store.streamInfo?.id ?? '',
-              gameName: () => store.streamInfo?.gameName ?? '',
-              gameId: () => store.streamInfo?.gameId ?? '',
-              onResult: (status) {
-                if (store is IvsVideoStore) {
-                  store.setMinuteWatchedStatus(status);
-                }
-              },
-            )..start();
-          },
-          fireImmediately: true,
-        );
-      }),
+    if (store is IvsVideoStore) return;
+    _watchTime = WatchTime(
+      spadeService: context.read<TwitchSpadeService>(),
+      authStore: context.authStore,
+      channelId: widget.userId,
+      channelLogin: widget.userLogin,
+      stream: () => store.streamInfo,
     );
   }
 
@@ -2531,8 +2505,7 @@ class _VideoChatState extends State<VideoChat>
     unawaited(_privateCallouts?.cancel());
     unawaited(_predictionWins?.cancel());
     _eventsStore.dispose();
-    _disposeMinuteWatchedReaction?.call();
-    _minuteWatchedTracker?.dispose();
+    _watchTime?.dispose();
     _viewerReaction?.call();
     _followPrompts.dispose();
     _freePreview?.dispose();

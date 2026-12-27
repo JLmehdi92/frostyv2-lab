@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:mobx/mobx.dart';
 import 'package:onset/apis/base_api_client.dart';
 import 'package:onset/apis/twitch_api.dart';
+import 'package:onset/apis/twitch_spade_service.dart';
 import 'package:onset/apis/twitch_stream_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/channel.dart';
@@ -31,6 +32,7 @@ import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/audio_focus.dart';
 import 'package:onset/services/background_audio.dart';
+import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/network_metering.dart';
 import 'package:onset/services/playback_preloader.dart';
 import 'package:onset/services/playback_token_cache.dart';
@@ -347,6 +349,7 @@ abstract class IvsVideoStoreBase
     required this.twitchApi,
     required this.authStore,
     required this.settingsStore,
+    TwitchSpadeService? spadeService,
     TwitchStreamService? streamService,
     @visibleForTesting IvsRecoveryPolicy? recoveryPolicy,
     EventSubHandle Function(EventSubTopic topic)? listenEvents,
@@ -413,6 +416,18 @@ abstract class IvsVideoStoreBase
           }),
     );
     unawaited(updateStreamInfo());
+    if (spadeService != null) {
+      _watchTime = WatchTime(
+        spadeService: spadeService,
+        authStore: authStore,
+        channelId: userId,
+        channelLogin: userLogin,
+        stream: () => _unwatched.value || _status == IvsPlaybackStatus.failed
+            ? null
+            : _streamInfo,
+        onResult: _setMinuteWatchedStatus,
+      );
+    }
     _scheduleOverlayHide();
 
     // Offline: look for the channel coming back now and then.
@@ -713,6 +728,10 @@ abstract class IvsVideoStoreBase
 
   final _suppressed = Observable(false);
 
+  final _unwatched = Observable(false);
+
+  WatchTime? _watchTime;
+
   /// Where the mature-content warning stands (observable without codegen:
   /// the auto-PiP autorun follows it).
   final _contentGate = Observable(ContentGate.clear);
@@ -752,8 +771,11 @@ abstract class IvsVideoStoreBase
   /// Keeps this stream silent while another player has focus: automatic
   /// playback after a load or a reconnect is paused again.
   @override
-  void setFocusSuppressed(bool suppressed) =>
-      runInAction(() => _suppressed.value = suppressed);
+  void setFocusSuppressed(bool suppressed, {bool stillWatching = false}) =>
+      runInAction(() {
+        _suppressed.value = suppressed;
+        _unwatched.value = suppressed && !stillWatching;
+      });
 
   @override
   String? get streamId => _streamInfo?.id;
@@ -1423,7 +1445,7 @@ abstract class IvsVideoStoreBase
   }
 
   @action
-  void setMinuteWatchedStatus(int? status) => _minuteWatchedStatus = status;
+  void _setMinuteWatchedStatus(int? status) => _minuteWatchedStatus = status;
 
   /// Shows or hides the video stats panel and turns native stats on/off.
   @action
@@ -1856,6 +1878,7 @@ abstract class IvsVideoStoreBase
   @action
   void dispose() {
     _disposed = true;
+    _watchTime?.dispose();
     _rateWatchdog?.cancel();
     streamPushState.dispose();
     _recoveryEpoch++;
