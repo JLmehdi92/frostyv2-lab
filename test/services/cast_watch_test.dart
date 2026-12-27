@@ -96,7 +96,7 @@ void main() {
       return 204;
     });
     when(
-      () => api.getStream(userLogin: any(named: 'userLogin')),
+      () => api.getStream(userLogin: any(named: 'userLogin'), quiet: true),
     ).thenAnswer((_) async => _live('100'));
   });
 
@@ -172,13 +172,13 @@ void main() {
     watch((async) {
       castNow(async, _live('100'));
       when(
-        () => api.getStream(userLogin: any(named: 'userLogin')),
+        () => api.getStream(userLogin: any(named: 'userLogin'), quiet: true),
       ).thenAnswer((_) async => _live('100', id: 'b2'));
       async.elapse(CastWatch.refreshInterval + const Duration(minutes: 1));
       expect(sent.last, ('100', 'b2'));
 
       when(
-        () => api.getStream(userLogin: any(named: 'userLogin')),
+        () => api.getStream(userLogin: any(named: 'userLogin'), quiet: true),
       ).thenThrow(const NetworkException('cut'));
       async.elapse(CastWatch.refreshInterval);
       sent.clear();
@@ -186,7 +186,7 @@ void main() {
       expect(sent, [('100', 'b2')]);
 
       when(
-        () => api.getStream(userLogin: any(named: 'userLogin')),
+        () => api.getStream(userLogin: any(named: 'userLogin'), quiet: true),
       ).thenThrow(const NotFoundException('offline'));
       async.elapse(CastWatch.refreshInterval);
       sent.clear();
@@ -224,7 +224,58 @@ void main() {
     },
   );
 
-  test('a player already in the notification keeps it', () {
+  test('pausing the TV from the notification stops the count until it '
+      'plays', () {
+    watch((async) {
+      castNow(async, _live('100'));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      async.flushMicrotasks();
+      expect((audioCalls.last.arguments as Map)['keepAwake'], isTrue);
+
+      void press(String action) {
+        unawaited(
+          binding.defaultBinaryMessenger.handlePlatformMessage(
+            audio.name,
+            audio.codec.encodeMethodCall(
+              MethodCall('command', {'action': action}),
+            ),
+            (_) {},
+          ),
+        );
+        async.flushMicrotasks();
+      }
+
+      press('pause');
+      expect(bridge.commands, ['pause']);
+      expect((audioCalls.last.arguments as Map)['playing'], isFalse);
+      sent.clear();
+      async.elapse(const Duration(minutes: 3));
+      expect(sent, isEmpty);
+
+      press('play');
+      expect(bridge.commands, ['pause', 'play']);
+      expect((audioCalls.last.arguments as Map)['playing'], isTrue);
+      async.elapse(const Duration(minutes: 2));
+      expect(sent, isNotEmpty);
+      expect(bridge.disconnects, 0);
+    });
+  });
+
+  test('casting another live drops the notification of the first', () {
+    watch((async) {
+      castNow(async, _live('100'));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      async.flushMicrotasks();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      castNow(async, _live('101'));
+      expect(audioCalls.last.method, 'hide');
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      async.flushMicrotasks();
+      expect((audioCalls.last.arguments as Map)['title'], 'Name101');
+    });
+  });
+
+  test('a player already playing in the notification keeps it', () {
     watch((async) {
       castNow(async, _live('100'));
       unawaited(

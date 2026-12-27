@@ -208,7 +208,7 @@ terms provide.
 |---|---|
 | Internet, network state | Connect to Twitch and the services above; know whether you are on mobile data (for options such as autoplay on Wi-Fi only). |
 | Notifications | Go-live notices, chat mentions, schedule reminders, and the media notification. Android 13+ asks you first. |
-| Foreground service (media playback) | Keep audio playing in the background. |
+| Foreground service (media playback) | Keep audio playing in the background, and count a live you cast to your TV. |
 | Run at startup | Restore your schedule reminders after a restart. |
 | Install unknown apps | Install an ONSET update you chose to download. Android asks you to allow it the first time. |
 

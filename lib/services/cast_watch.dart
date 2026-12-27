@@ -50,19 +50,17 @@ class CastWatch {
     _watchTime?.dispose();
     _watchTime = null;
     _refreshTimer?.cancel();
+    unawaited(_backgroundAudio.hide(this));
     final stream = media?.stream;
     runInAction(() => _stream.value = stream);
-    if (media == null || stream == null) {
-      unawaited(_backgroundAudio.hide(this));
-      return;
-    }
+    if (media == null || stream == null) return;
     final collect = _collectBonus(stream);
     _watchTime = WatchTime(
       spadeService: _spadeService,
       authStore: _authStore,
       channelId: stream.userId,
       channelLogin: stream.userLogin,
-      stream: () => _stream.value,
+      stream: () => _cast.paused ? null : _stream.value,
       onResult: (_) => unawaited(collect()),
     );
     _refreshTimer = Timer.periodic(
@@ -73,7 +71,7 @@ class CastWatch {
 
   Future<void> _refresh(CastMedia media, String login) async {
     try {
-      final stream = await _twitchApi.getStream(userLogin: login);
+      final stream = await _twitchApi.getStream(userLogin: login, quiet: true);
       if (!identical(media, _cast.casting)) return;
       runInAction(() => _stream.value = stream);
     } on ApiException catch (e) {
@@ -85,7 +83,11 @@ class CastWatch {
 
   void _keepRunning() {
     final stream = _stream.value;
-    if (stream == null || _backgroundAudio.shown) return;
+    if (stream == null || _backgroundAudio.playing) return;
+    _show(stream);
+  }
+
+  void _show(StreamTwitch stream) {
     final device = _cast.status.deviceName;
     unawaited(
       _backgroundAudio.show(
@@ -94,12 +96,20 @@ class CastWatch {
         subtitle: device == null
             ? stream.title
             : L10n.current.castConnectedTo(device: device),
-        playing: true,
-        onCommand: (command) {
-          if (command != MediaCommand.play) unawaited(_cast.stopCasting());
-        },
+        playing: !_cast.paused,
+        keepAwake: true,
+        onCommand: _onCommand,
       ),
     );
+  }
+
+  void _onCommand(MediaCommand command) {
+    if (command == MediaCommand.stop) {
+      unawaited(_cast.stopCasting());
+      return;
+    }
+    _cast.setPaused(command == MediaCommand.pause);
+    if (_stream.value case final stream?) _show(stream);
   }
 
   void dispose() {

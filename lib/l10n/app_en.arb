@@ -2640,6 +2640,16 @@
   "@streamEndedPlayingBroadcast": {
     "description": "Snackbar when the live stream being watched ends and the app opens the past broadcast of that stream."
   },
+  "streamLiveAgain": "{name} is live again.",
+  "@streamLiveAgain": {
+    "description": "Snackbar over the past broadcast the app opened when a stream ended, when that channel streams again. name is the channel's display name. Its button is profileWatchLive.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Shroud"
+      }
+    }
+  },
   "streamFollowingForYears": "{count, plural, one{Following for {count} year} other{Following for {count} years}}",
   "@streamFollowingForYears": {
     "description": "Offline channel card: how long the viewer has followed the channel (« Suivie » agrees with « chaîne »).",
@@ -3796,7 +3806,7 @@
   },
   "profileWatchLive": "Watch live",
   "@profileWatchLive": {
-    "description": "Tablet channel profile: the button that opens the live channel."
+    "description": "Tablet channel profile: the button that opens the live channel. Also the button of the streamLiveAgain snackbar."
   },
   "profileChat": "Chat",
   "@profileChat": {
@@ -10975,7 +10985,7 @@
   },
   "mediaPause": "Pause",
   "@mediaPause": {
-    "description": "The media notification's button that pauses the stream."
+    "description": "The media notification's button that pauses the stream, on the device or on the TV it is cast to."
   },
   "mediaStop": "Stop",
   "@mediaStop": {
@@ -13572,7 +13582,7 @@
   },
   "castConnectedTo": "Casting to {device}",
   "@castConnectedTo": {
-    "description": "Tooltip of the lit Cast button and title of the Cast sheet while a device is connected. {device} is the TV or speaker name.",
+    "description": "Tooltip of the lit Cast button and title of the Cast sheet while a device is connected, and second line of the media notification while a live is cast. {device} is the TV or speaker name.",
     "placeholders": {
       "device": {
         "type": "String",

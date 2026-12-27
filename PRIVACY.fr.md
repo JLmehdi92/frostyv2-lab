@@ -240,7 +240,7 @@ le projet), et peut les traiter hors de l’Union européenne, notamment aux
 |---|---|
 | Internet, état du réseau | Se connecter à Twitch et aux services ci-dessus ; savoir si vous êtes en données mobiles (pour des options comme la lecture automatique en Wi-Fi seulement). |
 | Notifications | Notifications de live, mentions dans le chat, rappels du planning, notification multimédia. Android 13 ou version ultérieure vous le demande d’abord. |
-| Service au premier plan (lecture multimédia) | Continuer la lecture audio en arrière-plan. |
+| Service au premier plan (lecture multimédia) | Continuer la lecture audio en arrière-plan, et compter un live que vous diffusez sur votre téléviseur. |
 | Lancement au démarrage | Rétablir vos rappels du planning après un redémarrage. |
 | Installation d’applications inconnues | Installer une mise à jour d’ONSET que vous avez choisi de télécharger. Android vous demande de l’autoriser la première fois. |
 

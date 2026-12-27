@@ -2069,6 +2069,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The stream ended. Playing its past broadcast.';
 
   @override
+  String streamLiveAgain({required String name}) {
+    return '$name is live again.';
+  }
+
+  @override
   String streamFollowingForYears({required int count}) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

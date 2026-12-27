@@ -90,6 +90,7 @@ import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
+import 'package:onset/stores/cast_store.dart';
 import 'package:onset/stores/update_offer_store.dart';
 import 'package:onset/stores/whisper_store.dart';
 import 'package:onset/theme.dart';
@@ -1181,7 +1182,9 @@ class _VideoChatState extends State<VideoChat>
       authStore: context.authStore,
       channelId: widget.userId,
       channelLogin: widget.userLogin,
-      stream: () => store.streamInfo,
+      stream: () => sharedCastStore.casting?.stream?.userId == widget.userId
+          ? null
+          : store.streamInfo,
       refreshStream: () {
         if (!store.paused) unawaited(store.updateStreamInfo());
       },
@@ -1244,18 +1247,18 @@ class _VideoChatState extends State<VideoChat>
     final route = _route;
     if (!_replayOpened || route == null || !mounted) return;
     _replayOpened = false;
+    _playingBeforeFocusLoss = true;
     ScaffoldMessenger.maybeOf(context)
       ?..clearSnackBars()
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 15),
           persist: false,
-          content: Text(context.l10n.notifGoLiveTitle(name: widget.userName)),
+          content: Text(context.l10n.streamLiveAgain(name: widget.userName)),
           action: SnackBarAction(
             label: context.l10n.profileWatchLive,
             onPressed: () {
               if (!mounted || !route.isActive) return;
-              _playingBeforeFocusLoss = true;
               Navigator.of(context).popUntil((other) => other == route);
             },
           ),

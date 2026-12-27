@@ -97,8 +97,6 @@ final class IvsOffline extends IvsRecoveryAction {
 final class IvsFallback extends IvsRecoveryAction {
   const IvsFallback({this.exhausted = false});
 
-  /// The retries ran out, which a network cut does too; false when the
-  /// device cannot play the stream.
   final bool exhausted;
 
   @override
@@ -109,9 +107,9 @@ final class IvsFallback extends IvsRecoveryAction {
 }
 
 /// Bounded retry policy: each retry waits for the next [backoff] delay, and
-/// once every delay was used inside the rolling [window] the player falls
-/// back to the WebView engine. A stream that keeps flapping therefore always
-/// ends in a fallback instead of looping forever.
+/// once every delay was used inside the rolling [window] the policy gives
+/// up: the player falls back to the WebView engine, or waits when Twitch
+/// cannot be reached.
 class IvsRecoveryPolicy {
   IvsRecoveryPolicy({
     this.backoff = const [

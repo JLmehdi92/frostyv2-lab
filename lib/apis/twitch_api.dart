@@ -756,12 +756,16 @@ class TwitchApi extends BaseApiClient {
   }
 
   /// Returns a [StreamTwitch] object containing the stream info associated with the given [userLogin].
-  Future<StreamTwitch> getStream({required String userLogin}) async {
+  Future<StreamTwitch> getStream({
+    required String userLogin,
+    bool quiet = false,
+  }) async {
     final JsonMap data;
     try {
       data = await get<JsonMap>(
         '/streams',
         queryParameters: {'user_login': userLogin},
+        extra: quiet ? {UnauthorizedInterceptor.quiet: true} : null,
       );
     } on UnauthorizedException {
       final stream = await _streamWithoutLogin(userLogin);

@@ -517,6 +517,26 @@ mixin _$IvsVideoStore on IvsVideoStoreBase, Store {
     });
   }
 
+  late final _$_noNetworkAtom = Atom(
+    name: 'IvsVideoStoreBase._noNetwork',
+    context: context,
+  );
+
+  bool get noNetwork {
+    _$_noNetworkAtom.reportRead();
+    return super._noNetwork;
+  }
+
+  @override
+  bool get _noNetwork => noNetwork;
+
+  @override
+  set _noNetwork(bool value) {
+    _$_noNetworkAtom.reportWrite(value, super._noNetwork, () {
+      super._noNetwork = value;
+    });
+  }
+
   late final _$_mutedAtom = Atom(
     name: 'IvsVideoStoreBase._muted',
     context: context,

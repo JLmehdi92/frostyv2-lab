@@ -34,6 +34,9 @@ abstract class CastStoreBase with Store {
   @readonly
   CastMedia? _casting;
 
+  @readonly
+  bool _paused = false;
+
   CastMedia? _pending;
   VoidCallback? _onLoaded;
 
@@ -90,6 +93,12 @@ abstract class CastStoreBase with Store {
   }
 
   @action
+  void setPaused(bool paused) {
+    _paused = paused;
+    unawaited(paused ? _bridge.pause() : _bridge.play());
+  }
+
+  @action
   void liveEnded(CastMedia media) {
     if (identical(media, _casting)) _casting = null;
   }
@@ -123,6 +132,7 @@ abstract class CastStoreBase with Store {
     runInAction(() {
       _loadFailed = !loaded;
       _casting = loaded ? media : null;
+      _paused = false;
     });
     if (loaded) onLoaded?.call();
     return loaded;

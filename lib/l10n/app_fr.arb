@@ -548,6 +548,7 @@
   "streamOffline": "Hors ligne",
   "streamWatchLatestBroadcast": "Voir la dernière diffusion",
   "streamEndedPlayingBroadcast": "Le live est terminé. Lecture de son ancienne diffusion.",
+  "streamLiveAgain": "{name} est de nouveau en direct.",
   "streamFollowingForYears": "{count, plural, one{Suivie depuis {count}\u00a0an} other{Suivie depuis {count}\u00a0ans}}",
   "streamFollowingForMonths": "{count, plural, one{Suivie depuis {count}\u00a0mois} other{Suivie depuis {count}\u00a0mois}}",
   "streamFollowingForDays": "{count, plural, one{Suivie depuis {count}\u00a0jour} other{Suivie depuis {count}\u00a0jours}}",

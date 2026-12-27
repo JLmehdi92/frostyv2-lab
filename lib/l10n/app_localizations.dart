@@ -3398,6 +3398,12 @@ abstract class AppLocalizations {
   /// **'The stream ended. Playing its past broadcast.'**
   String get streamEndedPlayingBroadcast;
 
+  /// Snackbar over the past broadcast the app opened when a stream ended, when that channel streams again. name is the channel's display name. Its button is profileWatchLive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is live again.'**
+  String streamLiveAgain({required String name});
+
   /// Offline channel card: how long the viewer has followed the channel (« Suivie » agrees with « chaîne »).
   ///
   /// In en, this message translates to:
@@ -4655,7 +4661,7 @@ abstract class AppLocalizations {
   /// **'Panel image'**
   String get profilePanelImage;
 
-  /// Tablet channel profile: the button that opens the live channel.
+  /// Tablet channel profile: the button that opens the live channel. Also the button of the streamLiveAgain snackbar.
   ///
   /// In en, this message translates to:
   /// **'Watch live'**
@@ -11237,7 +11243,7 @@ abstract class AppLocalizations {
   /// **'Play'**
   String get mediaPlay;
 
-  /// The media notification's button that pauses the stream.
+  /// The media notification's button that pauses the stream, on the device or on the TV it is cast to.
   ///
   /// In en, this message translates to:
   /// **'Pause'**
@@ -13978,7 +13984,7 @@ abstract class AppLocalizations {
   /// **'Cast to a device'**
   String get castButton;
 
-  /// Tooltip of the lit Cast button and title of the Cast sheet while a device is connected. {device} is the TV or speaker name.
+  /// Tooltip of the lit Cast button and title of the Cast sheet while a device is connected, and second line of the media notification while a live is cast. {device} is the TV or speaker name.
   ///
   /// In en, this message translates to:
   /// **'Casting to {device}'**

@@ -1827,27 +1827,43 @@ void main() {
       expect(native.callsNamed('pause'), hasLength(1));
     });
 
-    test(
-      'a live opened during the cut holds no sound while it waits',
-      () async {
-        twitch(reachable: false);
-        final s = store = IvsVideoStore(
-          userLogin: 'streamer',
-          userId: '123',
-          twitchApi: twitchApi,
-          authStore: anonymousAuthStore(),
-          settingsStore: settingsStore,
-          streamService: streamService,
-          recoveryPolicy: instantPolicy(),
-          waitDelay: Duration.zero,
-        );
-        created = s;
-        await expectLater(s.ready, throwsA(isA<NetworkException>()));
-        await settleMany(6);
-        expect(s.status, IvsPlaybackStatus.reconnecting);
-        expect(s.paused, isTrue);
-      },
-    );
+    test('a live opened during the cut asks for the sound only once it '
+        'plays', () async {
+      const channel = MethodChannel('test/cut-focus');
+      final asked = <String>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        asked.add(call.method);
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      twitch(reachable: false);
+      final s = store = IvsVideoStore(
+        userLogin: 'streamer',
+        userId: '123',
+        twitchApi: twitchApi,
+        authStore: anonymousAuthStore(),
+        settingsStore: settingsStore,
+        streamService: streamService,
+        recoveryPolicy: instantPolicy(),
+        audioFocus: AudioFocus(channel: channel, supported: true),
+        waitDelay: Duration.zero,
+      );
+      created = s;
+      await expectLater(s.ready, throwsA(isA<NetworkException>()));
+      await settleMany(6);
+      expect(s.status, IvsPlaybackStatus.reconnecting);
+      expect(s.noNetwork, isTrue);
+      expect(s.paused, isFalse);
+      expect(asked, isNot(contains('request')));
+
+      twitch(reachable: true);
+      await settleMany();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      await settle();
+      expect(asked, contains('request'));
+    });
 
     test('the network coming back mid-check does not leave the native '
         'player', () async {
@@ -1865,19 +1881,89 @@ void main() {
       expect(fatal, 0);
     });
 
-    test(
-      'a live covered while it loads plays once it is back in front',
-      () async {
-        store = await createStore();
-        store.setFocusSuppressed(true);
-        if (!store.paused) store.handlePausePlay();
-        store.setFocusSuppressed(false);
-        expect(store.paused, isTrue);
-        store.handlePausePlay();
-        await native.emit({'type': 'state', 'state': 'PLAYING'});
-        expect(store.paused, isFalse);
-      },
-    );
+    test('a live covered while it loads plays once it is back in '
+        'front', () async {
+      store = await createStore();
+      store.setFocusSuppressed(true);
+      if (!store.paused) store.handlePausePlay();
+      store.setFocusSuppressed(false);
+      if (store.paused) store.handlePausePlay();
+      native.playerCalls.clear();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      expect(store.paused, isFalse);
+      expect(native.callsNamed('pause'), isEmpty);
+    });
+
+    test('a pause pressed during the cut is kept', () async {
+      store = await createStore();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      twitch(reachable: false);
+      await native.emit({'type': 'error', 'errorType': 'ERROR_NETWORK'});
+      await settleMany(6);
+      final paused = <bool>[];
+      final stop = reaction((_) => store.paused, paused.add);
+      await native.emit({'type': 'state', 'state': 'IDLE'});
+      stop();
+      expect(paused, isEmpty);
+      expect(store.status, IvsPlaybackStatus.reconnecting);
+      expect(store.noNetwork, isTrue);
+
+      store.handlePausePlay();
+      expect(store.paused, isTrue);
+      twitch(reachable: true);
+      await settleMany();
+      native.playerCalls.clear();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      expect(native.callsNamed('pause'), hasLength(1));
+      expect(store.paused, isTrue);
+      expect(store.noNetwork, isFalse);
+    });
+
+    test('a live the viewer paused stays silent when the streamer comes '
+        'back', () async {
+      store = await createStore(
+        offlinePollInterval: const Duration(milliseconds: 5),
+      );
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      store.handlePausePlay();
+      when(
+        () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+      ).thenThrow(const NotFoundException('offline'));
+      await native.emit({'type': 'state', 'state': 'ENDED'});
+      await settleMany(6);
+      expect(store.status, IvsPlaybackStatus.offline);
+
+      twitch(reachable: true);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(store.status, isNot(IvsPlaybackStatus.offline));
+      native.playerCalls.clear();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      expect(native.callsNamed('pause'), hasLength(1));
+      expect(store.paused, isTrue);
+    });
+
+    test('a live paused by the app under a video, not by the viewer, plays '
+        'when the streamer comes back', () async {
+      store = await createStore(
+        offlinePollInterval: const Duration(milliseconds: 5),
+      );
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      store.setFocusSuppressed(true, stillWatching: true);
+      store.handlePausePlay();
+      when(
+        () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+      ).thenThrow(const NotFoundException('offline'));
+      await native.emit({'type': 'state', 'state': 'ENDED'});
+      await settleMany(6);
+      store.setFocusSuppressed(false);
+
+      twitch(reachable: true);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      native.playerCalls.clear();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      expect(native.callsNamed('pause'), isEmpty);
+      expect(store.paused, isFalse);
+    });
 
     test('playing again by itself ends the wait', () async {
       store = await createStore();

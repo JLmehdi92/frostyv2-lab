@@ -122,6 +122,10 @@ class CastBridge {
 
   Future<void> disconnect() => _ask<Object?>('disconnect');
 
+  Future<void> pause() => _ask<Object?>('pause');
+
+  Future<void> play() => _ask<Object?>('play');
+
   Future<bool> load(CastMedia media) async =>
       await _ask<bool>('load', media.toArguments()) ?? false;
 
