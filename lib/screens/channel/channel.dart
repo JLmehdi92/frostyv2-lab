@@ -979,7 +979,10 @@ class _VideoChatState extends State<VideoChat>
     final auth = context.authStore;
     _viewerReaction = reaction(
       (_) => auth.user.details?.id,
-      (_) => _infoStore.viewerChanged(),
+      (_) {
+        _infoStore.viewerChanged();
+        unawaited(_eventsStore.refreshWatchStreak());
+      },
     );
 
     _countWatchTime();

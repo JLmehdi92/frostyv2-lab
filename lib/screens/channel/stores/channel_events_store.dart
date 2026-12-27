@@ -163,9 +163,9 @@ abstract class ChannelEventsStoreBase with Store {
       channelId: channelId,
       authToken: token,
     );
+    if (resub == null) return;
     runInAction(
-      () => _resubNotification =
-          resub == null || _sharedResubTokens.contains(resub.tokenId)
+      () => _resubNotification = _sharedResubTokens.contains(resub.tokenId)
           ? null
           : resub,
     );
@@ -536,6 +536,8 @@ abstract class ChannelEventsStoreBase with Store {
 
   DateTime? _watchStreakAskedAt;
 
+  String? _watchStreakToken;
+
   /// A streak moves at most once per stream: once a minute is plenty.
   static const _watchStreakFreshFor = Duration(minutes: 1);
 
@@ -653,7 +655,7 @@ abstract class ChannelEventsStoreBase with Store {
   /// logged — once one has been read, this can go.
   ///
   /// One request a minute against an endpoint the app already calls on every
-  /// points event.
+  /// points event, and the watch streak every fifth minute.
   void _startPointsPolling() {
     if (channelLogin == null) return;
 
@@ -745,29 +747,33 @@ abstract class ChannelEventsStoreBase with Store {
     if (!kept) _autoClaimedChestIds.remove(claimId);
   }
 
-  /// Reads the viewer's watch streak (on connect and when the panel opens),
-  /// at most once a minute. Never throws.
+  /// Reads the viewer's watch streak (on connect, every five minutes, on
+  /// resume and when the panel opens), at most once a minute. Never throws.
   Future<void> refreshWatchStreak() async {
     final service = _watchStreakService;
     if (service == null) return;
+    final token = await _tokenProvider?.call();
+    if (token != _watchStreakToken) {
+      _watchStreakToken = token;
+      _watchStreakAskedAt = null;
+      runInAction(() {
+        _watchStreak = null;
+        _resubNotification = null;
+      });
+    }
+    if (token == null || token.isEmpty) return;
     final askedAt = _watchStreakAskedAt;
     if (askedAt != null &&
         clock.now().difference(askedAt) < _watchStreakFreshFor) {
       return;
     }
-    // Marked before the first await: the panel opening while the channel
-    // connects must not ask twice.
     _watchStreakAskedAt = clock.now();
-    final token = await _tokenProvider?.call();
-    if (token == null || token.isEmpty) {
-      _watchStreakAskedAt = null;
-      return;
-    }
     unawaited(_refreshResub(token));
     final streak = await service.getWatchStreak(
       channelId: channelId,
       authToken: token,
     );
+    if (token != _watchStreakToken) return;
     final change = watchStreakChange(_watchStreak, streak);
     runInAction(() => _watchStreak = streak ?? _watchStreak);
     if (change != null && !_watchStreakChanges.isClosed) {

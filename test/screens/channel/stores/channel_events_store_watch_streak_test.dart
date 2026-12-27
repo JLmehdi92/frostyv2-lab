@@ -162,6 +162,51 @@ void main() {
     });
   });
 
+  test("another account never sees the last one's streak", () {
+    var token = 'webtok' as String?;
+    var answer = const WatchStreak(value: 9) as WatchStreak?;
+    when(
+      () => streaks.getWatchStreak(
+        channelId: any(named: 'channelId'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) async => answer);
+    fakeAsync((async) {
+      final store = ChannelEventsStore(
+        channelId: '42',
+        channelLogin: 'streamer',
+        client: hermes,
+        pointsService: points,
+        watchStreakService: streaks,
+        tokenProvider: () async => token,
+      );
+      final changes = <WatchStreakChange>[];
+      store.watchStreakChanges.listen(changes.add);
+      unawaited(store.refreshWatchStreak());
+      async.flushMicrotasks();
+      expect(store.watchStreak!.value, 9);
+
+      answer = null;
+      token = 'other';
+      unawaited(store.refreshWatchStreak());
+      async.flushMicrotasks();
+      expect(store.watchStreak, isNull);
+      verifyAsked(2);
+
+      answer = const WatchStreak(value: 4);
+      async.elapse(const Duration(minutes: 1));
+      unawaited(store.refreshWatchStreak());
+      async.flushMicrotasks();
+      expect(store.watchStreak!.value, 4);
+
+      token = null;
+      unawaited(store.refreshWatchStreak());
+      async.flushMicrotasks();
+      expect(store.watchStreak, isNull);
+      expect(changes, isEmpty);
+    });
+  });
+
   test('without the service, nothing is asked', () async {
     final store = ChannelEventsStore(
       channelId: '42',

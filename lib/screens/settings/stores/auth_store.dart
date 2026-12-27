@@ -1457,7 +1457,8 @@ abstract class AuthBase with Store {
         // Token valid again — restore session, unless a login or a logout
         // came meanwhile (it decided the session).
         await _exclusive(() async {
-          if (generation != _loginGeneration ||
+          if (_isLoggedIn ||
+              generation != _loginGeneration ||
               epoch != _authEpoch ||
               _loginsInFlight > 0) {
             return;
