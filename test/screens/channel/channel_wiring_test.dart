@@ -125,6 +125,33 @@ void main() {
     );
     expect(
       code,
+      contains('if(!store.paused)unawaited(store.updateStreamInfo());'),
+    );
+    expect(
+      _code(
+        File(
+          'lib/screens/channel/video/stores/ivs_video_store.dart',
+        ).readAsStringSync(),
+      ),
+      contains('refreshStream:refreshMissingStreamInfo,'),
+    );
+  });
+
+  test('web player: only its page says it is paused, never a Twitch answer '
+      'about the stream', () {
+    final web = _code(
+      File(
+        'lib/screens/channel/video/stores/video_store.dart',
+      ).readAsStringSync(),
+    );
+    final refresh = web.substring(
+      web.indexOf('_updateStreamInfoInternal()async{'),
+      web.indexOf('voidhandleToggleOverlay()'),
+    );
+    expect(refresh, contains('if(eis!ApiException||e.statusCode!=404){'));
+    expect(refresh, isNot(contains('_paused=')));
+    expect(
+      code,
       contains(
         'if(storeisIvsVideoStore)store.setFocusSuppressed(true);if(vod!=null){',
       ),

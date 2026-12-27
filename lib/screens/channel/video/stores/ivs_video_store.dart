@@ -427,6 +427,7 @@ abstract class IvsVideoStoreBase
         stream: () => _unwatched.value || _status == IvsPlaybackStatus.failed
             ? null
             : _streamInfo,
+        refreshStream: refreshMissingStreamInfo,
         onResult: (status) {
           _setMinuteWatchedStatus(status);
           unawaited(bonus?.collect());
@@ -1809,13 +1810,19 @@ abstract class IvsVideoStoreBase
       case ViewerCountPush() || BroadcastSettingsPush():
         streamPushState.noteValuePush();
         runInAction(() => _streamInfo = patchStream(_streamInfo, push));
-      case StreamUpPush():
-        _onLiveChange(LiveChange.online);
-      case StreamDownPush():
+      case StreamUpPush() || StreamDownPush():
+        if (push is StreamUpPush) _onLiveChange(LiveChange.online);
         unawaited(updateStreamInfo(forceUpdate: true));
         streamPushState.scheduleDownRetry(
           () => unawaited(updateStreamInfo(forceUpdate: true)),
         );
+    }
+  }
+
+  @visibleForTesting
+  void refreshMissingStreamInfo() {
+    if (_isPlaying && !_unwatched.value && _streamInfo == null) {
+      unawaited(updateStreamInfo());
     }
   }
 
@@ -1829,6 +1836,7 @@ abstract class IvsVideoStoreBase
     unawaited(updateStreamInfo());
   }
 
+  @override
   @action
   Future<void> updateStreamInfo({bool forceUpdate = false}) async {
     final pending = _streamInfoRequest;
@@ -1867,6 +1875,7 @@ abstract class IvsVideoStoreBase
         if (_streamInfo == null) infoUnavailable = true;
         return;
       }
+      if (_justWentLive && _streamInfo != null) return;
       _streamInfo = null;
       if (!_isPlaying) _paused = true;
       try {

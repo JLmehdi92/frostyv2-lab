@@ -240,4 +240,46 @@ void main() {
       expect(callCount, 4);
     });
   });
+
+  test('asks for the missing stream once a minute, signed in only', () {
+    final auth = _MockAuthStore();
+    var signedIn = true;
+    when(() => auth.isLoggedIn).thenAnswer((_) => signedIn);
+    when(() => auth.user).thenReturn(_MockUserStore());
+    const live = StreamTwitch('9', 's', 'S', '1', 'Game', 'Title', 1, '', '');
+    final stream = Observable<StreamTwitch?>(null);
+    var asked = 0;
+
+    fakeAsync((async) {
+      final watchTime = WatchTime(
+        spadeService: _MockSpadeService(),
+        authStore: auth,
+        channelId: '100',
+        channelLogin: 'streamer',
+        stream: () => stream.value,
+        refreshStream: () => asked++,
+      );
+      async.flushMicrotasks();
+      expect(asked, 0);
+      async.elapse(const Duration(minutes: 2));
+      expect(asked, 2);
+
+      signedIn = false;
+      async.elapse(const Duration(minutes: 2));
+      expect(asked, 2);
+
+      signedIn = true;
+      runInAction(() => stream.value = live);
+      async.elapse(const Duration(minutes: 2));
+      expect(asked, 2);
+
+      runInAction(() => stream.value = null);
+      async.elapse(const Duration(minutes: 1));
+      expect(asked, 3);
+
+      watchTime.dispose();
+      async.elapse(const Duration(minutes: 2));
+      expect(asked, 3);
+    });
+  });
 }

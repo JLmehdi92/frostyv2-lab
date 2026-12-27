@@ -1182,6 +1182,9 @@ class _VideoChatState extends State<VideoChat>
       channelId: widget.userId,
       channelLogin: widget.userLogin,
       stream: () => store.streamInfo,
+      refreshStream: () {
+        if (!store.paused) unawaited(store.updateStreamInfo());
+      },
     );
   }
 

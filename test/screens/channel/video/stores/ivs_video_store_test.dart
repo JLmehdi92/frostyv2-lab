@@ -14,6 +14,7 @@ import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/playback_access_token.dart';
 import 'package:onset/models/quality_ladder.dart';
 import 'package:onset/models/stream.dart';
+import 'package:onset/models/stream_push.dart';
 import 'package:onset/models/user.dart';
 import 'package:onset/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:onset/screens/channel/video/buffer_fallback.dart';
@@ -191,6 +192,17 @@ void main() {
       when(anySend).thenAnswer((_) async => 204);
     });
 
+    void answerStream(String id) =>
+        when(
+          () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+        ).thenAnswer(
+          (_) async => StreamTwitch.fromJson({
+            ...(twitchStreamResponse['data']! as List).first
+                as Map<String, dynamic>,
+            'id': id,
+          }),
+        );
+
     Future<IvsVideoStore> watched({AuthStore? auth}) async {
       final player = await createStore(
         authStore: auth ?? signedIn(),
@@ -219,6 +231,67 @@ void main() {
 
       verify(bonus.collect).called(1);
     });
+
+    test('starts by itself when the stream info came late', () async {
+      when(
+        () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+      ).thenThrow(const ApiException('server error', 500));
+      store = await watched();
+      verifyNever(anySend);
+
+      answerStream('1');
+      store.refreshMissingStreamInfo();
+      await pumpEventQueue();
+      verifyNever(anySend);
+
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      store.refreshMissingStreamInfo();
+      await pumpEventQueue();
+      expect(store.streamInfo?.id, '1');
+      verify(anySend).called(1);
+    });
+
+    test('follows a new broadcast when the page stayed open', () async {
+      store = await watched();
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+
+      answerStream('2');
+      store.applyStreamPush(const StreamUpPush());
+      await pumpEventQueue();
+
+      expect(store.streamInfo?.id, '2');
+      final sent = verify(
+        () => spade.sendMinuteWatched(
+          channelId: '123',
+          broadcastId: captureAny(named: 'broadcastId'),
+          channelLogin: 'streamer',
+          viewerLogin: 'viewer',
+          viewerUserId: '200',
+          playSessionId: any(named: 'playSessionId'),
+          deviceId: any(named: 'deviceId'),
+          game: any(named: 'game'),
+          gameId: any(named: 'gameId'),
+        ),
+      ).captured;
+      expect(sent.last, '2');
+    });
+
+    test(
+      'a late Twitch answer does not end a live that just came back',
+      () async {
+        store = await watched();
+        final before = store.streamInfo;
+        when(
+          () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+        ).thenThrow(const ApiException('streamer is offline', 404));
+
+        store.applyStreamPush(const StreamUpPush());
+        await pumpEventQueue();
+
+        expect(store.streamInfo, same(before));
+        expect(store.offlineChannelInfo, isNull);
+      },
+    );
 
     test('goes on in the mini window', () async {
       store = await watched();

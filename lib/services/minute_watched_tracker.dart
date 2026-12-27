@@ -13,6 +13,7 @@ class WatchTime {
     required String channelId,
     required String channelLogin,
     required StreamTwitch? Function() stream,
+    VoidCallback? refreshStream,
     void Function(int? status)? onResult,
   }) {
     unawaited(
@@ -22,6 +23,12 @@ class WatchTime {
           (_) => authStore.isLoggedIn ? stream()?.id : null,
           (broadcastId) {
             _tracker?.dispose();
+            _missingTimer?.cancel();
+            if (broadcastId == null && refreshStream != null) {
+              _missingTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+                if (authStore.isLoggedIn) refreshStream();
+              });
+            }
             _tracker = broadcastId == null
                 ? null
                 : (MinuteWatchedTracker(
@@ -45,11 +52,13 @@ class WatchTime {
 
   ReactionDisposer? _disposeReaction;
   MinuteWatchedTracker? _tracker;
+  Timer? _missingTimer;
   var _disposed = false;
 
   void dispose() {
     _disposed = true;
     _disposeReaction?.call();
+    _missingTimer?.cancel();
     _tracker?.dispose();
   }
 }
