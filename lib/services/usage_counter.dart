@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:onset/apis/twitch_api.dart';
+import 'package:onset/constants.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,8 @@ class UsageCounter {
        _enabled = enabled,
        _now = now ?? DateTime.now,
        _info = info ?? PackageInfo.fromPlatform;
+
+  static bool countsBuildsOf(String repo) => onsetRepoUrl.endsWith('/$repo');
 
   static const _lastDayKey = 'usage_last_day';
   static const _retryAfter = Duration(hours: 1);

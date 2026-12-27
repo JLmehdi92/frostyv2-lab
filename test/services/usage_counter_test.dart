@@ -65,6 +65,14 @@ void main() {
     ),
   );
 
+  test('only the public releases count, never the lab, a fork or a local '
+      'build', () {
+    expect(UsageCounter.countsBuildsOf('ONSET-TWITCH/ONSET'), isTrue);
+    expect(UsageCounter.countsBuildsOf('JLmehdi92/frostyv2-lab'), isFalse);
+    expect(UsageCounter.countsBuildsOf('someone/ONSET'), isFalse);
+    expect(UsageCounter.countsBuildsOf(''), isFalse);
+  });
+
   test('counts once a day, however often the app comes back', () async {
     final usage = counter();
     await usage.count();

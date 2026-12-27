@@ -527,7 +527,9 @@ void main() async {
     ),
   );
 
-  if (kReleaseMode && tokenProxyUrl.isNotEmpty) {
+  if (kReleaseMode &&
+      tokenProxyUrl.isNotEmpty &&
+      UsageCounter.countsBuildsOf(updateRepo)) {
     final usage = UsageCounter(
       api: twitchApiService,
       enabled: () => settingsStore.countDevice,

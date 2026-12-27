@@ -322,6 +322,8 @@ version, without knowing any of them. Once a day at most, a published build
 asks `POST /usage` with its system, its version and how many days ago the
 device was last counted. The Worker adds one to that day's totals and forgets
 the request: no identifier is received, and no IP address is stored or logged.
+Only the releases of ONSET's public repository count (`onsetRepoUrl` in
+`lib/constants.dart`): a test build or a fork sends nothing.
 "How many days ago" is what makes the 7 and 30 day numbers exact: a device
 last counted 10 days ago is new in the last 7 days, not in the last 30.
 
