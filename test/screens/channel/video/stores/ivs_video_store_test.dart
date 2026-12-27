@@ -28,6 +28,7 @@ import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/settings/stores/user_store.dart';
 import 'package:onset/services/audio_focus.dart';
 import 'package:onset/services/background_audio.dart';
+import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/stores/mini_player_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,6 +41,8 @@ class MockTwitchApi extends Mock implements TwitchApi {}
 class MockAuthStore extends Mock implements AuthStore {}
 
 class MockUserStore extends Mock implements UserStore {}
+
+class MockBonusCollector extends Mock implements BonusCollector {}
 
 class MockSpadeService extends Mock implements TwitchSpadeService {}
 
@@ -83,6 +86,7 @@ void main() {
     bool syncsChatDelay = true,
     AuthStore? authStore,
     TwitchSpadeService? spadeService,
+    BonusCollector? bonus,
   }) async {
     final s = IvsVideoStore(
       userLogin: 'streamer',
@@ -91,6 +95,7 @@ void main() {
       authStore: authStore ?? anonymousAuthStore(),
       settingsStore: settingsStore,
       spadeService: spadeService,
+      bonus: bonus,
       streamService: streamService,
       recoveryPolicy: policy ?? instantPolicy(),
       listenEvents: listenEvents,
@@ -200,6 +205,19 @@ void main() {
 
       verify(anySend).called(1);
       expect(store.minuteWatchedStatus, 204);
+    });
+
+    test('looks for the bonus chest each time', () async {
+      final bonus = MockBonusCollector();
+      when(bonus.collect).thenAnswer((_) async {});
+      store = await createStore(
+        authStore: signedIn(),
+        spadeService: spade,
+        bonus: bonus,
+      );
+      await pumpEventQueue();
+
+      verify(bonus.collect).called(1);
     });
 
     test('goes on in the mini window', () async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:onset/apis/twitch_points_service.dart';
 import 'package:onset/apis/twitch_spade_service.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/stream.dart';
@@ -11,6 +12,7 @@ import 'package:onset/screens/channel/video/overlay_common.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/multistream/multistream_layout.dart';
 import 'package:onset/screens/multistream/stores/multistream_store.dart';
+import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
@@ -25,6 +27,7 @@ Future<void> openMultistream(BuildContext context, StreamTwitch first) {
   final authStore = context.authStore;
   final settingsStore = context.settingsStore;
   final spadeService = context.read<TwitchSpadeService>();
+  final pointsService = context.read<TwitchPointsService>();
   context.miniPlayerStore.close();
   if (settingsStore.keepScreenAwake) unawaited(WakelockPlus.enable());
   return Navigator.of(context).push(
@@ -38,6 +41,13 @@ Future<void> openMultistream(BuildContext context, StreamTwitch first) {
             authStore: authStore,
             settingsStore: settingsStore,
             spadeService: spadeService,
+            bonus: BonusCollector(
+              pointsService: pointsService,
+              channelId: stream.userId,
+              channelLogin: stream.userLogin,
+              token: () => authStore.twitchWebToken,
+              enabled: () => settingsStore.autoClaimChannelPoints,
+            ),
             syncsChatDelay: false,
           ),
         )..add(first),

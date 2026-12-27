@@ -86,6 +86,7 @@ import 'package:onset/screens/vod/stores/ivs_vod_store.dart';
 import 'package:onset/screens/vod/stores/vod_chat_replay_store.dart';
 import 'package:onset/screens/vod/vod_player_controller.dart';
 import 'package:onset/screens/vod/vod_screen.dart';
+import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
@@ -848,15 +849,30 @@ class _VideoChatState extends State<VideoChat>
       _resolveAdoption();
       final adopted = _adoptedPlayer;
       if (adopted != null) return adopted;
+      final auth = context.authStore;
+      final settings = context.settingsStore;
+      final mini = context.miniPlayerStore;
+      final channelId = widget.userId;
       return IvsVideoStore(
         userLogin: widget.userLogin,
-        userId: widget.userId,
+        userId: channelId,
         twitchApi: context.twitchApi,
-        authStore: context.authStore,
-        settingsStore: context.settingsStore,
+        authStore: auth,
+        settingsStore: settings,
         spadeService: context.read<TwitchSpadeService>(),
+        bonus: BonusCollector(
+          pointsService: context.read<TwitchPointsService>(),
+          channelId: channelId,
+          channelLogin: widget.userLogin,
+          token: () => auth.twitchWebToken,
+          enabled: () =>
+              settings.autoClaimChannelPoints &&
+              (mini.userId == channelId ||
+                  WidgetsBinding.instance.lifecycleState ==
+                      AppLifecycleState.paused),
+        ),
         // EventSub needs a logged-in viewer; otherwise polling only.
-        listenEvents: context.authStore.isLoggedIn
+        listenEvents: auth.isLoggedIn
             ? context.read<TwitchEventSubClient>().listen
             : null,
       );

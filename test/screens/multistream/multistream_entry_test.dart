@@ -82,5 +82,9 @@ void main() {
       contains('finalspadeService=context.read<TwitchSpadeService>();'),
     );
     expect(source, contains('spadeService:spadeService,'));
+    expect(
+      source,
+      contains('enabled:()=>settingsStore.autoClaimChannelPoints,'),
+    );
   });
 }

@@ -135,6 +135,18 @@ void main() {
     );
   });
 
+  test('the automatic bonus goes on in the mini player and in the background, '
+      'where the channel page no longer collects it', () {
+    expect(
+      code,
+      contains(
+        'enabled:()=>settings.autoClaimChannelPoints&&'
+        '(mini.userId==channelId||'
+        'WidgetsBinding.instance.lifecycleState==AppLifecycleState.paused),',
+      ),
+    );
+  });
+
   test('the player, PiP and the mini player follow the warning', () {
     // A warning built again (chat only, then the video back) does not let
     // a covered stream go while it reads its labels again.

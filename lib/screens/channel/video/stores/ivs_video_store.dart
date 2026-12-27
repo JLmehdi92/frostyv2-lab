@@ -32,6 +32,7 @@ import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/audio_focus.dart';
 import 'package:onset/services/background_audio.dart';
+import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/network_metering.dart';
 import 'package:onset/services/playback_preloader.dart';
@@ -350,6 +351,7 @@ abstract class IvsVideoStoreBase
     required this.authStore,
     required this.settingsStore,
     TwitchSpadeService? spadeService,
+    BonusCollector? bonus,
     TwitchStreamService? streamService,
     @visibleForTesting IvsRecoveryPolicy? recoveryPolicy,
     EventSubHandle Function(EventSubTopic topic)? listenEvents,
@@ -425,7 +427,10 @@ abstract class IvsVideoStoreBase
         stream: () => _unwatched.value || _status == IvsPlaybackStatus.failed
             ? null
             : _streamInfo,
-        onResult: _setMinuteWatchedStatus,
+        onResult: (status) {
+          _setMinuteWatchedStatus(status);
+          unawaited(bonus?.collect());
+        },
       );
     }
     _scheduleOverlayHide();
