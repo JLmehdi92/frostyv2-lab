@@ -356,6 +356,7 @@ abstract class IvsVideoStoreBase
     @visibleForTesting IvsRecoveryPolicy? recoveryPolicy,
     EventSubHandle Function(EventSubTopic topic)? listenEvents,
     @visibleForTesting this.liveStartDelay = const Duration(seconds: 3),
+    @visibleForTesting this.waitDelay = const Duration(seconds: 10),
     @visibleForTesting this.offlinePollInterval = const Duration(seconds: 60),
     @visibleForTesting this.autoLatencyWatchdog = const Duration(seconds: 1),
     @visibleForTesting this.backgroundPauseDelay = const Duration(seconds: 1),
@@ -544,6 +545,10 @@ abstract class IvsVideoStoreBase
   /// Helix) keeps the native player: anything else, maybe a Twitch change,
   /// leaves it to the WebView.
   Future<void> _settleFailedStart(Object error) async {
+    if (_isCut(error)) {
+      unawaited(_waitOrFail());
+      return;
+    }
     var offline = false;
     if (!_disposed && !isRetryableTokenError(error)) {
       try {
@@ -572,6 +577,8 @@ abstract class IvsVideoStoreBase
   /// How long after the live event the playlist is expected to be ready
   /// (and how often it is looked for again within [_trustLivePush]).
   final Duration liveStartDelay;
+
+  final Duration waitDelay;
 
   /// How often an offline player checks whether its channel is back (the
   /// only way without the EventSub push: logged out).
@@ -968,6 +975,10 @@ abstract class IvsVideoStoreBase
             _channel?.invokeMethod('pause');
           }
           _paused = false;
+          _unavailableSince = null;
+          if (_status == IvsPlaybackStatus.reconnecting) {
+            unawaited(updateStreamInfo(forceUpdate: true));
+          }
           _status = IvsPlaybackStatus.playing;
           if (_startupMs == null) {
             _startupStopwatch.stop();
@@ -977,6 +988,9 @@ abstract class IvsVideoStoreBase
         if (state == 'IDLE' || state == 'ENDED') {
           _paused = true;
           _pausedAt ??= _now();
+        }
+        if (state == 'ENDED' && !_recovering) {
+          _applyRecovery(const IvsRecoveryAction.offline());
         }
         if (Platform.isAndroid && !_focusSuppressed) {
           pip.setIsPlaying(!_paused);
@@ -1280,11 +1294,51 @@ abstract class IvsVideoStoreBase
       case IvsOffline():
         _recovering = true;
         unawaited(_confirmOffline(_recoveryEpoch));
-      case IvsFallback():
+      case IvsFallback(:final exhausted):
         _recovering = false;
-        _lastErrorRefused ? unawaited(_failExplained()) : _fail();
+        if (_lastErrorRefused) {
+          unawaited(_failExplained());
+        } else if (exhausted) {
+          unawaited(_waitOrFail());
+        } else {
+          _fail();
+        }
     }
   }
+
+  static bool _isCut(Object error) =>
+      error is NetworkException || error is TimeoutException;
+
+  Future<void> _waitOrFail() async {
+    if (_disposed) return;
+    final epoch = _recoveryEpoch;
+    _recovering = true;
+    runInAction(() => _status = IvsPlaybackStatus.reconnecting);
+    var cut = false;
+    try {
+      await twitchApi.getStream(userLogin: userLogin);
+    } catch (e) {
+      cut = _isCut(e);
+    }
+    if (epoch != _recoveryEpoch) return;
+    if (!cut && onFatalError != null) {
+      _fail();
+      return;
+    }
+    _reloadIn(cut ? waitDelay : waitDelay * 3);
+  }
+
+  void _reloadIn(Duration delay) {
+    _recovering = true;
+    runInAction(() => _status = IvsPlaybackStatus.reconnecting);
+    final epoch = _recoveryEpoch;
+    _retryTimer?.cancel();
+    _retryTimer = Timer(delay, () => unawaited(_reload(epoch)));
+  }
+
+  DateTime? _unavailableSince;
+
+  static const _staleLiveAnswer = Duration(minutes: 5);
 
   /// Gives up on a stream Twitch refuses, saying why: the reason the token
   /// carried, else the one usher gives for the playlist.
@@ -1378,15 +1432,19 @@ abstract class IvsVideoStoreBase
     if (info == null && _justWentLive) {
       // Helix lags a fresh push and the playlist may not be up yet: look
       // again shortly, outside the retry budget, until the window ends.
-      _recovering = true;
-      runInAction(() => _status = IvsPlaybackStatus.reconnecting);
-      _retryTimer?.cancel();
-      _retryTimer = Timer(liveStartDelay, () => unawaited(_reload(epoch)));
+      _reloadIn(liveStartDelay);
       return;
     }
     if (info != null) {
       runInAction(() => _streamInfo = info);
-      _applyRecovery(_recovery.onError(IvsErrorKind.recoverable));
+      final since = _unavailableSince ??= _now();
+      final action = _recovery.onError(IvsErrorKind.recoverable);
+      if (action is IvsFallback &&
+          _now().difference(since) < _staleLiveAnswer) {
+        _reloadIn(waitDelay);
+      } else {
+        _applyRecovery(action);
+      }
       return;
     }
     runInAction(() {
@@ -1695,6 +1753,7 @@ abstract class IvsVideoStoreBase
     _recoveryEpoch++;
     _recovering = false;
     _lastErrorRefused = false;
+    _unavailableSince = null;
     _recovery.reset();
     _retryAttempt = 0;
     _status = IvsPlaybackStatus.loading;

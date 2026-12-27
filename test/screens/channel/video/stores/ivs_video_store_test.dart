@@ -101,6 +101,7 @@ void main() {
       recoveryPolicy: policy ?? instantPolicy(),
       listenEvents: listenEvents,
       liveStartDelay: Duration.zero,
+      waitDelay: Duration.zero,
       offlinePollInterval: offlinePollInterval,
       backgroundAudio: backgroundAudio,
       audioFocus: audioFocus,
@@ -1606,6 +1607,158 @@ void main() {
     });
   });
 
+  group('a long cut', () {
+    void twitch({required bool reachable}) {
+      const cut = NetworkException('no network');
+      final live = StreamTwitch.fromJson(
+        (twitchStreamResponse['data']! as List).first as Map<String, dynamic>,
+      );
+      when(
+        () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+      ).thenAnswer((_) async => reachable ? live : throw cut);
+      when(
+        () => streamService.getUsherUrl(
+          userLogin: any(named: 'userLogin'),
+          forceFreshToken: any(named: 'forceFreshToken'),
+        ),
+      ).thenAnswer((_) async => reachable ? _usherUrl : throw cut);
+    }
+
+    Future<void> settleMany([int times = 40]) async {
+      for (var i = 0; i < times; i++) {
+        await settle();
+      }
+    }
+
+    test('never gives up while Twitch cannot be reached, then plays '
+        'again', () async {
+      var fatal = 0;
+      store = await createStore();
+      store.onFatalError = () => fatal++;
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+
+      twitch(reachable: false);
+      await native.emit({'type': 'error', 'errorType': 'ERROR_NETWORK'});
+      await settleMany();
+      expect(store.status, IvsPlaybackStatus.reconnecting);
+      expect(fatal, 0);
+      expect(native.callsNamed('load'), isEmpty);
+
+      twitch(reachable: true);
+      await settleMany();
+      expect(native.callsNamed('load'), isNotEmpty);
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      expect(store.status, IvsPlaybackStatus.playing);
+      expect(fatal, 0);
+    });
+
+    test('a live opened during the cut starts once it is over', () async {
+      var fatal = 0;
+      twitch(reachable: false);
+      final s = store = IvsVideoStore(
+        userLogin: 'streamer',
+        userId: '123',
+        twitchApi: twitchApi,
+        authStore: anonymousAuthStore(),
+        settingsStore: settingsStore,
+        streamService: streamService,
+        recoveryPolicy: instantPolicy(),
+        waitDelay: Duration.zero,
+      );
+      created = s;
+      s.onFatalError = () => fatal++;
+      await expectLater(s.ready, throwsA(isA<NetworkException>()));
+      await settleMany();
+      expect(s.status, IvsPlaybackStatus.reconnecting);
+
+      twitch(reachable: true);
+      await settleMany();
+      expect(native.callsNamed('load'), isNotEmpty);
+      expect(fatal, 0);
+    });
+
+    test('a player with no fallback (mini, multistream) keeps trying', () async {
+      store = await createStore();
+      twitch(reachable: true);
+      for (var i = 0; i < 4; i++) {
+        await native.emit({'type': 'error', 'errorType': 'ERROR_NETWORK'});
+        await settle();
+        await settle();
+      }
+      expect(store.status, IvsPlaybackStatus.reconnecting);
+      await settleMany();
+
+      expect(native.callsNamed('load'), hasLength(4));
+    });
+
+    test('closed during the cut, it asks for nothing more', () async {
+      store = await createStore();
+      twitch(reachable: false);
+      await native.emit({'type': 'error', 'errorType': 'ERROR_NETWORK'});
+      await settleMany();
+      store.dispose();
+      created = null;
+      await settle();
+      clearInteractions(streamService);
+      await settleMany();
+
+      verifyNever(
+        () => streamService.getUsherUrl(
+          userLogin: any(named: 'userLogin'),
+          forceFreshToken: any(named: 'forceFreshToken'),
+        ),
+      );
+    });
+
+    test('an ended picture goes offline, or plays again when the streamer '
+        'came back', () async {
+      store = await createStore();
+      twitch(reachable: true);
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      await native.emit({'type': 'state', 'state': 'ENDED'});
+      await settleMany(6);
+      expect(native.callsNamed('load'), isNotEmpty);
+
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      when(
+        () => twitchApi.getStream(userLogin: any(named: 'userLogin')),
+      ).thenThrow(const NotFoundException('offline'));
+      await native.emit({'type': 'state', 'state': 'ENDED'});
+      await settleMany(6);
+      expect(store.status, IvsPlaybackStatus.offline);
+    });
+
+    test('a streamer who drops while Twitch still says live is waited for, '
+        'for a while', () async {
+      var fatal = 0;
+      var now = DateTime(2026, 12, 27, 21);
+      store = await createStore(now: () => now);
+      store.onFatalError = () => fatal++;
+      twitch(reachable: true);
+      for (var i = 0; i < 8; i++) {
+        await native.emit({
+          'type': 'error',
+          'errorType': 'ERROR_NOT_AVAILABLE',
+        });
+        await settleMany(6);
+      }
+      expect(fatal, 0);
+      expect(store.status, IvsPlaybackStatus.reconnecting);
+
+      for (var i = 0; i < 8; i++) {
+        now = now.add(const Duration(minutes: 1));
+        for (var j = 0; j < 4; j++) {
+          await native.emit({
+            'type': 'error',
+            'errorType': 'ERROR_NOT_AVAILABLE',
+          });
+          await settleMany(6);
+        }
+      }
+      expect(fatal, greaterThan(0));
+    });
+  });
+
   group('error recovery', () {
     test(
       'retries recoverable errors on the same texture then falls back',
@@ -1642,6 +1795,7 @@ void main() {
         expect(fatal, 0);
 
         await native.emit({'type': 'error', 'errorType': 'ERROR_NETWORK'});
+        await settle();
         expect(fatal, 1);
         expect(store.status, IvsPlaybackStatus.failed);
       },

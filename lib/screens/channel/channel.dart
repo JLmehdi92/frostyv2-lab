@@ -1207,6 +1207,7 @@ class _VideoChatState extends State<VideoChat>
       _streamEndEpoch++;
       _liveStream = live;
       if (_latestBroadcast != null) setState(() => _latestBroadcast = null);
+      _offerLiveOverReplay();
       return;
     }
     if (!offline) return;
@@ -1230,7 +1231,38 @@ class _VideoChatState extends State<VideoChat>
       ..showSnackBar(
         SnackBar(content: Text(context.l10n.streamEndedPlayingBroadcast)),
       );
-    unawaited(VodScreen.open(context, vodId: vod.id, vod: vod));
+    _replayOpened = true;
+    unawaited(
+      VodScreen.open(
+        context,
+        vodId: vod.id,
+        vod: vod,
+      ).whenComplete(() => _replayOpened = false),
+    );
+  }
+
+  var _replayOpened = false;
+
+  void _offerLiveOverReplay() {
+    final route = _route;
+    if (!_replayOpened || route == null || !mounted) return;
+    _replayOpened = false;
+    ScaffoldMessenger.maybeOf(context)
+      ?..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 15),
+          content: Text(context.l10n.notifGoLiveTitle(name: widget.userName)),
+          action: SnackBarAction(
+            label: context.l10n.profileWatchLive,
+            onPressed: () {
+              if (mounted && route.isActive) {
+                Navigator.of(context).popUntil((other) => other == route);
+              }
+            },
+          ),
+        ),
+      );
   }
 
   bool get _canSwitchToBroadcast =>

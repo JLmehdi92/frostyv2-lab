@@ -323,6 +323,22 @@ void main() {
     expect(code, contains('_chatCycle.dispose();'));
   });
 
+  test('a live that comes back under the replay the app opened is offered, '
+      'never forced', () {
+    expect(
+      code,
+      contains(
+        '_latestBroadcast=null);_offerLiveOverReplay();return;',
+      ),
+    );
+    expect(code, contains('whenComplete(()=>_replayOpened=false)'));
+    expect(
+      code,
+      contains('if(!_replayOpened||route==null||!mounted)return;'),
+    );
+    expect(code, contains('popUntil((other)=>other==route)'));
+  });
+
   test('opening a sheet never rebuilds the whole screen', () {
     expect(count('ModalRoute.of('), 1);
     expect(

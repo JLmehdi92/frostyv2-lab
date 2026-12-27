@@ -60,7 +60,7 @@ sealed class IvsRecoveryAction {
   const factory IvsRecoveryAction.offline() = IvsOffline;
 
   /// Give up on IVS and fall back to the WebView engine.
-  const factory IvsRecoveryAction.fallback() = IvsFallback;
+  const factory IvsRecoveryAction.fallback({bool exhausted}) = IvsFallback;
 }
 
 final class IvsRetry extends IvsRecoveryAction {
@@ -95,7 +95,11 @@ final class IvsOffline extends IvsRecoveryAction {
 }
 
 final class IvsFallback extends IvsRecoveryAction {
-  const IvsFallback();
+  const IvsFallback({this.exhausted = false});
+
+  /// The retries ran out, which a network cut does too; false when the
+  /// device cannot play the stream.
+  final bool exhausted;
 
   @override
   bool operator ==(Object other) => other is IvsFallback;
@@ -141,7 +145,7 @@ class IvsRecoveryPolicy {
       case IvsErrorKind.refreshToken:
         _prune();
         if (_attempts.length >= backoff.length) {
-          return const IvsRecoveryAction.fallback();
+          return const IvsRecoveryAction.fallback(exhausted: true);
         }
         final delay = backoff[_attempts.length];
         _attempts.add(_now());
