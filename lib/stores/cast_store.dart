@@ -90,6 +90,11 @@ abstract class CastStoreBase with Store {
   }
 
   @action
+  void liveEnded(CastMedia media) {
+    if (identical(media, _casting)) _casting = null;
+  }
+
+  @action
   void _setDevices(List<CastDevice> devices) => _devices = devices;
 
   @action

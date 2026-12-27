@@ -72,7 +72,7 @@ class CastBridge(private val context: Context, messenger: BinaryMessenger) {
 
         override fun onSessionResumeFailed(session: CastSession, error: Int) = setConnecting(false)
 
-        override fun onSessionSuspended(session: CastSession, reason: Int) = sendState()
+        override fun onSessionSuspended(session: CastSession, reason: Int) = setConnecting(true)
     }
 
     init {

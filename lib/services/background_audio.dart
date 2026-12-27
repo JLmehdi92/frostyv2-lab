@@ -99,6 +99,8 @@ class BackgroundAudio {
   /// the app running in the background.
   bool get playing => _owner != null && (_shown?.playing ?? false);
 
+  bool get shown => _owner != null;
+
   Future<void> _sendShow() async {
     final shown = _shown;
     if (shown == null) return;

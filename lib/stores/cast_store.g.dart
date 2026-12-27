@@ -179,6 +179,18 @@ mixin _$CastStore on CastStoreBase, Store {
   }
 
   @override
+  void liveEnded(CastMedia media) {
+    final _$actionInfo = _$CastStoreBaseActionController.startAction(
+      name: 'CastStoreBase.liveEnded',
+    );
+    try {
+      return super.liveEnded(media);
+    } finally {
+      _$CastStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _setDevices(List<CastDevice> devices) {
     final _$actionInfo = _$CastStoreBaseActionController.startAction(
       name: 'CastStoreBase._setDevices',

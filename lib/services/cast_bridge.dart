@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:onset/models/stream.dart';
 
 @immutable
 class CastDevice {
@@ -29,6 +30,7 @@ class CastMedia {
     this.subtitle,
     this.imageUrl,
     this.start = Duration.zero,
+    this.stream,
   });
 
   final String url;
@@ -37,6 +39,7 @@ class CastMedia {
   final String? imageUrl;
   final bool live;
   final Duration start;
+  final StreamTwitch? stream;
 
   Map<String, Object?> toArguments() => {
     'url': url,

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onset/apis/base_api_client.dart';
 import 'package:onset/apis/twitch_auth_interceptor.dart';
+import 'package:onset/apis/twitch_directory_service.dart';
 import 'package:onset/apis/twitch_mod_api.dart';
 import 'package:onset/apis/unauthorized_interceptor.dart';
 import 'package:onset/constants.dart';
@@ -756,10 +757,17 @@ class TwitchApi extends BaseApiClient {
 
   /// Returns a [StreamTwitch] object containing the stream info associated with the given [userLogin].
   Future<StreamTwitch> getStream({required String userLogin}) async {
-    final data = await get<JsonMap>(
-      '/streams',
-      queryParameters: {'user_login': userLogin},
-    );
+    final JsonMap data;
+    try {
+      data = await get<JsonMap>(
+        '/streams',
+        queryParameters: {'user_login': userLogin},
+      );
+    } on UnauthorizedException {
+      final stream = await _streamWithoutLogin(userLogin);
+      if (stream == null) rethrow;
+      return stream;
+    }
 
     final streamData = data['data'] as JsonList;
     if (streamData.isNotEmpty) {
@@ -767,6 +775,34 @@ class TwitchApi extends BaseApiClient {
     } else {
       throw ApiException('$userLogin is offline', 404);
     }
+  }
+
+  Future<StreamTwitch?> _streamWithoutLogin(String userLogin) async {
+    final JsonMap answer;
+    try {
+      answer = await post<JsonMap>(
+        kTwitchGqlUrl,
+        headers: {'Client-ID': kTwitchWebClientId},
+        data: {
+          'operationName': 'LiveStream',
+          'query': TwitchDirectoryService.liveStreamQuery,
+          'variables': {'login': userLogin},
+        },
+        extra: {UnauthorizedInterceptor.quiet: true},
+      );
+    } catch (e) {
+      debugPrint('Stream without a login unavailable: $e');
+      return null;
+    }
+    if (answer case {
+      'data': {'user': {'stream': null}},
+    } when !answer.containsKey('errors')) {
+      throw ApiException('$userLogin is offline', 404);
+    }
+    if (answer case {'data': {'user': {'stream': final Object stream}}}) {
+      return TwitchDirectoryService.streamFromGql(stream);
+    }
+    return null;
   }
 
   Future<StreamsTwitch> getStreamsByIds({required List<String> userIds}) async {

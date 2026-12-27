@@ -977,13 +977,10 @@ class _VideoChatState extends State<VideoChat>
     unawaited(_noticeRestriction());
     _watchStreamEnd();
     final auth = context.authStore;
-    _viewerReaction = reaction(
-      (_) => auth.user.details?.id,
-      (_) {
-        _infoStore.viewerChanged();
-        unawaited(_eventsStore.refreshWatchStreak());
-      },
-    );
+    _viewerReaction = reaction((_) => auth.user.details?.id, (_) {
+      _infoStore.viewerChanged();
+      unawaited(_eventsStore.refreshWatchStreak());
+    });
 
     _countWatchTime();
 
@@ -1252,13 +1249,14 @@ class _VideoChatState extends State<VideoChat>
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 15),
+          persist: false,
           content: Text(context.l10n.notifGoLiveTitle(name: widget.userName)),
           action: SnackBarAction(
             label: context.l10n.profileWatchLive,
             onPressed: () {
-              if (mounted && route.isActive) {
-                Navigator.of(context).popUntil((other) => other == route);
-              }
+              if (!mounted || !route.isActive) return;
+              _playingBeforeFocusLoss = true;
+              Navigator.of(context).popUntil((other) => other == route);
             },
           ),
         ),

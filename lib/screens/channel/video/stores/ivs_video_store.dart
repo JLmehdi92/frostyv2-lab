@@ -39,6 +39,7 @@ import 'package:onset/services/playback_preloader.dart';
 import 'package:onset/services/playback_token_cache.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/services/telemetry.dart';
+import 'package:onset/stores/cast_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
 
@@ -70,6 +71,7 @@ abstract class IvsVideoStoreBase
   final SettingsStore settingsStore;
 
   final TwitchStreamService _streamService;
+  final CastStore _cast;
 
   /// Android picture-in-picture controller.
   final pip = SimplePip();
@@ -352,6 +354,7 @@ abstract class IvsVideoStoreBase
     required this.settingsStore,
     TwitchSpadeService? spadeService,
     BonusCollector? bonus,
+    CastStore? cast,
     TwitchStreamService? streamService,
     @visibleForTesting IvsRecoveryPolicy? recoveryPolicy,
     EventSubHandle Function(EventSubTopic topic)? listenEvents,
@@ -371,6 +374,7 @@ abstract class IvsVideoStoreBase
        _liveEdge = LiveEdgeGuard(now: now),
        _backgroundAudio = backgroundAudio ?? BackgroundAudio.shared,
        _audioFocus = audioFocus ?? AudioFocus.shared,
+       _cast = cast ?? sharedCastStore,
        _recovery = recoveryPolicy ?? IvsRecoveryPolicy(),
        _bufferFallback = bufferFallback ?? BufferFallback.shared,
        playerConfig = IvsPlayerConfig.fromSettings(
@@ -538,7 +542,7 @@ abstract class IvsVideoStoreBase
   /// Completes once a failed start is understood: true when Helix confirms
   /// the channel is offline (the player stays, showing it, and restarts
   /// when it goes live), false otherwise (fall back to the WebView). Never
-  /// completes when the start worked.
+  /// completes when the start worked or waits for the network.
   Future<bool> get offlineAtStart => _offlineAtStart.future;
 
   /// The URL could not be had. Only an offline channel (confirmed by
@@ -546,7 +550,7 @@ abstract class IvsVideoStoreBase
   /// leaves it to the WebView.
   Future<void> _settleFailedStart(Object error) async {
     if (_isCut(error)) {
-      unawaited(_waitOrFail());
+      _waitForStart();
       return;
     }
     var offline = false;
@@ -554,6 +558,10 @@ abstract class IvsVideoStoreBase
       try {
         await twitchApi.getStream(userLogin: userLogin);
       } on ApiException catch (e) {
+        if (e.statusCode == null) {
+          _waitForStart();
+          return;
+        }
         offline = e.statusCode == 404;
       } catch (e, stack) {
         _reportUnexpected(e, stack, 'offline check at start');
@@ -572,6 +580,12 @@ abstract class IvsVideoStoreBase
       if (offline) unawaited(updateStreamInfo(forceUpdate: true));
     }
     _offlineAtStart.complete(offline && !_disposed);
+  }
+
+  void _waitForStart() {
+    if (_disposed) return;
+    runInAction(() => _paused = true);
+    unawaited(_waitOrFail());
   }
 
   /// How long after the live event the playlist is expected to be ready
@@ -697,6 +711,7 @@ abstract class IvsVideoStoreBase
       case AudioFocusChange.loss:
       case AudioFocusChange.noisy:
         _pausedForFocus = false;
+        _keepPaused = true;
         if (_paused) {
           // Already paused (by a call): nothing else lets the focus go.
           unawaited(_audioFocus.abandon(this));
@@ -727,14 +742,18 @@ abstract class IvsVideoStoreBase
         // A VOD on top has the sound: it would pause this again at once.
         if (_paused && !_holdsPlayback) handlePausePlay();
       case MediaCommand.pause:
+        _keepPaused = true;
         _keepPausedAfterCall();
         if (!_paused) handlePausePlay();
       case MediaCommand.stop:
+        _keepPaused = true;
         _keepPausedAfterCall();
         if (!_paused) handlePausePlay();
         runInAction(() => _audioNotificationStopped = true);
     }
   }
+
+  var _keepPaused = false;
 
   /// True while another player (a VOD on top) has playback focus.
   bool get _focusSuppressed => _suppressed.value;
@@ -746,7 +765,10 @@ abstract class IvsVideoStoreBase
 
   void setCounted(bool counted) => runInAction(() => _counted.value = counted);
 
-  bool get _counts => _counted.value && !_unwatched.value;
+  bool get _counts =>
+      _counted.value &&
+      !_unwatched.value &&
+      _cast.casting?.stream?.userId != userId;
 
   WatchTime? _watchTime;
 
@@ -800,6 +822,7 @@ abstract class IvsVideoStoreBase
 
   @override
   void resumeAtLive() {
+    _keepPaused = false;
     _markDisturbed();
     unawaited(_jumpToLive(resume: true));
   }
@@ -967,15 +990,23 @@ abstract class IvsVideoStoreBase
         if (state == 'PLAYING') {
           _pausedAt = null;
           _lastErrorRefused = false;
-          _audioNotificationStopped = false;
+          if (_recovering) {
+            _retryTimer?.cancel();
+            _recoveryEpoch++;
+            _recovering = false;
+          }
+          if (!_keepPaused) _audioNotificationStopped = false;
           // Native auto-play after a (re)load while a VOD on top has focus
           // or the content warning is up.
           if (_holdsPlayback) {
             if (_covered) _heldForContentGate = true;
             _channel?.invokeMethod('pause');
+          } else if (_keepPaused) {
+            _channel?.invokeMethod('pause');
           }
-          _paused = false;
+          _paused = _keepPaused;
           _unavailableSince = null;
+          _waits = 0;
           if (_status == IvsPlaybackStatus.reconnecting) {
             unawaited(updateStreamInfo(forceUpdate: true));
           }
@@ -1314,19 +1345,30 @@ abstract class IvsVideoStoreBase
     final epoch = _recoveryEpoch;
     _recovering = true;
     runInAction(() => _status = IvsPlaybackStatus.reconnecting);
-    var cut = false;
+    int? status = 200;
     try {
       await twitchApi.getStream(userLogin: userLogin);
-    } catch (e) {
-      cut = _isCut(e);
+    } on ApiException catch (e) {
+      status = e.statusCode;
+    } catch (e, stack) {
+      _reportUnexpected(e, stack, 'reachability check');
     }
     if (epoch != _recoveryEpoch) return;
-    if (!cut && onFatalError != null) {
-      _fail();
+    if (status == 404) {
+      unawaited(_confirmOffline(epoch));
       return;
     }
-    _reloadIn(cut ? waitDelay : waitDelay * 3);
+    if (status != null) {
+      onFatalError == null ? _reloadIn(waitDelay * 3) : _fail();
+      return;
+    }
+    _recovery.reset();
+    _reloadIn(_waits++ < _quickWaits ? waitDelay : waitDelay * 6);
   }
+
+  var _waits = 0;
+
+  static const _quickWaits = 30;
 
   void _reloadIn(Duration delay) {
     _recovering = true;
@@ -1440,6 +1482,7 @@ abstract class IvsVideoStoreBase
       final since = _unavailableSince ??= _now();
       final action = _recovery.onError(IvsErrorKind.recoverable);
       if (action is IvsFallback &&
+          _startupMs != null &&
           _now().difference(since) < _staleLiveAnswer) {
         _reloadIn(waitDelay);
       } else {
@@ -1545,6 +1588,7 @@ abstract class IvsVideoStoreBase
 
   @override
   void handlePausePlay() {
+    _keepPaused = !_paused;
     if (_paused) {
       _markDisturbed();
     } else {
@@ -1555,6 +1599,7 @@ abstract class IvsVideoStoreBase
       return;
     }
     _channel?.invokeMethod(_paused ? 'play' : 'pause');
+    if (_keepPaused && !_isPlaying) runInAction(() => _paused = true);
   }
 
   /// Whether playing again should start at the live edge: the stream was
@@ -1754,6 +1799,8 @@ abstract class IvsVideoStoreBase
     _recovering = false;
     _lastErrorRefused = false;
     _unavailableSince = null;
+    _waits = 0;
+    _keepPaused = false;
     _recovery.reset();
     _retryAttempt = 0;
     _status = IvsPlaybackStatus.loading;
