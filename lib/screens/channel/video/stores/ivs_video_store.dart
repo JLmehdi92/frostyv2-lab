@@ -424,7 +424,7 @@ abstract class IvsVideoStoreBase
         authStore: authStore,
         channelId: userId,
         channelLogin: userLogin,
-        stream: () => _unwatched.value || _status == IvsPlaybackStatus.failed
+        stream: () => !_counts || _status == IvsPlaybackStatus.failed
             ? null
             : _streamInfo,
         refreshStream: refreshMissingStreamInfo,
@@ -735,6 +735,11 @@ abstract class IvsVideoStoreBase
   final _suppressed = Observable(false);
 
   final _unwatched = Observable(false);
+  final _counted = Observable(true);
+
+  void setCounted(bool counted) => runInAction(() => _counted.value = counted);
+
+  bool get _counts => _counted.value && !_unwatched.value;
 
   WatchTime? _watchTime;
 
@@ -1821,7 +1826,7 @@ abstract class IvsVideoStoreBase
 
   @visibleForTesting
   void refreshMissingStreamInfo() {
-    if (_isPlaying && !_unwatched.value && _streamInfo == null) {
+    if (_isPlaying && _counts && _streamInfo == null) {
       unawaited(updateStreamInfo());
     }
   }

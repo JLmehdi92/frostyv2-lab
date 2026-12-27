@@ -75,8 +75,11 @@ abstract class MultistreamStoreBase with Store {
   }
 
   void _applySound() {
+    final other = _audible == 0 ? 1 : 0;
     for (final (index, tile) in tiles.indexed) {
-      tile.player.setSilenced(index != _audible);
+      tile.player
+        ..setSilenced(index != _audible)
+        ..setCounted(index == _audible || index == other);
     }
     _applyHolds();
   }

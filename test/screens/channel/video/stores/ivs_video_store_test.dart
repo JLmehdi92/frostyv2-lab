@@ -251,6 +251,22 @@ void main() {
       verify(anySend).called(1);
     });
 
+    test('a multistream tile told not to count sends nothing until it is '
+        'told to', () async {
+      store = await watched();
+      verify(anySend).called(1);
+
+      store.setCounted(false);
+      await native.emit({'type': 'state', 'state': 'PLAYING'});
+      store.refreshMissingStreamInfo();
+      await pumpEventQueue();
+      verifyNever(anySend);
+
+      store.setCounted(true);
+      await pumpEventQueue();
+      verify(anySend).called(1);
+    });
+
     test('follows a new broadcast when the page stayed open', () async {
       store = await watched();
       await native.emit({'type': 'state', 'state': 'PLAYING'});

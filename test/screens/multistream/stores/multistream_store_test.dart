@@ -55,6 +55,39 @@ void main() {
     verify(() => players['2']!.setSilenced(false)).called(1);
   });
 
+  test('Twitch credits two lives at a time: the one heard and the first of '
+      'the others count', () {
+    final counted = <String, bool>{};
+    final multi = MultistreamStore(
+      focus: focus,
+      createPlayer: (stream) {
+        final player = MockPlayer();
+        when(() => player.paused).thenReturn(false);
+        when(() => player.setCounted(any())).thenAnswer(
+          (call) =>
+              counted[stream.userId] = call.positionalArguments.single as bool,
+        );
+        return player;
+      },
+    );
+    List<String> counting() => [
+      for (final MapEntry(:key, :value) in counted.entries)
+        if (value) key,
+    ];
+
+    for (final id in ['1', '2', '3', '4']) {
+      multi.add(stream(id));
+    }
+    expect(counting(), ['1', '2']);
+
+    multi.listen(3);
+    expect(counting(), ['1', '4']);
+
+    multi.remove(0);
+    counted.remove('1');
+    expect(counting(), ['2', '4']);
+  });
+
   test('four at most, never the same channel twice', () {
     final multi = store();
     for (final id in ['1', '2', '1', '3', '4', '5']) {
