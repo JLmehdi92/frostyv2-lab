@@ -658,10 +658,10 @@ abstract class ChannelEventsStoreBase with Store {
     if (channelLogin == null) return;
 
     _pointsPollTimer?.cancel();
-    _pointsPollTimer = Timer.periodic(
-      const Duration(seconds: 60),
-      (_) => unawaited(_pollPoints()),
-    );
+    _pointsPollTimer = Timer.periodic(const Duration(seconds: 60), (timer) {
+      unawaited(_pollPoints());
+      if (timer.tick % 5 == 0) unawaited(refreshWatchStreak());
+    });
   }
 
   /// A signed-out viewer has no balance nor chest: polling would only spend
@@ -685,6 +685,7 @@ abstract class ChannelEventsStoreBase with Store {
     if (_subscription == null) return;
     await _client.resume();
     unawaited(refreshPoints());
+    unawaited(refreshWatchStreak());
     _startPointsPolling();
   }
 
@@ -768,7 +769,7 @@ abstract class ChannelEventsStoreBase with Store {
       authToken: token,
     );
     final change = watchStreakChange(_watchStreak, streak);
-    runInAction(() => _watchStreak = streak);
+    runInAction(() => _watchStreak = streak ?? _watchStreak);
     if (change != null && !_watchStreakChanges.isClosed) {
       _watchStreakChanges.add(change);
     }

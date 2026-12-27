@@ -130,6 +130,38 @@ void main() {
     });
   });
 
+  test('a streak Twitch counts while the live is watched shows by itself, '
+      'and a failed read keeps it', () {
+    var answer = const WatchStreak(value: 1) as WatchStreak?;
+    when(
+      () => streaks.getWatchStreak(
+        channelId: any(named: 'channelId'),
+        authToken: any(named: 'authToken'),
+      ),
+    ).thenAnswer((_) async => answer);
+    fakeAsync((async) {
+      final store = build();
+      unawaited(store.connect());
+      async.flushMicrotasks();
+      expect(store.watchStreak!.value, 1);
+
+      answer = const WatchStreak(value: 2);
+      async.elapse(const Duration(minutes: 5, seconds: 1));
+      expect(store.watchStreak!.value, 2);
+      verifyAsked(2);
+
+      answer = null;
+      async.elapse(const Duration(minutes: 5));
+      expect(store.watchStreak!.value, 2);
+      verifyAsked(1);
+
+      store.pause();
+      async.elapse(const Duration(minutes: 20));
+      verifyAsked(0);
+      store.dispose();
+    });
+  });
+
   test('without the service, nothing is asked', () async {
     final store = ChannelEventsStore(
       channelId: '42',
