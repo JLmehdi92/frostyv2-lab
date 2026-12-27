@@ -398,7 +398,7 @@ class TwitchApi extends BaseApiClient {
   /// (never followed), and when its answer is not a token and a client id.
   /// Never asks the viewer to log in.
   Future<AppToken> getDefaultToken({Duration timeout = appTokenTimeout}) async {
-    final endpoint = _appTokenEndpoint(_tokenProxyUrl);
+    final endpoint = _proxyEndpoint(_tokenProxyUrl, 'app-token');
     if (endpoint == null) {
       throw const ApiException('No token proxy in this build');
     }
@@ -449,16 +449,39 @@ class TwitchApi extends BaseApiClient {
     return AppToken(token: token, clientId: appClient);
   }
 
-  /// `<proxy>/app-token`, or null when [proxy] does not match
+  /// `<proxy>/<name>`, or null when [proxy] does not match
   /// [tokenProxyUrlPattern].
-  static Uri? _appTokenEndpoint(String proxy) {
+  static Uri? _proxyEndpoint(String proxy, String name) {
     if (!_tokenProxyUrlRegExp.hasMatch(proxy)) return null;
     final base = Uri.tryParse(proxy);
     if (base == null || base.host.isEmpty) return null;
     final path = base.path.endsWith('/')
         ? base.path.substring(0, base.path.length - 1)
         : base.path;
-    return base.replace(path: '$path/app-token');
+    return base.replace(path: '$path/$name');
+  }
+
+  Future<void> countDevice({
+    required String os,
+    required String version,
+    required int gap,
+  }) async {
+    final endpoint = _proxyEndpoint(_tokenProxyUrl, 'usage');
+    if (endpoint == null) {
+      throw const ApiException('No token proxy in this build');
+    }
+    await post<Object?>(
+      endpoint
+          .replace(
+            queryParameters: {'os': os, 'version': version, 'gap': '$gap'},
+          )
+          .toString(),
+      followRedirects: false,
+      extra: {
+        UnauthorizedInterceptor.quiet: true,
+        TwitchAuthInterceptor.noSessionHeaders: true,
+      },
+    );
   }
 
   /// Revokes the user's [token] so it stops working everywhere (logout).

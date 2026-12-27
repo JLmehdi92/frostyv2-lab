@@ -2960,6 +2960,18 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get settingsPrivacy;
 
+  /// Settings › Other › Privacy: the switch of the anonymous daily count of devices using ONSET (on by default).
+  ///
+  /// In en, this message translates to:
+  /// **'Count this device'**
+  String get settingsCountDevice;
+
+  /// Settings › Other › Privacy: the text under the Count this device switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, adds one to the number of devices using ONSET, by country and version. No account and no identifier are sent.'**
+  String get settingsCountDeviceDetail;
+
   /// Settings › Other: the group with the source code and the licences.
   ///
   /// In en, this message translates to:

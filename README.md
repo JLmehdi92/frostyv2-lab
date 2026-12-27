@@ -471,7 +471,9 @@ code layout and the conventions.
 ONSET has no account system of its own. The builds published here include
 Firebase, but send no crash reports, analytics or performance data unless you
 turn on "Share crash logs and analytics" (off by default). They receive the
-"update available" notification through Firebase Cloud Messaging. What the app stores and
+"update available" notification through Firebase Cloud Messaging. Once a day,
+the app adds one to a count of devices by country and version, with no account
+and no identifier; "Count this device" in Settings › Other turns it off. What the app stores and
 sends is described in the [privacy policy](PRIVACY.md)
 ([version française](PRIVACY.fr.md)).
 
