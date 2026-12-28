@@ -16,7 +16,7 @@ Your watch time now counts in more places, and a stream picks up by itself when 
 ### Fixes
 
 - When your connection drops, the stream waits and starts again by itself. A stream you paused stays paused.
-- Opening ONSET without a connection no longer signs you out.
+- Opening ONSET without a connection no longer logs you out.
 - After you switch accounts, the other account’s watch streak no longer shows.
 - [Android] The phone stays awake while it casts, so the stream doesn’t stop when the screen turns off.
 
