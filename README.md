@@ -74,6 +74,16 @@ live edge.
   the same minute-watched signal as the official app, so your watch streaks
   stay alive and channel points keep adding up.
 
+## New in 1.3.5
+
+- **Watch streaks, channel points and Drops count in more places**: the mini
+  player and multistream too. Twitch counts two streams at a time.
+- **A stream comes back on its own** after your connection drops, and stays
+  paused if you had paused it.
+- **Automatic bonus collection** also works in the mini player, in multistream
+  and in the background.
+- **Casting** keeps counting your watch time after you leave the stream's page.
+
 ## New in 1.3.4
 
 A quick update:
