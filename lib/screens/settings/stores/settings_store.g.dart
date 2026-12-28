@@ -95,6 +95,7 @@ SettingsStore _$SettingsStoreFromJson(
       AppLanguage.system
   ..languagePromptVersion =
       (json['languagePromptVersion'] as num?)?.toInt() ?? 0
+  ..newYearSeen = (json['newYearSeen'] as num?)?.toInt() ?? 0
   ..savedShowVideo = json['showVideo'] as bool? ?? true
   ..warnMatureContent = json['warnMatureContent'] as bool? ?? true
   ..showCaptions = json['showCaptions'] as bool? ?? false
@@ -278,6 +279,7 @@ SettingsStore _$SettingsStoreFromJson(
       json['shareCrashLogsAndAnalytics'] as bool? ?? false
   ..telemetryConsentVersion =
       (json['telemetryConsentVersion'] as num?)?.toInt() ?? 0
+  ..countDevice = json['countDevice'] as bool? ?? true
   ..fullScreen = json['fullScreen'] as bool? ?? false
   ..fullScreenChatOverlay = json['fullScreenChatOverlay'] as bool? ?? false
   ..pinnedChannelIds =
@@ -327,6 +329,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'notInterestedChannels': instance.notInterestedChannels,
   'appLanguage': _$AppLanguageEnumMap[instance.appLanguage]!,
   'languagePromptVersion': instance.languagePromptVersion,
+  'newYearSeen': instance.newYearSeen,
   'showVideo': instance.savedShowVideo,
   'warnMatureContent': instance.warnMatureContent,
   'showCaptions': instance.showCaptions,
@@ -427,6 +430,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'chatFilterProfanity': instance.chatFilterProfanity,
   'shareCrashLogsAndAnalytics': instance.shareCrashLogsAndAnalytics,
   'telemetryConsentVersion': instance.telemetryConsentVersion,
+  'countDevice': instance.countDevice,
   'fullScreen': instance.fullScreen,
   'fullScreenChatOverlay': instance.fullScreenChatOverlay,
   'pinnedChannelIds': instance.pinnedChannelIds,
@@ -1162,6 +1166,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
         super.languagePromptVersion = value;
       },
     );
+  }
+
+  late final _$newYearSeenAtom = Atom(
+    name: '_SettingsStoreBase.newYearSeen',
+    context: context,
+  );
+
+  @override
+  int get newYearSeen {
+    _$newYearSeenAtom.reportRead();
+    return super.newYearSeen;
+  }
+
+  @override
+  set newYearSeen(int value) {
+    _$newYearSeenAtom.reportWrite(value, super.newYearSeen, () {
+      super.newYearSeen = value;
+    });
   }
 
   late final _$savedShowVideoAtom = Atom(
@@ -3002,6 +3024,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     );
   }
 
+  late final _$countDeviceAtom = Atom(
+    name: '_SettingsStoreBase.countDevice',
+    context: context,
+  );
+
+  @override
+  bool get countDevice {
+    _$countDeviceAtom.reportRead();
+    return super.countDevice;
+  }
+
+  @override
+  set countDevice(bool value) {
+    _$countDeviceAtom.reportWrite(value, super.countDevice, () {
+      super.countDevice = value;
+    });
+  }
+
   late final _$fullScreenAtom = Atom(
     name: '_SettingsStoreBase.fullScreen',
     context: context,
@@ -3307,6 +3347,7 @@ alertsOverLandscapeVideo: ${alertsOverLandscapeVideo},
 notInterestedChannels: ${notInterestedChannels},
 appLanguage: ${appLanguage},
 languagePromptVersion: ${languagePromptVersion},
+newYearSeen: ${newYearSeen},
 savedShowVideo: ${savedShowVideo},
 chatOnlyForPage: ${chatOnlyForPage},
 warnMatureContent: ${warnMatureContent},
@@ -3404,6 +3445,7 @@ chatFilterHarassment: ${chatFilterHarassment},
 chatFilterProfanity: ${chatFilterProfanity},
 shareCrashLogsAndAnalytics: ${shareCrashLogsAndAnalytics},
 telemetryConsentVersion: ${telemetryConsentVersion},
+countDevice: ${countDevice},
 fullScreen: ${fullScreen},
 fullScreenChatOverlay: ${fullScreenChatOverlay},
 pinnedChannelIds: ${pinnedChannelIds},

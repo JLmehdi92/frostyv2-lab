@@ -20,9 +20,13 @@ const updateToken = String.fromEnvironment('UPDATE_TOKEN');
 /// local builds, which then never look for updates.
 const updateRepo = String.fromEnvironment('UPDATE_REPO');
 
+const patchNumber = int.fromEnvironment('PATCH_NUMBER');
+
+const patchSuffix = patchNumber > 0 ? '.$patchNumber' : '';
+
 /// ONSET's public source code, linked from Settings › About ("Source code").
 /// Empty hides the row.
-const onsetRepoUrl = 'https://github.com/JLmehdi92/onset';
+const onsetRepoUrl = 'https://github.com/ONSET-TWITCH/ONSET';
 
 /// BTTV emotes with zero width to allow for overlaying other emotes.
 const zeroWidthEmotes = [

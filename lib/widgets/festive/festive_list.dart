@@ -7,23 +7,42 @@ import 'package:onset/widgets/announce.dart';
 import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/festive/festive_art.dart';
 import 'package:onset/widgets/festive/festive_world.dart';
+import 'package:onset/widgets/festive/new_year/new_year_art.dart';
+import 'package:onset/widgets/festive/new_year/new_year_painting.dart';
+import 'package:onset/widgets/festive/new_year/new_year_sky.dart';
+import 'package:onset/widgets/motion/haptics.dart';
 
-double _tailOf(BuildContext context) =>
-    isLargeScreenSize(MediaQuery.sizeOf(context)) ? 250 : 292;
+double _tailOf(BuildContext context, FestiveSeason? season) {
+  final large = isLargeScreenSize(MediaQuery.sizeOf(context));
+  return switch (season) {
+    null => 0,
+    FestiveSeason.christmas => large ? 250 : 292,
+    FestiveSeason.newYear => large ? 430 : 400,
+  };
+}
 
 class FestiveTail extends StatelessWidget {
   const FestiveTail({super.key});
 
   @override
-  Widget build(BuildContext context) => SliverToBoxAdapter(
-    child: SizedBox(
-      height:
-          FestiveScope.of(context) &&
-              Theme.of(context).brightness == Brightness.dark
-          ? _tailOf(context)
-          : 0,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final season = FestiveScope.of(context);
+    final night = Theme.of(context).brightness == Brightness.dark;
+    final room = SizedBox(height: night ? _tailOf(context, season) : 0);
+    return SliverToBoxAdapter(
+      child: season == FestiveSeason.newYear && night
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTapUp: (tap) {
+                Haptics.selection();
+                FestiveWorld.shared.sky.light(tap.globalPosition);
+              },
+              child: room,
+            )
+          : room,
+    );
+  }
 }
 
 class FestiveScroll extends StatelessWidget {
@@ -37,7 +56,11 @@ class FestiveScroll extends StatelessWidget {
     final world = FestiveWorld.shared
       ..scrolled(math.max(0, metrics.pixels), by: by);
     if (!town) return;
-    final tail = _tailOf(context) * 1.1;
+    final season = context
+        .getInheritedWidgetOfExactType<FestiveScope>()
+        ?.season;
+    if (season == null) return;
+    final tail = _tailOf(context, season) * 1.1;
     world.light(((tail - metrics.extentAfter) / tail).clamp(0.0, 1.0));
   }
 
@@ -173,7 +196,9 @@ class _FestiveRefreshState extends State<FestiveRefresh>
           child: IgnorePointer(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _GlobePainter(pull: _pull, shake: _shake),
+                painter: FestiveScope.of(context) == FestiveSeason.newYear
+                    ? _RocketPainter(pull: _pull, shake: _shake)
+                    : _GlobePainter(pull: _pull, shake: _shake),
               ),
             ),
           ),
@@ -181,6 +206,64 @@ class _FestiveRefreshState extends State<FestiveRefresh>
       ],
     );
   }
+}
+
+class _RocketPainter extends CustomPainter {
+  _RocketPainter({required this.pull, required this.shake})
+    : super(repaint: Listenable.merge([pull, shake, NewYearArt.loaded]));
+
+  final Animation<double> pull;
+  final AnimationController shake;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rocket = NewYearArt.loaded.value?.rocket;
+    final p = pull.value;
+    if (rocket == null || p < 1) return;
+    final k = (p / 100).clamp(0.0, 1.0);
+    final t = shake.isAnimating
+        ? (shake.lastElapsedDuration?.inMicroseconds ?? 0) / 1e6
+        : 0.0;
+    final lift = t > 0.34 ? math.pow((t - 0.34) / 0.42, 2.1) * 300 : 0.0;
+    final h = 100 * ui.lerpDouble(0.55, 1, festiveEase(k))!, w = h * 300 / 540;
+    final trembling = t > 0 ? (1 - newYearSpan(t, 0.3, 0.4)) * 1.4 : 0.0;
+    final x = size.width / 2 + trembling * math.sin(t * 70);
+    final y = p / 2 - lift;
+    final shown = festiveEase(k * 1.6);
+    Offset at(double u, double v) =>
+        Offset(x + (u / 300 - 0.467) * w, y + (v / 540 - 0.40) * h);
+    canvas.drawImageRect(
+      rocket,
+      wholeImage(rocket),
+      at(0, 0) & Size(w, h),
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, shown)
+        ..filterQuality = FilterQuality.medium,
+    );
+    final flying = t > 0.34;
+    final tip = flying
+        ? at(140, 330)
+        : Offset.lerp(at(130, 387), at(140, 318), t > 0 ? 1 : k)!;
+    final glow = flying ? 26.0 : 7 + 7 * k + 3 * math.sin((t + p) * 40);
+    final batch = NewYearPainting.batch;
+    if (flying) {
+      batch.streak(
+        tip.dx,
+        tip.dy,
+        tip.dx,
+        tip.dy + 90,
+        9,
+        NewYearBatch.tint(const Color(0xFFFFE2A0), shown),
+        NewYearBatch.tint(const Color(0xFFFF8C28), 0),
+      );
+    }
+    batch
+      ..sprite(NewYearSprite.gold, tip.dx, tip.dy, glow, shown)
+      ..draw(canvas, blend: BlendMode.plus);
+  }
+
+  @override
+  bool shouldRepaint(_RocketPainter old) => false;
 }
 
 class _GlobePainter extends CustomPainter {

@@ -224,7 +224,7 @@ class _StreamsListState extends State<StreamsList>
 
     final topPadding = MediaQuery.paddingOf(context).top + _extraTopPadding;
 
-    if (_following && FestiveScope.of(context)) {
+    if (_following && FestiveScope.of(context) != null) {
       return FestiveRefresh(
         edgeOffset: topPadding,
         onRefresh: _refresh,

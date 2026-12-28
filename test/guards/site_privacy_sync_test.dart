@@ -574,6 +574,7 @@ const notAppLabels = {
     'on your device',
     'no crash reports, analytics, or performance data',
     'ONSET token service',
+    'ONSET device count',
     'Twitch',
     'Amazon IVS player',
     'Twitch web player',
@@ -598,6 +599,7 @@ const notAppLabels = {
     'Legal basis.',
     'Google as processor.',
     'On your device:',
+    'Daily device count:',
     'Firebase',
     'Twitch and other services:',
     "Clear the app's data",
@@ -617,6 +619,7 @@ const notAppLabels = {
     'sur votre appareil',
     'aucun rapport de plantage, aucune statistique ni donnée de performance',
     'Service de jetons d’ONSET',
+    'Comptage des appareils ONSET',
     'Twitch',
     'Lecteur Amazon IVS',
     'Lecteur web de Twitch',
@@ -640,6 +643,7 @@ const notAppLabels = {
     'Base légale.',
     'Google, sous-traitant.',
     'Sur votre appareil :',
+    'Comptage quotidien des appareils :',
     'Firebase',
     'Twitch et les autres services :',
     'Effacer les données de l’application',
@@ -710,8 +714,9 @@ String _pageTarget(String target) => policyPages[target] ?? target;
 /// Code spans the pages show as links, with their targets. Any other code
 /// span, such as the example address `https://api.twitch.tv`, stays code.
 const linkedCode = {
-  'https://github.com/JLmehdi92/onset': 'https://github.com/JLmehdi92/onset',
-  'PRIVACY.md': 'https://github.com/JLmehdi92/ONSET/blob/main/PRIVACY.md',
+  'https://github.com/ONSET-TWITCH/ONSET':
+      'https://github.com/ONSET-TWITCH/ONSET',
+  'PRIVACY.md': 'https://github.com/ONSET-TWITCH/ONSET/blob/main/PRIVACY.md',
 };
 
 final _mdLink = RegExp(

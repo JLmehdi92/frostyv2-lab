@@ -38,6 +38,12 @@ final class CastBridge: NSObject, GCKDiscoveryManagerListener, GCKSessionManager
       result(nil)
     case "load":
       result(load(args))
+    case "pause":
+      context?.sessionManager.currentCastSession?.remoteMediaClient?.pause()
+      result(nil)
+    case "play":
+      context?.sessionManager.currentCastSession?.remoteMediaClient?.play()
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }

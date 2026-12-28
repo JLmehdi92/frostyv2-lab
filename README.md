@@ -10,13 +10,13 @@
 the streamer, next to a chat with 7TV, BTTV and FFZ emotes.</p>
 
 <p>
-  <a href="https://github.com/JLmehdi92/ONSET/releases/latest"><img alt="Download for Android" height="52" src="https://img.shields.io/badge/Download_for-Android-C8FF3D?style=for-the-badge&labelColor=0A0A0A&logo=android&logoColor=C8FF3D"></a>
+  <a href="https://github.com/ONSET-TWITCH/ONSET/releases/latest"><img alt="Download for Android" height="52" src="https://img.shields.io/badge/Download_for-Android-C8FF3D?style=for-the-badge&labelColor=0A0A0A&logo=android&logoColor=C8FF3D"></a>
   &nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JLmehdi92/ONSET"><img alt="Get it on Obtainium" height="52" src=".github/assets/badge_obtainium.png"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ONSET-TWITCH/ONSET"><img alt="Get it on Obtainium" height="52" src=".github/assets/badge_obtainium.png"></a>
 </p>
 
 <p>
-  <a href="https://github.com/JLmehdi92/ONSET/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/JLmehdi92/ONSET?style=flat-square&labelColor=0A0A0A&color=C8FF3D&label=release&display_name=release"></a>
+  <a href="https://github.com/ONSET-TWITCH/ONSET/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ONSET-TWITCH/ONSET?style=flat-square&labelColor=0A0A0A&color=C8FF3D&label=release&display_name=release"></a>
   <img alt="Android 7.0+ arm64" src="https://img.shields.io/badge/Android-7.0%2B_arm64-C8FF3D?style=flat-square&labelColor=0A0A0A&logo=android&logoColor=white">
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-C8FF3D?style=flat-square&labelColor=0A0A0A"></a>
 </p>
@@ -27,7 +27,7 @@ the streamer, next to a chat with 7TV, BTTV and FFZ emotes.</p>
   <img src=".github/assets/screenshots/landscape-phone.webp" width="631" alt="A phone in landscape with the chat beside the video and the video stats showing a 1.5 second latency at 1080p60">
 </p>
 
-<p><sub>Free and open source. Website: <a href="https://onsetapp.app/">onsetapp.app</a>. On iPhone? <a href="https://github.com/JLmehdi92/ONSET/issues/1">Join the iOS waitlist</a>.</sub></p>
+<p><sub>Free and open source. Website: <a href="https://onsetapp.app/">onsetapp.app</a>. On iPhone? <a href="https://github.com/ONSET-TWITCH/ONSET/issues/1">Join the iOS waitlist</a>.</sub></p>
 
 </div>
 
@@ -36,7 +36,7 @@ the streamer, next to a chat with 7TV, BTTV and FFZ emotes.</p>
 ## Install on Android
 
 1. **Download** `onset-arm64.apk` from the
-   [latest release](https://github.com/JLmehdi92/ONSET/releases/latest) (under *Assets*). It is for Android
+   [latest release](https://github.com/ONSET-TWITCH/ONSET/releases/latest) (under *Assets*). It is for Android
    phones and tablets with a 64-bit ARM (arm64) processor, running Android 7.0
    or later.
 2. **Open the file.** If Android asks, allow installing apps from this
@@ -74,6 +74,48 @@ live edge.
   the same minute-watched signal as the official app, so your watch streaks
   stay alive and channel points keep adding up.
 
+## New in 1.3.5
+
+- **Watch streaks, channel points and Drops count in more places**: the mini
+  player and multistream too. Twitch counts two streams at a time.
+- **A stream comes back on its own** after your connection drops, and stays
+  paused if you had paused it.
+- **Automatic bonus collection** also works in the mini player, in multistream
+  and in the background.
+- **Casting** keeps counting your watch time after you leave the stream's page.
+
+## New in 1.3.4
+
+A quick update:
+
+- **Multistream fits phones and tablets**, upright or on their side. You can
+  make the stream you are listening to larger than the others.
+- **Small fixes arrive on their own** on Android, without a new APK.
+- **The APK is a third smaller**: 64 MB instead of 97.
+
+## New in 1.3.3
+
+- **Multistream.** Watch up to four live channels on one screen and tap the
+  one you want to hear. Open it from the multistream button in the player, or
+  press and hold a live channel's card.
+- **Clip trimming in the app.** After you create a clip, pick its start, its
+  end and its title, then publish it. You no longer go through the twitch.tv
+  editor.
+- **A Drops and rewards page** in *Settings › Account*, with your progress, a
+  claim button and the open campaigns.
+- **The back button keeps the live stream** in the mini player while you
+  browse. You can turn that off in *Settings › Video*.
+- **Automatic bonus collection** for channel points. It is off until you turn
+  it on in *Settings › Chat*.
+- **Holiday scenes on Home**, with snow until December 31, then fireworks
+  until January 3. At midnight on New Year's Eve, by your phone's own clock,
+  Home plays a short show once. If you are watching a stream or a VOD, you get
+  a few seconds of fireworks over the video, and the show waits for you on
+  Home. *Settings › General › Holiday effects* turns all of it off, and
+  nothing plays when your phone is set to reduce motion.
+
+The full list is in the [release notes](assets/release-notes.md).
+
 ## Live rewind
 
 A second or two after you open a live channel, a rewind button (◀◀) appears in
@@ -110,6 +152,8 @@ Android, the main differences are:
   follow it.
 - **Live rewind**, so you can scrub back through a live stream without leaving
   the live edge behind.
+- **Multistream**, with up to four live channels on one screen.
+- **Clip trimming and a Drops page** inside the app.
 - **Layouts for phones and for tablets**, such as Settings with the sections
   beside the page.
 - **English and French.**
@@ -127,12 +171,14 @@ Android only for now and is published through this repository's releases.
 <ul>
 <li>Low-latency IVS player, with the Twitch web player as fallback</li>
 <li>Live rewind: scrub back through a live stream and catch up</li>
+<li>Multistream: up to four live channels on one screen</li>
 <li>Subscriber-only VODs play without a subscription</li>
-<li>Watch streaks and channel points keep counting in the native player</li>
+<li>Watch streaks, Drops and channel points count in every player</li>
 <li>Latency pill and video stats in the overlay</li>
 <li>Picture-in-picture, a floating mini player, background audio</li>
 <li>Landscape and full screen, with side or overlay chat</li>
-<li>Past broadcasts with chat replay, clips, followed videos</li>
+<li>Past broadcasts with chat replay, followed videos</li>
+<li>Clips: watch, create, trim and publish them</li>
 </ul>
 </td>
 <td width="50%" valign="top">
@@ -155,6 +201,7 @@ Android only for now and is published through this repository's releases.
 <li>Following, with Continue watching and followed categories</li>
 <li>Live and top streams, categories, search, channel profiles</li>
 <li>Hype trains, raids, polls, predictions, channel points, whispers</li>
+<li>Drops and rewards: progress, claiming, open campaigns</li>
 </ul>
 </td>
 <td valign="top">
@@ -162,6 +209,7 @@ Android only for now and is published through this repository's releases.
 <ul>
 <li>Phone and tablet layouts, light and dark themes, custom accent</li>
 <li>Follows the system's reduce-motion setting</li>
+<li>Holiday scenes on Home, with a switch to turn them off</li>
 <li>Go-live and mention notifications, schedule reminders</li>
 <li>In-app updates from this project's releases, installed only when you tap Update</li>
 </ul>
@@ -224,13 +272,18 @@ APKs taken from this repository's releases.
 
 **How do updates work?**
 ONSET looks for a newer build when it starts and when it comes back to the
-foreground (at most every 6 hours once it is up to date). When one exists it
-shows **Update available**. The first time you tap **Update**, ONSET asks
+foreground (at most every 6 hours once it is up to date), and a notification
+tells you when one is published. When one exists it shows **Update available**
+with its size and its release notes. The first time you tap **Update**, ONSET asks
 to be allowed to install apps: tap **Open settings**, turn on *Allow from this
-source*, and come back. ONSET then downloads the update, checks its SHA-256
-and opens Android's installer, which asks you to confirm. **Later** hides
+source*, and come back. ONSET then downloads the update while you keep
+watching, checks its SHA-256 and opens Android's installer, which asks you to
+confirm. **Later** hides
 that build for 24 hours. A download that does not match its checksum is
-deleted and never installed. You can also check by hand with **Check for updates** in the
+deleted and never installed. Small fixes skip all of that: ONSET downloads them
+by itself (about 7 MB), checks that they carry the same signature as the app,
+and uses them the next time it starts. If one keeps the app from starting, ONSET
+drops it and goes back to the version you installed. You can also check by hand with **Check for updates** in the
 Updates section of Settings.
 
 **Do I need a Twitch account?**
@@ -245,7 +298,7 @@ processor. The APK has no 32-bit build, so 32-bit ARM devices are not
 supported.
 
 **Can I get updates through Obtainium?**
-Yes. Add `https://github.com/JLmehdi92/ONSET` in
+Yes. Add `https://github.com/ONSET-TWITCH/ONSET` in
 [Obtainium](https://github.com/ImranR98/Obtainium), or tap the *Get it on
 Obtainium* badge at the top of this page. ONSET's built-in updater keeps
 working either way.
@@ -257,11 +310,11 @@ repository's GitHub releases.
 **Is there an iPhone version?**
 Not yet. An iOS version is planned; how it will be distributed is not
 decided yet. To be counted, add a 👍 to the
-[iOS waitlist issue](https://github.com/JLmehdi92/ONSET/issues/1) and subscribe to it to hear when it
+[iOS waitlist issue](https://github.com/ONSET-TWITCH/ONSET/issues/1) and subscribe to it to hear when it
 ships.
 
 **Found a bug or have an idea?**
-[Open an issue](https://github.com/JLmehdi92/ONSET/issues/new/choose) and pick *Bug report* or *Feature
+[Open an issue](https://github.com/ONSET-TWITCH/ONSET/issues/new/choose) and pick *Bug report* or *Feature
 request*. For a bug, say which device and Android version you use and what
 you did just before it happened.
 
@@ -310,8 +363,8 @@ sponsored by Twitch.
    key.
 
 The native player needs Android 7.0 or later, or iOS 15 or later: a Flutter
-texture on Android, a platform view on iOS. The iOS version is in progress and
-not published yet.
+texture on Android, a platform view on iOS. The iOS version is still in
+progress: no iOS build is published yet.
 
 ### Firebase (optional)
 
@@ -338,7 +391,8 @@ workflow passes the same values from the `FIREBASE_*` repository secrets when
 they exist (it writes no `google-services.json`, so its builds get none of the
 Gradle plugins). This repository has them for Android, so the published
 builds include Firebase, sending no crash reports, analytics or performance
-data until the viewer turns the setting on.
+data until the viewer turns the setting on. They also use Firebase Cloud
+Messaging to receive the notification that a new build is out.
 
 ### Signed releases and in-app updates
 
@@ -417,16 +471,19 @@ code layout and the conventions.
 
 - **Star the repository.** Stars help other Android users find ONSET.
 - **Report bugs and share ideas** through
-  [the issue templates](https://github.com/JLmehdi92/ONSET/issues/new/choose).
+  [the issue templates](https://github.com/ONSET-TWITCH/ONSET/issues/new/choose).
 - **Translations.** ONSET is in English and French.
-  [Open an issue](https://github.com/JLmehdi92/ONSET/issues/new/choose) if you
+  [Open an issue](https://github.com/ONSET-TWITCH/ONSET/issues/new/choose) if you
   would like to add a language.
 
 ## Privacy
 
 ONSET has no account system of its own. The builds published here include
 Firebase, but send no crash reports, analytics or performance data unless you
-turn on "Share crash logs and analytics" (off by default). What the app stores and
+turn on "Share crash logs and analytics" (off by default). They receive the
+"update available" notification through Firebase Cloud Messaging. Once a day,
+the app adds one to a count of devices by country and version, with no account
+and no identifier; "Count this device" in Settings › Other turns it off. What the app stores and
 sends is described in the [privacy policy](PRIVACY.md)
 ([version française](PRIVACY.fr.md)).
 

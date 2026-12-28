@@ -149,8 +149,7 @@ abstract class AuthBase with Store {
   /// Retry count for reconnection attempts.
   var _reconnectAttempts = 0;
 
-  /// Maximum number of reconnection attempts before giving up.
-  static const _maxReconnectAttempts = 5;
+  static const _quickReconnectAttempts = 5;
 
   /// The MobX store containing information relevant to the current user.
   final UserStore user;
@@ -937,6 +936,7 @@ abstract class AuthBase with Store {
     } catch (e) {
       debugPrint(e.toString());
       _error = e.toString();
+      if (_tokenIsValid && !_isLoggedIn) _startReconnectLoop();
     }
   }
 
@@ -1413,14 +1413,11 @@ abstract class AuthBase with Store {
       final epoch = _authEpoch;
       try {
         _reconnectAttempts++;
-        final stored = await _storage.read(key: _userTokenKey);
-        if (_reconnectAttempts > _maxReconnectAttempts) {
-          Telemetry.log(
-            'Auth reconnection exhausted after $_maxReconnectAttempts attempts',
-          );
-          await _logoutFromReconnect(generation, epoch, stored);
+        if (_reconnectAttempts > _quickReconnectAttempts &&
+            _reconnectAttempts % 6 != 0) {
           return;
         }
+        final stored = await _storage.read(key: _userTokenKey);
 
         if (stored == null) {
           _stopReconnectLoop();
@@ -1437,7 +1434,8 @@ abstract class AuthBase with Store {
         // Token valid again — restore session, unless a login or a logout
         // came meanwhile (it decided the session).
         await _exclusive(() async {
-          if (generation != _loginGeneration ||
+          if (_isLoggedIn ||
+              generation != _loginGeneration ||
               epoch != _authEpoch ||
               _loginsInFlight > 0) {
             return;

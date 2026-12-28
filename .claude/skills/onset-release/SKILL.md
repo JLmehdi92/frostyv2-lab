@@ -80,6 +80,16 @@ gh api repos/JLmehdi92/frostyv2-lab/releases/latest --jq '{tag_name, name, asset
 
 Do NOT dispatch twice — one build per go.
 
+## Dart-only fix: a patch instead of an APK (both repos)
+
+When only `lib/` changed since the last release of that repo, publish a patch: no reinstall for users. Same go-ahead as an APK (owner's word), tested on the lab first. Push with `[skip ci]`, then:
+
+```bash
+gh api -X POST repos/<owner>/<repo>/actions/workflows/onset-update.yml/dispatches -f ref=main -F 'inputs[patch]=true'
+```
+
+The run refuses anything that is not Dart code (assets, icons not used before, Kotlin, packages, version number) and names it: then it needs an APK. Withdraw a bad patch by deleting its `.jar` from the release (owner's go). Details: `docs/MISES_A_JOUR.md`.
+
 ## onset: publish a version
 
 Only once everything is tested on a real device with the lab APK, the release notes are ready and approved, and the owner said "go onset".

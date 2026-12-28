@@ -445,6 +445,11 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(settings.shareCrashLogsAndAnalytics, shared);
 
+    expect(settings.countDevice, isTrue);
+    await tapVisible(tester, find.text('Count this device'));
+    await tester.pumpAndSettle();
+    expect(settings.countDevice, isFalse);
+
     await tester.tap(find.text('Reset settings'));
     await tester.pumpAndSettle();
     expect(find.text('Reset all settings'), findsOneWidget);
@@ -503,7 +508,7 @@ void main() {
   });
 
   test('the source code link is ONSET\'s repository', () {
-    expect(onsetRepoUrl, 'https://github.com/JLmehdi92/onset');
+    expect(onsetRepoUrl, 'https://github.com/ONSET-TWITCH/ONSET');
   });
 
   testWidgets('Account: the twitch.tv pages and log out leaving the page', (

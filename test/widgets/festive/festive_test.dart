@@ -18,7 +18,7 @@ Widget _app(Widget child, {bool on = true, bool dark = true}) => MaterialApp(
   theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
   home: Scaffold(
     body: FestiveScope(
-      on: on,
+      season: on ? FestiveSeason.christmas : null,
       child: Stack(
         children: [
           if (on)
@@ -103,12 +103,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 40));
   }
 
-  test('the season runs from December 1 to January 1', () {
-    expect(Festive.inSeason(DateTime(2026, 11, 30)), isFalse);
-    expect(Festive.inSeason(DateTime(2026, 12)), isTrue);
-    expect(Festive.inSeason(DateTime(2026, 12, 31, 23, 59)), isTrue);
-    expect(Festive.inSeason(DateTime(2027, 1, 1, 23)), isTrue);
-    expect(Festive.inSeason(DateTime(2027, 1, 2)), isFalse);
+  test('Christmas until midnight, New Year three days, then nothing', () {
+    for (final (at, season) in [
+      (DateTime(2026, 11, 30, 23, 59), null),
+      (DateTime(2026, 12), FestiveSeason.christmas),
+      (DateTime(2026, 12, 31, 23, 59, 59), FestiveSeason.christmas),
+      (DateTime(2027), FestiveSeason.newYear),
+      (DateTime(2027, 1, 3, 23, 59, 59), FestiveSeason.newYear),
+      (DateTime(2027, 1, 4), null),
+      (DateTime(2027, 12, 24), FestiveSeason.christmas),
+      (DateTime(2028), null),
+    ]) {
+      expect(Festive.seasonAt(at), season, reason: '$at');
+    }
   });
 
   testWidgets('snow and lights are only at home', (tester) async {
@@ -162,7 +169,7 @@ void main() {
       for (final at in [2.26, null]) {
         _world
           ..reset()
-          ..approach();
+          ..approach(FestiveSeason.christmas);
         await pump(tester, _app(_card(id: 'film$at', live: false)));
         final bare = _white(await _pixels(tester));
         _world.land(at: at);
@@ -347,6 +354,22 @@ void main() {
     }
     expect(_world.lit, greaterThan(0.95));
     await tester.pumpWidget(const SizedBox());
+  });
+
+  test('a slow device gets the New Year theme in place, never half landed', () {
+    final world = FestiveWorld()
+      ..freeze()
+      ..stage(on: true, season: FestiveSeason.newYear, awaiting: true);
+    expect(world.sky.held, isTrue);
+    world.stage(on: true, season: FestiveSeason.newYear);
+    expect(world.sky.presence, 1);
+    expect(world.sky.dressed.value, isTrue);
+    world
+      ..stage(on: false)
+      ..stage(on: true, season: FestiveSeason.newYear);
+    expect(world.sky.presence, 1);
+    expect(world.sky.landing, isFalse);
+    expect(world.sky.dressed.value, isTrue);
   });
 
   testWidgets('a slow device keeps the picture and stops the clock', (

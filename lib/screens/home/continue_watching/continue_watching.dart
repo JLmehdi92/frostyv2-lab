@@ -230,7 +230,7 @@ class ContinueWatchingShelf extends StatelessWidget {
                     MediaQuery.textScalerOf(context).scale(40),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  clipBehavior: FestiveScope.of(context)
+                  clipBehavior: FestiveScope.of(context) != null
                       ? Clip.none
                       : Clip.hardEdge,
                   padding: EdgeInsets.only(

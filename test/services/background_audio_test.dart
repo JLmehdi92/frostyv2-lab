@@ -53,6 +53,7 @@ void main() {
       'subtitle': 'Endgames',
       'playing': true,
       'live': true,
+      'keepAwake': false,
       // The buttons in the language on screen.
       'labels': {
         'channel': 'Playback',

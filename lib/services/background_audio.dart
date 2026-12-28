@@ -26,9 +26,9 @@ MediaLabels mediaLabelsOf(AppLocalizations l) => (
 );
 
 /// The media controls that keep a live stream's sound going with the app in
-/// the background, on the lock screen and headphones: a `mediaPlayback`
-/// foreground service with a media session on Android, the now-playing
-/// controls on iOS.
+/// the background, or count a live cast to the TV, on the lock screen and
+/// headphones: a `mediaPlayback` foreground service with a media session on
+/// Android, the now-playing controls on iOS.
 ///
 /// One player shows it at a time (the last to call [show]); the others'
 /// calls are ignored, so a replaced player cannot hide its successor's.
@@ -85,19 +85,28 @@ class BackgroundAudio {
     required bool playing,
     required void Function(MediaCommand command) onCommand,
     bool live = true,
+    bool keepAwake = false,
   }) async {
     if (!_supported) return;
     _owner = owner;
     _onCommand = onCommand;
-    _shown = (title: title, subtitle: subtitle, playing: playing, live: live);
+    _shown = (
+      title: title,
+      subtitle: subtitle,
+      playing: playing,
+      live: live,
+      keepAwake: keepAwake,
+    );
     _lifecycle ??= AppLifecycleListener(onResume: () => unawaited(retryShow()));
     await _sendShow();
   }
 
-  ({String title, String subtitle, bool playing, bool live})? _shown;
+  ({String title, String subtitle, bool playing, bool live, bool keepAwake})?
+  _shown;
   var _showFailed = false;
 
-  /// Whether a stream plays with the media notification up, which keeps
+  /// Whether a stream plays, here or on the TV, with the media
+  /// notification up, which keeps
   /// the app running in the background.
   bool get playing => _owner != null && (_shown?.playing ?? false);
 
@@ -109,6 +118,7 @@ class BackgroundAudio {
       'subtitle': shown.subtitle,
       'playing': shown.playing,
       'live': shown.live,
+      'keepAwake': shown.keepAwake,
       // The language on screen unless told since ([setLabels]).
       'labels': _labelsMap(_labels ?? mediaLabelsOf(L10n.current)),
     });

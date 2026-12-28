@@ -1825,5 +1825,6 @@ CastMedia? liveCastMedia(IvsVideoStore player, StreamTwitch stream) {
         .replaceFirst('{width}', '1280')
         .replaceFirst('{height}', '720'),
     live: true,
+    stream: stream,
   );
 }

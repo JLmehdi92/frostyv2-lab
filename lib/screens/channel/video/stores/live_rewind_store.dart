@@ -20,7 +20,7 @@ abstract interface class RewindableLive {
   String get streamQuality;
   bool get muted;
   double get volume;
-  void setFocusSuppressed(bool suppressed);
+  void setFocusSuppressed(bool suppressed, {bool stillWatching});
   void handlePausePlay();
   void resumeAtLive();
   void setSilenced(bool silenced);
@@ -286,7 +286,7 @@ abstract class LiveRewindStoreBase with Store {
   void _showVod() {
     _modeTimeout?.cancel();
     runInAction(() => _mode = RewindMode.rewound);
-    live.setFocusSuppressed(true);
+    live.setFocusSuppressed(true, stillWatching: true);
     if (!live.paused) live.handlePausePlay();
     _startReplay();
     _refreshTimer = Timer.periodic(lengthRefresh, (_) => _refreshLength());

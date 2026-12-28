@@ -2960,6 +2960,18 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get settingsPrivacy;
 
+  /// Settings › Other › Privacy: the switch of the anonymous daily count of devices using ONSET (on by default).
+  ///
+  /// In en, this message translates to:
+  /// **'Count this device'**
+  String get settingsCountDevice;
+
+  /// Settings › Other › Privacy: the text under the Count this device switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, adds one to the number of devices using ONSET, by country and version. No account and no identifier are sent.'**
+  String get settingsCountDeviceDetail;
+
   /// Settings › Other: the group with the source code and the licences.
   ///
   /// In en, this message translates to:
@@ -2989,6 +3001,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’re up to date'**
   String get updatesUpToDate;
+
+  /// Snackbar after « Check for updates »: a small fix was downloaded without installing a new APK, and starts working the next time the app is started.
+  ///
+  /// In en, this message translates to:
+  /// **'Small update ready. Close ONSET from your recent apps, then open it again.'**
+  String get updatesPatchReady;
 
   /// Error message. Snackbar when « Check for updates » failed.
   ///
@@ -3379,6 +3397,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The stream ended. Playing its past broadcast.'**
   String get streamEndedPlayingBroadcast;
+
+  /// Snackbar over the past broadcast the app opened when a stream ended, when that channel streams again. name is the channel's display name. Its button is profileWatchLive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is live again.'**
+  String streamLiveAgain({required String name});
 
   /// Offline channel card: how long the viewer has followed the channel (« Suivie » agrees with « chaîne »).
   ///
@@ -4637,7 +4661,7 @@ abstract class AppLocalizations {
   /// **'Panel image'**
   String get profilePanelImage;
 
-  /// Tablet channel profile: the button that opens the live channel.
+  /// Tablet channel profile: the button that opens the live channel. Also the button of the streamLiveAgain snackbar.
   ///
   /// In en, this message translates to:
   /// **'Watch live'**
@@ -11219,7 +11243,7 @@ abstract class AppLocalizations {
   /// **'Play'**
   String get mediaPlay;
 
-  /// The media notification's button that pauses the stream.
+  /// The media notification's button that pauses the stream, on the device or on the TV it is cast to.
   ///
   /// In en, this message translates to:
   /// **'Pause'**
@@ -13960,7 +13984,7 @@ abstract class AppLocalizations {
   /// **'Cast to a device'**
   String get castButton;
 
-  /// Tooltip of the lit Cast button and title of the Cast sheet while a device is connected. {device} is the TV or speaker name.
+  /// Tooltip of the lit Cast button and title of the Cast sheet while a device is connected, and second line of the media notification while a live is cast. {device} is the TV or speaker name.
   ///
   /// In en, this message translates to:
   /// **'Casting to {device}'**
@@ -14596,6 +14620,18 @@ abstract class AppLocalizations {
   /// **'Add a stream'**
   String get multistreamAdd;
 
+  /// Multistream screen: button that shows the stream you hear large and the others small beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge the stream with sound'**
+  String get multistreamEnlarge;
+
+  /// Multistream screen: button that gives every stream the same size again.
+  ///
+  /// In en, this message translates to:
+  /// **'Same size for all'**
+  String get multistreamSameSize;
+
   /// Multistream screen: button on a tile that closes that channel's stream.
   ///
   /// In en, this message translates to:
@@ -14665,7 +14701,7 @@ abstract class AppLocalizations {
   /// Detail under settingsFestiveEffects. Short sentence, no final full stop.
   ///
   /// In en, this message translates to:
-  /// **'Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1'**
+  /// **'Holiday scene on Home, decorated thumbnails, and a holiday launch, until January 3'**
   String get settingsFestiveEffectsDetail;
 
   /// Shown under the snow globe during the holiday launch film.
@@ -14673,6 +14709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Happy holidays'**
   String get festiveGreeting;
+
+  /// Written over the fireworks at midnight on New Year and at the launch until January 3rd.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy New Year'**
+  String get newYearGreeting;
+
+  /// Pill shown in the last seconds of the year. seconds is the countdown, always last.
+  ///
+  /// In en, this message translates to:
+  /// **'2027 in {seconds}'**
+  String newYearCountdown({required int seconds});
+
+  /// Hint under the midnight show: a tap anywhere ends it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to skip'**
+  String get newYearSkip;
 
   /// Clip trim editor: shown when the viewer's twitch.tv session has ended.
   ///

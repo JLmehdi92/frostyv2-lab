@@ -2187,6 +2187,14 @@
   "@settingsPrivacy": {
     "description": "Settings › Other: the privacy group."
   },
+  "settingsCountDevice": "Count this device",
+  "@settingsCountDevice": {
+    "description": "Settings › Other › Privacy: the switch of the anonymous daily count of devices using ONSET (on by default)."
+  },
+  "settingsCountDeviceDetail": "Once a day, adds one to the number of devices using ONSET, by country and version. No account and no identifier are sent.",
+  "@settingsCountDeviceDetail": {
+    "description": "Settings › Other › Privacy: the text under the Count this device switch."
+  },
   "settingsAbout": "About",
   "@settingsAbout": {
     "description": "Settings › Other: the group with the source code and the licences."
@@ -2205,13 +2213,17 @@
     "placeholders": {
       "url": {
         "type": "String",
-        "example": "https://github.com/JLmehdi92/onset"
+        "example": "https://github.com/ONSET-TWITCH/ONSET"
       }
     }
   },
   "updatesUpToDate": "You’re up to date",
   "@updatesUpToDate": {
     "description": "Snackbar after « Check for updates » found nothing newer."
+  },
+  "updatesPatchReady": "Small update ready. Close ONSET from your recent apps, then open it again.",
+  "@updatesPatchReady": {
+    "description": "Snackbar after « Check for updates »: a small fix was downloaded without installing a new APK, and starts working the next time the app is started."
   },
   "updatesCheckFailed": "Couldn’t check for updates.",
   "@updatesCheckFailed": {
@@ -2627,6 +2639,16 @@
   "streamEndedPlayingBroadcast": "The stream ended. Playing its past broadcast.",
   "@streamEndedPlayingBroadcast": {
     "description": "Snackbar when the live stream being watched ends and the app opens the past broadcast of that stream."
+  },
+  "streamLiveAgain": "{name} is live again.",
+  "@streamLiveAgain": {
+    "description": "Snackbar over the past broadcast the app opened when a stream ended, when that channel streams again. name is the channel's display name. Its button is profileWatchLive.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Shroud"
+      }
+    }
   },
   "streamFollowingForYears": "{count, plural, one{Following for {count} year} other{Following for {count} years}}",
   "@streamFollowingForYears": {
@@ -3784,7 +3806,7 @@
   },
   "profileWatchLive": "Watch live",
   "@profileWatchLive": {
-    "description": "Tablet channel profile: the button that opens the live channel."
+    "description": "Tablet channel profile: the button that opens the live channel. Also the button of the streamLiveAgain snackbar."
   },
   "profileChat": "Chat",
   "@profileChat": {
@@ -10963,7 +10985,7 @@
   },
   "mediaPause": "Pause",
   "@mediaPause": {
-    "description": "The media notification's button that pauses the stream."
+    "description": "The media notification's button that pauses the stream, on the device or on the TV it is cast to."
   },
   "mediaStop": "Stop",
   "@mediaStop": {
@@ -13560,7 +13582,7 @@
   },
   "castConnectedTo": "Casting to {device}",
   "@castConnectedTo": {
-    "description": "Tooltip of the lit Cast button and title of the Cast sheet while a device is connected. {device} is the TV or speaker name.",
+    "description": "Tooltip of the lit Cast button and title of the Cast sheet while a device is connected, and second line of the media notification while a live is cast. {device} is the TV or speaker name.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -14150,6 +14172,14 @@
   "@multistreamAdd": {
     "description": "Multistream screen: button that adds one of the viewer's followed live channels."
   },
+  "multistreamEnlarge": "Enlarge the stream with sound",
+  "@multistreamEnlarge": {
+    "description": "Multistream screen: button that shows the stream you hear large and the others small beside it."
+  },
+  "multistreamSameSize": "Same size for all",
+  "@multistreamSameSize": {
+    "description": "Multistream screen: button that gives every stream the same size again."
+  },
   "multistreamRemove": "Remove {name}",
   "@multistreamRemove": {
     "description": "Multistream screen: button on a tile that closes that channel's stream.",
@@ -14218,13 +14248,31 @@
   "@settingsFestiveEffects": {
     "description": "General settings, Theme group: switch for the temporary holiday decorations."
   },
-  "settingsFestiveEffectsDetail": "Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1",
+  "settingsFestiveEffectsDetail": "Holiday scene on Home, decorated thumbnails, and a holiday launch, until January 3",
   "@settingsFestiveEffectsDetail": {
     "description": "Detail under settingsFestiveEffects. Short sentence, no final full stop."
   },
   "festiveGreeting": "Happy holidays",
   "@festiveGreeting": {
     "description": "Shown under the snow globe during the holiday launch film."
+  },
+  "newYearGreeting": "Happy New Year",
+  "@newYearGreeting": {
+    "description": "Written over the fireworks at midnight on New Year and at the launch until January 3rd."
+  },
+  "newYearCountdown": "2027 in {seconds}",
+  "@newYearCountdown": {
+    "description": "Pill shown in the last seconds of the year. seconds is the countdown, always last.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "newYearSkip": "Tap to skip",
+  "@newYearSkip": {
+    "description": "Hint under the midnight show: a tap anywhere ends it."
   },
   "clipTrimSignedOut": "Log in again to publish your clip.",
   "@clipTrimSignedOut": {

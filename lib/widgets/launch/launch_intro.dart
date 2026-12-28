@@ -239,6 +239,7 @@ class _LaunchIntroState extends State<LaunchIntro>
   bool _decided = false;
   bool _done = false;
   FestiveFilm? _film;
+  FestiveCut _cut = FestiveCut.christmas;
 
   /// The landing in progress, if any ([LaunchIntro.land]).
   _LandingTimeline? _landing;
@@ -271,8 +272,9 @@ class _LaunchIntroState extends State<LaunchIntro>
     }
 
     _start();
-    if (!widget.holdOnName && Festive.showsIn(context)) {
-      unawaited(_playFilm(MediaQuery.sizeOf(context)));
+    final season = widget.holdOnName ? null : Festive.seasonIn(context);
+    if (season != null) {
+      unawaited(_playFilm(MediaQuery.sizeOf(context), season));
     } else {
       FestiveIntro.discard();
       _playBase();
@@ -282,12 +284,13 @@ class _LaunchIntroState extends State<LaunchIntro>
   void _playBase() =>
       _controller.forward(from: widget.fromTile ? _Timeline.tileEnd : 0);
 
-  Future<void> _playFilm(Size size) async {
+  Future<void> _playFilm(Size size, FestiveSeason season) async {
+    final cut = _cut = FestiveCut.of(season);
     FestiveFilm? film;
     Duration? at;
     try {
-      film = _film = FestiveIntro.take(size);
-      FestiveWorld.shared.approach();
+      film = _film = FestiveIntro.take(size, season);
+      FestiveWorld.shared.approach(season);
       at = await film.start().timeout(FestiveIntro.patience);
     } catch (e) {
       debugPrint('No holiday film: $e');
@@ -299,9 +302,9 @@ class _LaunchIntroState extends State<LaunchIntro>
       return;
     }
     _controller
-      ..duration = FestiveIntro.duration
+      ..duration = cut.duration
       ..forward(
-        from: (at.inMilliseconds / FestiveIntro.duration.inMilliseconds).clamp(
+        from: (at.inMilliseconds / cut.duration.inMilliseconds).clamp(
           0.001,
           0.1,
         ),
@@ -318,8 +321,7 @@ class _LaunchIntroState extends State<LaunchIntro>
 
   double get _reveal => _film == null
       ? _Timeline.reveal
-      : FestiveIntro.reveal.inMilliseconds /
-            FestiveIntro.duration.inMilliseconds;
+      : _cut.reveal.inMilliseconds / _cut.duration.inMilliseconds;
 
   bool _canPlay(BuildContext context) {
     final screenReader = MediaQuery.maybeAccessibleNavigationOf(context);
@@ -374,9 +376,7 @@ class _LaunchIntroState extends State<LaunchIntro>
     if (!_revealed.value && _controller.value >= _reveal) {
       _revealed.value = true;
       if (_film != null) {
-        FestiveWorld.shared.land(
-          at: t * FestiveIntro.duration.inMilliseconds / 1000,
-        );
+        FestiveWorld.shared.land(at: t * _cut.duration.inMilliseconds / 1000);
       }
     }
   }
@@ -499,6 +499,7 @@ class _LaunchIntroState extends State<LaunchIntro>
                             : _film != null
                             ? FestiveIntroFrame(
                                 t: t,
+                                cut: _cut,
                                 film: _film!,
                                 splash: widget.fromTile
                                     ? widget.splashTile?.value

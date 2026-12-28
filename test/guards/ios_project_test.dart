@@ -73,7 +73,11 @@ void main() {
   });
 
   test('iPhone answers every channel Android answers', () {
-    const androidOnly = {'onset/floating-player', 'onset/updates'};
+    const androidOnly = {
+      'onset/floating-player',
+      'onset/patches',
+      'onset/updates',
+    };
     Set<String> channels(List<String> folders, String extension) => {
       for (final folder in folders)
         for (final file in Directory(folder).listSync(recursive: true))
@@ -92,6 +96,27 @@ void main() {
 
     expect(android, containsAll(['onset/network', 'puntito.simple_pip_mode']));
     expect(iphone, containsAll(android.difference(androidOnly)));
+  });
+
+  test('iPhone answers everything the app asks of a Chromecast', () {
+    final asked = RegExp(r"_ask<[^(]+>\('(\w+)'")
+        .allMatches(read('lib/services/cast_bridge.dart'))
+        .map((match) => match[1]!)
+        .toSet();
+    final answered = RegExp(r'case "(\w+)":')
+        .allMatches(read('ios/Runner/CastBridge.swift'))
+        .map((match) => match[1]!)
+        .toSet();
+
+    expect(asked, containsAll(['connect', 'load', 'pause', 'play']));
+    expect(answered, containsAll(asked));
+  });
+
+  test('a TestFlight build says which repository it comes from', () {
+    expect(
+      read('.github/workflows/testflight.yml'),
+      contains(r'--dart-define=UPDATE_REPO="$GITHUB_REPOSITORY"'),
+    );
   });
 
   test('sound and picture-in-picture may go on behind the lock screen', () {

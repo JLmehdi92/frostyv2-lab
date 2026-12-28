@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:advanced_in_app_review/advanced_in_app_review.dart';
 import 'package:app_links/app_links.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:media_kit/media_kit.dart';
@@ -36,6 +37,7 @@ import 'package:onset/apis/twitch_viewer_actions_service.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/apis/twitch_watch_streak_service.dart';
 import 'package:onset/apis/unauthorized_interceptor.dart';
+import 'package:onset/constants.dart';
 import 'package:onset/l10n/enum_labels.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/models/clip.dart';
@@ -59,7 +61,9 @@ import 'package:onset/screens/settings/widgets/settings_page.dart';
 import 'package:onset/screens/vod/channel_videos.dart';
 import 'package:onset/screens/vod/vod_screen.dart';
 import 'package:onset/services/background_audio.dart';
+import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/cache_manager.dart';
+import 'package:onset/services/cast_watch.dart';
 import 'package:onset/services/font_licenses.dart';
 import 'package:onset/services/go_live/go_live.dart';
 import 'package:onset/services/go_live/go_live_poller.dart';
@@ -70,6 +74,7 @@ import 'package:onset/services/notification_settings_link.dart';
 import 'package:onset/services/notifications/activity_log.dart';
 import 'package:onset/services/notifications/mention_alerts.dart';
 import 'package:onset/services/notifications/schedule_reminders.dart';
+import 'package:onset/services/onset_patcher.dart';
 import 'package:onset/services/onset_updater.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/services/realtime/twitch_realtime_client.dart';
@@ -78,6 +83,8 @@ import 'package:onset/services/settings_persistence.dart';
 import 'package:onset/services/shared_timer_service.dart';
 import 'package:onset/services/telemetry.dart';
 import 'package:onset/services/telemetry_consent.dart';
+import 'package:onset/services/usage_counter.dart';
+import 'package:onset/stores/cast_store.dart';
 import 'package:onset/stores/global_assets_store.dart';
 import 'package:onset/stores/mini_player_store.dart';
 import 'package:onset/stores/update_offer_store.dart';
@@ -89,6 +96,7 @@ import 'package:onset/utils/twitch_links.dart';
 import 'package:onset/widgets/alert_message.dart';
 import 'package:onset/widgets/external_link_dialog.dart';
 import 'package:onset/widgets/festive/festive.dart';
+import 'package:onset/widgets/festive/new_year/new_year_moment.dart';
 import 'package:onset/widgets/follow/follow_actions.dart';
 import 'package:onset/widgets/global_mini_player.dart';
 import 'package:onset/widgets/launch/festive_intro.dart';
@@ -162,8 +170,9 @@ void main() async {
     unawaited(
       launchInfo
           .then<void>((launch) {
-            if (launch.playsIntro && Festive.inSeason(Festive.clock())) {
-              FestiveIntro.prepare(view.physicalSize);
+            final season = Festive.seasonAt(Festive.clock());
+            if (launch.playsIntro && season != null) {
+              FestiveIntro.prepare(view.physicalSize, season);
             }
           })
           .catchError((Object e) => debugPrint('No holiday film: $e')),
@@ -307,6 +316,20 @@ void main() async {
     ..viewerId = (() =>
         authStore.isLoggedIn ? authStore.user.details?.id : null);
 
+  CastWatch(
+    cast: sharedCastStore,
+    twitchApi: twitchApiService,
+    spadeService: twitchSpadeService,
+    authStore: authStore,
+    collectBonus: (stream) => BonusCollector(
+      pointsService: twitchPointsService,
+      channelId: stream.userId,
+      channelLogin: stream.userLogin,
+      token: () => authStore.twitchWebToken,
+      enabled: () => settingsStore.autoClaimChannelPoints,
+    ).collect,
+  );
+
   await authStore.init();
   final twitchTvLoginOffer = TwitchTvLoginOffer(
     store: twitchTvSession,
@@ -430,6 +453,7 @@ void main() async {
 
   // Whether, never who: crash reports carry no user id.
   Telemetry.setCustomKey('is_logged_in', authStore.isLoggedIn);
+  Telemetry.setCustomKey('patch', patchNumber);
 
   await markReady;
   runApp(
@@ -500,6 +524,29 @@ void main() async {
       child: MyApp(firstRun: firstRun, launchInfo: await launchInfo),
     ),
   );
+
+  if (kReleaseMode &&
+      tokenProxyUrl.isNotEmpty &&
+      UsageCounter.countsBuildsOf(updateRepo)) {
+    final usage = UsageCounter(
+      api: twitchApiService,
+      enabled: () => settingsStore.countDevice,
+    );
+    unawaited(
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+        (_) => usage.count(),
+      ),
+    );
+    AppLifecycleListener(onResume: () => unawaited(usage.count()));
+  }
+
+  if (patchNumber > 0) {
+    unawaited(
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+        (_) => const OnsetPatcher().confirmStart(),
+      ),
+    );
+  }
 }
 
 // Navigator key for sleep timer. Allows navigation popping without context.
@@ -876,6 +923,7 @@ class _MyAppState extends State<MyApp> {
               child: Stack(
                 children: [
                   ?child,
+                  const Positioned.fill(child: NewYearMoment()),
                   const Positioned.fill(child: GlobalMiniPlayer()),
                 ],
               ),

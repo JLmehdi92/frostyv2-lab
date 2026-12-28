@@ -1712,6 +1712,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy';
 
   @override
+  String get settingsCountDevice => 'Count this device';
+
+  @override
+  String get settingsCountDeviceDetail =>
+      'Once a day, adds one to the number of devices using ONSET, by country and version. No account and no identifier are sent.';
+
+  @override
   String get settingsAbout => 'About';
 
   @override
@@ -1727,6 +1734,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatesUpToDate => 'You’re up to date';
+
+  @override
+  String get updatesPatchReady =>
+      'Small update ready. Close ONSET from your recent apps, then open it again.';
 
   @override
   String get updatesCheckFailed => 'Couldn’t check for updates.';
@@ -2057,6 +2068,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get streamEndedPlayingBroadcast =>
       'The stream ended. Playing its past broadcast.';
+
+  @override
+  String streamLiveAgain({required String name}) {
+    return '$name is live again.';
+  }
 
   @override
   String streamFollowingForYears({required int count}) {
@@ -11184,6 +11200,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get multistreamAdd => 'Add a stream';
 
   @override
+  String get multistreamEnlarge => 'Enlarge the stream with sound';
+
+  @override
+  String get multistreamSameSize => 'Same size for all';
+
+  @override
   String multistreamRemove({required String name}) {
     return 'Remove $name';
   }
@@ -11228,10 +11250,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFestiveEffectsDetail =>
-      'Winter scene on Home, snow and lights on thumbnails, and a holiday launch, until January 1';
+      'Holiday scene on Home, decorated thumbnails, and a holiday launch, until January 3';
 
   @override
   String get festiveGreeting => 'Happy holidays';
+
+  @override
+  String get newYearGreeting => 'Happy New Year';
+
+  @override
+  String newYearCountdown({required int seconds}) {
+    return '2027 in $seconds';
+  }
+
+  @override
+  String get newYearSkip => 'Tap to skip';
 
   @override
   String get clipTrimSignedOut => 'Log in again to publish your clip.';

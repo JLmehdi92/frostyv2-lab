@@ -6,6 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:onset/widgets/festive/festive.dart';
 import 'package:onset/widgets/festive/festive_art.dart';
 import 'package:onset/widgets/festive/festive_world.dart';
+import 'package:onset/widgets/festive/new_year/new_year_art.dart';
+import 'package:onset/widgets/festive/new_year/new_year_painting.dart';
+import 'package:onset/widgets/festive/new_year/new_year_sky.dart';
 
 class FestiveThumbDecor extends StatelessWidget {
   const FestiveThumbDecor({
@@ -23,25 +26,32 @@ class FestiveThumbDecor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!FestiveScope.of(context)) return const SizedBox.shrink();
+    final season = FestiveScope.of(context);
+    if (season == null) return const SizedBox.shrink();
+    final newYear = season == FestiveSeason.newYear;
+    final loaded = newYear ? NewYearArt.loaded : FestiveArt.loaded;
     return ExcludeSemantics(
-      child: ValueListenableBuilder(
-        valueListenable: FestiveArt.loaded,
-        builder: (context, art, _) => art == null
-            ? const SizedBox.shrink()
-            : LayoutBuilder(
-                builder: (context, constraints) =>
-                    constraints.maxWidth < minWidth
-                    ? const SizedBox.shrink()
-                    : _Decor(
-                        key: ValueKey(id),
-                        id: id,
-                        radius: radius,
-                        live: live,
-                        width: constraints.maxWidth,
-                        art: art,
-                      ),
-              ),
+      child: ListenableBuilder(
+        listenable: loaded,
+        builder: (context, _) {
+          final caps = newYear
+              ? NewYearArt.loaded.value?.tinselShader
+              : FestiveArt.loaded.value?.capsShader;
+          if (caps == null) return const SizedBox.shrink();
+          return LayoutBuilder(
+            builder: (context, constraints) => constraints.maxWidth < minWidth
+                ? const SizedBox.shrink()
+                : _Decor(
+                    key: ValueKey((season, id)),
+                    id: id,
+                    radius: radius,
+                    live: live,
+                    newYear: newYear,
+                    width: constraints.maxWidth,
+                    caps: caps,
+                  ),
+          );
+        },
       ),
     );
   }
@@ -53,42 +63,52 @@ class _Decor extends StatefulWidget {
     required this.id,
     required this.radius,
     required this.live,
+    required this.newYear,
     required this.width,
-    required this.art,
+    required this.caps,
   });
 
   final String id;
   final double radius;
   final bool live;
+  final bool newYear;
   final double width;
-  final FestiveArt art;
+  final ui.ImageShader caps;
 
   @override
   State<_Decor> createState() => _DecorState();
 }
 
 class _DecorState extends State<_Decor> {
-  static final _kept = <String, (int, Float32List)>{};
+  static final _kept = <Object, (int, Float32List)>{};
 
   final _world = FestiveWorld.shared;
   final _random = math.Random();
   final _changed = _Ping();
   final _powder = <_Grain>[];
+  final _sparks = <NewYearSpark>[];
   late _CapMesh _mesh;
-  late int _snowfall = _world.snowfall;
+  late int _snowfall = _world.fills;
+  late final Object _keptAs = (widget.newYear, widget.id);
   bool _filling = false;
+  double _filled = 0;
   bool _listening = false;
+  int _flash = 0;
+  bool _burnt = false;
 
   @override
   void initState() {
     super.initState();
     _mesh = _newMesh();
-    final kept = _kept.remove(widget.id);
-    if (kept != null && kept.$2.length == _mesh.snow.length) {
+    final kept = _kept.remove(_keptAs);
+    final sky = _world.sky;
+    if (widget.newYear && sky.held) {
+      _mesh.empty();
+    } else if (kept != null && kept.$2.length == _mesh.snow.length) {
       _snowfall = kept.$1;
       _mesh.snow.setAll(0, kept.$2);
-    } else if (_world.arrival > 0) {
-      _mesh.snow.fillRange(0, _mesh.snow.length, 0);
+    } else if (_world.arrival > 0 || widget.newYear && sky.landing) {
+      _mesh.empty();
       _filling = true;
     }
   }
@@ -97,6 +117,7 @@ class _DecorState extends State<_Decor> {
     width: widget.width,
     radius: widget.radius,
     live: widget.live,
+    newYear: widget.newYear,
     seed: widget.id.hashCode,
   );
 
@@ -111,6 +132,7 @@ class _DecorState extends State<_Decor> {
     _mesh.dispose();
     _mesh = _newMesh();
     _powder.clear();
+    _sparks.clear();
   }
 
   @override
@@ -128,7 +150,7 @@ class _DecorState extends State<_Decor> {
   @override
   void dispose() {
     _listen(false);
-    _kept[widget.id] = (
+    _kept[_keptAs] = (
       _filling ? -1 : _snowfall,
       Float32List.fromList(_mesh.snow),
     );
@@ -141,11 +163,13 @@ class _DecorState extends State<_Decor> {
   }
 
   void _onTick() {
-    if (_snowfall != _world.snowfall) {
-      _snowfall = _world.snowfall;
+    if (_snowfall != _world.fills) {
+      _snowfall = _world.fills;
       _filling = true;
+      _filled = 0;
     }
     final dt = _world.step;
+    if (widget.newYear) return _onNewYearTick(dt);
     if (_filling) _filling = _mesh.fill(dt * 0.7);
     if (_powder.isNotEmpty) {
       for (final g in _powder) {
@@ -162,6 +186,37 @@ class _DecorState extends State<_Decor> {
     _changed.ping();
   }
 
+  void _onNewYearTick(double dt) {
+    final sky = _world.sky;
+    if (sky.held) {
+      if (_mesh.empty()) _changed.ping();
+      return;
+    }
+    if (_filling) {
+      _filled += dt;
+      _filling = _mesh.fill(dt * 2.6, since: _filled);
+    }
+    final fuse = widget.live && sky.dressed.value ? _fuse(sky.time) : null;
+    if (fuse != null) {
+      sky.spray(fuse, 2, 30, 120, 1.7, into: _sparks);
+    }
+    final sparks = NewYearSpark.fly(_sparks, dt);
+    final flash = ((sky.left + sky.right) * 12).round();
+    if (!_filling && !sparks && fuse == null && !_burnt && flash == _flash) {
+      return;
+    }
+    _flash = flash;
+    _burnt = sparks || fuse != null;
+    _changed.ping();
+  }
+
+  Offset? _fuse(double time) => NewYearFuse.at(
+    context.size ?? Size.zero,
+    widget.radius,
+    seed: widget.id.hashCode % 5,
+    time: time,
+  )?.$1;
+
   void _brush(PointerMoveEvent event) {
     final p = event.localPosition, d = event.delta;
     if (p.dy > 30 || d.dx.abs() <= d.dy.abs()) return;
@@ -171,7 +226,12 @@ class _DecorState extends State<_Decor> {
     for (var s = 1; s <= steps; s++) {
       final x = p.dx - d.dx + d.dx * s / steps;
       brushed |= _mesh.brush(x, (at, taken) {
-        if (!_world.running || _powder.length >= 200) return;
+        if (!_world.running) return;
+        if (widget.newYear) {
+          _world.sky.shed(_toScreen(Offset(at, 0)), taken, speed);
+          return;
+        }
+        if (_powder.length >= 200) return;
         for (var q = 0; q < 3; q++) {
           if (_random.nextDouble() >= taken * 1.3) continue;
           _powder.add(
@@ -193,6 +253,11 @@ class _DecorState extends State<_Decor> {
     _changed.ping();
   }
 
+  Offset _toScreen(Offset point) {
+    final box = context.findRenderObject() as RenderBox?;
+    return box == null || !box.attached ? point : box.localToGlobal(point);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Listener(
@@ -201,20 +266,26 @@ class _DecorState extends State<_Decor> {
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.infinite,
-          painter: _DecorPainter(
-            repaint: _changed,
-            world: _world,
-            mesh: _mesh,
-            powder: _powder,
-            art: widget.art,
-            seed: widget.id.hashCode % 97,
-            centre: () {
-              final box = context.findRenderObject() as RenderBox?;
-              return box == null || !box.attached
-                  ? 0
-                  : box.localToGlobal(Offset(widget.width / 2, 0)).dx;
-            },
-          ),
+          painter: widget.newYear
+              ? _TinselPainter(
+                  repaint: _changed,
+                  sky: _world.sky,
+                  mesh: _mesh,
+                  sparks: _sparks,
+                  caps: widget.caps,
+                  radius: widget.radius,
+                  live: widget.live,
+                  seed: widget.id.hashCode % 5,
+                )
+              : _DecorPainter(
+                  repaint: _changed,
+                  world: _world,
+                  mesh: _mesh,
+                  powder: _powder,
+                  caps: widget.caps,
+                  seed: widget.id.hashCode % 97,
+                  centre: () => _toScreen(Offset(widget.width / 2, 0)).dx,
+                ),
         ),
       ),
     );
@@ -244,6 +315,7 @@ class _CapMesh {
     required this.width,
     required this.radius,
     required this.live,
+    required this.newYear,
     required int seed,
   }) : scale = math.max(
          width < 180
@@ -281,6 +353,7 @@ class _CapMesh {
   final double width;
   final double radius;
   final bool live;
+  final bool newYear;
   final double scale;
   late final Float32List _xs;
   late final Float32List snow;
@@ -289,12 +362,20 @@ class _CapMesh {
   late final double _to;
   List<ui.Vertices>? _rows;
 
-  bool fill(double by) {
+  bool empty() {
+    if (snow.every((depth) => depth == 0)) return false;
+    snow.fillRange(0, snow.length, 0);
+    dispose();
+    return true;
+  }
+
+  bool fill(double by, {double since = 1}) {
     var left = false;
     for (var i = 0; i < snow.length; i++) {
       if (snow[i] >= 1) continue;
-      snow[i] = math.min(1, snow[i] + by);
       left = true;
+      if (since < (i ~/ 3 * 0.618) % 1 * 0.9) continue;
+      snow[i] = math.min(1, snow[i] + by);
     }
     if (left) dispose();
     return left;
@@ -321,8 +402,10 @@ class _CapMesh {
     _rows = null;
   }
 
+  int get _count => newYear ? 3 : (live ? 5 : 1);
+
   List<ui.Vertices> get rows =>
-      _rows ??= [for (var row = 0; row < (live ? 5 : 1); row++) _build(row)];
+      _rows ??= [for (var row = 0; row < _count; row++) _build(row)];
 
   double _corner(double m) {
     if (m >= radius) return 0;
@@ -331,19 +414,27 @@ class _CapMesh {
   }
 
   ui.Vertices _build(int row) {
-    final n = _xs.length, strips = live ? 2 : 1;
+    final n = _xs.length, strips = live && !newYear ? 2 : 1;
     final positions = Float32List(n * 4 * strips);
     final textures = Float32List(n * 4 * strips);
     final indices = Uint16List((n - 1) * 6 * strips);
+    final colors = newYear ? Int32List(n * 2 * strips) : null;
     for (var s = 0; s < strips; s++) {
-      final top = (live ? row * 104.0 : 1040.0) + (s == 1 ? 520 : 0);
+      final top = newYear
+          ? row * 104.0 + (live ? 0 : 312)
+          : (live ? row * 104.0 : 1040.0) + (s == 1 ? 520 : 0);
       for (var i = 0; i < n; i++) {
         final x = s == 0 ? _xs[i] : _xs[i].clamp(_from, math.max(_from, _to));
         final m = math.min(x, width - x).toDouble();
-        final thick = s == 1
+        final shown = festiveEase(snow[i]) * (m / 3).clamp(0.0, 1.0);
+        colors?.fillRange(i * 2, i * 2 + 2, NewYearBatch.white(shown));
+        final thick = s == 1 || newYear
             ? 1.0
             : math.sqrt(((m - 1.5) / (radius * 1.5)).clamp(0.0, 1.0)) * snow[i];
-        final y = _up * scale * (s == 1 ? -1 : -thick) + _corner(m);
+        final y =
+            _up * scale * (s == 1 ? -1 : -thick) +
+            _corner(m) -
+            (newYear ? 5 * (1 - shown) : 0);
         final at = (s * n + i) * 4;
         positions
           ..[at] = x.toDouble()
@@ -372,9 +463,57 @@ class _CapMesh {
       ui.VertexMode.triangles,
       positions,
       textureCoordinates: textures,
+      colors: colors,
       indices: indices,
     );
   }
+}
+
+class _TinselPainter extends CustomPainter {
+  _TinselPainter({
+    required Listenable repaint,
+    required this.sky,
+    required this.mesh,
+    required this.sparks,
+    required this.caps,
+    required this.radius,
+    required this.live,
+    required this.seed,
+  }) : super(repaint: repaint);
+
+  final NewYearSky sky;
+  final _CapMesh mesh;
+  final List<NewYearSpark> sparks;
+  final ui.ImageShader caps;
+  final double radius;
+  final bool live;
+  final int seed;
+
+  @override
+  bool hitTest(Offset position) => false;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..shader = caps;
+    for (final (row, light) in [1.0, sky.left, sky.right].indexed) {
+      if (light <= 0.01) continue;
+      paint
+        ..blendMode = row == 0 ? BlendMode.srcOver : BlendMode.plus
+        ..color = Color.fromRGBO(0, 0, 0, (light * 1.25).clamp(0.0, 1.0));
+      canvas.drawVertices(mesh.rows[row], BlendMode.modulate, paint);
+    }
+    if (!live || !sky.dressed.value) return;
+    NewYearFuse.paint(canvas, size, radius, seed: seed, time: sky.time);
+    final batch = NewYearPainting.batch;
+    for (final spark in sparks) {
+      spark.add(batch);
+    }
+    batch.draw(canvas, blend: BlendMode.plus);
+  }
+
+  @override
+  bool shouldRepaint(_TinselPainter old) =>
+      old.mesh != mesh || old.caps != caps || old.seed != seed;
 }
 
 class _DecorPainter extends CustomPainter {
@@ -383,7 +522,7 @@ class _DecorPainter extends CustomPainter {
     required this.world,
     required this.mesh,
     required this.powder,
-    required this.art,
+    required this.caps,
     required this.seed,
     required this.centre,
   }) : super(repaint: repaint);
@@ -391,7 +530,7 @@ class _DecorPainter extends CustomPainter {
   final FestiveWorld world;
   final _CapMesh mesh;
   final List<_Grain> powder;
-  final FestiveArt art;
+  final ui.ImageShader caps;
   final int seed;
   final double Function() centre;
 
@@ -401,7 +540,7 @@ class _DecorPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rows = mesh.rows;
-    final paint = Paint()..shader = art.capsShader;
+    final paint = Paint()..shader = caps;
     canvas.drawVertices(rows.first, BlendMode.srcOver, paint);
     paint.blendMode = BlendMode.plus;
     final sleigh = world.sleigh;
@@ -436,5 +575,5 @@ class _DecorPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DecorPainter old) =>
-      old.mesh != mesh || old.art != art || old.seed != seed;
+      old.mesh != mesh || old.caps != caps || old.seed != seed;
 }

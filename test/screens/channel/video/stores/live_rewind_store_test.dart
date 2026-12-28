@@ -267,7 +267,7 @@ void main() {
 
         expect(store.mode, RewindMode.rewound);
         expect(store.vodVisible, isTrue);
-        expect(live.calls, ['suppress:true', 'pausePlay']);
+        expect(live.calls, ['suppress:true:watching', 'pausePlay']);
         expect(live.paused, isTrue);
         store.dispose();
       });

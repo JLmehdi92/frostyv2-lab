@@ -1750,6 +1750,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsPrivacy => 'Confidentialité';
 
   @override
+  String get settingsCountDevice => 'Compter cet appareil';
+
+  @override
+  String get settingsCountDeviceDetail =>
+      'Une fois par jour, ajoute un au nombre d’appareils qui utilisent ONSET, par pays et par version. Aucun compte ni identifiant n’est transmis.';
+
+  @override
   String get settingsAbout => 'À propos';
 
   @override
@@ -1765,6 +1772,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updatesUpToDate => 'ONSET est à jour';
+
+  @override
+  String get updatesPatchReady =>
+      'Petite mise à jour prête. Fermez ONSET depuis les applications récentes, puis rouvrez-le.';
 
   @override
   String get updatesCheckFailed => 'Impossible de rechercher les mises à jour';
@@ -2098,6 +2109,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get streamEndedPlayingBroadcast =>
       'Le live est terminé. Lecture de son ancienne diffusion.';
+
+  @override
+  String streamLiveAgain({required String name}) {
+    return '$name est de nouveau en direct.';
+  }
 
   @override
   String streamFollowingForYears({required int count}) {
@@ -11359,6 +11375,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get multistreamAdd => 'Ajouter un live';
 
   @override
+  String get multistreamEnlarge => 'Agrandir le live que vous écoutez';
+
+  @override
+  String get multistreamSameSize => 'Même taille pour tous';
+
+  @override
   String multistreamRemove({required String name}) {
     return 'Retirer $name';
   }
@@ -11404,10 +11426,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsFestiveEffectsDetail =>
-      'Décor d’hiver sur l’accueil, neige et guirlandes sur les miniatures, et lancement de fêtes, jusqu’au 1er janvier';
+      'Décor de fêtes sur l’accueil, miniatures décorées et lancement de fêtes, jusqu’au 3 janvier';
 
   @override
   String get festiveGreeting => 'Joyeuses fêtes';
+
+  @override
+  String get newYearGreeting => 'Bonne année';
+
+  @override
+  String newYearCountdown({required int seconds}) {
+    return '2027 dans $seconds';
+  }
+
+  @override
+  String get newYearSkip => 'Appuyez pour passer';
 
   @override
   String get clipTrimSignedOut => 'Reconnectez-vous pour publier votre clip.';
