@@ -1006,6 +1006,9 @@ abstract class IvsVideoStoreBase
         _isPlaying = state == 'PLAYING';
         if (_isPlaying) _hasPlayed = true;
         if (state == 'PLAYING') {
+          if (_isIOS && _isInPipMode && _status == IvsPlaybackStatus.playing) {
+            _keepPaused = false;
+          }
           _pausedAt = null;
           _lastErrorRefused = false;
           if (_recovering) {

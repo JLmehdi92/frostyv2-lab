@@ -112,6 +112,23 @@ void main() {
     expect(answered, containsAll(asked));
   });
 
+  test('Apple is told why the app reads its own settings', () {
+    expect(
+      read('ios/Runner/LocaleBridge.swift'),
+      contains('UserDefaults.standard'),
+    );
+    expect(
+      read('ios/Runner/PrivacyInfo.xcprivacy'),
+      matches(
+        RegExp(
+          r'<string>NSPrivacyAccessedAPICategoryUserDefaults</string>\s*'
+          r'<key>NSPrivacyAccessedAPITypeReasons</key>\s*'
+          r'<array>\s*<string>CA92\.1</string>',
+        ),
+      ),
+    );
+  });
+
   test('a TestFlight build says which repository it comes from', () {
     expect(
       read('.github/workflows/testflight.yml'),

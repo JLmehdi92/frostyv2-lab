@@ -5,7 +5,7 @@ import 'package:flutter/painting.dart';
 
 abstract final class FestiveVeil {
   static ui.Image? _image;
-  static (double, double, bool, Color)? _key;
+  static (Size, double, Color)? _key;
 
   static void paint(
     Canvas canvas,
@@ -17,32 +17,27 @@ abstract final class FestiveVeil {
   }) {
     if (alpha <= 0) return;
     final h = header + 14;
-    final key = (size.width, h, tablet, color);
+    final reach = tablet ? 360.0 : 316.0;
+    final area = Size(math.min(size.width, reach), h);
+    final key = (area, reach, color);
     if (_key != key) {
       _image?.dispose();
       _key = key;
-      _image = _draw(size, header, h, tablet, color);
+      _image = _draw(area, header, reach, color);
     }
     canvas.drawImageRect(
       _image!,
-      Rect.fromLTWH(0, 0, size.width / 4, h / 4),
-      Rect.fromLTWH(0, 0, size.width, h),
+      Offset.zero & area / 4,
+      Offset.zero & area,
       Paint()
         ..color = Color.fromRGBO(0, 0, 0, alpha)
         ..filterQuality = FilterQuality.low,
     );
   }
 
-  static ui.Image _draw(
-    Size size,
-    double header,
-    double h,
-    bool tablet,
-    Color color,
-  ) {
+  static ui.Image _draw(Size size, double header, double reach, Color color) {
     final recorder = ui.PictureRecorder();
-    final reach = (tablet ? 360.0 : 316.0) / 4;
-    final area = Rect.fromLTWH(0, 0, size.width / 4, h / 4);
+    final area = Offset.zero & size / 4;
     Canvas(recorder)
       ..saveLayer(null, Paint())
       ..drawRect(
@@ -50,7 +45,7 @@ abstract final class FestiveVeil {
         Paint()
           ..shader = ui.Gradient.linear(
             Offset(0, (header - 62) / 4),
-            Offset(0, h / 4),
+            Offset(0, size.height / 4),
             [
               color.withValues(alpha: 0),
               color.withValues(alpha: 0.859),
@@ -66,7 +61,7 @@ abstract final class FestiveVeil {
           ..blendMode = BlendMode.dstIn
           ..shader = ui.Gradient.linear(
             Offset.zero,
-            Offset(reach, 0),
+            Offset(reach / 4, 0),
             const [Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
             const [0, 0.72, 1],
           ),
@@ -75,7 +70,7 @@ abstract final class FestiveVeil {
     final picture = recorder.endRecording();
     final image = picture.toImageSync(
       math.max(1, (size.width / 4).ceil()),
-      math.max(1, (h / 4).ceil()),
+      math.max(1, (size.height / 4).ceil()),
     );
     picture.dispose();
     return image;

@@ -2542,6 +2542,20 @@ void main() {
         expect(native.callsNamed('pause'), hasLength(1));
       });
 
+      test('the floating window can play a stream paused in the app', () async {
+        store = await playing();
+        await native.emit({'type': 'pip', 'active': true});
+        await change('noisy');
+        await native.emit({'type': 'state', 'state': 'IDLE'});
+        final before = native.callsNamed('pause').length;
+
+        await native.emit({'type': 'state', 'state': 'PLAYING'});
+        await settle();
+
+        expect(native.callsNamed('pause'), hasLength(before));
+        expect(store.paused, isFalse);
+      });
+
       test('a stream that starts after leaving is paused too', () async {
         store = await createStore(isIOS: true);
         await store.handleAppBackground();

@@ -14,6 +14,7 @@ import 'package:onset/screens/multistream/multistream_layout.dart';
 import 'package:onset/screens/multistream/stores/multistream_store.dart';
 import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/playback_focus.dart';
+import 'package:onset/utils/common_utils.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
@@ -200,14 +201,15 @@ class _MultistreamScreenState extends State<MultistreamScreen>
                 _showControls();
               },
             ),
-          IconButton(
-            tooltip: landscape
-                ? l.livePlayerExitLandscape
-                : l.livePlayerEnterLandscape,
-            color: Colors.white,
-            icon: const Icon(Icons.screen_rotation_rounded),
-            onPressed: () => _rotate(landscape: landscape),
-          ),
+          if (!isIPad())
+            IconButton(
+              tooltip: landscape
+                  ? l.livePlayerExitLandscape
+                  : l.livePlayerEnterLandscape,
+              color: Colors.white,
+              icon: const Icon(Icons.screen_rotation_rounded),
+              onPressed: () => _rotate(landscape: landscape),
+            ),
           if (!store.isFull)
             IconButton(
               tooltip: l.multistreamAdd,
