@@ -9,6 +9,10 @@ on:
         description: Check that both Xcode versions build it
         type: boolean
         default: true
+      new_year:
+        description: Start the simulator 30 seconds before the new year
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -45,6 +49,7 @@ jobs:
     timeout-minutes: 60
     env:
       LINKS: ${{ inputs.links }}
+      FILM_SECONDS: ${{ inputs.new_year && 55 || 18 }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: subosito/flutter-action@v2
@@ -58,6 +63,11 @@ jobs:
         run: |
           sed -i '' 's/patience = Duration(milliseconds: 1200)/patience = Duration(seconds: 20)/' lib/widgets/launch/festive_intro.dart
           grep -q 'patience = Duration(seconds: 20)' lib/widgets/launch/festive_intro.dart
+      - name: Start just before the new year
+        if: inputs.new_year
+        run: |
+          sed -i '' 's/clock = DateTime.now;/clock = _soon; static final _start = DateTime.now(); static DateTime _soon() => midnight.add(DateTime.now().difference(_start) - const Duration(seconds: 30));/' lib/widgets/festive/festive.dart
+          grep -q '_soon()' lib/widgets/festive/festive.dart
       - name: Build for the simulator
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}

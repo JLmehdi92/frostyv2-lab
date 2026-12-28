@@ -75,7 +75,7 @@ run() {
   local film=$!
   sleep 3
   xcrun simctl launch "$udid" "$bundle"
-  sleep 18
+  sleep "${FILM_SECONDS:-18}"
   kill -INT "$film"
   wait "$film"
   shot home
