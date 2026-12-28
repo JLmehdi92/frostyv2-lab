@@ -68,6 +68,9 @@ jobs:
         run: |
           sed -i '' 's/clock = DateTime.now;/clock = _soon; static final _start = DateTime.now(); static DateTime _soon() => midnight.add(DateTime.now().difference(_start) - const Duration(seconds: 30));/' lib/widgets/festive/festive.dart
           grep -q '_soon()' lib/widgets/festive/festive.dart
+          show=lib/widgets/festive/new_year/new_year_show.dart
+          sed -i '' -e 's/context.read<SettingsStore>().newYearSeen/_seen/' -e 's/_settings.newYearSeen/NewYearShow._seen/' -e 's/static bool _failed = false;/static bool _failed = false; static int _seen = 0;/' "$show"
+          grep -q 'static int _seen' "$show"
       - name: Build for the simulator
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
