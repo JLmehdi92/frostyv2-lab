@@ -76,7 +76,7 @@ FirebaseOptions? firebaseOptionsFrom(
     messagingSenderId: config.messagingSenderId,
     projectId: config.projectId,
     storageBucket: config.storageBucket.isEmpty ? null : config.storageBucket,
-    iosBundleId: platform == TargetPlatform.iOS ? 'app.onset' : null,
+    iosBundleId: platform == TargetPlatform.iOS ? 'app.onsetapp' : null,
   );
 }
 

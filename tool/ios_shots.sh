@@ -3,7 +3,7 @@ set -u
 
 app="$1"
 out="$2"
-bundle=app.onset
+bundle=app.onsetapp
 mkdir -p "$out"
 
 pick() {

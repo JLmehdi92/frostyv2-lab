@@ -10,11 +10,11 @@ workflow**.
 1. **Le nom technique de l'app.** Sur
    [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list),
    ouvrir **Identifiers**, puis **+ › App IDs › App**. Description : `ONSET`.
-   Bundle ID, en **Explicit** : `app.onset`. Aucune case à cocher en plus.
+   Bundle ID, en **Explicit** : `app.onsetapp`. Aucune case à cocher en plus.
 2. **La fiche de l'app.** Sur
    [appstoreconnect.apple.com](https://appstoreconnect.apple.com/apps), ouvrir
    **Apps**, puis **+ › Nouvelle app** : iOS, le nom `ONSET` (s'il est pris,
-   `ONSET for Twitch` par exemple), la langue, le bundle ID `app.onset`, et
+   `ONSET for Twitch` par exemple), la langue, le bundle ID `app.onsetapp`, et
    `onset` comme SKU.
 3. **La clé.** Dans App Store Connect, **Utilisateurs et accès › Intégrations ›
    API App Store Connect › Clés d'équipe**, créer une clé avec l'accès

@@ -183,7 +183,7 @@ secrets** : elle décrit les builds publiés avec Firebase, et le prochain build
 change dès que les secrets changent.
 
 Pour l'activer dans vos propres builds, créez votre projet Firebase (console
-Firebase → ajouter une appli Android `app.onset`, et iOS `app.onset` si
+Firebase → ajouter une appli Android `app.onset`, et iOS `app.onsetapp` si
 besoin), puis ajoutez :
 
 | Secret | Valeur |

@@ -66,7 +66,7 @@ void main() {
 
       final ios = firebaseOptionsFrom(config(), TargetPlatform.iOS)!;
       expect(ios.appId, '1:1:ios:b');
-      expect(ios.iosBundleId, 'app.onset');
+      expect(ios.iosBundleId, 'app.onsetapp');
     });
 
     test('leaves the storage bucket out when it is not given', () {
