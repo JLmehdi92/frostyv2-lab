@@ -26,6 +26,12 @@ jobs:
             fi
           done
       - uses: actions/checkout@v7.0.1
+      - name: Check the text of the Apple key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          tool/asc_key.sh "$RUNNER_TEMP/asc.p8"
+          rm -f "$RUNNER_TEMP/asc.p8"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.38.4
@@ -65,7 +71,7 @@ jobs:
           key="$RUNNER_TEMP/asc.p8"
           options="$RUNNER_TEMP/export.plist"
           trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          tool/asc_key.sh "$key"
           plutil -create xml1 "$options"
           plutil -insert method -string app-store-connect "$options"
           plutil -insert destination -string upload "$options"
