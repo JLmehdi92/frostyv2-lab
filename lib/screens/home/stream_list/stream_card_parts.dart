@@ -311,10 +311,12 @@ class OverlayPill extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(radius),
       ),
-      alignment: Alignment.center,
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: OverImage.text, height: 1),
-        child: child,
+      child: Center(
+        widthFactor: 1,
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: OverImage.text, height: 1),
+          child: child,
+        ),
       ),
     );
   }
