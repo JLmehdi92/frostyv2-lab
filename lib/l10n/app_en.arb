@@ -14285,5 +14285,181 @@
   "userActionsMultistream": "Watch in multistream",
   "@userActionsMultistream": {
     "description": "Long-press menu of a live card: opens this live in the multistream screen to add others beside it."
+  },
+  "downloadsTitle": "Downloads",
+  "@downloadsTitle": {
+    "description": "Title of the page that lists the videos kept on this device, its row in Profile, and the name of the Android notification channel that shows their progress. Short plural name."
+  },
+  "downloadsSubtitle": "Videos to watch offline",
+  "@downloadsSubtitle": {
+    "description": "Under downloadsTitle in Profile and on the tablet's page. No final full stop."
+  },
+  "vodDownload": "Download",
+  "@vodDownload": {
+    "description": "Video player's settings and tablet actions: keeps this video on the device. One word."
+  },
+  "downloadQualityTitle": "Download quality",
+  "@downloadQualityTitle": {
+    "description": "Title of the sheet that asks in which quality a video is downloaded."
+  },
+  "downloadApproximateSize": "About {size}",
+  "@downloadApproximateSize": {
+    "description": "Under a quality in the download sheet: the size the file should have. size is downloadGigabytes or downloadMegabytes.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.2 GB"
+      }
+    }
+  },
+  "downloadMegabytes": "{value} MB",
+  "@downloadMegabytes": {
+    "description": "A file size in megabytes.",
+    "placeholders": {
+      "value": {
+        "type": "double",
+        "example": "24.6",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "downloadGigabytes": "{value} GB",
+  "@downloadGigabytes": {
+    "description": "A file size in gigabytes.",
+    "placeholders": {
+      "value": {
+        "type": "double",
+        "example": "24.6",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "downloadMobileData": "Download over mobile data",
+  "@downloadMobileData": {
+    "description": "Switch on the Downloads page and in the download sheet: allows downloads without Wi-Fi."
+  },
+  "downloadMobileDataDetail": "When off, downloads wait for Wi-Fi.",
+  "@downloadMobileDataDetail": {
+    "description": "Detail under downloadMobileData."
+  },
+  "downloadStatusProgress": "{percent}% · {size}",
+  "@downloadStatusProgress": {
+    "description": "A video being downloaded: how much is done, and the size on the device so far.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.2 GB"
+      }
+    }
+  },
+  "downloadStatusPaused": "Paused · {percent}%",
+  "@downloadStatusPaused": {
+    "description": "A download the viewer paused, and how much is done. One line.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "downloadStatusQueued": "Queued",
+  "@downloadStatusQueued": {
+    "description": "A download that starts after the ones before it. One line."
+  },
+  "downloadStatusWaitingWifi": "Waiting for Wi-Fi",
+  "@downloadStatusWaitingWifi": {
+    "description": "A download that only goes on once the device is on Wi-Fi. One line."
+  },
+  "downloadStatusRetrying": "Waiting for the connection…",
+  "@downloadStatusRetrying": {
+    "description": "A download that lost the connection and tries again by itself."
+  },
+  "downloadProblemNetwork": "Couldn’t reach Twitch.",
+  "@downloadProblemNetwork": {
+    "description": "Error message. A download stopped because Twitch did not answer after several tries."
+  },
+  "downloadProblemStorageFull": "Not enough storage space. Free some up, then try again.",
+  "@downloadProblemStorageFull": {
+    "description": "Error message. A download stopped because the device is full."
+  },
+  "downloadProblemStorage": "Couldn’t save the video on this device.",
+  "@downloadProblemStorage": {
+    "description": "Error message. A download stopped because its file could not be written."
+  },
+  "downloadProblemRecording": "This broadcast is still recording. Download it once it ends.",
+  "@downloadProblemRecording": {
+    "description": "Error message. A past broadcast cannot be downloaded while its stream is still live."
+  },
+  "downloadProblemSubscribers": "Only subscribers can download this video.",
+  "@downloadProblemSubscribers": {
+    "description": "Error message. Twitch does not let this viewer watch a subscriber-only video, so it cannot be downloaded."
+  },
+  "downloadProblemUnavailable": "This video can’t be downloaded.",
+  "@downloadProblemUnavailable": {
+    "description": "Error message. Twitch no longer offers the video, this quality, or its files."
+  },
+  "downloadPause": "Pause download",
+  "@downloadPause": {
+    "description": "Tooltip and screen-reader label of a download's pause button."
+  },
+  "downloadResume": "Resume download",
+  "@downloadResume": {
+    "description": "Tooltip and screen-reader label of a download's button when it is paused or has failed."
+  },
+  "downloadDelete": "Delete download",
+  "@downloadDelete": {
+    "description": "Tooltip and screen-reader label of a download's delete button."
+  },
+  "downloadCancel": "Cancel download",
+  "@downloadCancel": {
+    "description": "Tooltip and screen-reader label of the button that cancels an unfinished download."
+  },
+  "downloadDeleteTitle": "Delete this video?",
+  "@downloadDeleteTitle": {
+    "description": "Title of the dialog before a finished download is deleted."
+  },
+  "downloadCancelTitle": "Cancel this download?",
+  "@downloadCancelTitle": {
+    "description": "Title of the dialog before an unfinished download is cancelled."
+  },
+  "downloadDeleteBody": "The file is removed from this device.",
+  "@downloadDeleteBody": {
+    "description": "Under downloadDeleteTitle and downloadCancelTitle."
+  },
+  "downloadsUsed": "{size} on this device",
+  "@downloadsUsed": {
+    "description": "Downloads page: the space all the downloads take. size is downloadGigabytes or downloadMegabytes.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.2 GB"
+      }
+    }
+  },
+  "downloadsEmpty": "No downloads yet",
+  "@downloadsEmpty": {
+    "description": "Downloads page with nothing in it: its headline."
+  },
+  "downloadsEmptyDetail": "Open a past broadcast, then tap “Download” in its settings.",
+  "@downloadsEmptyDetail": {
+    "description": "Under downloadsEmpty: how to download a video."
+  },
+  "downloadAdded": "Added to your downloads",
+  "@downloadAdded": {
+    "description": "Snackbar once a quality is picked in the download sheet. A button beside it opens the Downloads page."
+  },
+  "downloadOpenList": "View",
+  "@downloadOpenList": {
+    "description": "Snackbar button beside downloadAdded: opens the Downloads page. One word."
   }
 }

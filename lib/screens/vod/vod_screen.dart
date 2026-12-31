@@ -20,6 +20,9 @@ import 'package:onset/screens/channel/video/overlay_common.dart';
 import 'package:onset/screens/channel/video/player_engine_resolver.dart';
 import 'package:onset/screens/channel/video/saved_channel_labels.dart';
 import 'package:onset/screens/channel/video/web_content_gate.dart';
+import 'package:onset/screens/downloads/stores/file_vod_store.dart';
+import 'package:onset/screens/downloads/stores/vod_downloads_store.dart';
+import 'package:onset/screens/downloads/widgets/download_quality_sheet.dart';
 import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/player_media.dart';
@@ -49,6 +52,7 @@ import 'package:onset/utils/pip_callbacks.dart';
 import 'package:onset/widgets/announce.dart';
 import 'package:onset/widgets/draggable_divider.dart';
 import 'package:onset/widgets/festive/new_year/new_year_moment.dart';
+import 'package:provider/provider.dart';
 import 'package:simple_pip_mode/actions/pip_actions_layout.dart';
 import 'package:simple_pip_mode/pip_widget.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -95,11 +99,14 @@ class VodScreen extends StatefulWidget {
     this.vod,
     this.startAt,
     this.collectionId,
+    this.file,
     @visibleForTesting this.playerFactory,
     @visibleForTesting this.replayFactory,
   });
 
   final String? collectionId;
+
+  final String? file;
 
   /// Numeric id, with or without the `v` prefix.
   final String vodId;
@@ -119,6 +126,7 @@ class VodScreen extends StatefulWidget {
     Vod? vod,
     Duration? startAt,
     String? collectionId,
+    String? file,
   }) => Navigator.push(
     context,
     MaterialPageRoute(
@@ -128,6 +136,7 @@ class VodScreen extends StatefulWidget {
         vod: vod,
         startAt: startAt,
         collectionId: collectionId,
+        file: file,
       ),
     ),
   );
@@ -192,6 +201,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
 
   List<String> _audienceLabelIds = const [];
   var _paidPromotion = false;
+  var _downloadable = false;
   var _audienceDismissed = false;
 
   List<String> get _audienceShown => [
@@ -206,6 +216,19 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
     } catch (e) {
       debugPrint('VodScreen paid promotion failed: ${e.runtimeType}');
     }
+  }
+
+  Future<void> _readDownloadable(Vod vod) async {
+    final downloads = context.read<VodDownloadsStore?>();
+    if (downloads == null || widget.file != null) return;
+    final open = await downloads.service.isOpenTo(vod);
+    if (mounted && open) setState(() => _downloadable = true);
+  }
+
+  VoidCallback? get _onDownload {
+    final vod = _vod;
+    if (!_downloadable || vod == null) return null;
+    return () => unawaited(downloadVod(context, vod));
   }
 
   /// A tablet's side chat in the dark theme.
@@ -262,7 +285,9 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
     }
     // The native player's token is asked meanwhile (cached for it), so
     // waiting for the labels does not delay the start.
-    if (widget.playerFactory == null && _engine == PlayerEngine.ivs) {
+    if (widget.playerFactory == null &&
+        widget.file == null &&
+        _engine == PlayerEngine.ivs) {
       unawaited(_service.preloadToken(vod.id));
     }
     final warning = _contentWarningLabels(vod);
@@ -298,7 +323,9 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       _loadProblem = null;
       _vod = loaded;
       _replay = _buildReplay(loaded);
-      _upNext = loaded.isRecording ? null : _buildUpNext(loaded);
+      _upNext = loaded.isRecording || widget.file != null
+          ? null
+          : _buildUpNext(loaded);
       if (_settings.warnMatureContent && loaded.ownerId.isNotEmpty) {
         _audienceLabelIds = AcceptedContentWarnings.labelsOf(loaded.ownerId);
       }
@@ -324,6 +351,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       fallbackLengthSec: loaded.lengthSeconds,
     )..start();
     unawaited(_readPaidPromotion(loaded.id));
+    unawaited(_readDownloadable(loaded));
     unawaited(
       _service.getMutedSegments(loaded.id).then((segments) {
         if (mounted) setState(() => _mutedSegments = segments);
@@ -354,7 +382,8 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   /// already accepted this channel's warning, or the labels cannot be had
   /// in time (fail open).
   Future<List<String>> _contentWarningLabels(Vod vod) async {
-    if (!_settings.warnMatureContent ||
+    if (widget.file != null ||
+        !_settings.warnMatureContent ||
         (vod.ownerId.isNotEmpty && AcceptedContentWarnings.has(vod.ownerId))) {
       return const [];
     }
@@ -481,6 +510,18 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   VodPlayerController _createPlayer(Vod vod, {Duration? startAt}) {
     final factory = widget.playerFactory;
     if (factory != null) return factory(vod, startAt);
+    if (widget.file case final file?) {
+      return FileVodStore(
+        path: file,
+        duration: vod.duration,
+        settingsStore: _settings,
+        startAt: startAt ?? Duration.zero,
+        mediaTitle: vod.ownerDisplayName.isEmpty
+            ? vod.ownerLogin
+            : vod.ownerDisplayName,
+        mediaSubtitle: vod.title,
+      );
+    }
     if (_engine != PlayerEngine.ivs) {
       return WebVodStore(
         vodId: vod.id,
@@ -651,6 +692,8 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
     final Widget video;
     if (player is IvsVodStore) {
       video = VodVideo(store: player, fillScreen: _fillScreen);
+    } else if (player is FileVodStore) {
+      video = player.buildVideo(fill: _fillScreen);
     } else if (player is WebVodStore) {
       video = ColoredBox(
         color: Colors.black,
@@ -721,6 +764,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
                 ),
               );
             }
+            final canFill = player is IvsVodStore || player is FileVodStore;
             return VodOverlay(
               controller: player,
               media: PlayerMedia.vod(vod, context.l10n),
@@ -731,8 +775,9 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
               castMedia: player is IvsVodStore
                   ? () => _castMedia(player, vod)
                   : null,
-              fillScreen: player is IvsVodStore ? _fillScreen : null,
-              onToggleFillScreen: player is IvsVodStore
+              onDownload: _onDownload,
+              fillScreen: canFill ? _fillScreen : null,
+              onToggleFillScreen: canFill
                   ? () => setState(() => _fillScreen = !_fillScreen)
                   : null,
               showChatOverlayButton:
@@ -794,6 +839,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       settings: _settings,
       mutedSegments: _mutedSegments,
       upNext: _upNext != null,
+      onDownload: _onDownload,
       legend: legend,
     ),
   );

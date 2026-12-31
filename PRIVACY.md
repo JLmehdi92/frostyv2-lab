@@ -91,6 +91,7 @@ never has to be inside the app.
 | Channels whose content warning you accepted or whose audience labels you hid (up to 500 each) | App preferences | Twitch channel IDs and label names, so you are not asked again. Kept after you log out. |
 | Day of the last daily count | App preferences | A date only, so that this device is counted once a day (section 4). |
 | Images (emotes, badges, avatars, thumbnails) | Cache | Removed after 30 days without use. Clear it in **Settings › Other › Clear image cache**. |
+| Videos you download | The app’s private storage | The video file, its title, channel, category, picture, and chosen quality, saved only when you tap **Download**. Kept after you log out, until you delete them in **Downloads**, under **Profile**. |
 | Downloaded app updates | Cache, and the app’s private storage for small fixes | Deleted once that version is installed, or replaced by the next fix. |
 | Crash reports waiting to be sent, and the random identifiers the Firebase libraries use | App storage (Firebase libraries) | Reports wait here until they are sent while **Share crash logs and analytics** is on; with the setting off, unsent reports are deleted at startup and when you turn it off (section 5). |
 
@@ -208,8 +209,9 @@ terms provide.
 | Permission | Why |
 |---|---|
 | Internet, network state | Connect to Twitch and the services above; know whether you are on mobile data (for options such as autoplay on Wi-Fi only). |
-| Notifications | Go-live notices, chat mentions, schedule reminders, and the media notification. Android 13+ asks you first. |
+| Notifications | Go-live notices, chat mentions, schedule reminders, download progress, and the media notification. Android 13+ asks you first. |
 | Foreground service (media playback) | Keep audio playing in the background, and count a live you cast to your TV. |
+| Foreground service (data sync) | Go on downloading a video you asked for while ONSET is in the background, with its progress in a notification. |
 | Run at startup | Restore your schedule reminders after a restart. |
 | Install unknown apps | Install an ONSET update you chose to download. Android asks you to allow it the first time. |
 
@@ -223,7 +225,8 @@ request camera, microphone, location, contacts, or storage permissions.
 ## 7. How long data is kept
 
 - **On your device:** until you log out (tokens, stored login, and web
-  cookies), clear the image cache, clear the app's data, or uninstall the app
+  cookies), clear the image cache, delete a downloaded video, clear the app's
+  data, or uninstall the app
   (everything else, including the Twitch user ID kept with local lists). Lists
   are capped as described in section 3.
 - **Firebase** (only what was sent while **Share crash logs and analytics**

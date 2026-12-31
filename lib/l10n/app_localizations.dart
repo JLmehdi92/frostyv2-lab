@@ -14745,6 +14745,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch in multistream'**
   String get userActionsMultistream;
+
+  /// Title of the page that lists the videos kept on this device, its row in Profile, and the name of the Android notification channel that shows their progress. Short plural name.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloadsTitle;
+
+  /// Under downloadsTitle in Profile and on the tablet's page. No final full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos to watch offline'**
+  String get downloadsSubtitle;
+
+  /// Video player's settings and tablet actions: keeps this video on the device. One word.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get vodDownload;
+
+  /// Title of the sheet that asks in which quality a video is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download quality'**
+  String get downloadQualityTitle;
+
+  /// Under a quality in the download sheet: the size the file should have. size is downloadGigabytes or downloadMegabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'About {size}'**
+  String downloadApproximateSize({required String size});
+
+  /// A file size in megabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} MB'**
+  String downloadMegabytes({required double value});
+
+  /// A file size in gigabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} GB'**
+  String downloadGigabytes({required double value});
+
+  /// Switch on the Downloads page and in the download sheet: allows downloads without Wi-Fi.
+  ///
+  /// In en, this message translates to:
+  /// **'Download over mobile data'**
+  String get downloadMobileData;
+
+  /// Detail under downloadMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, downloads wait for Wi-Fi.'**
+  String get downloadMobileDataDetail;
+
+  /// A video being downloaded: how much is done, and the size on the device so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · {size}'**
+  String downloadStatusProgress({required int percent, required String size});
+
+  /// A download the viewer paused, and how much is done. One line.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused · {percent}%'**
+  String downloadStatusPaused({required int percent});
+
+  /// A download that starts after the ones before it. One line.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get downloadStatusQueued;
+
+  /// A download that only goes on once the device is on Wi-Fi. One line.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi'**
+  String get downloadStatusWaitingWifi;
+
+  /// A download that lost the connection and tries again by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the connection…'**
+  String get downloadStatusRetrying;
+
+  /// Error message. A download stopped because Twitch did not answer after several tries.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach Twitch.'**
+  String get downloadProblemNetwork;
+
+  /// Error message. A download stopped because the device is full.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough storage space. Free some up, then try again.'**
+  String get downloadProblemStorageFull;
+
+  /// Error message. A download stopped because its file could not be written.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the video on this device.'**
+  String get downloadProblemStorage;
+
+  /// Error message. A past broadcast cannot be downloaded while its stream is still live.
+  ///
+  /// In en, this message translates to:
+  /// **'This broadcast is still recording. Download it once it ends.'**
+  String get downloadProblemRecording;
+
+  /// Error message. Twitch does not let this viewer watch a subscriber-only video, so it cannot be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Only subscribers can download this video.'**
+  String get downloadProblemSubscribers;
+
+  /// Error message. Twitch no longer offers the video, this quality, or its files.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can’t be downloaded.'**
+  String get downloadProblemUnavailable;
+
+  /// Tooltip and screen-reader label of a download's pause button.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause download'**
+  String get downloadPause;
+
+  /// Tooltip and screen-reader label of a download's button when it is paused or has failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get downloadResume;
+
+  /// Tooltip and screen-reader label of a download's delete button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get downloadDelete;
+
+  /// Tooltip and screen-reader label of the button that cancels an unfinished download.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get downloadCancel;
+
+  /// Title of the dialog before a finished download is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this video?'**
+  String get downloadDeleteTitle;
+
+  /// Title of the dialog before an unfinished download is cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this download?'**
+  String get downloadCancelTitle;
+
+  /// Under downloadDeleteTitle and downloadCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is removed from this device.'**
+  String get downloadDeleteBody;
+
+  /// Downloads page: the space all the downloads take. size is downloadGigabytes or downloadMegabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this device'**
+  String downloadsUsed({required String size});
+
+  /// Downloads page with nothing in it: its headline.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloads yet'**
+  String get downloadsEmpty;
+
+  /// Under downloadsEmpty: how to download a video.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a past broadcast, then tap “Download” in its settings.'**
+  String get downloadsEmptyDetail;
+
+  /// Snackbar once a quality is picked in the download sheet. A button beside it opens the Downloads page.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your downloads'**
+  String get downloadAdded;
+
+  /// Snackbar button beside downloadAdded: opens the Downloads page. One word.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get downloadOpenList;
 }
 
 class _AppLocalizationsDelegate

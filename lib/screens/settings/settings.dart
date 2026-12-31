@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/l10n/enum_labels.dart';
 import 'package:onset/l10n/l10n.dart';
+import 'package:onset/screens/downloads/downloads_page.dart';
 import 'package:onset/screens/settings/account/account_settings.dart';
 import 'package:onset/screens/settings/account/blocked_users.dart';
 import 'package:onset/screens/settings/account/drops_page.dart';
@@ -213,6 +214,7 @@ Widget buildSettingsPage(
   ),
   SettingsPageId.editProfile => EditProfileHost(authStore: authStore),
   SettingsPageId.drops => DropsPage(authStore: authStore),
+  SettingsPageId.downloads => const DownloadsPage(),
 };
 
 /// The account at the top of the phone's settings: who is logged in (opens

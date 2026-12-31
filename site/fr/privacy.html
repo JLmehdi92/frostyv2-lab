@@ -214,6 +214,7 @@ de l’application Twitch n’ait jamais à se trouver dans l’application.</p>
 <tr role="row"><th scope="row" role="rowheader">Chaînes dont vous avez accepté l’avertissement ou masqué les étiquettes de contenu (500 au plus pour chacune)</th><td role="cell" data-label="Où">Préférences de l’application</td><td role="cell" data-label="Détails">Identifiants Twitch des chaînes et noms des étiquettes, pour ne pas vous redemander. Conservé après la déconnexion.</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Jour du dernier comptage quotidien</th><td role="cell" data-label="Où">Préférences de l’application</td><td role="cell" data-label="Détails">Une date seulement, pour que cet appareil ne soit compté qu’une fois par jour (section 4).</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Images (emotes, badges, avatars, miniatures)</th><td role="cell" data-label="Où">Cache</td><td role="cell" data-label="Détails">Supprimées après 30 jours sans utilisation. À vider dans <strong>Paramètres › Autres › Vider le cache des images</strong> (« Settings › Other › Clear image cache » en anglais).</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Vidéos que vous téléchargez</th><td role="cell" data-label="Où">Stockage privé de l’application</td><td role="cell" data-label="Détails">Le fichier vidéo, son titre, sa chaîne, sa catégorie, son image et la qualité choisie, enregistrés seulement quand vous appuyez sur <strong>Télécharger</strong> (« Download » en anglais). Conservées après la déconnexion, jusqu’à ce que vous les supprimiez dans <strong>Téléchargements</strong>, sous <strong>Profil</strong> (« Downloads » et « Profile » en anglais).</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Mises à jour téléchargées</th><td role="cell" data-label="Où">Cache, et stockage privé de l’application pour les petits correctifs</td><td role="cell" data-label="Détails">Supprimées une fois la version installée, ou remplacées par le correctif suivant.</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Rapports de plantage en attente d’envoi, et les identifiants aléatoires utilisés par les bibliothèques Firebase</th><td role="cell" data-label="Où">Stockage de l’application (bibliothèques Firebase)</td><td role="cell" data-label="Détails">Les rapports attendent ici d’être envoyés tant que <strong>Partager les rapports de plantage et statistiques</strong> est activé ; réglage désactivé, les rapports non envoyés sont supprimés au démarrage et quand vous le désactivez (section 5).</td></tr>
 </tbody>
@@ -350,8 +351,9 @@ le projet), et peut les traiter hors de l’Union européenne, notamment aux
 </thead>
 <tbody role="rowgroup">
 <tr role="row"><th scope="row" role="rowheader">Internet, état du réseau</th><td role="cell" data-label="Pourquoi">Se connecter à Twitch et aux services ci-dessus ; savoir si vous êtes en données mobiles (pour des options comme la lecture automatique en Wi-Fi seulement).</td></tr>
-<tr role="row"><th scope="row" role="rowheader">Notifications</th><td role="cell" data-label="Pourquoi">Notifications de live, mentions dans le chat, rappels du planning, notification multimédia. Android 13 ou version ultérieure vous le demande d’abord.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Notifications</th><td role="cell" data-label="Pourquoi">Notifications de live, mentions dans le chat, rappels du planning, progression des téléchargements, notification multimédia. Android 13 ou version ultérieure vous le demande d’abord.</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Service au premier plan (lecture multimédia)</th><td role="cell" data-label="Pourquoi">Continuer la lecture audio en arrière-plan, et compter un live que vous diffusez sur votre téléviseur.</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Service au premier plan (synchronisation des données)</th><td role="cell" data-label="Pourquoi">Continuer en arrière-plan le téléchargement d’une vidéo que vous avez demandée, avec sa progression dans une notification.</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Lancement au démarrage</th><td role="cell" data-label="Pourquoi">Rétablir vos rappels du planning après un redémarrage.</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Installation d’applications inconnues</th><td role="cell" data-label="Pourquoi">Installer une mise à jour d’ONSET que vous avez choisi de télécharger. Android vous demande de l’autoriser la première fois.</td></tr>
 </tbody>
@@ -368,7 +370,8 @@ aux contacts ni au stockage.</p>
 <h2 id="duree-de-conservation">7. Durée de conservation</h2>
 <ul>
 <li><strong>Sur votre appareil :</strong> jusqu’à ce que vous vous déconnectiez (jetons,
-connexion enregistrée et cookies web), vidiez le cache d’images, effaciez
+connexion enregistrée et cookies web), vidiez le cache d’images, supprimiez
+une vidéo téléchargée, effaciez
 les données de l’application ou la désinstalliez (tout le reste, y compris
 l’identifiant Twitch conservé avec les listes locales). Les listes sont
 plafonnées comme indiqué en section 3.</li>

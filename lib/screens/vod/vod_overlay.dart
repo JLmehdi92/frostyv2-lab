@@ -161,6 +161,7 @@ class VodOverlay extends StatefulWidget {
     this.onToggleLoop,
     this.lockable = false,
     this.castMedia,
+    this.onDownload,
   });
 
   final VodPlayerController controller;
@@ -193,6 +194,8 @@ class VodOverlay extends StatefulWidget {
   final bool lockable;
 
   final CastMediaSource? castMedia;
+
+  final VoidCallback? onDownload;
 
   @override
   State<VodOverlay> createState() => _VodOverlayState();
@@ -314,7 +317,12 @@ class _VodOverlayState extends State<VodOverlay> {
 
   void _openSettings(BuildContext context) {
     _c.showOverlay();
-    showVodSettingsSheet(context, controller: _c, media: widget.media);
+    showVodSettingsSheet(
+      context,
+      controller: _c,
+      media: widget.media,
+      onDownload: widget.onDownload,
+    );
   }
 
   _OverlayMetrics _metricsFor(BoxConstraints constraints) {
@@ -1219,11 +1227,13 @@ Future<void> showVodSettingsSheet(
   BuildContext context, {
   required VodPlayerController controller,
   required PlayerMedia media,
+  VoidCallback? onDownload,
 }) => showOnsetSheet<void>(
   context: context,
   builder: (sheetContext) => VodSettingsSheet(
     controller: controller,
     media: media,
+    onDownload: onDownload,
     onShare: (link) => showShareSheet(
       context,
       url: link,
@@ -1242,10 +1252,12 @@ class VodSettingsSheet extends StatelessWidget {
     required this.controller,
     required this.media,
     this.onShare,
+    this.onDownload,
   });
 
   final VodPlayerController controller;
   final PlayerMedia media;
+  final VoidCallback? onDownload;
   final Future<void> Function(String link)? onShare;
 
   void _pickQuality(BuildContext context, String quality) {
@@ -1340,6 +1352,15 @@ class VodSettingsSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (onDownload case final onDownload?)
+                    _LinkRow(
+                      glyph: VideoGlyphKind.download,
+                      label: context.l10n.vodDownload,
+                      onTap: () {
+                        Navigator.pop(context);
+                        onDownload();
+                      },
+                    ),
                   _LinkRow(
                     glyph: VideoGlyphKind.link,
                     label: media.shareLabel,

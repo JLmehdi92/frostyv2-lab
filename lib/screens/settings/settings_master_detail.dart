@@ -184,6 +184,7 @@ class _Aside extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 for (final id in SettingsPageId.sections) row(id),
+                row(SettingsPageId.downloads),
                 if (loggedIn) ...[
                   const SizedBox(height: 18),
                   SettingsSectionLabel(

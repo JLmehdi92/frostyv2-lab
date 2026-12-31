@@ -104,6 +104,7 @@ de l’application Twitch n’ait jamais à se trouver dans l’application.
 | Chaînes dont vous avez accepté l’avertissement ou masqué les étiquettes de contenu (500 au plus pour chacune) | Préférences de l’application | Identifiants Twitch des chaînes et noms des étiquettes, pour ne pas vous redemander. Conservé après la déconnexion. |
 | Jour du dernier comptage quotidien | Préférences de l’application | Une date seulement, pour que cet appareil ne soit compté qu’une fois par jour (section 4). |
 | Images (emotes, badges, avatars, miniatures) | Cache | Supprimées après 30 jours sans utilisation. À vider dans **Paramètres › Autres › Vider le cache des images** (« Settings › Other › Clear image cache » en anglais). |
+| Vidéos que vous téléchargez | Stockage privé de l’application | Le fichier vidéo, son titre, sa chaîne, sa catégorie, son image et la qualité choisie, enregistrés seulement quand vous appuyez sur **Télécharger** (« Download » en anglais). Conservées après la déconnexion, jusqu’à ce que vous les supprimiez dans **Téléchargements**, sous **Profil** (« Downloads » et « Profile » en anglais). |
 | Mises à jour téléchargées | Cache, et stockage privé de l’application pour les petits correctifs | Supprimées une fois la version installée, ou remplacées par le correctif suivant. |
 | Rapports de plantage en attente d’envoi, et les identifiants aléatoires utilisés par les bibliothèques Firebase | Stockage de l’application (bibliothèques Firebase) | Les rapports attendent ici d’être envoyés tant que **Partager les rapports de plantage et statistiques** est activé ; réglage désactivé, les rapports non envoyés sont supprimés au démarrage et quand vous le désactivez (section 5). |
 
@@ -240,8 +241,9 @@ le projet), et peut les traiter hors de l’Union européenne, notamment aux
 | Autorisation | Pourquoi |
 |---|---|
 | Internet, état du réseau | Se connecter à Twitch et aux services ci-dessus ; savoir si vous êtes en données mobiles (pour des options comme la lecture automatique en Wi-Fi seulement). |
-| Notifications | Notifications de live, mentions dans le chat, rappels du planning, notification multimédia. Android 13 ou version ultérieure vous le demande d’abord. |
+| Notifications | Notifications de live, mentions dans le chat, rappels du planning, progression des téléchargements, notification multimédia. Android 13 ou version ultérieure vous le demande d’abord. |
 | Service au premier plan (lecture multimédia) | Continuer la lecture audio en arrière-plan, et compter un live que vous diffusez sur votre téléviseur. |
+| Service au premier plan (synchronisation des données) | Continuer en arrière-plan le téléchargement d’une vidéo que vous avez demandée, avec sa progression dans une notification. |
 | Lancement au démarrage | Rétablir vos rappels du planning après un redémarrage. |
 | Installation d’applications inconnues | Installer une mise à jour d’ONSET que vous avez choisi de télécharger. Android vous demande de l’autoriser la première fois. |
 
@@ -257,7 +259,8 @@ aux contacts ni au stockage.
 ## 7. Durée de conservation
 
 - **Sur votre appareil :** jusqu’à ce que vous vous déconnectiez (jetons,
-  connexion enregistrée et cookies web), vidiez le cache d’images, effaciez
+  connexion enregistrée et cookies web), vidiez le cache d’images, supprimiez
+  une vidéo téléchargée, effaciez
   les données de l’application ou la désinstalliez (tout le reste, y compris
   l’identifiant Twitch conservé avec les listes locales). Les listes sont
   plafonnées comme indiqué en section 3.

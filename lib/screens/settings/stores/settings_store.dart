@@ -449,6 +449,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var vodAutoplay = defaultVodAutoplay;
 
+  @JsonKey(defaultValue: false)
+  @observable
+  var downloadOnMobileData = false;
+
   // Overlay options
   @JsonKey(defaultValue: defaultShowOverlay)
   @observable
@@ -484,6 +488,7 @@ abstract class _SettingsStoreBase with Store {
     bufferProfile = defaultBufferProfile;
     autoLatency = defaultAutoLatency;
     vodAutoplay = defaultVodAutoplay;
+    downloadOnMobileData = false;
 
     showOverlay = defaultShowOverlay;
     toggleableOverlay = defaultToggleableOverlay;

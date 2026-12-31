@@ -11274,4 +11274,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userActionsMultistream => 'Watch in multistream';
+
+  @override
+  String get downloadsTitle => 'Downloads';
+
+  @override
+  String get downloadsSubtitle => 'Videos to watch offline';
+
+  @override
+  String get vodDownload => 'Download';
+
+  @override
+  String get downloadQualityTitle => 'Download quality';
+
+  @override
+  String downloadApproximateSize({required String size}) {
+    return 'About $size';
+  }
+
+  @override
+  String downloadMegabytes({required double value}) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString MB';
+  }
+
+  @override
+  String downloadGigabytes({required double value}) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString GB';
+  }
+
+  @override
+  String get downloadMobileData => 'Download over mobile data';
+
+  @override
+  String get downloadMobileDataDetail => 'When off, downloads wait for Wi-Fi.';
+
+  @override
+  String downloadStatusProgress({required int percent, required String size}) {
+    return '$percent% · $size';
+  }
+
+  @override
+  String downloadStatusPaused({required int percent}) {
+    return 'Paused · $percent%';
+  }
+
+  @override
+  String get downloadStatusQueued => 'Queued';
+
+  @override
+  String get downloadStatusWaitingWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get downloadStatusRetrying => 'Waiting for the connection…';
+
+  @override
+  String get downloadProblemNetwork => 'Couldn’t reach Twitch.';
+
+  @override
+  String get downloadProblemStorageFull =>
+      'Not enough storage space. Free some up, then try again.';
+
+  @override
+  String get downloadProblemStorage =>
+      'Couldn’t save the video on this device.';
+
+  @override
+  String get downloadProblemRecording =>
+      'This broadcast is still recording. Download it once it ends.';
+
+  @override
+  String get downloadProblemSubscribers =>
+      'Only subscribers can download this video.';
+
+  @override
+  String get downloadProblemUnavailable => 'This video can’t be downloaded.';
+
+  @override
+  String get downloadPause => 'Pause download';
+
+  @override
+  String get downloadResume => 'Resume download';
+
+  @override
+  String get downloadDelete => 'Delete download';
+
+  @override
+  String get downloadCancel => 'Cancel download';
+
+  @override
+  String get downloadDeleteTitle => 'Delete this video?';
+
+  @override
+  String get downloadCancelTitle => 'Cancel this download?';
+
+  @override
+  String get downloadDeleteBody => 'The file is removed from this device.';
+
+  @override
+  String downloadsUsed({required String size}) {
+    return '$size on this device';
+  }
+
+  @override
+  String get downloadsEmpty => 'No downloads yet';
+
+  @override
+  String get downloadsEmptyDetail =>
+      'Open a past broadcast, then tap “Download” in its settings.';
+
+  @override
+  String get downloadAdded => 'Added to your downloads';
+
+  @override
+  String get downloadOpenList => 'View';
 }

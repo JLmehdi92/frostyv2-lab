@@ -225,6 +225,7 @@ extension SettingsPageIdLabel on SettingsPageId {
     SettingsPageId.notInterested => l.settingsPageNotInterested,
     SettingsPageId.editProfile => l.editProfileTitle,
     SettingsPageId.drops => l.settingsPageDrops,
+    SettingsPageId.downloads => l.downloadsTitle,
   };
 
   /// The line under its title on a tablet; none for a page inside a
@@ -241,6 +242,7 @@ extension SettingsPageIdLabel on SettingsPageId {
     SettingsPageId.notInterested => null,
     SettingsPageId.editProfile => null,
     SettingsPageId.drops => null,
+    SettingsPageId.downloads => l.downloadsSubtitle,
   };
 }
 

@@ -159,6 +159,7 @@ SettingsStore _$SettingsStoreFromJson(
         unknownValue: VodAutoplay.always,
       ) ??
       VodAutoplay.always
+  ..downloadOnMobileData = json['downloadOnMobileData'] as bool? ?? false
   ..showOverlay = json['showOverlay'] as bool? ?? true
   ..toggleableOverlay = json['toggleableOverlay'] as bool? ?? false
   ..showLatency = json['showLatency'] as bool? ?? true
@@ -351,6 +352,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'bufferProfile': _$BufferProfileEnumMap[instance.bufferProfile]!,
   'autoLatency': instance.autoLatency,
   'vodAutoplay': _$VodAutoplayEnumMap[instance.vodAutoplay]!,
+  'downloadOnMobileData': instance.downloadOnMobileData,
   'showOverlay': instance.showOverlay,
   'toggleableOverlay': instance.toggleableOverlay,
   'showLatency': instance.showLatency,
@@ -1574,6 +1576,28 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     _$vodAutoplayAtom.reportWrite(value, super.vodAutoplay, () {
       super.vodAutoplay = value;
     });
+  }
+
+  late final _$downloadOnMobileDataAtom = Atom(
+    name: '_SettingsStoreBase.downloadOnMobileData',
+    context: context,
+  );
+
+  @override
+  bool get downloadOnMobileData {
+    _$downloadOnMobileDataAtom.reportRead();
+    return super.downloadOnMobileData;
+  }
+
+  @override
+  set downloadOnMobileData(bool value) {
+    _$downloadOnMobileDataAtom.reportWrite(
+      value,
+      super.downloadOnMobileData,
+      () {
+        super.downloadOnMobileData = value;
+      },
+    );
   }
 
   late final _$showOverlayAtom = Atom(
@@ -3369,6 +3393,7 @@ liveCatchUpMode: ${liveCatchUpMode},
 bufferProfile: ${bufferProfile},
 autoLatency: ${autoLatency},
 vodAutoplay: ${vodAutoplay},
+downloadOnMobileData: ${downloadOnMobileData},
 showOverlay: ${showOverlay},
 toggleableOverlay: ${toggleableOverlay},
 showLatency: ${showLatency},

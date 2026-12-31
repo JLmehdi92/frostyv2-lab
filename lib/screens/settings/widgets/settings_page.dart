@@ -32,7 +32,8 @@ enum SettingsPageId {
   chatFilters(SettingsGlyphKind.filter),
   notInterested(SettingsGlyphKind.list),
   editProfile(SettingsGlyphKind.user),
-  drops(SettingsGlyphKind.dice);
+  drops(SettingsGlyphKind.dice),
+  downloads(SettingsGlyphKind.update);
 
   const SettingsPageId(this.glyph);
 

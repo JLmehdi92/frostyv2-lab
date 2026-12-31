@@ -11450,4 +11450,133 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get userActionsMultistream => 'Regarder en multi-live';
+
+  @override
+  String get downloadsTitle => 'Téléchargements';
+
+  @override
+  String get downloadsSubtitle => 'Vidéos à regarder hors connexion';
+
+  @override
+  String get vodDownload => 'Télécharger';
+
+  @override
+  String get downloadQualityTitle => 'Qualité du téléchargement';
+
+  @override
+  String downloadApproximateSize({required String size}) {
+    return 'Environ $size';
+  }
+
+  @override
+  String downloadMegabytes({required double value}) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString Mo';
+  }
+
+  @override
+  String downloadGigabytes({required double value}) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString Go';
+  }
+
+  @override
+  String get downloadMobileData => 'Télécharger avec les données mobiles';
+
+  @override
+  String get downloadMobileDataDetail =>
+      'Sinon, les téléchargements attendent le Wi-Fi.';
+
+  @override
+  String downloadStatusProgress({required int percent, required String size}) {
+    return '$percent % · $size';
+  }
+
+  @override
+  String downloadStatusPaused({required int percent}) {
+    return 'En pause · $percent %';
+  }
+
+  @override
+  String get downloadStatusQueued => 'En file d’attente';
+
+  @override
+  String get downloadStatusWaitingWifi => 'En attente du Wi-Fi';
+
+  @override
+  String get downloadStatusRetrying => 'En attente de la connexion Internet…';
+
+  @override
+  String get downloadProblemNetwork => 'Impossible de joindre Twitch.';
+
+  @override
+  String get downloadProblemStorageFull =>
+      'Espace de stockage insuffisant. Libérez de la place, puis réessayez.';
+
+  @override
+  String get downloadProblemStorage =>
+      'Impossible d’enregistrer la vidéo sur cet appareil.';
+
+  @override
+  String get downloadProblemRecording =>
+      'Cette diffusion est encore en cours d’enregistrement. Téléchargez-la une fois terminée.';
+
+  @override
+  String get downloadProblemSubscribers =>
+      'Seuls les abonnés peuvent télécharger cette vidéo.';
+
+  @override
+  String get downloadProblemUnavailable =>
+      'Cette vidéo ne peut pas être téléchargée.';
+
+  @override
+  String get downloadPause => 'Mettre le téléchargement en pause';
+
+  @override
+  String get downloadResume => 'Reprendre le téléchargement';
+
+  @override
+  String get downloadDelete => 'Supprimer le téléchargement';
+
+  @override
+  String get downloadCancel => 'Annuler le téléchargement';
+
+  @override
+  String get downloadDeleteTitle => 'Supprimer cette vidéo ?';
+
+  @override
+  String get downloadCancelTitle => 'Annuler ce téléchargement ?';
+
+  @override
+  String get downloadDeleteBody => 'Le fichier sera supprimé de cet appareil.';
+
+  @override
+  String downloadsUsed({required String size}) {
+    return '$size sur cet appareil';
+  }
+
+  @override
+  String get downloadsEmpty => 'Aucun téléchargement';
+
+  @override
+  String get downloadsEmptyDetail =>
+      'Ouvrez une ancienne diffusion, puis appuyez sur « Télécharger » dans ses paramètres.';
+
+  @override
+  String get downloadAdded => 'Vidéo ajoutée à vos téléchargements';
+
+  @override
+  String get downloadOpenList => 'Voir';
 }
