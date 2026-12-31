@@ -1297,6 +1297,14 @@
   "@settingsShowLatencyDetail": {
     "description": "Settings › Video › Overlay: what « Show latency » does."
   },
+  "settingsLandscapeSwipes": "Swipe on the video in landscape",
+  "@settingsLandscapeSwipes": {
+    "description": "Settings › Video › Overlay: the switch that turns on the landscape swipes over the video (channel, volume, brightness)."
+  },
+  "settingsLandscapeSwipesDetail": "Left or right goes to the next or previous live channel you follow. Up or down sets the volume on the right side and the brightness on the left side.",
+  "@settingsLandscapeSwipesDetail": {
+    "description": "Settings › Video › Overlay: what « Swipe on the video in landscape » does."
+  },
   "settingsVideosAndContent": "Videos and content",
   "@settingsVideosAndContent": {
     "description": "Settings › Video: the group about past broadcasts and mature content."

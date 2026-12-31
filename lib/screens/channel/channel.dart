@@ -51,6 +51,7 @@ import 'package:onset/screens/channel/community_highlights/widgets/pinned_chat_t
 import 'package:onset/screens/channel/community_highlights/widgets/raid_heading_overlay.dart';
 import 'package:onset/screens/channel/double_tap.dart';
 import 'package:onset/screens/channel/followed_channels_drawer.dart';
+import 'package:onset/screens/channel/followed_live.dart';
 import 'package:onset/screens/channel/goals/creator_goal_banner.dart';
 import 'package:onset/screens/channel/hype_train/stores/hype_train_store.dart';
 import 'package:onset/screens/channel/landscape_chat_cycle.dart';
@@ -72,6 +73,8 @@ import 'package:onset/screens/channel/video/pinch_to_fill.dart';
 import 'package:onset/screens/channel/video/pip_drag.dart';
 import 'package:onset/screens/channel/video/player_controller.dart';
 import 'package:onset/screens/channel/video/player_engine_resolver.dart';
+import 'package:onset/screens/channel/video/player_swipe.dart';
+import 'package:onset/screens/channel/video/player_swipe_layer.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/channel/video/stores/live_rewind_store.dart';
 import 'package:onset/screens/channel/video/stores/native_video_store.dart';
@@ -81,6 +84,7 @@ import 'package:onset/screens/channel/video/video.dart';
 import 'package:onset/screens/channel/video/video_overlay.dart';
 import 'package:onset/screens/channel/video/web_content_gate.dart';
 import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
+import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/channel_videos.dart';
 import 'package:onset/screens/vod/stores/ivs_vod_store.dart';
@@ -91,6 +95,7 @@ import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/playback_focus.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
+import 'package:onset/services/screen_levels.dart';
 import 'package:onset/stores/cast_store.dart';
 import 'package:onset/stores/update_offer_store.dart';
 import 'package:onset/stores/whisper_store.dart';
@@ -276,6 +281,8 @@ class _VideoChatState extends State<VideoChat>
   /// Two fingers on the landscape video: the swipe to picture-in-picture
   /// and the tap stand down (see [PinchToFill]).
   final _pinching = ValueNotifier(false);
+
+  final _levels = ScreenLevels();
 
   /// What the double tap on the landscape video shows next, and whether
   /// the side column on screen is the one it opened (full screen beside
@@ -1672,6 +1679,12 @@ class _VideoChatState extends State<VideoChat>
     super.didChangeDependencies();
     // Portrait has one layout: the double tap's side column ends there.
     if (context.isPortrait) _chatCycle.reset();
+    final settings = context.settingsStore;
+    if (context.isPortrait) {
+      _levels.releaseBrightness();
+    } else if (settings.landscapeSwipes && settings.showVideo) {
+      followedLive(context);
+    }
   }
 
   @override
@@ -1776,14 +1789,39 @@ class _VideoChatState extends State<VideoChat>
       ),
     );
 
+    final swipes = context.isLandscape
+        ? Observer(
+            builder: (context) =>
+                settingsStore.landscapeSwipes &&
+                    !settingsStore.landscapeForceVerticalChat
+                ? PlayerSwipeLayer(
+                    levels: _levels,
+                    sound: () => switch (store) {
+                      final IvsVideoStore ivs => _rewoundVod ?? ivs,
+                      _ => null,
+                    },
+                    channelBeside: ({required next}) => channelBeside(
+                      widget.userLogin,
+                      followedLive(context),
+                      next: next,
+                    ),
+                    onChannel: (stream) => Navigator.of(
+                      context,
+                    ).pushReplacement(streamRoute(stream)),
+                    child: overlayGestures,
+                  )
+                : overlayGestures,
+          )
+        : overlayGestures;
+
     // Landscape, the IVS picture can be pinched to fill or fit the screen.
     final overlay = store is IvsVideoStore && context.isLandscape
         ? PinchToFill(
             onPinch: store.setFillScreen,
             pinching: _pinching,
-            child: overlayGestures,
+            child: swipes,
           )
-        : overlayGestures;
+        : swipes;
 
     // The latency stays over the video whether the controls show or not
     // (always readable, never under a menu), where
@@ -2514,6 +2552,7 @@ class _VideoChatState extends State<VideoChat>
           // The PiP window shows the player alone: a celebration playing
           // over the channel is over, not kept to replay on the way back.
           _eventsStore.clearCelebration();
+          _levels.releaseBrightness();
           final store = _videoStore;
           if (store is IvsVideoStore) store.onPipEntered();
         },
@@ -2586,6 +2625,7 @@ class _VideoChatState extends State<VideoChat>
     _animationController.dispose();
     _pipDrag.dispose();
     _pinching.dispose();
+    _levels.dispose();
     _chatCycle.dispose();
     _portraitDragScale.dispose();
 

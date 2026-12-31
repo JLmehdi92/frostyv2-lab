@@ -162,6 +162,7 @@ SettingsStore _$SettingsStoreFromJson(
   ..showOverlay = json['showOverlay'] as bool? ?? true
   ..toggleableOverlay = json['toggleableOverlay'] as bool? ?? false
   ..showLatency = json['showLatency'] as bool? ?? true
+  ..landscapeSwipes = json['landscapeSwipes'] as bool? ?? true
   ..badgeScale = (json['badgeScale'] as num?)?.toDouble() ?? 1.0
   ..emoteScale = (json['emoteScale'] as num?)?.toDouble() ?? 1.0
   ..messageScale = (json['messageScale'] as num?)?.toDouble() ?? 1.0
@@ -354,6 +355,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'showOverlay': instance.showOverlay,
   'toggleableOverlay': instance.toggleableOverlay,
   'showLatency': instance.showLatency,
+  'landscapeSwipes': instance.landscapeSwipes,
   'badgeScale': instance.badgeScale,
   'emoteScale': instance.emoteScale,
   'messageScale': instance.messageScale,
@@ -1627,6 +1629,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
   set showLatency(bool value) {
     _$showLatencyAtom.reportWrite(value, super.showLatency, () {
       super.showLatency = value;
+    });
+  }
+
+  late final _$landscapeSwipesAtom = Atom(
+    name: '_SettingsStoreBase.landscapeSwipes',
+    context: context,
+  );
+
+  @override
+  bool get landscapeSwipes {
+    _$landscapeSwipesAtom.reportRead();
+    return super.landscapeSwipes;
+  }
+
+  @override
+  set landscapeSwipes(bool value) {
+    _$landscapeSwipesAtom.reportWrite(value, super.landscapeSwipes, () {
+      super.landscapeSwipes = value;
     });
   }
 
@@ -3372,6 +3392,7 @@ vodAutoplay: ${vodAutoplay},
 showOverlay: ${showOverlay},
 toggleableOverlay: ${toggleableOverlay},
 showLatency: ${showLatency},
+landscapeSwipes: ${landscapeSwipes},
 badgeScale: ${badgeScale},
 emoteScale: ${emoteScale},
 messageScale: ${messageScale},

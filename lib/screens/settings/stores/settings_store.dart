@@ -314,6 +314,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultShowOverlay = true;
   static const defaultToggleableOverlay = false;
   static const defaultShowLatency = true;
+  static const defaultLandscapeSwipes = true;
 
   // Player options
   @JsonKey(name: 'showVideo', defaultValue: defaultShowVideo)
@@ -462,6 +463,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var showLatency = defaultShowLatency;
 
+  @JsonKey(defaultValue: defaultLandscapeSwipes)
+  @observable
+  var landscapeSwipes = defaultLandscapeSwipes;
+
   @action
   void resetVideoSettings() {
     showVideo = defaultShowVideo;
@@ -488,6 +493,7 @@ abstract class _SettingsStoreBase with Store {
     showOverlay = defaultShowOverlay;
     toggleableOverlay = defaultToggleableOverlay;
     showLatency = defaultShowLatency;
+    landscapeSwipes = defaultLandscapeSwipes;
 
     dataSaver = false;
     streamPreviews = true;

@@ -592,6 +592,17 @@ void main() {
     });
   });
 
+  group('landscapeSwipes', () {
+    test('on by default, kept, and reset with the video settings', () {
+      expect(SettingsStore.fromJson({}).landscapeSwipes, isTrue);
+      final store = SettingsStore.fromJson({'landscapeSwipes': false});
+      expect(store.landscapeSwipes, isFalse);
+      expect(store.toJson()['landscapeSwipes'], isFalse);
+      store.resetVideoSettings();
+      expect(store.landscapeSwipes, isTrue);
+    });
+  });
+
   group('miniPlayerOnBack', () {
     test('on by default, kept, and reset with the video settings', () {
       expect(SettingsStore.fromJson({}).miniPlayerOnBack, isTrue);

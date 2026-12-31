@@ -173,6 +173,13 @@ class VideoSettings extends StatelessWidget {
                   value: settingsStore.showLatency,
                   onChanged: (newValue) => settingsStore.showLatency = newValue,
                 ),
+                SettingsListSwitch(
+                  title: l.settingsLandscapeSwipes,
+                  subtitle: Text(l.settingsLandscapeSwipesDetail),
+                  value: settingsStore.landscapeSwipes,
+                  onChanged: (newValue) =>
+                      settingsStore.landscapeSwipes = newValue,
+                ),
               ],
             ),
             SettingsGroup(
