@@ -292,6 +292,8 @@
   "settingsToggleOverlayDetail": "Un appui prolongé sur le lecteur fait passer de l’interface de Twitch à l’interface personnalisée, et inversement.",
   "settingsShowLatency": "Afficher la latence",
   "settingsShowLatencyDetail": "Affiche la latence du live dans l’interface du lecteur. Avec le lecteur à faible latence, appuyez dessus pour afficher les statistiques vidéo en direct.",
+  "settingsLandscapeSwipes": "Balayer la vidéo en paysage",
+  "settingsLandscapeSwipesDetail": "Vers la gauche ou la droite\u00a0: live suivant ou précédent de vos chaînes suivies. Vers le haut ou le bas\u00a0: volume à droite de l’image, luminosité à gauche.",
   "settingsVideosAndContent": "Vidéos et contenu",
   "settingsVodAutoplay": "Lecture automatique des vidéos",
   "settingsVodAutoplayDetail": "Choisissez quand les vidéos se lancent automatiquement",

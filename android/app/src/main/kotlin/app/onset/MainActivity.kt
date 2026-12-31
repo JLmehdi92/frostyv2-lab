@@ -27,6 +27,7 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
     private var network: NetworkBridge? = null
     private var cast: CastBridge? = null
     private var floatingPlayer: FloatingPlayerBridge? = null
+    private var screenLevels: ScreenLevelsBridge? = null
 
     /** Whether this activity is the first of a fresh process (read by the
      * launch intro): set before the Flutter engine is configured. */
@@ -98,6 +99,8 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
         cast = CastBridge(applicationContext, messenger)
 
         floatingPlayer = FloatingPlayerBridge(this, messenger)
+
+        screenLevels = ScreenLevelsBridge(this, messenger)
 
         // The app's language in the system's per-app language settings
         // (Android 13+): `set(tag)` ("" for the device's) when the viewer
@@ -255,6 +258,8 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
         cast = null
         floatingPlayer?.dispose()
         floatingPlayer = null
+        screenLevels?.dispose()
+        screenLevels = null
         textureManager?.dispose()
         textureManager = null
         super.cleanUpFlutterEngine(flutterEngine)

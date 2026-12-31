@@ -1075,6 +1075,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Displays the stream latency in the video overlay. With the low-latency player, tap it to show live video stats.';
 
   @override
+  String get settingsLandscapeSwipes => 'Swipe on the video in landscape';
+
+  @override
+  String get settingsLandscapeSwipesDetail =>
+      'Left or right goes to the next or previous live channel you follow. Up or down sets the volume on the right side and the brightness on the left side.';
+
+  @override
   String get settingsVideosAndContent => 'Videos and content';
 
   @override

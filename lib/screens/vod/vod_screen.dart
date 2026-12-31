@@ -41,6 +41,7 @@ import 'package:onset/screens/vod/widgets/vod_video.dart';
 import 'package:onset/services/cast_bridge.dart';
 import 'package:onset/services/network_metering.dart';
 import 'package:onset/services/playback_focus.dart';
+import 'package:onset/services/screen_levels.dart';
 import 'package:onset/stores/mini_player_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/content_labels.dart';
@@ -142,6 +143,8 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   late final MiniPlayerStore _miniPlayer = context.miniPlayerStore;
 
   late final _chatCycle = LandscapeChatCycle(_settings);
+
+  final _levels = ScreenLevels();
 
   final _pipKey = GlobalKey<PipWidgetState>();
 
@@ -634,7 +637,10 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.isPortrait) _chatCycle.reset();
+    if (context.isPortrait) {
+      _chatCycle.reset();
+      _levels.releaseBrightness();
+    }
   }
 
   void _syncSystemUi({required bool immersive}) {
@@ -741,6 +747,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
                   ? _cycleLandscapeChatMode
                   : null,
               isLandscape: landscape,
+              levels: landscape && _settings.landscapeSwipes ? _levels : null,
             );
           },
         ),
@@ -1053,7 +1060,10 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       key: _pipKey,
       pipLayout: PipActionsLayout.mediaOnlyPause,
       onPipAction: (_) => _player?.togglePlay(),
-      onPipEntered: () => _player?.onPipEntered(),
+      onPipEntered: () {
+        _levels.releaseBrightness();
+        _player?.onPipEntered();
+      },
       onPipExited: () => _player?.onPipExited(),
       pipChild: _buildVideo(),
       child: page,
@@ -1073,6 +1083,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
       _replay?.dispose();
       _upNext?.dispose();
       _chatCycle.dispose();
+      _levels.dispose();
       // A video replaced by the next one leaves the system bars and the
       // rotation to the screen now on top.
       if (_hasFocus) {

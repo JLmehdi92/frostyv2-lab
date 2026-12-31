@@ -1094,6 +1094,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche la latence du live dans l’interface du lecteur. Avec le lecteur à faible latence, appuyez dessus pour afficher les statistiques vidéo en direct.';
 
   @override
+  String get settingsLandscapeSwipes => 'Balayer la vidéo en paysage';
+
+  @override
+  String get settingsLandscapeSwipesDetail =>
+      'Vers la gauche ou la droite : live suivant ou précédent de vos chaînes suivies. Vers le haut ou le bas : volume à droite de l’image, luminosité à gauche.';
+
+  @override
   String get settingsVideosAndContent => 'Vidéos et contenu';
 
   @override

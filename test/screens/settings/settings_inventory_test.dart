@@ -53,6 +53,7 @@ final SwitchRows _video = {
   'Use custom video overlay': (s) => s.showOverlay,
   'Long-press the player to toggle the overlay': (s) => s.toggleableOverlay,
   'Show latency': (s) => s.showLatency,
+  'Swipe on the video in landscape': (s) => s.landscapeSwipes,
   'Warn about mature content': (s) => s.warnMatureContent,
   'Closed captions': (s) => s.showCaptions,
 };

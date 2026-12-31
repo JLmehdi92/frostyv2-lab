@@ -1862,6 +1862,18 @@ abstract class AppLocalizations {
   /// **'Displays the stream latency in the video overlay. With the low-latency player, tap it to show live video stats.'**
   String get settingsShowLatencyDetail;
 
+  /// Settings › Video › Overlay: the switch that turns on the landscape swipes over the video (channel, volume, brightness).
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe on the video in landscape'**
+  String get settingsLandscapeSwipes;
+
+  /// Settings › Video › Overlay: what « Swipe on the video in landscape » does.
+  ///
+  /// In en, this message translates to:
+  /// **'Left or right goes to the next or previous live channel you follow. Up or down sets the volume on the right side and the brightness on the left side.'**
+  String get settingsLandscapeSwipesDetail;
+
   /// Settings › Video: the group about past broadcasts and mature content.
   ///
   /// In en, this message translates to:
