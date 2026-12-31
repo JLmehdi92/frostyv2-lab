@@ -2654,10 +2654,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWatchingTitle => 'Continue watching';
 
   @override
-  String get continueWatchingRemove => 'Remove from Continue watching';
+  String get continueWatchingRemove => 'Remove from this list';
 
   @override
-  String get continueWatchingRemoved => 'Removed from Continue watching';
+  String get continueWatchingRemoved => 'Removed from the list';
 
   @override
   String continueWatchingResumeAt({required String time}) {

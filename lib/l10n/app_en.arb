@@ -3416,11 +3416,11 @@
   "@continueWatchingTitle": {
     "description": "Following: the title of the shelf of videos left part-way, and of its full page."
   },
-  "continueWatchingRemove": "Remove from Continue watching",
+  "continueWatchingRemove": "Remove from this list",
   "@continueWatchingRemove": {
     "description": "Action on a video of the \"Continue watching\" list (long press, swipe, screen reader)."
   },
-  "continueWatchingRemoved": "Removed from Continue watching",
+  "continueWatchingRemoved": "Removed from the list",
   "@continueWatchingRemoved": {
     "description": "Notice after a video left the \"Continue watching\" list, with an Undo button."
   },

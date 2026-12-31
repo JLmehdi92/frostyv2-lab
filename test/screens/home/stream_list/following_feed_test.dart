@@ -582,7 +582,7 @@ void main() {
     await tester.longPress(find.text('Past broadcast 100'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.tap(find.text('Remove from Continue watching'));
+    await tester.tap(find.text('Remove from this list'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Past broadcast 100'), findsNothing);
@@ -610,7 +610,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(video, findsNothing);
-    expect(find.text('Removed from Continue watching'), findsOneWidget);
+    expect(find.text('Removed from the list'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await close(tester);
   });

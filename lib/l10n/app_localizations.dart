@@ -4379,13 +4379,13 @@ abstract class AppLocalizations {
   /// Action on a video of the "Continue watching" list (long press, swipe, screen reader).
   ///
   /// In en, this message translates to:
-  /// **'Remove from Continue watching'**
+  /// **'Remove from this list'**
   String get continueWatchingRemove;
 
   /// Notice after a video left the "Continue watching" list, with an Undo button.
   ///
   /// In en, this message translates to:
-  /// **'Removed from Continue watching'**
+  /// **'Removed from the list'**
   String get continueWatchingRemoved;
 
   /// Continue watching: where a video was left. time is a position such as 1:02:15.
