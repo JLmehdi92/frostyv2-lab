@@ -46,6 +46,7 @@ import 'package:onset/models/vod.dart';
 import 'package:onset/screens/activity/stores/activity_store.dart';
 import 'package:onset/screens/channel/channel.dart';
 import 'package:onset/screens/channel/stream_end.dart';
+import 'package:onset/screens/channel/video/saved_channel_labels.dart';
 import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
 import 'package:onset/screens/clips/clip_screen.dart';
 import 'package:onset/screens/home/home.dart';
@@ -74,6 +75,7 @@ import 'package:onset/services/locale_bridge.dart';
 import 'package:onset/services/notification_settings_link.dart';
 import 'package:onset/services/notifications/activity_log.dart';
 import 'package:onset/services/notifications/mention_alerts.dart';
+import 'package:onset/services/notifications/notification_channels.dart';
 import 'package:onset/services/notifications/schedule_reminders.dart';
 import 'package:onset/services/onset_patcher.dart';
 import 'package:onset/services/onset_updater.dart';
@@ -142,6 +144,8 @@ void main() async {
   if (isLowRamDevice()) {
     PaintingBinding.instance.imageCache.maximumSizeBytes = 50 << 20;
   }
+
+  SavedChannelLabels.restore(prefs);
 
   final firstRun = prefs.getBool('first_run') ?? true;
 
@@ -573,6 +577,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final AppLinks _appLinks = AppLinks();
   StreamSubscription<Uri>? _linkSubscription;
+  ReactionDisposer? _channelNames;
 
   @override
   void initState() {
@@ -634,6 +639,12 @@ class _MyAppState extends State<MyApp> {
       await GoLiveNotifications.init(
         onOpen: openChannel,
         onMention: _openMention,
+      );
+      _channelNames ??= reaction(
+        (_) => L10n.current,
+        (AppLocalizations l) =>
+            createNotificationChannels(appNotificationDetails(l)),
+        fireImmediately: true,
       );
       final notice = await GoLiveNotifications.launchNotice();
       if (notice != null) {
@@ -1043,6 +1054,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _linkSubscription?.cancel();
+    _channelNames?.call();
     super.dispose();
   }
 }

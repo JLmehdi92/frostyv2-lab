@@ -176,7 +176,10 @@ class _LiveFeedState extends State<LiveFeed> {
       _asking.value = stream.userLogin;
     },
     accept: (stream) {
-      AcceptedContentWarnings.add(stream.userId);
+      AcceptedContentWarnings.add(
+        stream.userId,
+        widget.store.labelsOf(stream.userId) ?? const [],
+      );
       _asking.value = null;
       _playByHand(stream);
     },
@@ -184,13 +187,19 @@ class _LiveFeedState extends State<LiveFeed> {
   );
 
   /// Whether [stream]'s preview may play without asking: the warnings off,
-  /// its warning accepted this session, or Twitch says it has no labels.
-  bool _previewClear(StreamTwitch stream) =>
-      contentWarningConsented(
-        warnMatureContent: _settings.warnMatureContent,
-        channelId: stream.userId,
-      ) ||
-      (widget.store.labelsOf(stream.userId)?.isEmpty ?? false);
+  /// its warning accepted, or Twitch says it has no labels.
+  bool _previewClear(StreamTwitch stream) {
+    if (contentWarningConsented(
+      warnMatureContent: _settings.warnMatureContent,
+      channelId: stream.userId,
+    )) {
+      return true;
+    }
+    final labels = widget.store.labelsOf(stream.userId);
+    return labels != null &&
+        (labels.isEmpty ||
+            AcceptedContentWarnings.remembers(stream.userId, labels));
+  }
 
   /// The labels [stream]'s picture warns about instead of previewing (empty
   /// when Twitch could not say), or null: it may preview, or its labels are

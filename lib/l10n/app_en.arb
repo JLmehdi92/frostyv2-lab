@@ -13547,10 +13547,6 @@
   "@notificationCategoryVideos": {
     "description": "Name of a Twitch notification category in the push and email settings."
   },
-  "notificationCategoryOther": "Other notifications",
-  "@notificationCategoryOther": {
-    "description": "Fallback name for a Twitch notification category ONSET does not know."
-  },
   "notInterestedSentToTwitch": "Twitch receives your reason.",
   "@notInterestedSentToTwitch": {
     "description": "Note under the not-interested sheet title: the chosen reason is sent to Twitch."
