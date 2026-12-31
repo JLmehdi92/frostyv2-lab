@@ -35,15 +35,17 @@ Future<void> downloadVod(BuildContext context, Vod vod) async {
   unawaited(store.add(vod, quality));
   if (!context.mounted) return;
   final l = context.l10n;
+  final navigator = Navigator.of(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
+        persist: false,
         content: AlertMessage(message: l.downloadAdded, centered: false),
         action: SnackBarAction(
           label: l.downloadOpenList,
           onPressed: () {
-            if (context.mounted) openDownloads(context);
+            if (navigator.mounted) openDownloads(navigator.context);
           },
         ),
       ),

@@ -44,7 +44,7 @@ abstract class VodDownloadsStoreBase with Store {
        _metering = metering ?? NetworkMetering.shared,
        _notice = notice ?? DownloadNotice.shared {
     _notice.onCancel = () {
-      if (_active case final item?) unawaited(remove(item));
+      if (_active ?? _held case final item?) unawaited(remove(item));
     };
     reaction((_) => settings.downloadOnMobileData, (_) => _onNetwork(null));
   }
@@ -84,6 +84,9 @@ abstract class VodDownloadsStoreBase with Store {
 
   Directory _folder(VodDownload download) =>
       Directory('${_root.path}/${download.folderName}');
+
+  File _stateFile(VodDownload download) =>
+      File('${_folder(download).path}/download.json');
 
   String videoPath(VodDownload download) =>
       '${_folder(download).path}/${download.playableName}';
@@ -179,6 +182,7 @@ abstract class VodDownloadsStoreBase with Store {
     if (!item.value.pending) return;
     _set(item, (d) => d.copyWith(state: VodDownloadState.paused));
     if (identical(item, _active)) _cancel?.cancel();
+    _settleNotice();
   }
 
   void resume(VodDownloadItem item) {
@@ -192,19 +196,25 @@ abstract class VodDownloadsStoreBase with Store {
 
   Future<void> remove(VodDownloadItem item) async {
     runInAction(() => items.remove(item));
+    try {
+      _stateFile(item.value).deleteSync();
+    } on FileSystemException catch (e) {
+      debugPrint('Download state not deleted: ${e.osError?.errorCode}');
+    }
     if (identical(item, _active)) {
       _cancel?.cancel();
       await _running;
     }
     await _drop(_folder(item.value));
     _watchNetwork();
+    _settleNotice();
   }
 
   void onAppResumed() => _onNetwork(null);
 
   void _onNetwork(bool? metered) {
     if (metered == true && !settings.downloadOnMobileData) {
-      if (_active case final item?) {
+      if (_active case final item? when item.value.pending) {
         _set(item, (d) => d.copyWith(state: VodDownloadState.waitingWifi));
         _cancel?.cancel();
       }
@@ -257,9 +267,44 @@ abstract class VodDownloadsStoreBase with Store {
     } while (_workAgain);
     _working = false;
     _watchNetwork();
-    if (_noticed == null) return;
-    _noticed = null;
-    unawaited(_notice.stop());
+    _settleNotice();
+  }
+
+  VodDownloadItem? get _held => items
+      .where(
+        (item) =>
+            item.value.state == VodDownloadState.waitingWifi ||
+            item.value.problem == VodDownloadProblem.network,
+      )
+      .firstOrNull;
+
+  void _settleNotice() {
+    if (_working || _noticed == null) return;
+    final held = _held?.value;
+    if (held == null) {
+      _noticed = null;
+      unawaited(_notice.stop());
+      return;
+    }
+    final l = L10n.current;
+    final notice = (
+      downloadTitle(held, l),
+      (held.progress * 100).floor(),
+      held.state == VodDownloadState.waitingWifi
+          ? l.downloadStatusWaitingWifi
+          : l.downloadStatusRetrying,
+    );
+    if (notice == _noticed) return;
+    _noticed = notice;
+    final (title, progress, text) = notice;
+    unawaited(
+      _notice.update(
+        title: title,
+        text: text,
+        progress: progress,
+        waiting: true,
+      ),
+    );
   }
 
   void _watchNetwork() {
@@ -408,9 +453,9 @@ abstract class VodDownloadsStoreBase with Store {
 
   void _save(VodDownload download) {
     if (find(download.vod.id) == null) return;
-    final path = '${_folder(download).path}/download.json';
+    final path = _stateFile(download).path;
     File('$path.new')
-      ..writeAsStringSync(jsonEncode(download.toJson()))
+      ..writeAsStringSync(jsonEncode(download.toJson()), flush: download.done)
       ..renameSync(path);
   }
 
