@@ -47,6 +47,7 @@ import 'package:onset/widgets/festive/new_year/new_year_show.dart';
 import 'package:onset/widgets/launch/launch_intro.dart';
 import 'package:onset/widgets/onset_update_prompt.dart';
 import 'package:onset/widgets/profile_picture.dart';
+import 'package:onset/widgets/update_available_row.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,6 +94,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   late final _homeStore = HomeStore(
     authStore: _authStore,
     startTab: _settingsStore.startTab,
+    showsSection: _settingsStore.showsHomeSection,
   );
 
   ModalRoute<void>? _route;
@@ -188,6 +190,11 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
 
     final currentVersion = packageInfo.version;
     final storedVersion = prefs.getString('last_shown_version');
+
+    if (!_settingsStore.showWhatsNew) {
+      await prefs.setString('last_shown_version', currentVersion);
+      return;
+    }
 
     final notes = await ReleaseNotes.read();
     if (notes == null) {
@@ -453,6 +460,9 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   late final ReactionDisposer _disposePlace;
 
   @override
+  UpdateNotice get updateNotice => _settingsStore.updateNotice;
+
+  @override
   bool get canOfferUpdateNow =>
       !_covered &&
       !NewYearShow.awaitedIn(context) &&
@@ -511,7 +521,10 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
         final feeds = _homeStore.feeds;
         return ShellHeader(
           showWhispers: loggedIn,
-          tabs: [for (final f in feeds) f.label(context.l10n)],
+          compact: _settingsStore.compactHeader,
+          tabs: feeds.length > 1
+              ? [for (final f in feeds) f.label(context.l10n)]
+              : const [],
           tabIndex: feeds.indexOf(feed),
           onTab: (i) => _homeStore.selectFeed(feeds[i]),
           overVideo: _isVideoFeed(feed) || (!page && _videoLeaving),
@@ -774,6 +787,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
                     header: header,
                     onSearch: _openSearch,
                     activityBadge: _activityStore.newCount,
+                    updateWaiting: updateWaiting(context),
                     whispers: loggedIn
                         ? ShellWhispers(
                             unread: _whisperStore.unreadCount,

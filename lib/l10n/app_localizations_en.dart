@@ -216,6 +216,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColorTitle => 'Accent color';
 
   @override
+  String get settingsDarkBackground => 'Dark background';
+
+  @override
+  String get settingsDarkBackgroundDetail => 'Used by the dark theme';
+
+  @override
+  String get settingsDarkBackgroundStandard => 'Standard';
+
+  @override
+  String get settingsDarkBackgroundBlack => 'Pure black';
+
+  @override
+  String get settingsDarkBackgroundCustom => 'Custom';
+
+  @override
+  String get settingsDarkBackgroundColor => 'Background color';
+
+  @override
+  String get settingsDarkBackgroundChange => 'Change the background color';
+
+  @override
   String accentColorSemantics({required String hex}) {
     return 'Accent color, $hex';
   }
@@ -337,6 +358,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shellProfileUpdate => 'Profile, update available';
 
   @override
   String get shellFeedFollowing => 'Following';
@@ -740,10 +764,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStreamCard => 'Stream card';
 
   @override
-  String get settingsLargeStreamCard => 'Use large stream cards';
+  String get settingsPageHome => 'Home screen';
 
   @override
-  String get settingsShowThumbnail => 'Show thumbnail';
+  String get settingsPageHomeDetail => 'Thumbnails, tabs and sections';
+
+  @override
+  String get settingsThumbnails => 'Thumbnails';
+
+  @override
+  String get thumbnailSizeNone => 'None';
+
+  @override
+  String get thumbnailSizeSmall => 'Small';
+
+  @override
+  String get thumbnailSizeMedium => 'Medium';
+
+  @override
+  String get thumbnailSizeLarge => 'Large';
+
+  @override
+  String get homeSectionTags => 'Tags on streams';
+
+  @override
+  String get settingsHomeTop => 'Top of the screen';
+
+  @override
+  String get settingsCompactHeader => 'Compact header';
+
+  @override
+  String get settingsCompactHeaderDetail =>
+      'On a phone, the logo and the tabs share one line';
+
+  @override
+  String get homeSectionFilters => 'Filters';
+
+  @override
+  String get homeSectionFiltersDetail =>
+      'The row with the language and the most used tags';
+
+  @override
+  String get homeSectionLive => 'Live tab';
+
+  @override
+  String get homeSectionClips => 'Clips tab';
+
+  @override
+  String get continueWatchingPlaceTop => 'At the top';
+
+  @override
+  String get continueWatchingPlaceBelowLive => 'Below lives';
+
+  @override
+  String get continueWatchingPlaceHidden => 'Hidden';
+
+  @override
+  String get homeSectionCategories => 'Followed categories';
+
+  @override
+  String get homeSectionOffline => 'Offline channels';
+
+  @override
+  String get settingsFollowedClipsFirst => 'Followed channels first';
+
+  @override
+  String get settingsFollowedClipsFirstDetail =>
+      'The Clips tab starts with recent clips from channels you follow';
 
   @override
   String get settingsBrowse => 'Browse';
@@ -1679,8 +1766,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReleaseNotes => 'Release notes';
 
   @override
+  String get settingsWhatsNew => 'What’s new after an update';
+
+  @override
+  String get settingsWhatsNewDetail =>
+      'Opens the release notes once when ONSET starts';
+
+  @override
+  String get settingsUpdateNotice => 'When an update is available';
+
+  @override
+  String get updateNoticeOffer => 'Offer it when ONSET opens';
+
+  @override
+  String get updateNoticeBadge => 'Only a badge on Profile';
+
+  @override
+  String get updateNoticeOff => 'Don’t check by itself';
+
+  @override
   String get settingsUpdatesNote =>
-      'ONSET looks for a newer build when it starts and when it comes back to the foreground. Release notes open automatically after an update.';
+      'ONSET looks for a newer build when it starts and when it comes back to the foreground, unless you turned that off.';
 
   @override
   String get settingsStorage => 'Storage and reset';
@@ -2539,6 +2645,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueWatchingTitle => 'Continue watching';
+
+  @override
+  String get continueWatchingRemove => 'Remove from Continue watching';
+
+  @override
+  String get continueWatchingRemoved => 'Removed from Continue watching';
 
   @override
   String continueWatchingResumeAt({required String time}) {

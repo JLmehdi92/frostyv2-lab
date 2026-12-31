@@ -218,6 +218,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accentColorTitle => 'Couleur d’accent';
 
   @override
+  String get settingsDarkBackground => 'Fond sombre';
+
+  @override
+  String get settingsDarkBackgroundDetail => 'Utilisé par le thème sombre';
+
+  @override
+  String get settingsDarkBackgroundStandard => 'Standard';
+
+  @override
+  String get settingsDarkBackgroundBlack => 'Noir pur';
+
+  @override
+  String get settingsDarkBackgroundCustom => 'Personnalisé';
+
+  @override
+  String get settingsDarkBackgroundColor => 'Couleur du fond';
+
+  @override
+  String get settingsDarkBackgroundChange => 'Modifier la couleur du fond';
+
+  @override
   String accentColorSemantics({required String hex}) {
     return 'Couleur d’accent, $hex';
   }
@@ -341,6 +362,9 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shellProfileUpdate => 'Profil, mise à jour disponible';
 
   @override
   String get shellFeedFollowing => 'Suivis';
@@ -751,10 +775,73 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsStreamCard => 'Carte de live';
 
   @override
-  String get settingsLargeStreamCard => 'Utiliser les grandes cartes de live';
+  String get settingsPageHome => 'Écran d’accueil';
 
   @override
-  String get settingsShowThumbnail => 'Afficher la miniature';
+  String get settingsPageHomeDetail => 'Miniatures, onglets et sections';
+
+  @override
+  String get settingsThumbnails => 'Miniatures';
+
+  @override
+  String get thumbnailSizeNone => 'Aucune';
+
+  @override
+  String get thumbnailSizeSmall => 'Petites';
+
+  @override
+  String get thumbnailSizeMedium => 'Moyennes';
+
+  @override
+  String get thumbnailSizeLarge => 'Grandes';
+
+  @override
+  String get homeSectionTags => 'Tags des lives';
+
+  @override
+  String get settingsHomeTop => 'Haut de l’écran';
+
+  @override
+  String get settingsCompactHeader => 'En-tête compact';
+
+  @override
+  String get settingsCompactHeaderDetail =>
+      'Sur téléphone, le logo et les onglets tiennent sur une ligne';
+
+  @override
+  String get homeSectionFilters => 'Filtres';
+
+  @override
+  String get homeSectionFiltersDetail =>
+      'La rangée avec la langue et les tags les plus utilisés';
+
+  @override
+  String get homeSectionLive => 'Onglet En direct';
+
+  @override
+  String get homeSectionClips => 'Onglet Clips';
+
+  @override
+  String get continueWatchingPlaceTop => 'En haut';
+
+  @override
+  String get continueWatchingPlaceBelowLive => 'Sous les lives';
+
+  @override
+  String get continueWatchingPlaceHidden => 'Masqué';
+
+  @override
+  String get homeSectionCategories => 'Catégories suivies';
+
+  @override
+  String get homeSectionOffline => 'Chaînes hors ligne';
+
+  @override
+  String get settingsFollowedClipsFirst => 'Chaînes suivies en premier';
+
+  @override
+  String get settingsFollowedClipsFirstDetail =>
+      'L’onglet Clips commence par les clips récents des chaînes que vous suivez';
 
   @override
   String get settingsBrowse => 'Parcourir';
@@ -1717,8 +1804,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsReleaseNotes => 'Notes de version';
 
   @override
+  String get settingsWhatsNew => 'Quoi de neuf après une mise à jour';
+
+  @override
+  String get settingsWhatsNewDetail =>
+      'Ouvre une fois les notes de version au démarrage d’ONSET';
+
+  @override
+  String get settingsUpdateNotice => 'Quand une mise à jour est disponible';
+
+  @override
+  String get updateNoticeOffer => 'La proposer à l’ouverture d’ONSET';
+
+  @override
+  String get updateNoticeBadge => 'Seulement une pastille sur Profil';
+
+  @override
+  String get updateNoticeOff => 'Ne pas vérifier automatiquement';
+
+  @override
   String get settingsUpdatesNote =>
-      'ONSET recherche un build plus récent au démarrage et à chaque retour au premier plan. Les notes de version s’ouvrent d’elles-mêmes après une mise à jour vers une nouvelle version.';
+      'ONSET recherche un build plus récent au démarrage et à chaque retour au premier plan, sauf si vous l’avez désactivé.';
 
   @override
   String get settingsStorage => 'Stockage et réinitialisation';
@@ -2588,6 +2694,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get continueWatchingTitle => 'Continuer à regarder';
+
+  @override
+  String get continueWatchingRemove => 'Retirer de « Continuer à regarder »';
+
+  @override
+  String get continueWatchingRemoved => 'Retirée de « Continuer à regarder »';
 
   @override
   String continueWatchingResumeAt({required String time}) {

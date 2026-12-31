@@ -40,6 +40,10 @@ class StreamCard extends StatelessWidget {
   /// The grid tile of a tablet (thumbnail on top).
   final bool tile;
 
+  final bool small;
+
+  final bool showTags;
+
   /// The tag of the list the card is in (a tag's page): its pill is lit
   /// and does not open the page again.
   final String? activeTag;
@@ -54,12 +58,16 @@ class StreamCard extends StatelessWidget {
     this.hypeTrain,
     this.watchStreak,
     this.tile = false,
+    this.small = false,
+    this.showTags = true,
     this.activeTag,
   });
 
   /// The row's thumbnail width (150; 200 in a wide row).
   static double rowThumbnailWidth(double rowWidth) =>
       rowWidth >= 500 ? 200 : 150;
+
+  static const smallThumbnailWidth = 112.0;
 
   @override
   Widget build(BuildContext context) {
@@ -85,9 +93,17 @@ class StreamCard extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             (tile ? 0 : OnsetSpacing.gutterPhone) + padding.left,
-            tile ? 0 : 6,
+            tile
+                ? 0
+                : small
+                ? 4
+                : 6,
             (tile ? 0 : OnsetSpacing.gutterPhone) + padding.right,
-            tile ? 0 : 6,
+            tile
+                ? 0
+                : small
+                ? 4
+                : 6,
           ),
           child: content,
         ),
@@ -177,7 +193,7 @@ class StreamCard extends StatelessWidget {
         ? streamInfo.gameName
         : context.l10n.streamNoCategory;
     final openCategory = openCategoryOf(context, streamInfo);
-    final tags = streamInfo.tags.isEmpty
+    final tags = !showTags || streamInfo.tags.isEmpty
         ? null
         : StreamTags(
             tags: streamInfo.tags,
@@ -305,7 +321,9 @@ class StreamCard extends StatelessWidget {
         ],
       );
     }
-    final width = StreamCard.rowThumbnailWidth(constraints.maxWidth);
+    final width = small
+        ? StreamCard.smallThumbnailWidth
+        : StreamCard.rowThumbnailWidth(constraints.maxWidth);
     return Row(
       spacing: 12,
       children: [
@@ -314,7 +332,9 @@ class StreamCard extends StatelessWidget {
           height: width * 9 / 16,
           child: _thumbnail(context, large: false),
         ),
-        Expanded(child: _lines(context, avatar: 18, tile: false)),
+        Expanded(
+          child: _lines(context, avatar: small ? 16 : 18, tile: small),
+        ),
       ],
     );
   }

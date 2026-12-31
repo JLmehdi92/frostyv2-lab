@@ -1933,7 +1933,9 @@ class _VideoChatState extends State<VideoChat>
                     ? () => _eventsStore.bannerGoals
                     : null,
                 onDismissGoal: _eventsStore.dismissGoal,
-                updates: context.read<UpdateOfferStore?>(),
+                updates: settingsStore.updateNotice == UpdateNotice.offer
+                    ? context.read<UpdateOfferStore?>()
+                    : null,
               ),
             ),
             Observer(

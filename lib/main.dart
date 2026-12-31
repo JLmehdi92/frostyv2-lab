@@ -882,6 +882,7 @@ class _MyAppState extends State<MyApp> {
         final settingsStore = context.read<SettingsStore>();
         final themes = OnsetThemes(
           colorSchemeSeed: Color(settingsStore.accentColor),
+          darkBackground: Color(settingsStore.darkBackground),
         );
 
         return MaterialApp(

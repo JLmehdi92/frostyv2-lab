@@ -31,6 +31,7 @@ enum SettingsPageId {
   blocked(SettingsGlyphKind.ban),
   chatFilters(SettingsGlyphKind.filter),
   notInterested(SettingsGlyphKind.list),
+  home(SettingsGlyphKind.home),
   editProfile(SettingsGlyphKind.user),
   drops(SettingsGlyphKind.dice);
 
@@ -48,6 +49,7 @@ enum SettingsPageId {
   bool get isSection =>
       this != chatFilters &&
       this != notInterested &&
+      this != home &&
       this != editProfile &&
       this != drops;
 

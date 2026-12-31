@@ -13,6 +13,7 @@ import 'package:onset/theme.dart';
 import 'package:onset/widgets/motion/motion.dart';
 import 'package:onset/widgets/motion/press_scale.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
+import 'package:onset/widgets/update_available_row.dart';
 
 /// A page opened inside a section on a tablet (Edit Chat Filters under
 /// Chat).
@@ -178,6 +179,10 @@ class _Aside extends StatelessWidget {
               children: [
                 _ProfileCard(authStore: authStore),
                 const SizedBox(height: 18),
+                if (updateWaiting(context)) ...[
+                  const SettingsGroup(children: [UpdateAvailableRow()]),
+                  const SizedBox(height: 18),
+                ],
                 SettingsSectionLabel(
                   context.l10n.settingsTitle,
                   padding: const EdgeInsets.symmetric(horizontal: 12),

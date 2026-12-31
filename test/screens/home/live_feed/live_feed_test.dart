@@ -868,7 +868,7 @@ void main() {
   testWidgets('thumbnails off: no picture, no preview unless asked', (
     tester,
   ) async {
-    settings.showThumbnails = false;
+    settings.thumbnailSize = ThumbnailSize.none;
     await pump(tester);
 
     expect(find.byType(StreamThumbnail), findsNothing);

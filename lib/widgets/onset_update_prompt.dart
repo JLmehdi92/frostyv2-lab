@@ -5,6 +5,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/apis/onset_update_service.dart';
 import 'package:onset/l10n/l10n.dart';
+import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/settings/widgets/settings_kit.dart';
 import 'package:onset/services/onset_updater.dart';
 import 'package:onset/services/update_push.dart';
@@ -734,7 +735,12 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
 
   Future<void> _checkForUpdate() async {
     final updater = _updater;
-    if (updater == null || _updateBusy || !mounted) return;
+    if (updater == null ||
+        _updateBusy ||
+        !mounted ||
+        updateNotice == UpdateNotice.off) {
+      return;
+    }
     _updateBusy = true;
     UpdateAvailable? found;
     try {
@@ -765,6 +771,8 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
 
   bool get canOfferUpdateNow => true;
 
+  UpdateNotice get updateNotice => UpdateNotice.offer;
+
   Future<void> offerPendingUpdate() async {
     final store = context.read<UpdateOfferStore?>();
     if (store == null || store.current == null || _offering || !mounted) {
@@ -777,6 +785,7 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
           store.current == null ||
           store.sheetShown ||
           store.busy ||
+          updateNotice != UpdateNotice.offer ||
           !canOfferUpdateNow) {
         return;
       }

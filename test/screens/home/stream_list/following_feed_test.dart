@@ -295,7 +295,7 @@ void main() {
   testWidgets('thumbnails off: rows without pictures, no hero picture', (
     tester,
   ) async {
-    settings.showThumbnails = false;
+    settings.thumbnailSize = ThumbnailSize.none;
     await pump(tester);
 
     expect(tester.takeException(), isNull);
@@ -307,7 +307,7 @@ void main() {
   testWidgets('large stream cards: every live channel is a hero', (
     tester,
   ) async {
-    settings.largeStreamCard = true;
+    settings.thumbnailSize = ThumbnailSize.large;
     await pump(tester);
 
     expect(find.byType(StreamCard), findsNothing);
@@ -476,7 +476,7 @@ void main() {
       await close(tester);
 
       failure = null;
-      settings.showThumbnails = false;
+      settings.thumbnailSize = ThumbnailSize.none;
       await pump(tester, locale: fr, size: const Size(360, 640));
       await expectFrenchThroughout(
         tester,

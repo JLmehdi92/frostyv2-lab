@@ -50,6 +50,10 @@ abstract class HomeStoreBase with Store {
   /// The tab shown at launch and after logging in or out.
   final HomeTab startTab;
 
+  final bool Function(HomeSection section) showsSection;
+
+  static bool _showsAll(HomeSection section) => true;
+
   /// Following's list, scrolled to the top by a second tap.
   final followedScrollController = ScrollController();
 
@@ -79,13 +83,17 @@ abstract class HomeStoreBase with Store {
   @readonly
   var _browseTab = BrowseTab.categories;
 
-  /// Home's tabs: no Following when logged out.
+  /// Home's tabs: no Following when logged out, nor the ones the viewer hid
+  /// (Live stays when nothing else is left).
   @computed
-  List<HomeFeed> get feeds => [
-    if (authStore.isLoggedIn) HomeFeed.following,
-    HomeFeed.live,
-    HomeFeed.clips,
-  ];
+  List<HomeFeed> get feeds {
+    final shown = [
+      if (authStore.isLoggedIn) HomeFeed.following,
+      if (showsSection(HomeSection.live)) HomeFeed.live,
+      if (showsSection(HomeSection.clips)) HomeFeed.clips,
+    ];
+    return shown.isEmpty ? const [HomeFeed.live] : shown;
+  }
 
   /// Activity's tabs: Whispers need an account.
   @computed
@@ -96,10 +104,13 @@ abstract class HomeStoreBase with Store {
 
   late final ReactionDisposer _disposeReaction;
 
-  HomeStoreBase({required this.authStore, this.startTab = HomeTab.following}) {
-    final place = startPlace(startTab, loggedIn: authStore.isLoggedIn);
-    _section = place.section;
-    _feed = place.feed;
+  HomeStoreBase({
+    required this.authStore,
+    this.startTab = HomeTab.following,
+    this.showsSection = _showsAll,
+  }) {
+    _section = startPlace(startTab, loggedIn: authStore.isLoggedIn).section;
+    _feed = _homeFeed;
     // Following and Whispers come and go with the account: a tab that is
     // gone gives way (Home to its start tab, Activity to Notifications).
     // Logging in while away from Home (Profile, a login page) opens Home
@@ -108,8 +119,8 @@ abstract class HomeStoreBase with Store {
     // Live and the clips stay where they are. The section on screen stays
     // (logging out from Profile keeps Profile).
     _disposeReaction = reaction(
-      (_) => authStore.isLoggedIn,
-      (bool loggedIn) => _resetTabs(),
+      (_) => (authStore.isLoggedIn, feeds),
+      (_) => _resetTabs(),
     );
   }
 
@@ -132,8 +143,10 @@ abstract class HomeStoreBase with Store {
   }
 
   /// Home's start tab.
-  HomeFeed get _homeFeed =>
-      startPlace(startTab, loggedIn: authStore.isLoggedIn).feed;
+  HomeFeed get _homeFeed {
+    final feed = startPlace(startTab, loggedIn: authStore.isLoggedIn).feed;
+    return feeds.contains(feed) ? feed : feeds.first;
+  }
 
   /// The section the app opens on (Browse when "Open the app on" says so).
   ShellSection get _startSection =>
@@ -199,7 +212,7 @@ abstract class HomeStoreBase with Store {
     if (place == ShellPlace.following) {
       final feed = feeds.contains(HomeFeed.following)
           ? HomeFeed.following
-          : HomeFeed.live;
+          : feeds.first;
       if (feed != _feed) selectFeed(feed);
     }
   }

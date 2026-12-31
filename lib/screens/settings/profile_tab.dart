@@ -20,6 +20,7 @@ import 'package:onset/services/go_live/go_live.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
 import 'package:onset/widgets/motion/staggered_entrance.dart';
+import 'package:onset/widgets/update_available_row.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// The navigation shell's Profile: on a phone the viewer, their account,
@@ -139,6 +140,8 @@ class _PhoneProfile extends StatelessWidget {
               )
             else
               ProfileLoginCard(authStore: authStore),
+            if (updateWaiting(context))
+              const SettingsGroup(children: [UpdateAvailableRow()]),
             if (loggedIn) _AccountCard(authStore: authStore),
             _SettingsCard(
               settingsStore: settingsStore,

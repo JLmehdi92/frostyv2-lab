@@ -213,8 +213,7 @@ void main() {
       expect(store.themeType, ThemeType.system);
       // ONSET's lime accent.
       expect(store.accentColor, 0xffc8ff3d);
-      expect(store.showThumbnails, isTrue);
-      expect(store.largeStreamCard, isFalse);
+      expect(store.thumbnailSize, ThumbnailSize.medium);
       expect(store.launchUrlExternal, isFalse);
       expect(store.showVideo, isTrue);
       expect(store.defaultToHighestQuality, isFalse);
@@ -274,7 +273,7 @@ void main() {
       // Set non-default values
       store.themeType = ThemeType.dark;
       store.accentColor = 0xFF00FF00;
-      store.showThumbnails = false;
+      store.thumbnailSize = ThumbnailSize.none;
       store.fontSize = 16.0;
       store.chatDelay = 5.0;
       store.syncedChatDelay = 8.0;
@@ -289,7 +288,7 @@ void main() {
 
       expect(restored.themeType, ThemeType.dark);
       expect(restored.accentColor, 0xFF00FF00);
-      expect(restored.showThumbnails, isFalse);
+      expect(restored.thumbnailSize, ThumbnailSize.none);
       expect(restored.fontSize, 16.0);
       expect(restored.chatDelay, 5.0);
       expect(restored.syncedChatDelay, 0.0);
@@ -650,8 +649,7 @@ void main() {
 
       store.themeType = ThemeType.dark;
       store.accentColor = 0xFF00FF00;
-      store.showThumbnails = false;
-      store.largeStreamCard = true;
+      store.thumbnailSize = ThumbnailSize.large;
       store.launchUrlExternal = true;
 
       store.resetGeneralSettings();
@@ -659,8 +657,7 @@ void main() {
       expect(store.themeType, ThemeType.system);
       // ONSET's lime accent.
       expect(store.accentColor, 0xffc8ff3d);
-      expect(store.showThumbnails, isTrue);
-      expect(store.largeStreamCard, isFalse);
+      expect(store.thumbnailSize, ThumbnailSize.medium);
       expect(store.launchUrlExternal, isFalse);
     });
 
