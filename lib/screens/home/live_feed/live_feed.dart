@@ -1680,7 +1680,7 @@ class _PhonePage extends StatelessWidget {
                       color: Color(0xFFEDEDED),
                     ),
                   ),
-                if (stream.tags.isNotEmpty)
+                if (stream.tags.isNotEmpty && streamTagsShown(context))
                   StreamTags(
                     tags: stream.tags,
                     onTap: (tag) => TagStreams.open(context, tag),
@@ -1941,7 +1941,7 @@ class _TabletPage extends StatelessWidget {
                           ),
                         ),
                       _CategoryLine(stream: stream),
-                      if (stream.tags.isNotEmpty)
+                      if (stream.tags.isNotEmpty && streamTagsShown(context))
                         StreamTags(
                           tags: stream.tags,
                           onTap: (tag) => TagStreams.open(context, tag),

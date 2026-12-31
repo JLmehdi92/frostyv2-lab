@@ -14,9 +14,12 @@ import 'package:onset/screens/multistream/multistream_layout.dart';
 import 'package:onset/screens/multistream/stores/multistream_store.dart';
 import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/playback_focus.dart';
+import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/utils/settings_lookup.dart';
 import 'package:onset/widgets/motion/reduce_motion.dart';
+import 'package:onset/widgets/new_feature_pill.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -91,6 +94,19 @@ class _MultistreamScreenState extends State<MultistreamScreen>
   var _rotated = false;
   bool? _immersive;
 
+  static const _hintStay = Duration(seconds: 8);
+  late final _settings = maybeSettings(context);
+  Timer? _hintTimer;
+
+  bool get _hintDue =>
+      store.tiles.length > 1 &&
+      (_settings?.isNewFeature(NewFeature.multistreamListen.name) ?? false);
+
+  void _hintSeen() {
+    _hintTimer?.cancel();
+    _settings?.markFeatureSeen(NewFeature.multistreamListen.name);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -107,6 +123,7 @@ class _MultistreamScreenState extends State<MultistreamScreen>
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _hintTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     if (_immersive ?? false) setImmersiveSystemUi(false);
     if (_rotated) releaseOrientation();
@@ -136,6 +153,7 @@ class _MultistreamScreenState extends State<MultistreamScreen>
   }
 
   void _tap(int index) {
+    if (_hintDue && index != store.audible) _hintSeen();
     if (_controls && index == store.audible) {
       _hideControls();
     } else {
@@ -329,6 +347,11 @@ class _MultistreamScreenState extends State<MultistreamScreen>
                           child: _bar(area, landscape: landscape),
                         ),
                       ),
+                      if (!floating && _hintDue)
+                        _ListenHint(
+                          onShown: () =>
+                              _hintTimer ??= Timer(_hintStay, _hintSeen),
+                        ),
                     ],
                   );
                 },
@@ -339,6 +362,54 @@ class _MultistreamScreenState extends State<MultistreamScreen>
       ),
     );
   }
+}
+
+class _ListenHint extends StatefulWidget {
+  const _ListenHint({required this.onShown});
+
+  final VoidCallback onShown;
+
+  @override
+  State<_ListenHint> createState() => _ListenHintState();
+}
+
+class _ListenHintState extends State<_ListenHint> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onShown();
+  }
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: 16,
+    right: 16,
+    bottom: 16,
+    child: IgnorePointer(
+      child: Center(
+        child: Semantics(
+          liveRegion: true,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.onsetColors.accent,
+              borderRadius: BorderRadius.circular(OnsetTokens.radiusPill),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Text(
+                context.l10n.multistreamListenHint,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: OnsetTokens.backgroundDark,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Fading extends StatelessWidget {

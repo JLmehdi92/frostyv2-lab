@@ -14,6 +14,7 @@
 		0D1E5A7C2F00000000000011 /* AudioFocusBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000010 /* AudioFocusBridge.swift */; };
 		0D1E5A7C2F00000000000013 /* BackgroundAudioBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000012 /* BackgroundAudioBridge.swift */; };
 		0D1E5A7C2F00000000000015 /* LocaleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000014 /* LocaleBridge.swift */; };
+		0D1E5A7C2F00000000000036 /* DownloadsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000035 /* DownloadsBridge.swift */; };
 		0D1E5A7C2F00000000000034 /* ScreenLevelsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000033 /* ScreenLevelsBridge.swift */; };
 		0D1E5A7C2F00000000000017 /* NetworkBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000016 /* NetworkBridge.swift */; };
 		0D1E5A7C2F00000000000019 /* NotificationSettingsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1E5A7C2F00000000000018 /* NotificationSettingsBridge.swift */; };
@@ -54,6 +55,7 @@
 		0D1E5A7C2F00000000000010 /* AudioFocusBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioFocusBridge.swift; sourceTree = "<group>"; };
 		0D1E5A7C2F00000000000012 /* BackgroundAudioBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackgroundAudioBridge.swift; sourceTree = "<group>"; };
 		0D1E5A7C2F00000000000014 /* LocaleBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocaleBridge.swift; sourceTree = "<group>"; };
+		0D1E5A7C2F00000000000035 /* DownloadsBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DownloadsBridge.swift; sourceTree = "<group>"; };
 		0D1E5A7C2F00000000000033 /* ScreenLevelsBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScreenLevelsBridge.swift; sourceTree = "<group>"; };
 		0D1E5A7C2F00000000000016 /* NetworkBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NetworkBridge.swift; sourceTree = "<group>"; };
 		0D1E5A7C2F00000000000018 /* NotificationSettingsBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationSettingsBridge.swift; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 				0D1E5A7C2F00000000000010 /* AudioFocusBridge.swift */,
 				0D1E5A7C2F00000000000012 /* BackgroundAudioBridge.swift */,
 				0D1E5A7C2F00000000000014 /* LocaleBridge.swift */,
+				0D1E5A7C2F00000000000035 /* DownloadsBridge.swift */,
 				0D1E5A7C2F00000000000033 /* ScreenLevelsBridge.swift */,
 				0D1E5A7C2F00000000000016 /* NetworkBridge.swift */,
 				0D1E5A7C2F00000000000018 /* NotificationSettingsBridge.swift */,
@@ -349,6 +352,7 @@
 				0D1E5A7C2F00000000000011 /* AudioFocusBridge.swift in Sources */,
 				0D1E5A7C2F00000000000013 /* BackgroundAudioBridge.swift in Sources */,
 				0D1E5A7C2F00000000000015 /* LocaleBridge.swift in Sources */,
+				0D1E5A7C2F00000000000036 /* DownloadsBridge.swift in Sources */,
 				0D1E5A7C2F00000000000034 /* ScreenLevelsBridge.swift in Sources */,
 				0D1E5A7C2F00000000000017 /* NetworkBridge.swift in Sources */,
 				0D1E5A7C2F00000000000019 /* NotificationSettingsBridge.swift in Sources */,

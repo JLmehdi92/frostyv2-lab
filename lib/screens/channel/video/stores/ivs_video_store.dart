@@ -38,6 +38,7 @@ import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/network_metering.dart';
 import 'package:onset/services/playback_preloader.dart';
 import 'package:onset/services/playback_token_cache.dart';
+import 'package:onset/services/player_switch_log.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/services/telemetry.dart';
 import 'package:onset/stores/cast_store.dart';
@@ -410,7 +411,7 @@ abstract class IvsVideoStoreBase
       (_) => true,
       onError: (Object e) {
         debugPrint('IvsVideoStore texture creation failed: $e');
-        _fail();
+        _fail(PlayerSwitchReason.noPlayer);
         return false;
       },
     );
@@ -578,6 +579,8 @@ abstract class IvsVideoStoreBase
       if (startEpoch != _recoveryEpoch) return;
     }
     if (!_disposed) {
+      _failure = PlayerSwitchReason.connection;
+      _lastNativeError = '${error.runtimeType}';
       runInAction(() {
         _status = offline
             ? IvsPlaybackStatus.offline
@@ -980,7 +983,7 @@ abstract class IvsVideoStoreBase
   Future<void> _loadSource(String url, int epoch) async {
     if (!await _textureReady) {
       // No native player to load into: make sure the fallback happens.
-      _fail();
+      _fail(PlayerSwitchReason.noPlayer);
       return;
     }
     if (epoch != _recoveryEpoch) return;
@@ -1011,6 +1014,7 @@ abstract class IvsVideoStoreBase
           }
           _pausedAt = null;
           _lastErrorRefused = false;
+          _lastNativeError = '';
           if (_recovering) {
             _retryTimer?.cancel();
             _recoveryEpoch++;
@@ -1188,6 +1192,11 @@ abstract class IvsVideoStoreBase
         debugPrint(
           'IVS error: ${e['errorType']} ${e['code']} ${e['source']} -> $kind',
         );
+        _lastNativeError = [
+          e['errorType'],
+          e['code'],
+          e['source'],
+        ].nonNulls.join(' ');
         if (_recovering && kind != IvsErrorKind.fatal) break;
         _lastErrorRefused = kind == IvsErrorKind.refreshToken;
         if (_lastErrorRefused && _streamService.refusalFor(userLogin) != null) {
@@ -1390,7 +1399,7 @@ abstract class IvsVideoStoreBase
     if (status != null) {
       runInAction(() => _noNetwork = false);
       if (onFatalError != null) {
-        _fail();
+        _fail(PlayerSwitchReason.connection);
       } else {
         _reloadIn(waitDelay * (_waits++ < _quickWaits ? 3 : 6));
       }
@@ -1463,7 +1472,7 @@ abstract class IvsVideoStoreBase
     }
     if (_disposed || epoch != _recoveryEpoch) return;
     runInAction(() => _refusalNotice = notice);
-    _fail();
+    _fail(PlayerSwitchReason.refused);
   }
 
   /// Reloads the same native player with a freshly resolved usher URL.
@@ -1548,8 +1557,20 @@ abstract class IvsVideoStoreBase
     } catch (_) {}
   }
 
-  void _fail() {
+  PlayerSwitchReason? _failure;
+  var _lastNativeError = '';
+
+  PlayerSwitchReason get failure =>
+      _failure ??
+      (_refusalNotice == null
+          ? PlayerSwitchReason.playback
+          : PlayerSwitchReason.refused);
+
+  String get lastNativeError => _lastNativeError;
+
+  void _fail([PlayerSwitchReason reason = PlayerSwitchReason.playback]) {
     if (_disposed) return;
+    _failure = reason;
     // Stop any pending retry: a failed player must not be reloaded behind the
     // user's back.
     _retryTimer?.cancel();

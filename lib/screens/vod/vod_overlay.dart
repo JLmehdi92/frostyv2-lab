@@ -12,8 +12,10 @@ import 'package:onset/models/vod_chapter.dart';
 import 'package:onset/screens/channel/channel.dart';
 import 'package:onset/screens/channel/video/overlay_common.dart';
 import 'package:onset/screens/channel/video/player_glyph.dart';
+import 'package:onset/screens/channel/video/player_swipe_layer.dart';
 import 'package:onset/screens/channel/video/quality_selection.dart';
 import 'package:onset/screens/channel/video/stores/caption_store.dart';
+import 'package:onset/screens/downloads/stores/file_vod_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/player_media.dart';
 import 'package:onset/screens/vod/stores/ivs_vod_store.dart';
@@ -22,6 +24,7 @@ import 'package:onset/screens/vod/vod_time.dart';
 import 'package:onset/screens/vod/widgets/go_to_time_dialog.dart';
 import 'package:onset/screens/vod/widgets/video_glyph.dart';
 import 'package:onset/screens/vod/widgets/vod_seek_bar.dart';
+import 'package:onset/services/screen_levels.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
 import 'package:onset/utils/context_extensions.dart';
@@ -162,6 +165,8 @@ class VodOverlay extends StatefulWidget {
     this.onToggleLoop,
     this.lockable = false,
     this.castMedia,
+    this.onDownload,
+    this.levels,
   });
 
   final VodPlayerController controller;
@@ -194,6 +199,9 @@ class VodOverlay extends StatefulWidget {
   final bool lockable;
 
   final CastMediaSource? castMedia;
+
+  final VoidCallback? onDownload;
+  final ScreenLevels? levels;
 
   @override
   State<VodOverlay> createState() => _VodOverlayState();
@@ -315,7 +323,12 @@ class _VodOverlayState extends State<VodOverlay> {
 
   void _openSettings(BuildContext context) {
     _c.showOverlay();
-    showVodSettingsSheet(context, controller: _c, media: widget.media);
+    showVodSettingsSheet(
+      context,
+      controller: _c,
+      media: widget.media,
+      onDownload: widget.onDownload,
+    );
   }
 
   _OverlayMetrics _metricsFor(BoxConstraints constraints) {
@@ -335,34 +348,39 @@ class _VodOverlayState extends State<VodOverlay> {
       builder: (context, constraints) {
         final m = _metricsFor(constraints);
         final badgeForward = _skipBadgeForward;
+        final levels = widget.levels;
         final fade = motionDuration(context, const Duration(milliseconds: 200));
+        final surface = Observer(
+          builder: (context) => VideoSurfaceSemantics(
+            controlsVisible: _c.overlayVisible,
+            actions: {
+              if (widget.skipButtons) ...{
+                context.l10n.playerBack10: () => _skipBy(forward: false),
+                context.l10n.playerForward10: () => _skipBy(forward: true),
+              },
+              context.l10n.playerChangeChatLayout: ?widget.onCycleChatMode,
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _c.handleVideoTap,
+              onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+              onDoubleTap: () => _onDoubleTap(constraints.maxWidth),
+              onLongPressStart: (_) => _startHold(),
+              onLongPressEnd: (_) => _endHold(),
+              onLongPressCancel: _endHold,
+            ),
+          ),
+        );
         // The detector sits under the controls (not around them) so buttons
         // answer at once instead of waiting out the double-tap; the bars'
         // gradients ignore pointers, so taps on them reach the detector.
         return Stack(
           fit: StackFit.expand,
           children: [
-            Observer(
-              builder: (context) => VideoSurfaceSemantics(
-                controlsVisible: _c.overlayVisible,
-                actions: {
-                  if (widget.skipButtons) ...{
-                    context.l10n.playerBack10: () => _skipBy(forward: false),
-                    context.l10n.playerForward10: () => _skipBy(forward: true),
-                  },
-                  context.l10n.playerChangeChatLayout: ?widget.onCycleChatMode,
-                },
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _c.handleVideoTap,
-                  onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
-                  onDoubleTap: () => _onDoubleTap(constraints.maxWidth),
-                  onLongPressStart: (_) => _startHold(),
-                  onLongPressEnd: (_) => _endHold(),
-                  onLongPressCancel: _endHold,
-                ),
-              ),
-            ),
+            if (levels == null)
+              surface
+            else
+              PlayerSwipeLayer(levels: levels, sound: () => _c, child: surface),
             if (_rateBeforeHold != null)
               Positioned(
                 top: m.edge + 52,
@@ -830,7 +848,7 @@ class _VodOverlayState extends State<VodOverlay> {
               below: false,
               onPressed: _c.toggleMute,
             ),
-            if (Platform.isAndroid || Platform.isIOS)
+            if (Platform.isAndroid || Platform.isIOS && _c is! FileVodStore)
               _OverlayButton(
                 tooltip: context.l10n.playerPictureInPicture,
                 glyph: VideoGlyphKind.pip,
@@ -1221,11 +1239,13 @@ Future<void> showVodSettingsSheet(
   BuildContext context, {
   required VodPlayerController controller,
   required PlayerMedia media,
+  VoidCallback? onDownload,
 }) => showOnsetSheet<void>(
   context: context,
   builder: (sheetContext) => VodSettingsSheet(
     controller: controller,
     media: media,
+    onDownload: onDownload,
     onShare: (link) => showShareSheet(
       context,
       url: link,
@@ -1244,10 +1264,12 @@ class VodSettingsSheet extends StatelessWidget {
     required this.controller,
     required this.media,
     this.onShare,
+    this.onDownload,
   });
 
   final VodPlayerController controller;
   final PlayerMedia media;
+  final VoidCallback? onDownload;
   final Future<void> Function(String link)? onShare;
 
   void _pickQuality(BuildContext context, String quality) {
@@ -1342,6 +1364,15 @@ class VodSettingsSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (onDownload case final onDownload?)
+                    _LinkRow(
+                      glyph: VideoGlyphKind.download,
+                      label: context.l10n.vodDownload,
+                      onTap: () {
+                        Navigator.pop(context);
+                        onDownload();
+                      },
+                    ),
                   _LinkRow(
                     glyph: VideoGlyphKind.link,
                     label: media.shareLabel,

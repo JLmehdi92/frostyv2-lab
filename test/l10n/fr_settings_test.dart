@@ -13,6 +13,7 @@ import 'package:onset/screens/settings/account/account_settings.dart';
 import 'package:onset/screens/settings/account/blocked_users.dart';
 import 'package:onset/screens/settings/chat_settings.dart';
 import 'package:onset/screens/settings/general_settings.dart';
+import 'package:onset/screens/settings/home_settings.dart';
 import 'package:onset/screens/settings/notifications_settings.dart';
 import 'package:onset/screens/settings/other_settings.dart';
 import 'package:onset/screens/settings/profile_tab.dart';
@@ -140,6 +141,14 @@ void main() {
           (_) => pushed(
             SettingsPageId.general,
             GeneralSettings(settingsStore: settings),
+          ),
+          loggedIn,
+        ),
+        (
+          'Home screen',
+          (_) => pushed(
+            SettingsPageId.home,
+            HomeSettings(settingsStore: settings),
           ),
           loggedIn,
         ),

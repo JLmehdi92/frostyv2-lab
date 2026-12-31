@@ -1,14 +1,14 @@
 import Flutter
 import UIKit
 
-final class ScreenLevelsBridge: NSObject {
+final class ScreenLevelsBridge {
   private let channel: FlutterMethodChannel
   private var original: CGFloat?
   private var wanted: CGFloat?
+  private var observers: [NSObjectProtocol] = []
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "onset/screen-levels", binaryMessenger: messenger)
-    super.init()
     channel.setMethodCallHandler { [weak self] call, result in
       switch call.method {
       case "get":
@@ -27,12 +27,14 @@ final class ScreenLevelsBridge: NSObject {
       }
     }
     let center = NotificationCenter.default
-    center.addObserver(
-      self, selector: #selector(restore), name: UIApplication.willResignActiveNotification,
-      object: nil)
-    center.addObserver(
-      self, selector: #selector(resume), name: UIApplication.didBecomeActiveNotification,
-      object: nil)
+    observers = [
+      center.addObserver(
+        forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
+      ) { [weak self] _ in self?.restore() },
+      center.addObserver(
+        forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+      ) { [weak self] _ in self?.resume() },
+    ]
   }
 
   private var screen: UIScreen? {
@@ -50,13 +52,13 @@ final class ScreenLevelsBridge: NSObject {
     screen.brightness = min(max(value, 0), 1)
   }
 
-  @objc private func restore() {
+  private func restore() {
     guard let original = original else { return }
     screen?.brightness = original
     self.original = nil
   }
 
-  @objc private func resume() {
+  private func resume() {
     if let wanted = wanted { show(wanted) }
   }
 }

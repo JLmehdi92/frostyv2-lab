@@ -37,6 +37,7 @@ import 'package:onset/apis/twitch_viewer_actions_service.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/apis/twitch_watch_streak_service.dart';
 import 'package:onset/apis/unauthorized_interceptor.dart';
+import 'package:onset/apis/vod_download_service.dart';
 import 'package:onset/constants.dart';
 import 'package:onset/l10n/enum_labels.dart';
 import 'package:onset/l10n/l10n.dart';
@@ -48,6 +49,7 @@ import 'package:onset/screens/channel/stream_end.dart';
 import 'package:onset/screens/channel/video/saved_channel_labels.dart';
 import 'package:onset/screens/channel_profile/channel_profile_screen.dart';
 import 'package:onset/screens/clips/clip_screen.dart';
+import 'package:onset/screens/downloads/stores/vod_downloads_store.dart';
 import 'package:onset/screens/home/home.dart';
 import 'package:onset/screens/home/shell/onset_shell.dart';
 import 'package:onset/screens/home/stores/home_store.dart';
@@ -320,6 +322,20 @@ void main() async {
     ..viewerId = (() =>
         authStore.isLoggedIn ? authStore.user.details?.id : null);
 
+  final downloadsStore = VodDownloadsStore(
+    service: VodDownloadService(
+      Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      ),
+      twitchVodService,
+    ),
+    settings: settingsStore,
+  );
+  AppLifecycleListener(onResume: downloadsStore.onAppResumed);
+
   CastWatch(
     cast: sharedCastStore,
     twitchApi: twitchApiService,
@@ -472,6 +488,7 @@ void main() async {
         Provider<FFZApi>.value(value: ffzApiService),
         Provider<SevenTVApi>.value(value: sevenTVApiService),
         Provider<TwitchVodService>.value(value: twitchVodService),
+        Provider<VodDownloadsStore>.value(value: downloadsStore),
         Provider<TwitchHypeTrainService>.value(value: twitchHypeTrainService),
         Provider<TwitchClipService>.value(value: twitchClipService),
         Provider<TwitchCommunityHighlightsService>.value(
@@ -526,6 +543,12 @@ void main() async {
         ),
       ],
       child: MyApp(firstRun: firstRun, launchInfo: await launchInfo),
+    ),
+  );
+
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+      (_) => downloadsStore.ready,
     ),
   );
 
@@ -880,6 +903,7 @@ class _MyAppState extends State<MyApp> {
         final settingsStore = context.read<SettingsStore>();
         final themes = OnsetThemes(
           colorSchemeSeed: Color(settingsStore.accentColor),
+          darkBackground: Color(settingsStore.darkBackground),
         );
 
         return MaterialApp(

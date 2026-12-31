@@ -39,6 +39,7 @@ import workmanager_apple
       AudioFocusBridge(messenger: messenger),
       BackgroundAudioBridge(messenger: messenger),
       CastBridge(messenger: messenger),
+      DownloadsBridge(messenger: messenger),
       LaunchBridge(messenger: messenger),
       LocaleBridge(messenger: messenger),
       NetworkBridge(messenger: messenger),
