@@ -280,6 +280,34 @@
   "@accentColorTitle": {
     "description": "The accent colour row (onboarding Setup, Settings › General), and the title of its colour picker."
   },
+  "settingsDarkBackground": "Dark background",
+  "@settingsDarkBackground": {
+    "description": "Settings › General › Theme: title of the choice of the dark theme’s background."
+  },
+  "settingsDarkBackgroundDetail": "Used by the dark theme",
+  "@settingsDarkBackgroundDetail": {
+    "description": "Settings › General › Theme: line under \"Dark background\"."
+  },
+  "settingsDarkBackgroundStandard": "Standard",
+  "@settingsDarkBackgroundStandard": {
+    "description": "Settings › General › Dark background: ONSET’s own near-black."
+  },
+  "settingsDarkBackgroundBlack": "Pure black",
+  "@settingsDarkBackgroundBlack": {
+    "description": "Settings › General › Dark background: true black, for OLED screens."
+  },
+  "settingsDarkBackgroundCustom": "Custom",
+  "@settingsDarkBackgroundCustom": {
+    "description": "Settings › General › Dark background: a colour the viewer picks."
+  },
+  "settingsDarkBackgroundColor": "Background color",
+  "@settingsDarkBackgroundColor": {
+    "description": "Settings › General: the row and the picker of the custom dark background."
+  },
+  "settingsDarkBackgroundChange": "Change the background color",
+  "@settingsDarkBackgroundChange": {
+    "description": "Screen reader label of the row that opens the background colour picker."
+  },
   "accentColorSemantics": "Accent color, {hex}",
   "@accentColorSemantics": {
     "description": "What a screen reader says for the onboarding Setup accent colour row.",
@@ -441,6 +469,10 @@
         "example": "3"
       }
     }
+  },
+  "shellProfileUpdate": "Profile, update available",
+  "@shellProfileUpdate": {
+    "description": "Screen reader label of the Profile tab when an app update is waiting (a dot on it)."
   },
   "shellFeedFollowing": "Following",
   "@shellFeedFollowing": {
@@ -983,13 +1015,93 @@
   "@settingsStreamCard": {
     "description": "Settings › General: the group about the cards of live channels."
   },
-  "settingsLargeStreamCard": "Use large stream cards",
-  "@settingsLargeStreamCard": {
-    "description": "Settings › General › Stream card: the switch for the large card."
+  "settingsPageHome": "Home screen",
+  "@settingsPageHome": {
+    "description": "Settings › General: the row that opens the page to arrange Home, and that page’s title."
   },
-  "settingsShowThumbnail": "Show thumbnail",
-  "@settingsShowThumbnail": {
-    "description": "Settings › General › Stream card: the switch that shows the stream picture."
+  "settingsPageHomeDetail": "Thumbnails, tabs and sections",
+  "@settingsPageHomeDetail": {
+    "description": "Settings › General: second line of the \"Home screen\" row."
+  },
+  "settingsThumbnails": "Thumbnails",
+  "@settingsThumbnails": {
+    "description": "Settings › Home screen: size of the live thumbnails in the lists."
+  },
+  "thumbnailSizeNone": "None",
+  "@thumbnailSizeNone": {
+    "description": "Settings › Home screen › Thumbnails: no thumbnail."
+  },
+  "thumbnailSizeSmall": "Small",
+  "@thumbnailSizeSmall": {
+    "description": "Settings › Home screen › Thumbnails: small ones, most streams on screen."
+  },
+  "thumbnailSizeMedium": "Medium",
+  "@thumbnailSizeMedium": {
+    "description": "Settings › Home screen › Thumbnails: medium ones, the first stream large."
+  },
+  "thumbnailSizeLarge": "Large",
+  "@thumbnailSizeLarge": {
+    "description": "Settings › Home screen › Thumbnails: every stream as a large card."
+  },
+  "homeSectionTags": "Tags on streams",
+  "@homeSectionTags": {
+    "description": "Settings › Home screen: switch that shows the tags of each stream in the lists."
+  },
+  "settingsHomeTop": "Top of the screen",
+  "@settingsHomeTop": {
+    "description": "Settings › Home screen: group title for the header and the tabs."
+  },
+  "settingsCompactHeader": "Compact header",
+  "@settingsCompactHeader": {
+    "description": "Settings › Home screen: switch that puts the logo and the tabs on one line."
+  },
+  "settingsCompactHeaderDetail": "On a phone, the logo and the tabs share one line",
+  "@settingsCompactHeaderDetail": {
+    "description": "Settings › Home screen: second line of the \"Compact header\" switch."
+  },
+  "homeSectionFilters": "Filters",
+  "@homeSectionFilters": {
+    "description": "Settings › Home screen: switch for the row of language and tag filters above the lists."
+  },
+  "homeSectionFiltersDetail": "The row with the language and the most used tags",
+  "@homeSectionFiltersDetail": {
+    "description": "Settings › Home screen: second line of the \"Filters\" switch."
+  },
+  "homeSectionLive": "Live tab",
+  "@homeSectionLive": {
+    "description": "Settings › Home screen: switch that shows the Live tab."
+  },
+  "homeSectionClips": "Clips tab",
+  "@homeSectionClips": {
+    "description": "Settings › Home screen: switch that shows the Clips tab."
+  },
+  "continueWatchingPlaceTop": "At the top",
+  "@continueWatchingPlaceTop": {
+    "description": "Settings › Home screen › Continue watching: above the live channels."
+  },
+  "continueWatchingPlaceBelowLive": "Below streams",
+  "@continueWatchingPlaceBelowLive": {
+    "description": "Settings › Home screen › Continue watching: after the live channels."
+  },
+  "continueWatchingPlaceHidden": "Hidden",
+  "@continueWatchingPlaceHidden": {
+    "description": "Settings › Home screen › Continue watching: not shown."
+  },
+  "homeSectionCategories": "Followed categories",
+  "@homeSectionCategories": {
+    "description": "Settings › Home screen: switch for the followed categories in Following."
+  },
+  "homeSectionOffline": "Offline channels",
+  "@homeSectionOffline": {
+    "description": "Settings › Home screen: switch for the offline channels in Following."
+  },
+  "settingsFollowedClipsFirst": "Followed channels first",
+  "@settingsFollowedClipsFirst": {
+    "description": "Settings › Home screen › Clips: switch that starts the Clips tab with clips of the followed channels."
+  },
+  "settingsFollowedClipsFirstDetail": "The Clips tab starts with recent clips from channels you follow",
+  "@settingsFollowedClipsFirstDetail": {
+    "description": "Settings › Home screen › Clips: second line of the \"Followed channels first\" switch."
   },
   "settingsBrowse": "Browse",
   "@settingsBrowse": {
@@ -1296,6 +1408,14 @@
   "settingsShowLatencyDetail": "Displays the stream latency in the video overlay. With the low-latency player, tap it to show live video stats.",
   "@settingsShowLatencyDetail": {
     "description": "Settings › Video › Overlay: what « Show latency » does."
+  },
+  "settingsLandscapeSwipes": "Swipe on the video in landscape",
+  "@settingsLandscapeSwipes": {
+    "description": "Settings › Video › Overlay: the switch that turns on the landscape swipes over the video (channel, volume, brightness)."
+  },
+  "settingsLandscapeSwipesDetail": "Left or right goes to the next or previous live channel you follow. Up or down sets the volume on the right side and the brightness on the left side.",
+  "@settingsLandscapeSwipesDetail": {
+    "description": "Settings › Video › Overlay: what « Swipe on the video in landscape » does."
   },
   "settingsVideosAndContent": "Videos and content",
   "@settingsVideosAndContent": {
@@ -2147,7 +2267,31 @@
   "@settingsReleaseNotes": {
     "description": "Settings › Other › Updates: the row that opens the release notes, and their page title."
   },
-  "settingsUpdatesNote": "ONSET looks for a newer build when it starts and when it comes back to the foreground. Release notes open automatically after an update.",
+  "settingsWhatsNew": "What’s new after an update",
+  "@settingsWhatsNew": {
+    "description": "Settings › Other › Updates: switch that opens the release notes once after an update."
+  },
+  "settingsWhatsNewDetail": "Opens the release notes once when ONSET starts",
+  "@settingsWhatsNewDetail": {
+    "description": "Settings › Other › Updates: second line of the \"What’s new after an update\" switch."
+  },
+  "settingsUpdateNotice": "When an update is available",
+  "@settingsUpdateNotice": {
+    "description": "Settings › Other › Updates: title of the choice between offering it, a badge on Profile, or not checking."
+  },
+  "updateNoticeOffer": "Offer it when ONSET opens",
+  "@updateNoticeOffer": {
+    "description": "Settings › Other › Updates: the update sheet opens by itself."
+  },
+  "updateNoticeBadge": "Only a badge on Profile",
+  "@updateNoticeBadge": {
+    "description": "Settings › Other › Updates: nothing opens, a dot on the Profile tab."
+  },
+  "updateNoticeOff": "Don’t check automatically",
+  "@updateNoticeOff": {
+    "description": "Settings › Other › Updates: ONSET looks for updates only when asked."
+  },
+  "settingsUpdatesNote": "ONSET looks for a newer build when it starts and when it comes back to the foreground, unless you turned that off.",
   "@settingsUpdatesNote": {
     "description": "Settings › Other › Updates: the note under the rows (builds with in-app updates)."
   },
@@ -3271,6 +3415,14 @@
   "continueWatchingTitle": "Continue watching",
   "@continueWatchingTitle": {
     "description": "Following: the title of the shelf of videos left part-way, and of its full page."
+  },
+  "continueWatchingRemove": "Remove from this list",
+  "@continueWatchingRemove": {
+    "description": "Action on a video of the \"Continue watching\" list (long press, swipe, screen reader)."
+  },
+  "continueWatchingRemoved": "Removed from the list",
+  "@continueWatchingRemoved": {
+    "description": "Notice after a video left the \"Continue watching\" list, with an Undo button."
   },
   "continueWatchingResumeAt": "Resume at {time}",
   "@continueWatchingResumeAt": {
@@ -5087,6 +5239,20 @@
   "@latencyPillTooltip": {
     "description": "Tooltip of the latency pill over the video (the web player)."
   },
+  "latencyPillTooltipWeb": "Twitch web player · latency to broadcaster",
+  "@latencyPillTooltipWeb": {
+    "description": "Tooltip of the latency pill over the video while Twitch’s web player is in use."
+  },
+  "latencyPillWeb": "Web · {latency}",
+  "@latencyPillWeb": {
+    "description": "The latency pill while Twitch’s web player is in use. {latency}: \"8.2s\", or \"—\".",
+    "placeholders": {
+      "latency": {
+        "type": "String",
+        "example": "8.2s"
+      }
+    }
+  },
   "latencyPillTooltipStats": "Latency to broadcaster · tap for video stats",
   "@latencyPillTooltipStats": {
     "description": "Tooltip of the latency pill over the video with the app's player: a tap opens the stats panel."
@@ -5202,6 +5368,50 @@
   "latencyStatsMode": "Mode",
   "@latencyStatsMode": {
     "description": "Stats panel: the row of the player's setting (Settings › Video), e.g. « Standard · Auto »."
+  },
+  "latencyStatsPlayer": "Player",
+  "@latencyStatsPlayer": {
+    "description": "Stats overlay: which player shows the stream."
+  },
+  "latencyStatsPlayerNative": "low latency (Amazon IVS)",
+  "@latencyStatsPlayerNative": {
+    "description": "Stats overlay: value of \"Player\" for ONSET’s native player."
+  },
+  "playerSwitches": "When the web player took over",
+  "@playerSwitches": {
+    "description": "Settings › Video: row that lists when and why ONSET left its native player for Twitch’s web player, and the list’s title."
+  },
+  "playerSwitchesDetail": "The last times the low-latency player gave way, and why",
+  "@playerSwitchesDetail": {
+    "description": "Settings › Video: second line of the \"Switches to the web player\" row."
+  },
+  "playerSwitchesEmpty": "None so far.",
+  "@playerSwitchesEmpty": {
+    "description": "Settings › Video: the empty list of switches to the web player."
+  },
+  "playerSwitchesClear": "Clear the list",
+  "@playerSwitchesClear": {
+    "description": "Settings › Video: button that empties the list of switches to the web player."
+  },
+  "playerSwitchRefused": "Twitch refused the stream (subscribers only, region or ban)",
+  "@playerSwitchRefused": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchNoPlayer": "The low-latency player couldn’t start",
+  "@playerSwitchNoPlayer": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchPlayback": "The low-latency player couldn’t play the stream",
+  "@playerSwitchPlayback": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchConnection": "The stream kept failing to load",
+  "@playerSwitchConnection": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchManual": "You chose the web player",
+  "@playerSwitchManual": {
+    "description": "Reason of a switch to the web player."
   },
   "latencyStatsAutoLatency": "Auto latency",
   "@latencyStatsAutoLatency": {
@@ -14167,6 +14377,10 @@
   "multistreamAdd": "Add a stream",
   "@multistreamAdd": {
     "description": "Multistream screen: button that adds one of the viewer's followed live channels."
+  },
+  "multistreamListenHint": "Tap a stream to hear it",
+  "@multistreamListenHint": {
+    "description": "Tip shown once in the multistream screen, when a second stream is on screen."
   },
   "multistreamEnlarge": "Enlarge the stream with sound",
   "@multistreamEnlarge": {

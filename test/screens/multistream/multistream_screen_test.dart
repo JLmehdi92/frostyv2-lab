@@ -6,7 +6,10 @@ import 'package:onset/models/stream.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
 import 'package:onset/screens/multistream/multistream_screen.dart';
 import 'package:onset/screens/multistream/stores/multistream_store.dart';
+import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/playback_focus.dart';
+import 'package:onset/widgets/new_feature_pill.dart';
+import 'package:provider/provider.dart';
 
 import '../../helpers/l10n.dart';
 
@@ -516,5 +519,39 @@ void main() {
 
     expect(find.text('Multi-live'), findsOneWidget);
     expect(find.byTooltip('Ajouter un live'), findsOneWidget);
+  });
+
+  testWidgets('the tip shows once, with a second stream', (tester) async {
+    final settings = SettingsStore.fromJson({});
+    final store = MultistreamStore(
+      focus: PlaybackFocus(),
+      createPlayer: (_) {
+        final player = MockPlayer();
+        when(() => player.paused).thenReturn(false);
+        when(player.handleAppBackground).thenAnswer((_) async {});
+        return player;
+      },
+    )..add(stream('1'));
+    await pumpLocalized(
+      tester,
+      Provider<SettingsStore>.value(
+        value: settings,
+        child: MultistreamScreen(
+          store: store,
+          loadFollowed: () async => const [],
+          videoFor: (_) => const SizedBox.expand(),
+        ),
+      ),
+      locale: const Locale('en'),
+    );
+    const tip = 'Tap a stream to hear it';
+    expect(find.text(tip), findsNothing);
+
+    store.add(stream('2'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(tip), findsOneWidget);
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.text(tip), findsNothing);
+    expect(settings.isNewFeature(NewFeature.multistreamListen.name), isFalse);
   });
 }

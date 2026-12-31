@@ -227,15 +227,7 @@ abstract class VodDownloadsStoreBase with Store {
     _onNetwork(true);
   }
 
-  Future<bool?> isMetered() async {
-    if (!Platform.isIOS) return _metering.isMetered();
-    try {
-      final interfaces = await NetworkInterface.list();
-      return !interfaces.any((interface) => interface.name.startsWith('en'));
-    } on SocketException {
-      return null;
-    }
-  }
+  Future<bool?> isMetered() => _metering.isMetered();
 
   Future<bool> _allowed() async =>
       settings.downloadOnMobileData || await isMetered() != true;

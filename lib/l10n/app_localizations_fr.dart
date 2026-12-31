@@ -218,6 +218,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accentColorTitle => 'Couleur d’accent';
 
   @override
+  String get settingsDarkBackground => 'Fond sombre';
+
+  @override
+  String get settingsDarkBackgroundDetail => 'Utilisé par le thème sombre';
+
+  @override
+  String get settingsDarkBackgroundStandard => 'Standard';
+
+  @override
+  String get settingsDarkBackgroundBlack => 'Noir pur';
+
+  @override
+  String get settingsDarkBackgroundCustom => 'Personnalisé';
+
+  @override
+  String get settingsDarkBackgroundColor => 'Couleur du fond';
+
+  @override
+  String get settingsDarkBackgroundChange => 'Modifier la couleur du fond';
+
+  @override
   String accentColorSemantics({required String hex}) {
     return 'Couleur d’accent, $hex';
   }
@@ -341,6 +362,9 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shellProfileUpdate => 'Profil, mise à jour disponible';
 
   @override
   String get shellFeedFollowing => 'Suivis';
@@ -751,10 +775,73 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsStreamCard => 'Carte de live';
 
   @override
-  String get settingsLargeStreamCard => 'Utiliser les grandes cartes de live';
+  String get settingsPageHome => 'Écran d’accueil';
 
   @override
-  String get settingsShowThumbnail => 'Afficher la miniature';
+  String get settingsPageHomeDetail => 'Miniatures, onglets et sections';
+
+  @override
+  String get settingsThumbnails => 'Miniatures';
+
+  @override
+  String get thumbnailSizeNone => 'Aucune';
+
+  @override
+  String get thumbnailSizeSmall => 'Petites';
+
+  @override
+  String get thumbnailSizeMedium => 'Moyennes';
+
+  @override
+  String get thumbnailSizeLarge => 'Grandes';
+
+  @override
+  String get homeSectionTags => 'Tags des lives';
+
+  @override
+  String get settingsHomeTop => 'Haut de l’écran';
+
+  @override
+  String get settingsCompactHeader => 'En-tête compact';
+
+  @override
+  String get settingsCompactHeaderDetail =>
+      'Sur téléphone, le logo et les onglets tiennent sur une ligne';
+
+  @override
+  String get homeSectionFilters => 'Filtres';
+
+  @override
+  String get homeSectionFiltersDetail =>
+      'La rangée avec la langue et les tags les plus utilisés';
+
+  @override
+  String get homeSectionLive => 'Onglet En direct';
+
+  @override
+  String get homeSectionClips => 'Onglet Clips';
+
+  @override
+  String get continueWatchingPlaceTop => 'En haut';
+
+  @override
+  String get continueWatchingPlaceBelowLive => 'Sous les lives';
+
+  @override
+  String get continueWatchingPlaceHidden => 'Masqué';
+
+  @override
+  String get homeSectionCategories => 'Catégories suivies';
+
+  @override
+  String get homeSectionOffline => 'Chaînes hors ligne';
+
+  @override
+  String get settingsFollowedClipsFirst => 'Chaînes suivies en premier';
+
+  @override
+  String get settingsFollowedClipsFirstDetail =>
+      'L’onglet Clips commence par les clips récents des chaînes que vous suivez';
 
   @override
   String get settingsBrowse => 'Parcourir';
@@ -1005,6 +1092,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsShowLatencyDetail =>
       'Affiche la latence du live dans l’interface du lecteur. Avec le lecteur à faible latence, appuyez dessus pour afficher les statistiques vidéo en direct.';
+
+  @override
+  String get settingsLandscapeSwipes => 'Balayer la vidéo en paysage';
+
+  @override
+  String get settingsLandscapeSwipesDetail =>
+      'Vers la gauche ou la droite : live suivant ou précédent de vos chaînes suivies. Vers le haut ou le bas : volume à droite de l’image, luminosité à gauche.';
 
   @override
   String get settingsVideosAndContent => 'Vidéos et contenu';
@@ -1717,8 +1811,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsReleaseNotes => 'Notes de version';
 
   @override
+  String get settingsWhatsNew => 'Quoi de neuf après une mise à jour';
+
+  @override
+  String get settingsWhatsNewDetail =>
+      'Ouvre une fois les notes de version au démarrage d’ONSET';
+
+  @override
+  String get settingsUpdateNotice => 'Quand une mise à jour est disponible';
+
+  @override
+  String get updateNoticeOffer => 'La proposer à l’ouverture d’ONSET';
+
+  @override
+  String get updateNoticeBadge => 'Seulement une pastille sur Profil';
+
+  @override
+  String get updateNoticeOff => 'Ne pas vérifier automatiquement';
+
+  @override
   String get settingsUpdatesNote =>
-      'ONSET recherche un build plus récent au démarrage et à chaque retour au premier plan. Les notes de version s’ouvrent d’elles-mêmes après une mise à jour vers une nouvelle version.';
+      'ONSET recherche un build plus récent au démarrage et à chaque retour au premier plan, sauf si vous l’avez désactivé.';
 
   @override
   String get settingsStorage => 'Stockage et réinitialisation';
@@ -2588,6 +2701,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get continueWatchingTitle => 'Continuer à regarder';
+
+  @override
+  String get continueWatchingRemove => 'Retirer de « Continuer à regarder »';
+
+  @override
+  String get continueWatchingRemoved => 'Retirée de « Continuer à regarder »';
 
   @override
   String continueWatchingResumeAt({required String time}) {
@@ -4035,6 +4154,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get latencyPillTooltip => 'Latence avec le diffuseur';
 
   @override
+  String get latencyPillTooltipWeb =>
+      'Lecteur web de Twitch · latence avec le diffuseur';
+
+  @override
+  String latencyPillWeb({required String latency}) {
+    return 'Web · $latency';
+  }
+
+  @override
   String get latencyPillTooltipStats =>
       'Latence avec le diffuseur · appuyez pour les statistiques vidéo';
 
@@ -4104,6 +4232,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get latencyStatsMode => 'Mode';
+
+  @override
+  String get latencyStatsPlayer => 'Lecteur';
+
+  @override
+  String get latencyStatsPlayerNative => 'à faible latence (Amazon IVS)';
+
+  @override
+  String get playerSwitches => 'Quand le lecteur web a pris le relais';
+
+  @override
+  String get playerSwitchesDetail =>
+      'Les dernières fois où le lecteur à faible latence a laissé la place, et pourquoi';
+
+  @override
+  String get playerSwitchesEmpty => 'Aucun pour l’instant.';
+
+  @override
+  String get playerSwitchesClear => 'Effacer la liste';
+
+  @override
+  String get playerSwitchRefused =>
+      'Twitch a refusé le live (réservé aux abonnés, région ou bannissement)';
+
+  @override
+  String get playerSwitchNoPlayer =>
+      'Le lecteur à faible latence n’a pas pu démarrer';
+
+  @override
+  String get playerSwitchPlayback =>
+      'Le lecteur à faible latence n’a pas pu lire le live';
+
+  @override
+  String get playerSwitchConnection => 'Le live n’a pas réussi à se charger';
+
+  @override
+  String get playerSwitchManual => 'Vous avez choisi le lecteur web';
 
   @override
   String get latencyStatsAutoLatency => 'Latence auto';
@@ -11369,6 +11534,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get multistreamAdd => 'Ajouter un live';
+
+  @override
+  String get multistreamListenHint => 'Appuyez sur un live pour l’entendre';
 
   @override
   String get multistreamEnlarge => 'Agrandir le live que vous écoutez';
