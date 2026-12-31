@@ -8,6 +8,7 @@ import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/models/cheermote.dart';
 import 'package:onset/models/irc.dart';
 import 'package:onset/models/vod.dart';
+import 'package:onset/models/vod_download.dart';
 import 'package:onset/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:onset/screens/channel/video/content_warning_gate.dart';
 import 'package:onset/screens/channel/video/live_progress.dart';
@@ -201,6 +202,40 @@ void main() {
       expect(find.text('DOWNLOAD QUALITY'), findsOneWidget);
       await close(tester);
     });
+
+    for (final size in const [Size(400, 800), Size(1280, 800)]) {
+      testWidgets('a bar follows the download under the video, '
+          '${size.width.toInt()} wide', (tester) async {
+        final store = downloads(open: true);
+        await pump(tester, downloads: store, size: size);
+        await ready(tester);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+
+        final item = Observable(
+          downloadFixture(_vod.id, VodDownloadState.downloading, order: 1),
+        );
+        runInAction(() => store.items.add(item));
+        await tester.pump();
+        expect(find.text('Download: 42% · 734.0 MB'), findsOneWidget);
+        expect(
+          tester
+              .widget<LinearProgressIndicator>(
+                find.byType(LinearProgressIndicator),
+              )
+              .value,
+          0.42,
+        );
+
+        runInAction(
+          () => item.value = item.value.copyWith(state: VodDownloadState.done),
+        );
+        await tester.pump();
+        expect(find.text('Downloaded, ready to watch offline'), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+        await close(tester);
+      });
+    }
 
     testWidgets('a video closed to the viewer is not offered', (tester) async {
       await pump(tester, downloads: downloads(open: false));

@@ -2465,6 +2465,8 @@
   "downloadsTitle": "Téléchargements",
   "downloadsSubtitle": "Vidéos à regarder sans Internet",
   "vodDownload": "Télécharger",
+  "vodDownloadStatus": "Téléchargement\u00a0: {status}",
+  "vodDownloaded": "Vidéo téléchargée, disponible sans Internet",
   "downloadQualityTitle": "Qualité du téléchargement",
   "downloadApproximateSize": "Environ {size}",
   "downloadMegabytes": "{value}\u00a0Mo",

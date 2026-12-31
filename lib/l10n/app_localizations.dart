@@ -15076,6 +15076,18 @@ abstract class AppLocalizations {
   /// **'Download'**
   String get vodDownload;
 
+  /// Bar under a video being downloaded; tap to open the downloads. The status is one of the downloadStatus or downloadProblem messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Download: {status}'**
+  String vodDownloadStatus({required String status});
+
+  /// Bar under a video already saved on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded, ready to watch offline'**
+  String get vodDownloaded;
+
   /// Title of the sheet that asks in which quality a video is downloaded.
   ///
   /// In en, this message translates to:
