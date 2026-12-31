@@ -433,6 +433,16 @@ void main() {
       store.dispose();
     });
 
+    test('another section hidden from Profile leaves the tab alone', () {
+      final store = make()
+        ..selectFeed(HomeFeed.live)
+        ..selectSection(ShellSection.profile);
+      hidden = {HomeSection.tags};
+      runInAction(() => changes.value++);
+      expect(store.feed, HomeFeed.live);
+      store.dispose();
+    });
+
     test('logged out with both hidden, Live stays', () {
       hidden = {HomeSection.live, HomeSection.clips};
       final store = make(loggedIn: false);

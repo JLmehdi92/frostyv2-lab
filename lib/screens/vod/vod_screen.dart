@@ -946,7 +946,10 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
                 color: overlay
                     ? Colors.black.withValues(alpha: overlayOpacity)
                     : tablet && dark
-                    ? _tabletChatColor
+                    ? onDarkGround(
+                        _tabletChatColor,
+                        Theme.of(context).scaffoldBackgroundColor,
+                      )
                     : context.scaffoldColor,
                 border: overlay || !tablet
                     ? null

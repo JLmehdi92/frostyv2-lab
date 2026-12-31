@@ -514,7 +514,15 @@ class OnsetThemes {
       ? DynamicSchemeVariant.tonalSpot
       : DynamicSchemeVariant.vibrant;
 
-  ThemeData get light => _light.putIfAbsent(
+  static const _kept = 8;
+
+  static T _cached<K, T>(Map<K, T> cache, K key, T Function() build) {
+    if (cache.length >= _kept && !cache.containsKey(key)) cache.clear();
+    return cache.putIfAbsent(key, build);
+  }
+
+  ThemeData get light => _cached(
+    _light,
     colorSchemeSeed.toARGB32(),
     () => createBaseTheme(
       colorScheme: ColorScheme.fromSeed(
@@ -526,7 +534,8 @@ class OnsetThemes {
     ),
   );
 
-  ThemeData get dark => _dark.putIfAbsent(
+  ThemeData get dark => _cached(
+    _dark,
     (colorSchemeSeed.toARGB32(), darkBackground.toARGB32()),
     () => createBaseTheme(
       colorScheme: ColorScheme.fromSeed(

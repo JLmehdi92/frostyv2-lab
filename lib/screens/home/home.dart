@@ -527,6 +527,11 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
     }
   }
 
+  bool get _compactFits {
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    return MediaQuery.sizeOf(context).width >= 340 * scale;
+  }
+
   /// The header of [section] (and, for Home, of its [feed]).
   ///
   /// [page]: the header a page is laid out under, which never waits for a
@@ -542,7 +547,7 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
         final feeds = _homeStore.feeds;
         return ShellHeader(
           showWhispers: loggedIn,
-          compact: _settingsStore.compactHeader,
+          compact: _settingsStore.compactHeader && _compactFits,
           tabs: feeds.length > 1
               ? [for (final f in feeds) f.label(context.l10n)]
               : const [],

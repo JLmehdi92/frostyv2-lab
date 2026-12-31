@@ -29,6 +29,12 @@ void main() {
     expect(await PlayerSwitchLog.read(), hasLength(PlayerSwitchLog.maxEntries));
   });
 
+  test('cleared', () async {
+    await PlayerSwitchLog.add(_entry(1));
+    await PlayerSwitchLog.clear();
+    expect(await PlayerSwitchLog.read(), isEmpty);
+  });
+
   test('damaged data is skipped', () async {
     SharedPreferences.setMockInitialValues({
       'player_switches':

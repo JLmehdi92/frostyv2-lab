@@ -814,7 +814,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWatchingPlaceTop => 'At the top';
 
   @override
-  String get continueWatchingPlaceBelowLive => 'Below lives';
+  String get continueWatchingPlaceBelowLive => 'Below streams';
 
   @override
   String get continueWatchingPlaceHidden => 'Hidden';
@@ -4174,28 +4174,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latencyStatsPlayer => 'Player';
 
   @override
-  String get latencyStatsPlayerNative => 'native (Amazon IVS)';
+  String get latencyStatsPlayerNative => 'low latency (Amazon IVS)';
 
   @override
-  String get playerSwitches => 'Switches to the web player';
+  String get playerSwitches => 'When the web player took over';
 
   @override
-  String get playerSwitchesDetail => 'When and why the native player gave way';
+  String get playerSwitchesDetail =>
+      'The last times the low-latency player gave way, and why';
 
   @override
-  String get playerSwitchesEmpty =>
-      'None so far. The native player has not failed on this device.';
+  String get playerSwitchesEmpty => 'None so far.';
+
+  @override
+  String get playerSwitchesClear => 'Clear the list';
 
   @override
   String get playerSwitchRefused =>
       'Twitch refused the stream (subscribers only, region or ban)';
 
   @override
-  String get playerSwitchNoPlayer => 'The native player could not start';
+  String get playerSwitchNoPlayer => 'The low-latency player couldn’t start';
 
   @override
   String get playerSwitchPlayback =>
-      'The native player could not play the stream';
+      'The low-latency player couldn’t play the stream';
 
   @override
   String get playerSwitchConnection => 'The stream kept failing to load';

@@ -1418,7 +1418,7 @@ abstract class AppLocalizations {
   /// Settings › Home screen › Continue watching: after the live channels.
   ///
   /// In en, this message translates to:
-  /// **'Below lives'**
+  /// **'Below streams'**
   String get continueWatchingPlaceBelowLive;
 
   /// Settings › Home screen › Continue watching: not shown.
@@ -6469,26 +6469,32 @@ abstract class AppLocalizations {
   /// Stats overlay: value of "Player" for ONSET’s native player.
   ///
   /// In en, this message translates to:
-  /// **'native (Amazon IVS)'**
+  /// **'low latency (Amazon IVS)'**
   String get latencyStatsPlayerNative;
 
   /// Settings › Video: row that lists when and why ONSET left its native player for Twitch’s web player, and the list’s title.
   ///
   /// In en, this message translates to:
-  /// **'Switches to the web player'**
+  /// **'When the web player took over'**
   String get playerSwitches;
 
   /// Settings › Video: second line of the "Switches to the web player" row.
   ///
   /// In en, this message translates to:
-  /// **'When and why the native player gave way'**
+  /// **'The last times the low-latency player gave way, and why'**
   String get playerSwitchesDetail;
 
   /// Settings › Video: the empty list of switches to the web player.
   ///
   /// In en, this message translates to:
-  /// **'None so far. The native player has not failed on this device.'**
+  /// **'None so far.'**
   String get playerSwitchesEmpty;
+
+  /// Settings › Video: button that empties the list of switches to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the list'**
+  String get playerSwitchesClear;
 
   /// Reason of a switch to the web player.
   ///
@@ -6499,13 +6505,13 @@ abstract class AppLocalizations {
   /// Reason of a switch to the web player.
   ///
   /// In en, this message translates to:
-  /// **'The native player could not start'**
+  /// **'The low-latency player couldn’t start'**
   String get playerSwitchNoPlayer;
 
   /// Reason of a switch to the web player.
   ///
   /// In en, this message translates to:
-  /// **'The native player could not play the stream'**
+  /// **'The low-latency player couldn’t play the stream'**
   String get playerSwitchPlayback;
 
   /// Reason of a switch to the web player.

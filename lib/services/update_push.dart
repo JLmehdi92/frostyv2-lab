@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:onset/constants.dart';
 import 'package:onset/l10n/l10n.dart';
+import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/go_live/go_live_worker.dart';
 import 'package:onset/services/notifications/notice_ids.dart';
 import 'package:onset/services/notifications/notification_channels.dart';
@@ -53,6 +55,9 @@ Future<void> updatePushInBackground(RemoteMessage message) async {
     debugPrint('Update push not applied: $e');
   }
   try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    if (!updateNoticeWanted(prefs.getString('settings'))) return;
     await _showUpdateNotice();
   } catch (e) {
     debugPrint('Update notice not shown: $e');
@@ -61,6 +66,17 @@ Future<void> updatePushInBackground(RemoteMessage message) async {
 
 bool isUpdatePush(Map<String, dynamic> data) =>
     int.tryParse('${data['build']}') != null;
+
+@visibleForTesting
+bool updateNoticeWanted(String? settingsJson) {
+  try {
+    final settings = jsonDecode(settingsJson ?? '{}');
+    final notice = settings is Map ? settings['updateNotice'] : null;
+    return notice != UpdateNotice.badge.name && notice != UpdateNotice.off.name;
+  } on FormatException {
+    return true;
+  }
+}
 
 @visibleForTesting
 NotificationDetails updateNoticeDetails(AppLocalizations l) =>

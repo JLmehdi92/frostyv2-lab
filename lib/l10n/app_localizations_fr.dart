@@ -4237,28 +4237,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get latencyStatsPlayer => 'Lecteur';
 
   @override
-  String get latencyStatsPlayerNative => 'natif (Amazon IVS)';
+  String get latencyStatsPlayerNative => 'à faible latence (Amazon IVS)';
 
   @override
-  String get playerSwitches => 'Passages au lecteur web';
+  String get playerSwitches => 'Quand le lecteur web a pris le relais';
 
   @override
   String get playerSwitchesDetail =>
-      'Quand et pourquoi le lecteur natif a laissé la place';
+      'Les dernières fois où le lecteur à faible latence a laissé la place, et pourquoi';
 
   @override
-  String get playerSwitchesEmpty =>
-      'Aucun pour l’instant. Le lecteur natif n’a pas échoué sur cet appareil.';
+  String get playerSwitchesEmpty => 'Aucun pour l’instant.';
+
+  @override
+  String get playerSwitchesClear => 'Effacer la liste';
 
   @override
   String get playerSwitchRefused =>
       'Twitch a refusé le live (réservé aux abonnés, région ou bannissement)';
 
   @override
-  String get playerSwitchNoPlayer => 'Le lecteur natif n’a pas pu démarrer';
+  String get playerSwitchNoPlayer =>
+      'Le lecteur à faible latence n’a pas pu démarrer';
 
   @override
-  String get playerSwitchPlayback => 'Le lecteur natif n’a pas pu lire le live';
+  String get playerSwitchPlayback =>
+      'Le lecteur à faible latence n’a pas pu lire le live';
 
   @override
   String get playerSwitchConnection => 'Le live n’a pas réussi à se charger';

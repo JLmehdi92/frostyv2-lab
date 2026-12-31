@@ -103,6 +103,7 @@ abstract class HomeStoreBase with Store {
   ];
 
   late final ReactionDisposer _disposeReaction;
+  late final ReactionDisposer _disposeFeeds;
 
   HomeStoreBase({
     required this.authStore,
@@ -119,9 +120,12 @@ abstract class HomeStoreBase with Store {
     // Live and the clips stay where they are. The section on screen stays
     // (logging out from Profile keeps Profile).
     _disposeReaction = reaction(
-      (_) => (authStore.isLoggedIn, feeds),
+      (_) => authStore.isLoggedIn,
       (_) => _resetTabs(),
     );
+    _disposeFeeds = reaction((_) => feeds.contains(_feed), (bool shown) {
+      if (!shown) _feed = _restFeed;
+    });
   }
 
   @action
@@ -277,6 +281,7 @@ abstract class HomeStoreBase with Store {
 
   void dispose() {
     _disposeReaction();
+    _disposeFeeds();
     followedScrollController.dispose();
     liveScrollController.dispose();
     categoriesScrollController.dispose();

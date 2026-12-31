@@ -9,6 +9,7 @@ import 'package:onset/screens/channel/video/pip_drag.dart';
 import 'package:onset/screens/channel/video/player_controller.dart';
 import 'package:onset/screens/channel/video/player_glyph.dart';
 import 'package:onset/screens/channel/video/player_swipe.dart';
+import 'package:onset/screens/home/shell/onset_shell.dart';
 import 'package:onset/services/screen_levels.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/common_utils.dart';
@@ -48,14 +49,31 @@ class _PlayerSwipeLayerState extends State<PlayerSwipeLayer> {
   var _moved = 0.0;
   var _level = 0.0;
 
+  ModalRoute<Object?>? _route;
+
   @override
   void initState() {
     super.initState();
     unawaited(widget.levels.read());
+    OnsetShell.routeObserver.addListener(_onRoutes);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  void _onRoutes() {
+    final route = _route;
+    if (route != null && OnsetShell.routeObserver.covers(route)) {
+      widget.levels.releaseBrightness();
+    }
   }
 
   @override
   void dispose() {
+    OnsetShell.routeObserver.removeListener(_onRoutes);
     _hint.dispose();
     super.dispose();
   }

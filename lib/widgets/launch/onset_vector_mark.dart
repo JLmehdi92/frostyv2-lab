@@ -5,9 +5,14 @@ import 'package:onset/theme.dart';
 import 'package:onset/widgets/sheet/svg_path.dart';
 
 class OnsetVectorMark extends CustomPainter {
-  const OnsetVectorMark({required this.color, this.opacity = 1});
+  const OnsetVectorMark({
+    required this.color,
+    required this.drawnSize,
+    this.opacity = 1,
+  });
 
   final Color color;
+  final double drawnSize;
   final double opacity;
 
   static const _side = 1024.0;
@@ -15,7 +20,8 @@ class OnsetVectorMark extends CustomPainter {
   static const _origin = Offset(32.5, -1.4);
   static const _center = Offset(510, 515);
   static const _columns = 27;
-  static const _smallest = 40.0;
+  static const _dotsFrom = 36.0;
+  static const _dotsFull = 52.0;
 
   static const _dots = [
     14.1, 14.1, 14.1, 14.0, 13.6, 12.9, 12.1, 10.9, 9.4, //
@@ -150,7 +156,11 @@ class OnsetVectorMark extends CustomPainter {
     canvas
       ..save()
       ..scale(size.width / _side, size.height / _side);
-    if (size.width >= _smallest) {
+    final dots = ((drawnSize - _dotsFrom) / (_dotsFull - _dotsFrom)).clamp(
+      0.0,
+      1.0,
+    );
+    if (dots > 0) {
       canvas.drawPath(
         _halftone,
         Paint()
@@ -158,7 +168,7 @@ class OnsetVectorMark extends CustomPainter {
             color,
             const Color(0xFF000000),
             0.34,
-          )!.withValues(alpha: opacity),
+          )!.withValues(alpha: opacity * dots),
       );
     }
     final ray = Paint()
@@ -177,5 +187,7 @@ class OnsetVectorMark extends CustomPainter {
 
   @override
   bool shouldRepaint(OnsetVectorMark old) =>
-      old.color != color || old.opacity != opacity;
+      old.color != color ||
+      old.drawnSize != drawnSize ||
+      old.opacity != opacity;
 }

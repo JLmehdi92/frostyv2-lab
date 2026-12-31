@@ -3,18 +3,26 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/l10n/l10n.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/settings/widgets/accent_color_setting.dart';
+import 'package:onset/screens/settings/widgets/settings_kit.dart';
 import 'package:onset/screens/settings/widgets/settings_list_select.dart';
 import 'package:onset/theme.dart';
 
 enum _Ground { standard, black, custom }
 
-class DarkBackgroundSetting extends StatelessWidget {
+class DarkBackgroundSetting extends StatefulWidget {
   const DarkBackgroundSetting({super.key, required this.settingsStore});
 
   final SettingsStore settingsStore;
 
+  @override
+  State<DarkBackgroundSetting> createState() => _DarkBackgroundSettingState();
+}
+
+class _DarkBackgroundSettingState extends State<DarkBackgroundSetting> {
   static const _black = Color(0xFF000000);
-  static const _firstCustom = Color(0xFF12101F);
+  var _custom = const Color(0xFF12101F);
+
+  SettingsStore get settingsStore => widget.settingsStore;
 
   _Ground get _ground => switch (Color(settingsStore.darkBackground)) {
     OnsetTokens.backgroundDark => _Ground.standard,
@@ -22,7 +30,10 @@ class DarkBackgroundSetting extends StatelessWidget {
     _ => _Ground.custom,
   };
 
-  void _pick(Color color) => settingsStore.darkBackground = color.toARGB32();
+  void _pick(Color color) {
+    if (_ground == _Ground.custom) _custom = Color(settingsStore.darkBackground);
+    settingsStore.darkBackground = color.toARGB32();
+  }
 
   @override
   Widget build(BuildContext context) => Observer(
@@ -44,10 +55,15 @@ class DarkBackgroundSetting extends StatelessWidget {
             onChanged: (option) => _pick(switch (option) {
               _Ground.standard => OnsetTokens.backgroundDark,
               _Ground.black => _black,
-              _Ground.custom => _firstCustom,
+              _Ground.custom => _custom,
             }),
           ),
-          if (ground == _Ground.custom)
+          if (ground == _Ground.custom) ...[
+            Divider(
+              height: OnsetTokens.hairlineWidth,
+              thickness: OnsetTokens.hairlineWidth,
+              color: SettingsColors.of(context).hairline,
+            ),
             SettingsColorRow(
               title: l.settingsDarkBackgroundColor,
               semanticsLabel: l.settingsDarkBackgroundChange,
@@ -60,6 +76,7 @@ class DarkBackgroundSetting extends StatelessWidget {
                 shownAs: readableDarkGround,
               ),
             ),
+          ],
         ],
       );
     },

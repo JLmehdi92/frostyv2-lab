@@ -575,6 +575,8 @@ abstract class IvsVideoStoreBase
       if (startEpoch != _recoveryEpoch) return;
     }
     if (!_disposed) {
+      _failure = PlayerSwitchReason.connection;
+      _lastNativeError = '${error.runtimeType}';
       runInAction(() {
         _status = offline
             ? IvsPlaybackStatus.offline
@@ -1002,6 +1004,7 @@ abstract class IvsVideoStoreBase
         if (state == 'PLAYING') {
           _pausedAt = null;
           _lastErrorRefused = false;
+          _lastNativeError = '';
           if (_recovering) {
             _retryTimer?.cancel();
             _recoveryEpoch++;

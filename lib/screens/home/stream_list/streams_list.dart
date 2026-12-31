@@ -430,7 +430,6 @@ class _StreamsListState extends State<StreamsList>
       return LargeStreamCard(
         key: ValueKey(stream.userId),
         streamInfo: stream,
-        showThumbnail: settings.showThumbnails,
         showCategory: showCategory,
         showPinOption: _following,
         isPinned: pinned,

@@ -441,7 +441,7 @@ void main() {
     ) async {
       _ScreenState.notice = UpdateNotice.badge;
       when(
-        () => updater.check(),
+        () => updater.check(ignorePostponed: true),
       ).thenAnswer((_) async => const UpdateAvailable(_release, 2020));
       final offers = UpdateOfferStore(updater);
       await tester.pumpWidget(

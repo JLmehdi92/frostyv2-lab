@@ -63,6 +63,7 @@ void _remove(
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
+        persist: false,
         content: Text(l.continueWatchingRemoved),
         action: SnackBarAction(
           label: l.commonUndo,
@@ -289,7 +290,9 @@ class ContinueWatchingShelf extends StatelessWidget {
                     final item = items[index];
                     return SizedBox(
                       width: cardWidth,
-                      child: PressScale(
+                      child: Semantics(
+                        onLongPressHint: context.l10n.continueWatchingRemove,
+                        child: PressScale(
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
                           onTap: () => _open(context, item),
@@ -350,6 +353,7 @@ class ContinueWatchingShelf extends StatelessWidget {
                           ),
                         ),
                       ),
+                      ),
                     );
                   },
                 ),
@@ -385,7 +389,9 @@ class ContinueWatchingColumn extends StatelessWidget {
           children: [
             _ShelfHeader(store: store),
             for (final item in items)
-              PressScale(
+              Semantics(
+                onLongPressHint: context.l10n.continueWatchingRemove,
+                child: PressScale(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => _open(context, item),
@@ -432,6 +438,7 @@ class ContinueWatchingColumn extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
               ),
           ],
         );

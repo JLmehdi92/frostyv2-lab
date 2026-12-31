@@ -1006,7 +1006,7 @@ class _VideoChatState extends State<VideoChat>
               at: DateTime.now(),
               channel: widget.userLogin,
               reason: manual ? PlayerSwitchReason.manual : store.failure,
-              detail: store.lastNativeError,
+              detail: manual ? '' : store.lastNativeError,
             ),
           ),
         );
@@ -2327,7 +2327,12 @@ class _VideoChatState extends State<VideoChat>
                                           : tablet &&
                                                 context.theme.brightness ==
                                                     Brightness.dark
-                                          ? _tabletChatColor
+                                          ? onDarkGround(
+                                              _tabletChatColor,
+                                              Theme.of(
+                                                context,
+                                              ).scaffoldBackgroundColor,
+                                            )
                                           : context.scaffoldColor,
                                       child: tablet
                                           ? _buildTabletChat(

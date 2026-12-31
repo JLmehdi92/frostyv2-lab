@@ -53,7 +53,9 @@ abstract class ClipsFeedStoreBase with Store {
     if (logins == null) return const [];
     try {
       final pages = await Future.wait([
-        for (final login in (await logins()).take(followedChannels))
+        for (final login in (await logins().timeout(
+          followedTimeout,
+        )).take(followedChannels))
           clipService
               .getChannelClips(
                 login: login,
@@ -61,8 +63,9 @@ abstract class ClipsFeedStoreBase with Store {
                 sort: ClipSort.top,
                 first: clipsPerChannel,
               )
+              .timeout(followedTimeout)
               .then((page) => page.items, onError: (_) => const <Clip>[]),
-      ]).timeout(followedTimeout);
+      ]);
       return [for (final page in pages) ...page.take(clipsPerChannel)]
         ..sort((a, b) => b.viewCount.compareTo(a.viewCount));
     } catch (e) {

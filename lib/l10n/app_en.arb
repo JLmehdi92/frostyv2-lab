@@ -1079,7 +1079,7 @@
   "@continueWatchingPlaceTop": {
     "description": "Settings › Home screen › Continue watching: above the live channels."
   },
-  "continueWatchingPlaceBelowLive": "Below lives",
+  "continueWatchingPlaceBelowLive": "Below streams",
   "@continueWatchingPlaceBelowLive": {
     "description": "Settings › Home screen › Continue watching: after the live channels."
   },
@@ -5248,7 +5248,8 @@
     "description": "The latency pill while Twitch’s web player is in use. {latency}: \"8.2s\", or \"—\".",
     "placeholders": {
       "latency": {
-        "type": "String"
+        "type": "String",
+        "example": "8.2s"
       }
     }
   },
@@ -5372,31 +5373,35 @@
   "@latencyStatsPlayer": {
     "description": "Stats overlay: which player shows the stream."
   },
-  "latencyStatsPlayerNative": "native (Amazon IVS)",
+  "latencyStatsPlayerNative": "low latency (Amazon IVS)",
   "@latencyStatsPlayerNative": {
     "description": "Stats overlay: value of \"Player\" for ONSET’s native player."
   },
-  "playerSwitches": "Switches to the web player",
+  "playerSwitches": "When the web player took over",
   "@playerSwitches": {
     "description": "Settings › Video: row that lists when and why ONSET left its native player for Twitch’s web player, and the list’s title."
   },
-  "playerSwitchesDetail": "When and why the native player gave way",
+  "playerSwitchesDetail": "The last times the low-latency player gave way, and why",
   "@playerSwitchesDetail": {
     "description": "Settings › Video: second line of the \"Switches to the web player\" row."
   },
-  "playerSwitchesEmpty": "None so far. The native player has not failed on this device.",
+  "playerSwitchesEmpty": "None so far.",
   "@playerSwitchesEmpty": {
     "description": "Settings › Video: the empty list of switches to the web player."
+  },
+  "playerSwitchesClear": "Clear the list",
+  "@playerSwitchesClear": {
+    "description": "Settings › Video: button that empties the list of switches to the web player."
   },
   "playerSwitchRefused": "Twitch refused the stream (subscribers only, region or ban)",
   "@playerSwitchRefused": {
     "description": "Reason of a switch to the web player."
   },
-  "playerSwitchNoPlayer": "The native player could not start",
+  "playerSwitchNoPlayer": "The low-latency player couldn’t start",
   "@playerSwitchNoPlayer": {
     "description": "Reason of a switch to the web player."
   },
-  "playerSwitchPlayback": "The native player could not play the stream",
+  "playerSwitchPlayback": "The low-latency player couldn’t play the stream",
   "@playerSwitchPlayback": {
     "description": "Reason of a switch to the web player."
   },

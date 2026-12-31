@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onset/apis/twitch_clip_service.dart';
@@ -302,7 +305,26 @@ void main() {
       expect(store.clips, hasLength(_channels + 2));
     });
 
-    test('a list that cannot be read, or too slow, leaves Twitch’s', () async {
+    test('a slow list or channel never holds the feed long', () {
+      fakeAsync((async) {
+        channel(
+          'fast',
+          () async => ClipPage(items: [clip('f')], hasMore: false),
+        );
+        channel('slow', () => Completer<ClipPage>().future);
+        final one = follow(() async => ['slow', 'fast']);
+        unawaited(one.load());
+        async.elapse(ClipsFeedStoreBase.followedTimeout);
+        expect(one.clips.map((c) => c.slug), ['f', 'top', 'a1']);
+
+        final none = follow(() => Completer<List<String>>().future);
+        unawaited(none.load());
+        async.elapse(ClipsFeedStoreBase.followedTimeout);
+        expect(none.clips.map((c) => c.slug), ['top', 'a1']);
+      });
+    });
+
+    test('a list that cannot be read leaves Twitch’s', () async {
       final failing = follow(() => Future.error(Exception('offline')));
       await failing.load();
       expect(failing.clips.map((c) => c.slug), ['top', 'a1']);

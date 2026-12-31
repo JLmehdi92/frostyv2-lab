@@ -37,7 +37,6 @@ class ShellHeader {
   /// Browse's search field under the title row (phone).
   final bool searchField;
 
-  /// The phone's title row holds the mark and the tabs, without the title.
   final bool compact;
 
   /// The tabs under the title row, and the one selected.

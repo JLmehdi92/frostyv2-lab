@@ -249,6 +249,7 @@ class OnsetMarkTile extends StatelessWidget {
                             size: Size.square(size),
                             painter: OnsetVectorMark(
                               color: tint,
+                              drawnSize: drawnSize ?? size,
                               opacity: opacity,
                             ),
                           )

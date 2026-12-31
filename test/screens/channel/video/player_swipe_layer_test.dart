@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:onset/screens/channel/video/player_controller.dart';
 import 'package:onset/screens/channel/video/player_glyph.dart';
 import 'package:onset/screens/channel/video/player_swipe.dart';
 import 'package:onset/screens/channel/video/player_swipe_layer.dart';
+import 'package:onset/screens/home/shell/onset_shell.dart';
 import 'package:onset/services/screen_levels.dart';
 
 class _Sound implements PlayerSound {
@@ -96,6 +99,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        navigatorObservers: [OnsetShell.routeObserver],
         home: GestureDetector(
           onPanStart: (_) => events.add('pan'),
           onPanUpdate: (_) {},
@@ -336,5 +340,21 @@ void main() {
     await (await drag(tester, _right, const Offset(0, -20), steps: 80)).up();
     expect(childBuilds, builds);
     expect(calls.length, lessThan(12));
+  });
+
+  testWidgets('a page over the player gives the brightness back', (
+    tester,
+  ) async {
+    answer({'volume': 0.5, 'brightness': 0.5});
+    await pump(tester);
+    await tester.dragFrom(_left, const Offset(0, 100));
+    await tester.pump();
+    calls.clear();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    unawaited(
+      navigator.push(MaterialPageRoute<void>(builder: (_) => const SizedBox())),
+    );
+    await tester.pumpAndSettle();
+    expect(calls, [('releaseBrightness', null)]);
   });
 }

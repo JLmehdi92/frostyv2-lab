@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:onset/l10n/enum_labels.dart';
@@ -76,6 +78,14 @@ class _PlayerSwitches extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        if (entries.isNotEmpty)
+          SettingsButton(
+            label: l.playerSwitchesClear,
+            onPressed: () {
+              unawaited(PlayerSwitchLog.clear());
+              Navigator.pop(context);
+            },
           ),
       ],
     );

@@ -12,6 +12,7 @@ import 'package:onset/services/update_push.dart';
 import 'package:onset/stores/update_offer_store.dart';
 import 'package:onset/theme.dart';
 import 'package:onset/utils/context_extensions.dart';
+import 'package:onset/utils/settings_lookup.dart';
 import 'package:onset/widgets/alert_message.dart';
 import 'package:onset/widgets/launch/onset_mark.dart';
 import 'package:onset/widgets/sheet/onset_sheet.dart';
@@ -36,6 +37,7 @@ Future<void> showUpdateSheet(
   Future<void> Function()? waitForResume,
 }) async {
   if (store.current == null) return;
+  final notice = maybeSettings(context)?.updateNotice;
   store.markSheetShown();
   final colors = SettingsColors.of(context);
   final wide = context.isLandscape && !context.isLargeScreen;
@@ -93,7 +95,7 @@ Future<void> showUpdateSheet(
       builder: (context) => sheet(UpdateSheetLayout.sheet),
     );
   }
-  if (later ?? true) await store.later();
+  if ((later ?? true) && notice != UpdateNotice.badge) await store.later();
 }
 
 enum UpdateSheetLayout { sheet, dialog, wide }
@@ -744,7 +746,9 @@ mixin OnsetUpdateChecks<T extends StatefulWidget> on State<T> {
     _updateBusy = true;
     UpdateAvailable? found;
     try {
-      final result = await updater.check();
+      final result = await updater.check(
+        ignorePostponed: updateNotice == UpdateNotice.badge,
+      );
       if (result is UpdateAvailable) found = result;
     } catch (e) {
       // An update is never worth an error screen: the next resume retries.

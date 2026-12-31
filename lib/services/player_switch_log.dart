@@ -64,6 +64,11 @@ abstract final class PlayerSwitchLog {
     }
   }
 
+  static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
+  }
+
   static Future<void> add(PlayerSwitch entry) async {
     try {
       final entries = [entry, ...await read()].take(maxEntries);

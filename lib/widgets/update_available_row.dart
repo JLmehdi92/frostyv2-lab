@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:onset/l10n/l10n.dart';
+import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/settings/widgets/settings_glyph.dart';
 import 'package:onset/screens/settings/widgets/settings_kit.dart';
 import 'package:onset/stores/update_offer_store.dart';
+import 'package:onset/utils/settings_lookup.dart';
 import 'package:onset/widgets/onset_update_prompt.dart';
 import 'package:provider/provider.dart';
 
 bool updateWaiting(BuildContext context) =>
+    maybeSettings(context)?.updateNotice != UpdateNotice.off &&
     context.read<UpdateOfferStore?>()?.current != null;
 
 class UpdateAvailableRow extends StatelessWidget {

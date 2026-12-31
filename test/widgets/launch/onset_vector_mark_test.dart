@@ -104,6 +104,7 @@ void main() {
         );
       const OnsetVectorMark(
         color: OnsetMark.ground,
+        drawnSize: 72,
       ).paint(canvas, const Size(side * 1.0, side * 1.0));
       final drawn = await recorder.endRecording().toImage(side, side);
       final icon = await decodeImageFromList(

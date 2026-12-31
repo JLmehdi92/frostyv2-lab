@@ -173,7 +173,7 @@ void main() {
       expect(SettingsStore.fromJson(settings.toJson()).thumbnailSize, size);
     }
     for (final (label, place) in [
-      ('Below lives', ContinueWatchingPlace.belowLive),
+      ('Below streams', ContinueWatchingPlace.belowLive),
       ('Hidden', ContinueWatchingPlace.hidden),
       ('At the top', ContinueWatchingPlace.top),
     ]) {

@@ -587,6 +587,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Past broadcast 100'), findsNothing);
     expect(find.text('Past broadcast 101'), findsOneWidget);
+    expect(tester.widget<SnackBar>(find.byType(SnackBar)).persist, isFalse);
 
     await tester.tap(find.text('Undo'));
     await tester.pump(const Duration(milliseconds: 600));
