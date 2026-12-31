@@ -928,4 +928,56 @@ void main() {
       expect(store.toJson()['showVideo'], isFalse);
     });
   });
+
+  group('home screen settings', () {
+    test('the old card switches become a thumbnail size', () {
+      ThumbnailSize read(Map<String, dynamic> json) =>
+          SettingsStore.fromJson(json).thumbnailSize;
+      expect(read({}), ThumbnailSize.medium);
+      expect(
+        read({'showThumbnails': true, 'largeStreamCard': false}),
+        ThumbnailSize.medium,
+      );
+      expect(
+        read({'showThumbnails': true, 'largeStreamCard': true}),
+        ThumbnailSize.large,
+      );
+      expect(
+        read({'showThumbnails': false, 'largeStreamCard': true}),
+        ThumbnailSize.none,
+      );
+      expect(
+        read({'thumbnailSize': 'small', 'largeStreamCard': true}),
+        ThumbnailSize.small,
+      );
+      expect(read({'thumbnailSize': 'huge'}), ThumbnailSize.medium);
+    });
+
+    test('a hidden section comes back, once', () {
+      final store = SettingsStore.fromJson({});
+      store
+        ..showHomeSection(HomeSection.tags, shown: false)
+        ..showHomeSection(HomeSection.tags, shown: false)
+        ..showHomeSection(HomeSection.live, shown: false);
+      expect(store.hiddenHomeSections, ['tags', 'live']);
+      store.showHomeSection(HomeSection.tags, shown: true);
+      final restored = SettingsStore.fromJson(store.toJson());
+      expect(restored.showsHomeSection(HomeSection.tags), isTrue);
+      expect(restored.showsHomeSection(HomeSection.live), isFalse);
+    });
+
+    test('a reset puts them all back', () {
+      final store = SettingsStore.fromJson({})
+        ..darkBackground = 0xff000000
+        ..thumbnailSize = ThumbnailSize.small
+        ..continueWatchingPlace = ContinueWatchingPlace.hidden
+        ..compactHeader = true
+        ..followedClipsFirst = false
+        ..showWhatsNew = false
+        ..updateNotice = UpdateNotice.off
+        ..showHomeSection(HomeSection.live, shown: false)
+        ..resetAllSettings();
+      expect(store.toJson(), SettingsStore.fromJson({}).toJson());
+    });
+  });
 }

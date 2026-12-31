@@ -18,6 +18,8 @@ Clip clip(String slug) => Clip(
   broadcasterDisplayName: 'Streamer',
 );
 
+const _channels = ClipsFeedStoreBase.followedChannels;
+
 void main() {
   late MockClipService service;
 
@@ -255,4 +257,56 @@ void main() {
       expect(store.clips.map((c) => c.slug), ['a', 'b']);
     },
   );
+
+  group('followed channels first', () {
+    setUp(() {
+      registerFallbackValue(ClipPeriod.lastWeek);
+      registerFallbackValue(ClipSort.top);
+      when(
+        () => service.getTopClips(language: ''),
+      ).thenAnswer((_) async => ClipFeedPage(items: [clip('top'), clip('a1')]));
+    });
+
+    void channel(String login, Future<ClipPage> Function() answer) => when(
+      () => service.getChannelClips(
+        login: login,
+        period: any(named: 'period'),
+        sort: any(named: 'sort'),
+        first: any(named: 'first'),
+      ),
+    ).thenAnswer((_) => answer());
+
+    ClipsFeedStore follow(Future<List<String>> Function() logins) =>
+        ClipsFeedStore(clipService: service, followedLogins: logins);
+
+    test('their clips lead, then Twitch’s, none twice', () async {
+      channel(
+        'a',
+        () async => ClipPage(items: [clip('a1'), clip('a2')], hasMore: false),
+      );
+      channel('b', () => Future.error(Exception('gone')));
+      final store = follow(() async => ['a', 'b']);
+      await store.load();
+      expect(store.clips.map((c) => c.slug), ['a1', 'a2', 'top']);
+    });
+
+    test('at most $_channels channels are asked', () async {
+      for (var i = 0; i < 20; i++) {
+        channel(
+          'c$i',
+          () async => ClipPage(items: [clip('s$i')], hasMore: false),
+        );
+      }
+      final store = follow(() async => [for (var i = 0; i < 20; i++) 'c$i']);
+      await store.load();
+      expect(store.clips, hasLength(_channels + 2));
+    });
+
+    test('a list that cannot be read, or too slow, leaves Twitch’s', () async {
+      final failing = follow(() => Future.error(Exception('offline')));
+      await failing.load();
+      expect(failing.clips.map((c) => c.slug), ['top', 'a1']);
+      expect(failing.error, isNull);
+    });
+  });
 }

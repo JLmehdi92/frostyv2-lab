@@ -1782,7 +1782,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateNoticeBadge => 'Only a badge on Profile';
 
   @override
-  String get updateNoticeOff => 'Don’t check by itself';
+  String get updateNoticeOff => 'Don’t check automatically';
 
   @override
   String get settingsUpdatesNote =>

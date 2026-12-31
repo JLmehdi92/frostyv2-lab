@@ -138,25 +138,26 @@ class StreamCard extends StatelessWidget {
                     fontSize: large ? 12 : 11,
                   ),
                 ),
-                PositionedDirectional(
-                  end: inset,
-                  bottom: inset,
-                  child: OverlayPill(
-                    height: large ? 22 : 20,
-                    radius: large ? 6 : 5,
-                    padding: large ? 7 : 6,
-                    color: OverImage.pillStrong,
-                    child: Uptime(
-                      startTime: streamInfo.startedAt,
-                      style: TextStyle(
-                        fontSize: large ? 12 : 11,
-                        fontWeight: FontWeight.w500,
-                        color: OnsetTokens.textBodyDark,
-                        height: 1,
+                if (!small)
+                  PositionedDirectional(
+                    end: inset,
+                    bottom: inset,
+                    child: OverlayPill(
+                      height: large ? 22 : 20,
+                      radius: large ? 6 : 5,
+                      padding: large ? 7 : 6,
+                      color: OverImage.pillStrong,
+                      child: Uptime(
+                        startTime: streamInfo.startedAt,
+                        style: TextStyle(
+                          fontSize: large ? 12 : 11,
+                          fontWeight: FontWeight.w500,
+                          color: OnsetTokens.textBodyDark,
+                          height: 1,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

@@ -376,7 +376,9 @@ class _StreamsListState extends State<StreamsList>
                 ...widget.leadingSlivers,
                 if (settingsStore.showsHomeSection(HomeSection.filters) ||
                     _listStore.isFiltered)
-                  _filters,
+                  _filters
+                else
+                  const SliverToBoxAdapter(child: SizedBox(height: 10)),
                 ...slivers,
                 if (_following) const FestiveTail(),
                 // Room for the bottom navigation bar.

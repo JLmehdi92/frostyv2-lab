@@ -2279,7 +2279,7 @@
   "@updateNoticeBadge": {
     "description": "Settings › Other › Updates: nothing opens, a dot on the Profile tab."
   },
-  "updateNoticeOff": "Don’t check by itself",
+  "updateNoticeOff": "Don’t check automatically",
   "@updateNoticeOff": {
     "description": "Settings › Other › Updates: ONSET looks for updates only when asked."
   },

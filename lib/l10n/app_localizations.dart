@@ -3101,7 +3101,7 @@ abstract class AppLocalizations {
   /// Settings › Other › Updates: ONSET looks for updates only when asked.
   ///
   /// In en, this message translates to:
-  /// **'Don’t check by itself'**
+  /// **'Don’t check automatically'**
   String get updateNoticeOff;
 
   /// Settings › Other › Updates: the note under the rows (builds with in-app updates).
