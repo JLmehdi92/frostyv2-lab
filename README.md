@@ -74,6 +74,15 @@ live edge.
   the same minute-watched signal as the official app, so your watch streaks
   stay alive and channel points keep adding up.
 
+## New in 1.3.6
+
+- **Download past broadcasts** and watch them offline.
+- **Swipe in landscape** to change the channel, the volume or the brightness.
+- **Arrange Home**: thumbnail size, hidden tabs, tags and sections, and a
+  compact header.
+- **Dark backgrounds**: pure black for OLED screens, or your own color.
+- **Notifications** show up again on new Android installs.
+
 ## New in 1.3.5
 
 - **Watch streaks, channel points and Drops count in more places**: the mini
