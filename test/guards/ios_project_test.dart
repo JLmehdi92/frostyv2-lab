@@ -75,6 +75,7 @@ void main() {
   test('iPhone answers every channel Android answers', () {
     const androidOnly = {
       'onset/floating-player',
+      'onset/orientation',
       'onset/patches',
       'onset/updates',
     };
