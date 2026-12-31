@@ -14512,6 +14512,20 @@
   "@vodDownload": {
     "description": "Video player's settings and tablet actions: keeps this video on the device. One word."
   },
+  "vodDownloadStatus": "Download: {status}",
+  "@vodDownloadStatus": {
+    "description": "Bar under a video being downloaded; tap to open the downloads. The status is one of the downloadStatus or downloadProblem messages.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "42% · 734.0 MB"
+      }
+    }
+  },
+  "vodDownloaded": "Downloaded, ready to watch offline",
+  "@vodDownloaded": {
+    "description": "Bar under a video already saved on the device."
+  },
   "downloadQualityTitle": "Download quality",
   "@downloadQualityTitle": {
     "description": "Title of the sheet that asks in which quality a video is downloaded."

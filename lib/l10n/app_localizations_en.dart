@@ -11453,6 +11453,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vodDownload => 'Download';
 
   @override
+  String vodDownloadStatus({required String status}) {
+    return 'Download: $status';
+  }
+
+  @override
+  String get vodDownloaded => 'Downloaded, ready to watch offline';
+
+  @override
   String get downloadQualityTitle => 'Download quality';
 
   @override

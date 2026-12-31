@@ -8,6 +8,7 @@ import 'package:onset/models/vod.dart';
 import 'package:onset/screens/downloads/downloads_page.dart';
 import 'package:onset/screens/downloads/stores/vod_downloads_store.dart';
 import 'package:onset/screens/downloads/widgets/download_quality_sheet.dart';
+import 'package:onset/screens/downloads/widgets/vod_download_strip.dart';
 import 'package:onset/screens/settings/widgets/settings_page.dart';
 import 'package:provider/provider.dart';
 
@@ -46,6 +47,17 @@ void main() {
     'the qualities': (
       () => FakeDownloads(metered: true),
       () => _sheet(recording: false),
+    ),
+    'the bars under a video': (
+      () => FakeDownloads(downloads: everyDownload()),
+      () => Scaffold(
+        body: ListView(
+          children: [
+            for (final download in everyDownload())
+              VodDownloadStrip(vodId: download.vod.id),
+          ],
+        ),
+      ),
     ),
     'a recording': (FakeDownloads.new, () => _sheet(recording: true)),
   };

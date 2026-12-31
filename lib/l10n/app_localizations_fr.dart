@@ -11630,6 +11630,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get vodDownload => 'Télécharger';
 
   @override
+  String vodDownloadStatus({required String status}) {
+    return 'Téléchargement : $status';
+  }
+
+  @override
+  String get vodDownloaded => 'Vidéo téléchargée, disponible sans Internet';
+
+  @override
   String get downloadQualityTitle => 'Qualité du téléchargement';
 
   @override

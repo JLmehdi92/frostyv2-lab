@@ -23,6 +23,7 @@ import 'package:onset/screens/channel/video/web_content_gate.dart';
 import 'package:onset/screens/downloads/stores/file_vod_store.dart';
 import 'package:onset/screens/downloads/stores/vod_downloads_store.dart';
 import 'package:onset/screens/downloads/widgets/download_quality_sheet.dart';
+import 'package:onset/screens/downloads/widgets/vod_download_strip.dart';
 import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/player_media.dart';
@@ -875,6 +876,8 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
             aspectRatio: 16 / 9,
             child: _buildPlayerArea(landscape: false, hasChat: true),
           ),
+          if (vod != null && widget.file == null)
+            VodDownloadStrip(vodId: vod.id),
           if (vod != null)
             tablet
                 // At most a third of the room (it scrolls): the chat keeps
@@ -925,6 +928,8 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
                 width: double.infinity,
                 child: ColoredBox(color: Colors.black, child: video),
               ),
+              if (vod != null && widget.file == null)
+                VodDownloadStrip(vodId: vod.id),
               Expanded(
                 child: vod == null
                     ? const SizedBox.shrink()

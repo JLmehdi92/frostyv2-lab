@@ -76,10 +76,11 @@ VodDownload downloadFixture(
   VodDownloadState state, {
   VodDownloadProblem? problem,
   bool retrying = false,
+  int? order,
 }) => VodDownload(
   vod: downloadVodFixture(id),
   quality: id == '3' ? 'Audio Only' : '1080p60',
-  addedAt: int.parse(id),
+  addedAt: order ?? int.parse(id),
   bandwidth: 8000000,
   state: state,
   problem: problem,
