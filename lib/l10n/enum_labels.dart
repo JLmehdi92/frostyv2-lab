@@ -12,6 +12,7 @@ import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/settings/widgets/release_notes.dart';
 import 'package:onset/screens/settings/widgets/settings_page.dart';
 import 'package:onset/services/notifications/activity_log.dart';
+import 'package:onset/services/player_switch_log.dart';
 
 /// The names the viewer reads for the app's enums, in their language. One
 /// exhaustive switch per enum: a new value without a name does not compile.
@@ -393,5 +394,15 @@ extension ClipDiscoveryLabel on ClipDiscovery {
   String label(AppLocalizations l) => switch (this) {
     ClipDiscovery.all => l.clipDiscoveryAll,
     ClipDiscovery.featured => l.clipDiscoveryFeatured,
+  };
+}
+
+extension PlayerSwitchReasonLabel on PlayerSwitchReason {
+  String label(AppLocalizations l) => switch (this) {
+    PlayerSwitchReason.refused => l.playerSwitchRefused,
+    PlayerSwitchReason.noPlayer => l.playerSwitchNoPlayer,
+    PlayerSwitchReason.playback => l.playerSwitchPlayback,
+    PlayerSwitchReason.connection => l.playerSwitchConnection,
+    PlayerSwitchReason.manual => l.playerSwitchManual,
   };
 }

@@ -5231,6 +5231,19 @@
   "@latencyPillTooltip": {
     "description": "Tooltip of the latency pill over the video (the web player)."
   },
+  "latencyPillTooltipWeb": "Twitch web player · latency to broadcaster",
+  "@latencyPillTooltipWeb": {
+    "description": "Tooltip of the latency pill over the video while Twitch’s web player is in use."
+  },
+  "latencyPillWeb": "Web · {latency}",
+  "@latencyPillWeb": {
+    "description": "The latency pill while Twitch’s web player is in use. {latency}: \"8.2s\", or \"—\".",
+    "placeholders": {
+      "latency": {
+        "type": "String"
+      }
+    }
+  },
   "latencyPillTooltipStats": "Latency to broadcaster · tap for video stats",
   "@latencyPillTooltipStats": {
     "description": "Tooltip of the latency pill over the video with the app's player: a tap opens the stats panel."
@@ -5346,6 +5359,46 @@
   "latencyStatsMode": "Mode",
   "@latencyStatsMode": {
     "description": "Stats panel: the row of the player's setting (Settings › Video), e.g. « Standard · Auto »."
+  },
+  "latencyStatsPlayer": "Player",
+  "@latencyStatsPlayer": {
+    "description": "Stats overlay: which player shows the stream."
+  },
+  "latencyStatsPlayerNative": "native (Amazon IVS)",
+  "@latencyStatsPlayerNative": {
+    "description": "Stats overlay: value of \"Player\" for ONSET’s native player."
+  },
+  "playerSwitches": "Switches to the web player",
+  "@playerSwitches": {
+    "description": "Settings › Video: row that lists when and why ONSET left its native player for Twitch’s web player, and the list’s title."
+  },
+  "playerSwitchesDetail": "When and why the native player gave way",
+  "@playerSwitchesDetail": {
+    "description": "Settings › Video: second line of the \"Switches to the web player\" row."
+  },
+  "playerSwitchesEmpty": "None so far. The native player has not failed on this device.",
+  "@playerSwitchesEmpty": {
+    "description": "Settings › Video: the empty list of switches to the web player."
+  },
+  "playerSwitchRefused": "Twitch refused the stream (subscribers only, region or ban)",
+  "@playerSwitchRefused": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchNoPlayer": "The native player could not start",
+  "@playerSwitchNoPlayer": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchPlayback": "The native player could not play the stream",
+  "@playerSwitchPlayback": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchConnection": "The stream kept failing to load",
+  "@playerSwitchConnection": {
+    "description": "Reason of a switch to the web player."
+  },
+  "playerSwitchManual": "You chose the web player",
+  "@playerSwitchManual": {
+    "description": "Reason of a switch to the web player."
   },
   "latencyStatsAutoLatency": "Auto latency",
   "@latencyStatsAutoLatency": {
@@ -14311,6 +14364,10 @@
   "multistreamAdd": "Add a stream",
   "@multistreamAdd": {
     "description": "Multistream screen: button that adds one of the viewer's followed live channels."
+  },
+  "multistreamListenHint": "Tap a stream to hear it",
+  "@multistreamListenHint": {
+    "description": "Tip shown once in the multistream screen, when a second stream is on screen."
   },
   "multistreamEnlarge": "Enlarge the stream with sound",
   "@multistreamEnlarge": {

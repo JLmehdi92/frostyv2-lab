@@ -6327,6 +6327,18 @@ abstract class AppLocalizations {
   /// **'Latency to broadcaster'**
   String get latencyPillTooltip;
 
+  /// Tooltip of the latency pill over the video while Twitch’s web player is in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch web player · latency to broadcaster'**
+  String get latencyPillTooltipWeb;
+
+  /// The latency pill while Twitch’s web player is in use. {latency}: "8.2s", or "—".
+  ///
+  /// In en, this message translates to:
+  /// **'Web · {latency}'**
+  String latencyPillWeb({required String latency});
+
   /// Tooltip of the latency pill over the video with the app's player: a tap opens the stats panel.
   ///
   /// In en, this message translates to:
@@ -6435,6 +6447,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mode'**
   String get latencyStatsMode;
+
+  /// Stats overlay: which player shows the stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get latencyStatsPlayer;
+
+  /// Stats overlay: value of "Player" for ONSET’s native player.
+  ///
+  /// In en, this message translates to:
+  /// **'native (Amazon IVS)'**
+  String get latencyStatsPlayerNative;
+
+  /// Settings › Video: row that lists when and why ONSET left its native player for Twitch’s web player, and the list’s title.
+  ///
+  /// In en, this message translates to:
+  /// **'Switches to the web player'**
+  String get playerSwitches;
+
+  /// Settings › Video: second line of the "Switches to the web player" row.
+  ///
+  /// In en, this message translates to:
+  /// **'When and why the native player gave way'**
+  String get playerSwitchesDetail;
+
+  /// Settings › Video: the empty list of switches to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'None so far. The native player has not failed on this device.'**
+  String get playerSwitchesEmpty;
+
+  /// Reason of a switch to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'Twitch refused the stream (subscribers only, region or ban)'**
+  String get playerSwitchRefused;
+
+  /// Reason of a switch to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'The native player could not start'**
+  String get playerSwitchNoPlayer;
+
+  /// Reason of a switch to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'The native player could not play the stream'**
+  String get playerSwitchPlayback;
+
+  /// Reason of a switch to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'The stream kept failing to load'**
+  String get playerSwitchConnection;
+
+  /// Reason of a switch to the web player.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose the web player'**
+  String get playerSwitchManual;
 
   /// Stats panel: the row of what auto latency (keeping the stream close to live) is doing.
   ///
@@ -14829,6 +14901,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a stream'**
   String get multistreamAdd;
+
+  /// Tip shown once in the multistream screen, when a second stream is on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a stream to hear it'**
+  String get multistreamListenHint;
 
   /// Multistream screen: button that shows the stream you hear large and the others small beside it.
   ///

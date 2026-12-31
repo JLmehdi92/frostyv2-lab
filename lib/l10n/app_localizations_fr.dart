@@ -4147,6 +4147,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get latencyPillTooltip => 'Latence avec le diffuseur';
 
   @override
+  String get latencyPillTooltipWeb =>
+      'Lecteur web de Twitch · latence avec le diffuseur';
+
+  @override
+  String latencyPillWeb({required String latency}) {
+    return 'Web · $latency';
+  }
+
+  @override
   String get latencyPillTooltipStats =>
       'Latence avec le diffuseur · appuyez pour les statistiques vidéo';
 
@@ -4216,6 +4225,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get latencyStatsMode => 'Mode';
+
+  @override
+  String get latencyStatsPlayer => 'Lecteur';
+
+  @override
+  String get latencyStatsPlayerNative => 'natif (Amazon IVS)';
+
+  @override
+  String get playerSwitches => 'Passages au lecteur web';
+
+  @override
+  String get playerSwitchesDetail =>
+      'Quand et pourquoi le lecteur natif a laissé la place';
+
+  @override
+  String get playerSwitchesEmpty =>
+      'Aucun pour l’instant. Le lecteur natif n’a pas échoué sur cet appareil.';
+
+  @override
+  String get playerSwitchRefused =>
+      'Twitch a refusé le live (réservé aux abonnés, région ou bannissement)';
+
+  @override
+  String get playerSwitchNoPlayer => 'Le lecteur natif n’a pas pu démarrer';
+
+  @override
+  String get playerSwitchPlayback => 'Le lecteur natif n’a pas pu lire le live';
+
+  @override
+  String get playerSwitchConnection => 'Le live n’a pas réussi à se charger';
+
+  @override
+  String get playerSwitchManual => 'Vous avez choisi le lecteur web';
 
   @override
   String get latencyStatsAutoLatency => 'Latence auto';
@@ -11481,6 +11523,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get multistreamAdd => 'Ajouter un live';
+
+  @override
+  String get multistreamListenHint => 'Appuyez sur un live pour l’entendre';
 
   @override
   String get multistreamEnlarge => 'Agrandir le live que vous écoutez';

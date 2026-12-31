@@ -90,6 +90,7 @@ import 'package:onset/screens/vod/vod_screen.dart';
 import 'package:onset/services/bonus_collector.dart';
 import 'package:onset/services/minute_watched_tracker.dart';
 import 'package:onset/services/playback_focus.dart';
+import 'package:onset/services/player_switch_log.dart';
 import 'package:onset/services/realtime/twitch_eventsub_client.dart';
 import 'package:onset/stores/cast_store.dart';
 import 'package:onset/stores/update_offer_store.dart';
@@ -989,8 +990,20 @@ class _VideoChatState extends State<VideoChat>
     // If the native engine fails to load the stream (offline, geo-block, or a
     // Twitch API change), fall back to the WebView engine for this session so
     // the player never dies silently.
-    void switchToWeb() {
+    void switchToWeb({bool manual = false}) {
       if (!mounted || !identical(_videoStore, store)) return;
+      if (store is IvsVideoStore) {
+        unawaited(
+          PlayerSwitchLog.add(
+            PlayerSwitch(
+              at: DateTime.now(),
+              channel: widget.userLogin,
+              reason: manual ? PlayerSwitchReason.manual : store.failure,
+              detail: store.lastNativeError,
+            ),
+          ),
+        );
+      }
       // Twitch refusing the stream (subscribers only, region, ban) is said,
       // since the web player may not play it either.
       final notice = store is IvsVideoStore ? store.refusalNotice : null;
@@ -1035,7 +1048,7 @@ class _VideoChatState extends State<VideoChat>
     }
 
     if (store is IvsVideoStore) {
-      _useWebPlayer = switchToWeb;
+      _useWebPlayer = () => switchToWeb(manual: true);
       unawaited(
         store.ready.then((_) => _startFreePreview(store), onError: (_) {}),
       );

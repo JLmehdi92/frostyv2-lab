@@ -139,11 +139,32 @@ class _HomeState extends State<Home> with OnsetUpdateChecks {
   ClipsFeedStore get _clips {
     final language = _settingsStore.streamLanguage;
     final kept = _clipsFeed;
-    if (kept != null && kept.language == language) return kept;
+    final followed = _authStore.isLoggedIn && _settingsStore.followedClipsFirst;
+    if (kept != null &&
+        kept.language == language &&
+        (kept.followedLogins != null) == followed) {
+      return kept;
+    }
     return _clipsFeed = ClipsFeedStore(
       clipService: context.twitchClipService,
       language: language,
+      followedLogins: followed ? _followedLogins : null,
     );
+  }
+
+  Future<List<String>> _followedLogins() async {
+    final id = _authStore.user.details?.id;
+    if (id == null) return const [];
+    final api = context.read<TwitchApi>();
+    final live = await api.getFollowedStreams(id: id);
+    final logins = {for (final stream in live.data) stream.userLogin};
+    if (logins.length < ClipsFeedStoreBase.followedChannels) {
+      final followed = await api.getFollowedChannels(userId: id);
+      logins.addAll([
+        for (final channel in followed.data) channel.broadcasterLogin,
+      ]);
+    }
+    return logins.toList();
   }
 
   LiveFeedStore get _live => _liveFeed ??= LiveFeedStore(

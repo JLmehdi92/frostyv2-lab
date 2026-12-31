@@ -4084,6 +4084,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latencyPillTooltip => 'Latency to broadcaster';
 
   @override
+  String get latencyPillTooltipWeb =>
+      'Twitch web player · latency to broadcaster';
+
+  @override
+  String latencyPillWeb({required String latency}) {
+    return 'Web · $latency';
+  }
+
+  @override
   String get latencyPillTooltipStats =>
       'Latency to broadcaster · tap for video stats';
 
@@ -4153,6 +4162,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get latencyStatsMode => 'Mode';
+
+  @override
+  String get latencyStatsPlayer => 'Player';
+
+  @override
+  String get latencyStatsPlayerNative => 'native (Amazon IVS)';
+
+  @override
+  String get playerSwitches => 'Switches to the web player';
+
+  @override
+  String get playerSwitchesDetail => 'When and why the native player gave way';
+
+  @override
+  String get playerSwitchesEmpty =>
+      'None so far. The native player has not failed on this device.';
+
+  @override
+  String get playerSwitchRefused =>
+      'Twitch refused the stream (subscribers only, region or ban)';
+
+  @override
+  String get playerSwitchNoPlayer => 'The native player could not start';
+
+  @override
+  String get playerSwitchPlayback =>
+      'The native player could not play the stream';
+
+  @override
+  String get playerSwitchConnection => 'The stream kept failing to load';
+
+  @override
+  String get playerSwitchManual => 'You chose the web player';
 
   @override
   String get latencyStatsAutoLatency => 'Auto latency';
@@ -11306,6 +11348,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get multistreamAdd => 'Add a stream';
+
+  @override
+  String get multistreamListenHint => 'Tap a stream to hear it';
 
   @override
   String get multistreamEnlarge => 'Enlarge the stream with sound';
