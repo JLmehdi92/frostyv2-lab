@@ -11624,7 +11624,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get downloadsTitle => 'Téléchargements';
 
   @override
-  String get downloadsSubtitle => 'Vidéos à regarder hors connexion';
+  String get downloadsSubtitle => 'Vidéos à regarder sans Internet';
 
   @override
   String get vodDownload => 'Télécharger';

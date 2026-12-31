@@ -159,46 +159,50 @@ class _DownloadCard extends StatelessWidget {
             : vod.ownerDisplayName,
         details: qualityLabel(download.quality, l),
         onTap: () => _open(context),
-        footer: Row(
+        footer: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Text(
-                downloadStatus(download, l),
-                style: OnsetType.tabular(
-                  TextStyle(
-                    fontFamily: OnsetTokens.bodyFamily,
-                    fontSize: 12.5,
-                    height: 1.3,
-                    color: failed
-                        ? SettingsColors.of(context).danger
-                        : colors.secondary,
-                  ),
+            Text(
+              downloadStatus(download, l),
+              style: OnsetType.tabular(
+                TextStyle(
+                  fontFamily: OnsetTokens.bodyFamily,
+                  fontSize: 12.5,
+                  height: 1.3,
+                  color: failed
+                      ? SettingsColors.of(context).danger
+                      : colors.secondary,
                 ),
               ),
             ),
-            if (download.pending)
-              _CardButton(
-                tooltip: l.downloadPause,
-                icon: VideoGlyph(VideoGlyphKind.pause, color: colors.text),
-                onPressed: () => store.pause(item),
-              )
-            else if (!download.done)
-              _CardButton(
-                tooltip: l.downloadResume,
-                icon: VideoGlyph(
-                  failed ? VideoGlyphKind.replay : VideoGlyphKind.download,
-                  color: colors.text,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (download.pending)
+                  _CardButton(
+                    tooltip: l.downloadPause,
+                    icon: VideoGlyph(VideoGlyphKind.pause, color: colors.text),
+                    onPressed: () => store.pause(item),
+                  )
+                else if (!download.done)
+                  _CardButton(
+                    tooltip: l.downloadResume,
+                    icon: VideoGlyph(
+                      failed ? VideoGlyphKind.replay : VideoGlyphKind.download,
+                      color: colors.text,
+                    ),
+                    onPressed: () => store.resume(item),
+                  ),
+                _CardButton(
+                  tooltip: download.done ? l.downloadDelete : l.downloadCancel,
+                  icon: SettingsGlyph(
+                    SettingsGlyphKind.trash,
+                    size: 20,
+                    color: colors.secondary,
+                  ),
+                  onPressed: () => unawaited(_remove(context)),
                 ),
-                onPressed: () => store.resume(item),
-              ),
-            _CardButton(
-              tooltip: download.done ? l.downloadDelete : l.downloadCancel,
-              icon: SettingsGlyph(
-                SettingsGlyphKind.trash,
-                size: 20,
-                color: colors.secondary,
-              ),
-              onPressed: () => unawaited(_remove(context)),
+              ],
             ),
           ],
         ),

@@ -154,6 +154,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   late final _chatCycle = LandscapeChatCycle(_settings);
 
   final _levels = ScreenLevels();
+  static const _offlineWait = Duration(milliseconds: 700);
 
   final _pipKey = GlobalKey<PipWidgetState>();
 
@@ -306,7 +307,10 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
     // (here, on their account) or the live broadcast it recorded.
     final viewer = _service.viewerId?.call();
     final resume = widget.startAt == null;
-    final server = resume ? _accountPosition(vod) : null;
+    final account = resume ? _accountPosition(vod) : null;
+    final server = widget.file == null
+        ? account
+        : account?.timeout(_offlineWait, onTimeout: () => null);
     final live = resume
         ? LiveProgressRepository.shared.forVod(vod, viewer: viewer).catchError((
             Object e,

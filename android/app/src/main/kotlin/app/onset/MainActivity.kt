@@ -245,6 +245,11 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
         return Resources.getSystem().configuration.locales.toLanguageTags()
     }
 
+    override fun popSystemNavigator(): Boolean {
+        val downloading = DownloadService.instance != null || DownloadService.startPending
+        return downloading && moveTaskToBack(true)
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         localeChannel?.setMethodCallHandler(null)
         localeChannel = null

@@ -30,7 +30,11 @@ abstract class FileVodStoreBase
     AudioFocus? audioFocus,
     @visibleForTesting this.overlayHideDelay = const Duration(seconds: 5),
     @visibleForTesting this.errorGrace = const Duration(seconds: 4),
-  }) : backend = backend ?? MediaKitClipBackend(),
+  }) : backend =
+           backend ??
+           MediaKitClipBackend(
+             pausesInBackground: !settingsStore.backgroundAudio,
+           ),
        _backgroundAudio = backgroundAudio ?? BackgroundAudio.shared,
        _audioFocus = audioFocus ?? AudioFocus.shared,
        _position = startAt {

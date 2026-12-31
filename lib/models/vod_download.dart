@@ -73,9 +73,6 @@ class VodDownload {
 
   double get progress => totalParts == 0 ? 0 : parts / totalParts;
 
-  int get expectedBytes =>
-      done ? bytes : expectedVodBytes(bandwidth, vod.lengthSeconds) ?? 0;
-
   VodDownload copyWith({
     Vod? vod,
     VodDownloadState? state,

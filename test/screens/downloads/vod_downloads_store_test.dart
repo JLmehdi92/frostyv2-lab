@@ -297,7 +297,12 @@ void main() {
     metering.become(true);
     gate.complete();
     await until(() => of(store, '1').state == VodDownloadState.waitingWifi);
-    await until(() => notices.last.method == 'stop');
+    await until(() => notices.last.method == 'update');
+    await until(
+      () => (notices.last.arguments as Map)['text'] == 'Waiting for Wi-Fi',
+    );
+    expect((notices.last.arguments as Map)['waiting'], isTrue);
+    expect(notices.map((call) => call.method), isNot(contains('stop')));
 
     metering.become(false);
     await until(() => of(store, '1').done);
@@ -305,6 +310,61 @@ void main() {
       await videoOf(store, of(store, '1')).readAsBytes(),
       await joined(vodMediaParts),
     );
+  });
+
+  test('paused while Twitch is slow to answer, it stays paused', () async {
+    final gate = Completer<void>();
+    host.onMaster = () async {
+      await gate.future;
+      return null;
+    };
+    final store = open();
+    await store.add(_vod('1'), _low);
+    await until(() => host.usherUrls.isNotEmpty);
+    store.pause(store.find('1')!);
+    metering.become(true);
+    metering.become(false);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(of(store, '1').state, VodDownloadState.paused);
+    expect(notices.last.method, 'stop');
+    gate.complete();
+  });
+
+  test('removed while Twitch is slow to answer, it never comes back and the '
+      'next one starts', () async {
+    final gate = Completer<void>();
+    var asked = 0;
+    host.onMaster = () async {
+      if (asked++ == 0) await gate.future;
+      return null;
+    };
+    final store = open();
+    await store.add(_vod('1'), _low);
+    await store.add(_vod('2'), _low);
+    await until(() => host.usherUrls.isNotEmpty);
+    final folder = File(store.videoPath(of(store, '1'))).parent;
+    final removed = store.remove(store.find('1')!);
+    expect(File('${folder.path}/download.json').existsSync(), isFalse);
+    await removed;
+    expect(folder.existsSync(), isFalse);
+    await until(() => of(store, '2').done);
+    gate.complete();
+  });
+
+  test('pausing what waits for Wi-Fi takes the notification away', () async {
+    final gate = await holdAt('4.ts');
+    final store = open();
+    await store.add(_vod('1'), _low);
+    await until(() => host.asked.contains('4.ts'));
+    metering.become(true);
+    gate.complete();
+    await until(
+      () =>
+          notices.last.method == 'update' &&
+          (notices.last.arguments as Map)['waiting'] == true,
+    );
+    store.pause(store.find('1')!);
+    await until(() => notices.last.method == 'stop');
   });
 
   test('a retry on mobile data waits for Wi-Fi instead', () async {

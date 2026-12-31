@@ -37,10 +37,11 @@ abstract interface class PipClipBackend implements ClipMediaBackend {
 /// default configuration: the live player's low-latency settings are never
 /// shared with it.
 class MediaKitClipBackend implements ClipMediaBackend {
-  MediaKitClipBackend() : _player = Player() {
+  MediaKitClipBackend({this.pausesInBackground = true}) : _player = Player() {
     _video = VideoController(_player);
   }
 
+  final bool pausesInBackground;
   final Player _player;
   late final VideoController _video;
 
@@ -97,6 +98,7 @@ class MediaKitClipBackend implements ClipMediaBackend {
   Widget buildVideo({required bool fill}) => Video(
     controller: _video,
     controls: NoVideoControls,
+    pauseUponEnteringBackgroundMode: pausesInBackground,
     fit: fill ? BoxFit.cover : BoxFit.contain,
   );
 

@@ -8,6 +8,7 @@ import 'package:onset/apis/base_api_client.dart';
 import 'package:onset/apis/twitch_vod_service.dart';
 import 'package:onset/apis/vod_download_service.dart';
 import 'package:onset/models/hls_media_playlist.dart';
+import 'package:onset/models/hls_variant.dart';
 import 'package:onset/models/vod_download.dart';
 
 class VodStillRecordingException implements Exception {
@@ -56,10 +57,13 @@ class VodDownloader {
     bool fresh = false,
   }) async {
     final start = current();
-    final variant = (await _service.qualities(
-      start.vod.id,
-      fresh: fresh,
-    )).where((variant) => variant.name == start.quality).firstOrNull;
+    final variants = await Future.any([
+      _service.qualities(start.vod.id, fresh: fresh),
+      cancel.whenCancel.then<List<HlsVariant>>((error) => throw error),
+    ]);
+    final variant = variants
+        .where((variant) => variant.name == start.quality)
+        .firstOrNull;
     if (variant == null) {
       throw const VodUnavailableException(VodPlaybackProblem.notFound);
     }
@@ -100,9 +104,15 @@ class VodDownloader {
     final index = current().fragmentedMp4
         ? null
         : await open(current().playableName);
-    final fetching = Queue<({HlsPart part, Future<File> file})>();
-    final ahead = CancelToken();
-    cancel.whenCancel.then((_) => ahead.cancel()).ignore();
+    final fetching =
+        Queue<({HlsPart part, CancelToken token, Future<File> file})>();
+    void stop() {
+      for (final fetch in fetching) {
+        fetch.token.cancel();
+      }
+    }
+
+    cancel.whenCancel.then((_) => stop()).ignore();
     StreamIterator<HlsPart>? parts;
     try {
       if (await video.length() < current().bytes ||
@@ -119,14 +129,16 @@ class VodDownloader {
         while (fetching.length < _parallel && await next.moveNext()) {
           final part = next.current;
           final file = File('${folder.path}/part-${number++ % _parallel}');
+          final token = CancelToken();
           fetching.add((
             part: part,
+            token: token,
             file:
                 _service
                     .save(
                       media.resolve(part.uri),
                       file,
-                      cancel: ahead,
+                      cancel: token,
                       onBytes: onBytes,
                     )
                     .then((_) => file)
@@ -157,7 +169,7 @@ class VodDownloader {
       }
       await index?.writeString('#EXT-X-ENDLIST\n');
     } finally {
-      ahead.cancel();
+      stop();
       await parts?.cancel();
       for (final fetch in fetching) {
         await fetch.file.then<void>((_) {}, onError: (_) {});

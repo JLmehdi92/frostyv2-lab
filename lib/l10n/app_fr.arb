@@ -2463,7 +2463,7 @@
   "coachMarkMultistream": "Regardez jusqu’à 4 lives en même temps.",
   "userActionsMultistream": "Regarder en multi-live",
   "downloadsTitle": "Téléchargements",
-  "downloadsSubtitle": "Vidéos à regarder hors connexion",
+  "downloadsSubtitle": "Vidéos à regarder sans Internet",
   "vodDownload": "Télécharger",
   "downloadQualityTitle": "Qualité du téléchargement",
   "downloadApproximateSize": "Environ {size}",

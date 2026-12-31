@@ -26,6 +26,7 @@ data class DownloadNotice(
     val title: String = "",
     val text: String = "",
     val progress: Int = 0,
+    val waiting: Boolean = false,
     val channelLabel: String = "",
     val cancelLabel: String = "",
 )
@@ -82,16 +83,25 @@ class DownloadService : Service() {
             dismiss()
             return
         }
-        if (wakeLock == null) {
-            val power = getSystemService(Context.POWER_SERVICE) as PowerManager
-            wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onset:download").apply {
-                setReferenceCounted(false)
-                acquire(MAX_DOWNLOAD_AWAKE_MS)
-            }
+        stayAwake(!notice.waiting)
+    }
+
+    private fun stayAwake(awake: Boolean) {
+        if (awake == (wakeLock != null)) return
+        if (!awake) {
+            wakeLock?.release()
+            wakeLock = null
+            return
+        }
+        val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onset:download").apply {
+            setReferenceCounted(false)
+            acquire(MAX_DOWNLOAD_AWAKE_MS)
         }
     }
 
     fun refresh() {
+        stayAwake(!notice.waiting)
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(NOTIFICATION_ID, build())
     }
@@ -149,8 +159,7 @@ class DownloadService : Service() {
 
     override fun onDestroy() {
         if (instance === this) instance = null
-        wakeLock?.release()
-        wakeLock = null
+        stayAwake(false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } else {
@@ -190,6 +199,7 @@ class DownloadBridge(private val context: Context, messenger: BinaryMessenger) {
             title = call.argument<String>("title") ?: "",
             text = call.argument<String>("text") ?: "",
             progress = call.argument<Int>("progress") ?: 0,
+            waiting = call.argument<Boolean>("waiting") ?: false,
             channelLabel = call.argument<String>("channelLabel") ?: before.channelLabel,
             cancelLabel = call.argument<String>("cancelLabel") ?: before.cancelLabel,
         )

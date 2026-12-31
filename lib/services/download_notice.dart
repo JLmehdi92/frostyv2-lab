@@ -36,7 +36,13 @@ class DownloadNotice {
     required String title,
     required String text,
     required int progress,
-  }) => _invoke('update', {'title': title, 'text': text, 'progress': progress});
+    bool waiting = false,
+  }) => _invoke('update', {
+    'title': title,
+    'text': text,
+    'progress': progress,
+    'waiting': waiting,
+  });
 
   Future<void> stop() => _invoke('stop');
 
