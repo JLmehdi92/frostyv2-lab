@@ -42,6 +42,7 @@ import workmanager_apple
       LaunchBridge(messenger: messenger),
       LocaleBridge(messenger: messenger),
       NetworkBridge(messenger: messenger),
+      ScreenLevelsBridge(messenger: messenger),
       TwitchCookies(messenger: messenger),
     ]
   }
