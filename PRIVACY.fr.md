@@ -1,6 +1,6 @@
 # Politique de confidentialité d’ONSET
 
-**Date d’entrée en vigueur :** 27 décembre 2026
+**Date d’entrée en vigueur :** 31 décembre 2026
 
 ONSET est un client Twitch gratuit et open source (AGPL-3.0-or-later) pour
 Android (paquet `app.onset`). C’est un projet indépendant, qui n’est ni
@@ -100,7 +100,8 @@ de l’application Twitch n’ait jamais à se trouver dans l’application.
 | Historique de recherche (8 recherches au plus), emotes récemment utilisées (48 au plus), dernière qualité vidéo choisie | Préférences de l’application | |
 | L’endroit où vous vous êtes arrêté dans les anciennes diffusions (300 au plus) et dans les directs (300 au plus, identifiants et horaires seulement) | Préférences de l’application | Conservé séparément pour chaque compte sous son identifiant utilisateur Twitch, et utilisé pour « Continue watching » et la reprise. Conservé après la déconnexion. |
 | Historique des notifications (écran Activité, 100 entrées au plus) | Préférences de l’application | Notifications de live, rappels du planning et mentions dans le chat, y compris le texte de la mention. |
-| État des notifications de live, rappels du planning, règles de chat acceptées, vérifications de mises à jour | Préférences de l’application | Votre identifiant utilisateur Twitch (pour la vérification des lives et les règles de chat acceptées), chaînes mises en sourdine, chaînes déjà annoncées, heures des rappels. Conservé après la déconnexion. |
+| État des notifications de live, rappels du planning, règles de chat affichées, vérifications de mises à jour | Préférences de l’application | Votre identifiant utilisateur Twitch (pour la vérification des lives et les règles de chat affichées), chaînes mises en sourdine, chaînes déjà annoncées, heures des rappels. Conservé après la déconnexion. |
+| Chaînes dont vous avez accepté l’avertissement ou masqué les étiquettes de contenu (500 au plus pour chacune) | Préférences de l’application | Identifiants Twitch des chaînes et noms des étiquettes, pour ne pas vous redemander. Conservé après la déconnexion. |
 | Jour du dernier comptage quotidien | Préférences de l’application | Une date seulement, pour que cet appareil ne soit compté qu’une fois par jour (section 4). |
 | Images (emotes, badges, avatars, miniatures) | Cache | Supprimées après 30 jours sans utilisation. À vider dans **Paramètres › Autres › Vider le cache des images** (« Settings › Other › Clear image cache » en anglais). |
 | Mises à jour téléchargées | Cache, et stockage privé de l’application pour les petits correctifs | Supprimées une fois la version installée, ou remplacées par le correctif suivant. |
@@ -284,7 +285,7 @@ aux contacts ni au stockage.
   dans le stockage chiffré) et efface les cookies de la vue web. Vos réglages
   et votre historique local restent sur l’appareil, de même que l’identifiant
   Twitch conservé avec ces listes locales (positions de lecture, règles de
-  chat acceptées, vérification des lives), jusqu’à ce que vous effaciez les
+  chat affichées, vérification des lives), jusqu’à ce que vous effaciez les
   données de l’application ou la désinstalliez. ONSET ne demande pas à Twitch
   de fermer la session web twitch.tv elle-même. Pour retirer à ONSET l’accès à
   votre compte, passez par vos paramètres Twitch, rubrique **Connexions**.
@@ -438,6 +439,8 @@ politique est public dans le dépôt GitHub d’ONSET.
 - 27 décembre 2026 : l’application compte, une fois par jour, combien
   d’appareils l’utilisent, par pays et par version, sans aucun identifiant.
   **Compter cet appareil** arrête ce comptage.
+- 31 décembre 2026 : les avertissements de contenu acceptés et les étiquettes
+  masquées sont gardés sur votre appareil, pour ne pas vous redemander.
 
 ## 14. Contact
 

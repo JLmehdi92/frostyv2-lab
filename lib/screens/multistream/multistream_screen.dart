@@ -109,7 +109,7 @@ class _MultistreamScreenState extends State<MultistreamScreen>
     _hideTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     if (_immersive ?? false) setImmersiveSystemUi(false);
-    if (_rotated) SystemChrome.setPreferredOrientations([]);
+    if (_rotated) releaseOrientation();
     store.dispose();
     if (PlaybackFocus.shared.top == null) unawaited(WakelockPlus.disable());
     super.dispose();
@@ -160,7 +160,6 @@ class _MultistreamScreenState extends State<MultistreamScreen>
     _showControls();
     if (landscape) return exitToPortrait();
     await enterLandscape();
-    if (!mounted) unawaited(SystemChrome.setPreferredOrientations([]));
   }
 
   Widget _bar(Size area, {required bool landscape}) {

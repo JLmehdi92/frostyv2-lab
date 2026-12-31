@@ -10694,9 +10694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationCategoryVideos => 'Past broadcasts';
 
   @override
-  String get notificationCategoryOther => 'Other notifications';
-
-  @override
   String get notInterestedSentToTwitch => 'Twitch receives your reason.';
 
   @override

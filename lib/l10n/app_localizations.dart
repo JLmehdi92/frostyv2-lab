@@ -13954,12 +13954,6 @@ abstract class AppLocalizations {
   /// **'Past broadcasts'**
   String get notificationCategoryVideos;
 
-  /// Fallback name for a Twitch notification category ONSET does not know.
-  ///
-  /// In en, this message translates to:
-  /// **'Other notifications'**
-  String get notificationCategoryOther;
-
   /// Note under the not-interested sheet title: the chosen reason is sent to Twitch.
   ///
   /// In en, this message translates to:

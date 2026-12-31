@@ -18,6 +18,7 @@ import 'package:onset/screens/channel/video/content_warning_gate.dart';
 import 'package:onset/screens/channel/video/live_progress.dart';
 import 'package:onset/screens/channel/video/overlay_common.dart';
 import 'package:onset/screens/channel/video/player_engine_resolver.dart';
+import 'package:onset/screens/channel/video/saved_channel_labels.dart';
 import 'package:onset/screens/channel/video/web_content_gate.dart';
 import 'package:onset/screens/home/stream_list/stream_card_parts.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
@@ -193,6 +194,11 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
   var _paidPromotion = false;
   var _audienceDismissed = false;
 
+  List<String> get _audienceShown => [
+    ..._audienceLabelIds,
+    if (_paidPromotion) paidPromotionLabel(_vod?.id ?? ''),
+  ];
+
   Future<void> _readPaidPromotion(String vodId) async {
     try {
       final disclosed = await _service.vodHasPaidPromotion(vodId);
@@ -365,7 +371,12 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
           .getContentLabels(vod.id)
           .timeout(_labelsTimeout);
       // Ids: the warning names them in the language on screen.
-      return contentLabelIds(ids);
+      final labels = contentLabelIds(ids);
+      if (AcceptedContentWarnings.remembers(vod.ownerId, labels)) {
+        AcceptedContentWarnings.add(vod.ownerId, labels);
+        return const [];
+      }
+      return labels;
     } catch (e) {
       debugPrint('VodScreen content labels failed: ${e.runtimeType}');
       return const [];
@@ -742,7 +753,11 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
           },
         ),
         if (!_audienceDismissed &&
-            (_audienceLabelIds.isNotEmpty || _paidPromotion))
+            _audienceShown.isNotEmpty &&
+            !SavedChannelLabels.hidden.covers(
+              _vod?.ownerId ?? '',
+              _audienceShown,
+            ))
           PositionedDirectional(
             start: 12,
             end: 12,
@@ -752,7 +767,13 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
               child: AudienceLabels(
                 labelIds: _audienceLabelIds,
                 paidPromotion: _paidPromotion,
-                onDismiss: () => setState(() => _audienceDismissed = true),
+                onDismiss: () => setState(() {
+                  _audienceDismissed = true;
+                  SavedChannelLabels.hidden.add(
+                    _vod?.ownerId ?? '',
+                    _audienceShown,
+                  );
+                }),
               ),
             ),
           ),
@@ -1067,7 +1088,7 @@ class _VodScreenState extends State<VodScreen> with WidgetsBindingObserver {
           SystemUiMode.manual,
           overlays: SystemUiOverlay.values,
         );
-        SystemChrome.setPreferredOrientations([]);
+        releaseOrientation();
       }
     } finally {
       // Last: the screen beneath resumes (after this frame) once released.

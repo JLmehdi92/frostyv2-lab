@@ -2278,7 +2278,6 @@
   "notificationCategorySubscriptions": "Abonnements",
   "notificationCategoryFollowers": "Nouveaux followers",
   "notificationCategoryVideos": "Anciennes diffusions",
-  "notificationCategoryOther": "Autres notifications",
   "notInterestedSentToTwitch": "Votre raison est envoyée à Twitch.",
   "notInterestedHiddenHere": "Vous ne verrez plus {name} dans les suggestions d’ONSET.",
   "notificationCenterMarkedRead": "{count, plural, one{{count}\u00a0notification marquée comme lue.} other{{count}\u00a0notifications marquées comme lues.}}",

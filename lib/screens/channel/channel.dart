@@ -69,6 +69,7 @@ import 'package:onset/screens/channel/video/live_progress.dart';
 import 'package:onset/screens/channel/video/native_video.dart';
 import 'package:onset/screens/channel/video/overlay_common.dart';
 import 'package:onset/screens/channel/video/pinch_to_fill.dart';
+import 'package:onset/screens/channel/video/pip_drag.dart';
 import 'package:onset/screens/channel/video/player_controller.dart';
 import 'package:onset/screens/channel/video/player_engine_resolver.dart';
 import 'package:onset/screens/channel/video/stores/ivs_video_store.dart';
@@ -270,6 +271,7 @@ class _VideoChatState extends State<VideoChat>
   double get _pipDragDistance => _pipDrag.value;
   set _pipDragDistance(double value) => _pipDrag.value = value;
   bool _isPipDragging = false;
+  var _pipDragFromEdge = false;
 
   /// Two fingers on the landscape video: the swipe to picture-in-picture
   /// and the tap stand down (see [PinchToFill]).
@@ -312,7 +314,6 @@ class _VideoChatState extends State<VideoChat>
   static const _tabletChatColor = Color(0xFF0D0D0D);
 
   // Essential constants for good UX balance
-  static const double _pipTriggerDistance = 80;
   static const double _pipMaxDragDistance = 150;
 
   // Animation controller for smooth spring-back
@@ -1325,17 +1326,26 @@ class _VideoChatState extends State<VideoChat>
     _videoStore.setContentGate(_contentGate);
   }
 
-  /// "Start watching": Twitch's own warning in the web player may go too.
+  /// "Start watching", now or before a restart: Twitch's own warning in the
+  /// web player may go too.
   void _onContentAccepted() {
     if (_videoStore case final VideoStore web) {
       unawaited(web.acceptContentGate());
     }
   }
 
+  void _handlePipDragDown(DragDownDetails details) {
+    _pipDragFromEdge = startsInSystemEdge(
+      details.globalPosition.dy,
+      MediaQueryData.fromView(View.of(context)),
+    );
+  }
+
   void _handlePipDragStart(DragStartDetails details) {
     // Disable drag gesture when already in PiP mode or video is not playing,
     // and until the content warning is clear.
-    if (_videoStore.isInPipMode ||
+    if (_pipDragFromEdge ||
+        _videoStore.isInPipMode ||
         _playbackPaused ||
         _pinching.value ||
         !_contentGate.allowsLeaving) {
@@ -1366,7 +1376,7 @@ class _VideoChatState extends State<VideoChat>
 
     // Check if we've entered or exited the trigger zone for haptic feedback
     final wasInTriggerZone = _isInPipTriggerZone;
-    _isInPipTriggerZone = _pipDragDistance >= _pipTriggerDistance;
+    _isInPipTriggerZone = _pipDragDistance >= kPipTriggerDistance;
 
     // Provide haptic feedback when entering the trigger zone
     if (!wasInTriggerZone && _isInPipTriggerZone) {
@@ -1383,12 +1393,10 @@ class _VideoChatState extends State<VideoChat>
       return;
     }
 
-    final velocity = details.velocity.pixelsPerSecond.dy;
-    final shouldTriggerPip =
-        _pipDragDistance >= _pipTriggerDistance ||
-        velocity > 600; // Simple velocity threshold
-
-    if (shouldTriggerPip) {
+    if (pipDragCommits(
+      distance: _pipDragDistance,
+      velocity: details.velocity.pixelsPerSecond.dy,
+    )) {
       // Simple haptic feedback on success
       HapticFeedback.mediumImpact();
       _resetDragState();
@@ -1510,6 +1518,7 @@ class _VideoChatState extends State<VideoChat>
             child: Stack(
               children: [
                 GestureDetector(
+                  onPanDown: _handlePipDragDown,
                   onPanStart: _handlePipDragStart,
                   onPanUpdate: _handlePipDragUpdate,
                   onPanEnd: _handlePipDragEnd,
@@ -2596,7 +2605,7 @@ class _VideoChatState extends State<VideoChat>
       overlays: SystemUiOverlay.values,
     );
 
-    SystemChrome.setPreferredOrientations([]);
+    releaseOrientation();
 
     _alive.remove(this);
     if (_alive.isNotEmpty) _alive.last._reassertAfterReplaced();

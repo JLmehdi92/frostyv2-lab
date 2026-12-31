@@ -356,6 +356,18 @@ void main() {
     expect(code, contains('animation:_pipDrag,'));
   });
 
+  test('the PiP swipe leaves the status bar and quick brushes alone', () {
+    expect(code, contains('onPanDown:_handlePipDragDown,'));
+    expect(code, contains('if(_pipDragFromEdge||_videoStore.isInPipMode||'));
+    expect(
+      code,
+      contains(
+        'if(pipDragCommits(distance:_pipDragDistance,'
+        'velocity:details.velocity.pixelsPerSecond.dy,)){',
+      ),
+    );
+  });
+
   test('the overlay chat is built in full screen only', () {
     expect(
       code,

@@ -11,6 +11,7 @@ import 'package:onset/models/vod.dart';
 import 'package:onset/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:onset/screens/channel/video/content_warning_gate.dart';
 import 'package:onset/screens/channel/video/live_progress.dart';
+import 'package:onset/screens/channel/video/saved_channel_labels.dart';
 import 'package:onset/screens/channel/video/web_content_gate.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/screens/vod/stores/vod_chat_replay_store.dart';
@@ -91,6 +92,7 @@ void main() {
       ),
     ).thenAnswer((_) async => true);
     AcceptedContentWarnings.reset();
+    SavedChannelLabels.reset();
     when(() => mini.close()).thenReturn(null);
     when(() => mini.visible).thenReturn(false);
     final assets = MockChatAssetsStore();
@@ -504,6 +506,31 @@ void main() {
       expect(find.text('Just one second…'), findsNothing);
       expect(starts, hasLength(1));
       verifyNever(() => service.getContentLabels(any()));
+      await close(tester);
+    });
+
+    testWidgets('accepted before a restart: asks only for a new label', (
+      tester,
+    ) async {
+      SavedChannelLabels.accepted.add('42', ['MatureGame']);
+      when(
+        () => service.getContentLabels(any()),
+      ).thenAnswer((_) async => ['MatureGame']);
+      await pump(tester);
+      await ready(tester);
+      expect(find.text('Just one second…'), findsNothing);
+      expect(starts, hasLength(1));
+      await close(tester);
+
+      AcceptedContentWarnings.reset();
+      SavedChannelLabels.reset();
+      SavedChannelLabels.accepted.add('42', ['MatureGame']);
+      when(
+        () => service.getContentLabels(any()),
+      ).thenAnswer((_) async => ['MatureGame', 'Gambling']);
+      await pump(tester);
+      await ready(tester);
+      expect(find.text('Just one second…'), findsOneWidget);
       await close(tester);
     });
 

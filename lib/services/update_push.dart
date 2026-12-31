@@ -5,8 +5,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:onset/constants.dart';
+import 'package:onset/l10n/l10n.dart';
 import 'package:onset/services/go_live/go_live_worker.dart';
 import 'package:onset/services/notifications/notice_ids.dart';
+import 'package:onset/services/notifications/notification_channels.dart';
 import 'package:onset/services/onset_updater.dart';
 import 'package:onset/services/telemetry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,6 +62,16 @@ Future<void> updatePushInBackground(RemoteMessage message) async {
 bool isUpdatePush(Map<String, dynamic> data) =>
     int.tryParse('${data['build']}') != null;
 
+@visibleForTesting
+NotificationDetails updateNoticeDetails(AppLocalizations l) =>
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        'onset_updates',
+        l.notifChannelUpdates,
+        channelDescription: l.notifChannelUpdatesDescription,
+      ),
+    );
+
 Future<void> _showUpdateNotice() async {
   final l = await useBackgroundLanguage(
     await SharedPreferences.getInstance(),
@@ -71,17 +83,12 @@ Future<void> _showUpdateNotice() async {
       android: AndroidInitializationSettings('ic_stat_go_live'),
     ),
   );
+  final details = updateNoticeDetails(l);
+  await createNotificationChannels([details]);
   await plugin.show(
     id: stableNoticeId('onset.update'),
     title: l.updatePushTitle,
     body: l.updatePushBody,
-    notificationDetails: NotificationDetails(
-      android: AndroidNotificationDetails(
-        'onset_updates',
-        l.notifChannelUpdates,
-        channelDescription: l.notifChannelUpdatesDescription,
-        channelAction: AndroidNotificationChannelAction.update,
-      ),
-    ),
+    notificationDetails: details,
   );
 }

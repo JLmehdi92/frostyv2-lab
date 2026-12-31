@@ -1,6 +1,6 @@
 # ONSET privacy policy
 
-**Effective date:** 27 December 2026
+**Effective date:** 31 December 2026
 
 ONSET is a free, open-source (AGPL-3.0-or-later) Twitch client for Android
 (package `app.onset`). It is an independent project, not affiliated with,
@@ -87,7 +87,8 @@ never has to be inside the app.
 | Search history (up to 8 searches), recently used emotes (up to 48), and last chosen video quality | App preferences | |
 | Where you stopped in past broadcasts (up to 300) and in live broadcasts (up to 300, IDs and times only) | App preferences | Stored separately for each account under its Twitch user ID, and used for "Continue watching" and resuming. Kept after you log out. |
 | Notification history (Activity screen, up to 100 entries) | App preferences | Go-live notices, schedule reminders, and chat mentions, including the text of the mention. |
-| Go-live notification state, schedule reminders, chat rules you accepted, and update checks | App preferences | Your Twitch user ID (for the go-live check and the chat rules you accepted), channels you muted, channels already announced, and reminder times. Kept after you log out. |
+| Go-live notification state, schedule reminders, chat rules you were shown, and update checks | App preferences | Your Twitch user ID (for the go-live check and the chat rules you were shown), channels you muted, channels already announced, and reminder times. Kept after you log out. |
+| Channels whose content warning you accepted or whose audience labels you hid (up to 500 each) | App preferences | Twitch channel IDs and label names, so you are not asked again. Kept after you log out. |
 | Day of the last daily count | App preferences | A date only, so that this device is counted once a day (section 4). |
 | Images (emotes, badges, avatars, thumbnails) | Cache | Removed after 30 days without use. Clear it in **Settings › Other › Clear image cache**. |
 | Downloaded app updates | Cache, and the app’s private storage for small fixes | Deleted once that version is installed, or replaced by the next fix. |
@@ -243,7 +244,7 @@ request camera, microphone, location, contacts, or storage permissions.
   token, deletes your tokens and the stored login (your Twitch user ID in the
   encrypted storage) from the device, and clears the web view's cookies. Your
   settings and local history stay on the device, and so does the Twitch user
-  ID kept with those local lists (watch positions, accepted chat rules, and
+  ID kept with those local lists (watch positions, chat rules shown, and
   the go-live check) until you clear the app's data or uninstall it. ONSET
   does not ask Twitch to end the twitch.tv web session itself. To remove
   ONSET's access to your account, use your Twitch settings, under
@@ -376,6 +377,8 @@ GitHub repository.
 - 27 December 2026: the app counts, once a day, how many devices use it, by
   country and version, without any identifier. **Count this device** turns it
   off.
+- 31 December 2026: the content warnings you accepted and the labels you hid
+  are kept on your device, so you are not asked again.
 
 ## 14. Contact
 

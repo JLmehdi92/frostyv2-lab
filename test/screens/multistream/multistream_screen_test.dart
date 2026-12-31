@@ -417,10 +417,22 @@ void main() {
   testWidgets('the rotate button works without automatic rotation', (
     tester,
   ) async {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('native_device_orientation'),
-      (call) async => 'PortraitUp',
-    );
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMessageHandler('onset/orientation', (_) async => null)
+      ..setMockMethodCallHandler(
+        const MethodChannel('native_device_orientation'),
+        (call) async => 'PortraitUp',
+      )
+      ..setMockMethodCallHandler(
+        const MethodChannel('native_device_orientation_events'),
+        (call) async => null,
+      );
+    addTearDown(() {
+      messenger
+        ..setMockMessageHandler('onset/orientation', null)
+        ..setMockMessageHandler('native_device_orientation', null)
+        ..setMockMessageHandler('native_device_orientation_events', null);
+    });
     final calls = platformCalls(tester);
     await pump(tester);
     await tester.tap(find.byTooltip('Enter landscape mode'));

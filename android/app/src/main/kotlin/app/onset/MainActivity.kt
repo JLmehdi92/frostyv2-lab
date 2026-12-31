@@ -4,6 +4,7 @@ import android.annotation.TargetApi
 import android.app.LocaleManager
 import android.app.Notification
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
@@ -38,6 +39,7 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
     private var notificationSettingsChannel: MethodChannel? = null
     private var openNotificationSettingsOnLaunch = false
     private var localeChannel: MethodChannel? = null
+    private var orientationChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // A kept process (warm start) or a restored state does not replay
@@ -127,6 +129,17 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
                     }
                 }
             }
+
+        orientationChannel = MethodChannel(messenger, "onset/orientation").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "followLandscape") {
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    result.success(true)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
 
         // How this launch started, for the launch intro. The splash (before
         // and from Android 12) shows the launch tile.
@@ -230,6 +243,8 @@ class MainActivity : PipCallbackHelperActivityWrapper() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         localeChannel?.setMethodCallHandler(null)
         localeChannel = null
+        orientationChannel?.setMethodCallHandler(null)
+        orientationChannel = null
         backgroundAudio?.dispose()
         backgroundAudio = null
         audioFocus?.dispose()

@@ -15,6 +15,7 @@ import 'package:onset/screens/settings/stores/auth_store.dart';
 import 'package:onset/screens/settings/stores/settings_store.dart';
 import 'package:onset/services/go_live/go_live.dart';
 import 'package:onset/services/notifications/activity_log.dart';
+import 'package:onset/services/notifications/notification_channels.dart';
 import 'package:onset/services/secure_storage.dart';
 import 'package:onset/services/telemetry.dart';
 import 'package:onset/services/telemetry_consent.dart';
@@ -160,6 +161,7 @@ void goLiveCallbackDispatcher() {
         report: report,
       );
       await GoLiveNotifications.init();
+      await createNotificationChannels(appNotificationDetails(l));
       // The app a token of another app was issued to (kept with it): Helix
       // takes the token only with that app's client id.
       String? tokenClientId;
@@ -243,9 +245,7 @@ abstract final class GoLiveScheduler {
 abstract final class GoLiveNotifications {
   static final _plugin = FlutterLocalNotificationsPlugin();
 
-  /// How they show, in [l]'s language: Android names the channel in the
-  /// system's settings each time one is posted, so it follows the language.
-  @visibleForTesting
+  /// How they show, in [l]'s language.
   static NotificationDetails detailsFor(AppLocalizations l) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
@@ -253,10 +253,6 @@ abstract final class GoLiveNotifications {
           l.notifChannelGoLive,
           channelDescription: l.notifChannelGoLiveDescription,
           groupKey: 'onset.goLive',
-          // Renames the existing channel when the language changed (the
-          // default only creates a missing one). Android keeps the viewer's
-          // settings of the channel: only its name and description change.
-          channelAction: AndroidNotificationChannelAction.update,
           // A channel announced twice (the app and the background task at
           // the same moment) replaces its notice without a second alert.
           onlyAlertOnce: true,
@@ -279,7 +275,6 @@ abstract final class GoLiveNotifications {
         android.channelName,
         channelDescription: android.channelDescription,
         groupKey: android.groupKey,
-        channelAction: android.channelAction,
         onlyAlertOnce: true,
         largeIcon: avatar == null ? null : ByteArrayAndroidBitmap(avatar),
         styleInformation: categoryArt == null
@@ -309,7 +304,6 @@ abstract final class GoLiveNotifications {
         android.channelName,
         channelDescription: android.channelDescription,
         groupKey: android.groupKey,
-        channelAction: android.channelAction,
         onlyAlertOnce: true,
         setAsGroupSummary: true,
       ),
