@@ -1822,13 +1822,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsUpdateNotice => 'Quand une mise à jour est disponible';
 
   @override
-  String get updateNoticeOffer => 'La proposer à l’ouverture d’ONSET';
+  String get updateNoticeOffer => 'La proposer';
 
   @override
-  String get updateNoticeBadge => 'Seulement une pastille sur Profil';
+  String get updateNoticeBadge => 'Pastille sur Profil';
 
   @override
-  String get updateNoticeOff => 'Ne pas vérifier automatiquement';
+  String get updateNoticeOff => 'Ne pas vérifier';
 
   @override
   String get settingsUpdatesNote =>
