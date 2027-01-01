@@ -2,13 +2,13 @@
 
 ## v1.3.6
 
-31 décembre 2026
+1er janvier 2027
 
 Téléchargez les anciennes diffusions, changez de chaîne d’un geste en paysage et organisez l’accueil à votre façon. Cette version vient surtout de vos demandes.
 
 ### Nouveautés
 
-- **Télécharger les anciennes diffusions** : choisissez une qualité, puis regardez-les sans connexion Internet depuis Profil › Téléchargements. Les téléchargements attendent le Wi-Fi, sauf si vous autorisez les données mobiles.
+- **Télécharger les anciennes diffusions** : choisissez une qualité, puis regardez-les sans connexion Internet depuis Profil › Téléchargements. Les téléchargements attendent le Wi-Fi, sauf si vous autorisez les données mobiles. Les vidéos réservées aux abonnés d’une chaîne ne peuvent être téléchargées que par eux.
 - **Gestes en paysage** : à gauche ou à droite pour changer de chaîne, vers le haut ou le bas pour régler le volume du côté droit et la luminosité du côté gauche.
 - **Un accueil à votre façon** : dans Paramètres › Général › Écran d’accueil, choisissez la taille des miniatures, masquez les tags, onglets et sections inutiles, et mettez le logo et les onglets sur une seule ligne.
 - **Fonds sombres** : noir pur pour les écrans OLED, ou la couleur de votre choix.

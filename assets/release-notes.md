@@ -2,13 +2,13 @@
 
 ## v1.3.6
 
-December 31, 2026
+January 1, 2027
 
 Download past broadcasts, swipe through channels in landscape and arrange Home your way. Most of this version comes from your requests.
 
 ### New
 
-- **Download past broadcasts:** pick a quality, then watch them offline from Profile › Downloads. Downloads wait for Wi-Fi unless you allow mobile data.
+- **Download past broadcasts:** pick a quality, then watch them offline from Profile › Downloads. Downloads wait for Wi-Fi unless you allow mobile data. Videos a channel limits to its subscribers can only be downloaded by them.
 - **Swipes in landscape:** left or right changes the channel, up or down sets the volume on the right side and the brightness on the left.
 - **Your own Home:** in Settings › General › Home screen, pick the thumbnail size, hide the tags, tabs and sections you don’t use, and put the logo and the tabs on one line.
 - **Dark backgrounds:** pure black for OLED screens, or a color you pick.
